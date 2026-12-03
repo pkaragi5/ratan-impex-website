@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { COMPANY_INFO } from '../data/brands';
-import { BrandMark } from './BrandMark';
 
 interface NavbarProps {
   currentPath: string;
@@ -11,8 +9,7 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
-  { label: 'Our Brands', path: '/brands' },
-  { label: 'Distribution', path: '/distribution' },
+  { label: 'Our Products', path: '/our-products/' },
   { label: 'About Us', path: '/about-us/' },
   { label: 'Contact', path: '/enquire' },
 ];
@@ -20,15 +17,26 @@ const NAV_LINKS = [
 export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const onScroll = () => {
-      setScrolled(window.scrollY > 36);
+      const y = window.scrollY;
+      setScrolled(y > 36);
+      if (!prefersReduced) {
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
+      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [currentPath]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -66,30 +74,30 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           : 'bg-[#FAF7F2]/95 backdrop-blur-xl border-b border-[#E7DDD1]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[70px] flex items-center justify-between gap-8">
-        {/* Zone 1: Single-element Luxury Serif Brand Wordmark */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-4 md:gap-8">
+        {/* Zone 1: Official Ratan Impex Company Logo */}
         <a
           href="/"
+          aria-label="Ratan Impex Pvt. Ltd. — Home"
           onClick={(e) => {
             e.preventDefault();
             handleLinkClick('/');
           }}
-          className={`inline-flex items-center gap-2.5 font-display text-[22px] sm:text-[24px] font-medium tracking-[0.06em] uppercase whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] rounded-sm transition-colors duration-300 ${
-            isHomeHero ? 'text-[#F5EBDD]' : 'text-[#260B13]'
-          }`}
+          className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] rounded-sm"
         >
-          <BrandMark
-            className="w-5 h-5 shrink-0"
-            variant={isHomeHero ? 'hero' : 'dark'}
-            idPrefix="navbar"
+          <img
+            src="/assets/aistudio/image_404b8ee8.png"
+            alt="Ratan Impex"
+            decoding="async"
+            draggable={false}
+            className="w-[138px] sm:w-[154px] lg:w-[176px] h-auto object-contain block rounded-[3px] select-none"
           />
-          <span>{COMPANY_INFO.shortName}</span>
         </a>
 
         {/* Zone 2: Single-line Editorial Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className={`hidden md:flex items-center gap-8 font-sans text-[13px] font-normal tracking-[0.04em] ${
+          className={`hidden md:flex items-center gap-5 lg:gap-7 font-sans text-[13px] font-normal tracking-[0.04em] ${
             isHomeHero ? 'text-[#D8CBC4]' : 'text-[#260B13]/75'
           }`}
         >
@@ -101,7 +109,11 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                   ? currentPath.startsWith('/about')
                   : link.path === '/enquire'
                     ? currentPath.startsWith('/enquire') || currentPath.startsWith('/contact')
-                    : currentPath.startsWith(link.path);
+                    : link.path.startsWith('/our-products')
+                      ? currentPath.startsWith('/our-products') ||
+                        currentPath.startsWith('/products') ||
+                        currentPath.startsWith('/brands')
+                      : currentPath.startsWith(link.path);
 
             return (
               <a
@@ -184,7 +196,11 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                   ? currentPath.startsWith('/about')
                   : link.path === '/enquire'
                     ? currentPath.startsWith('/enquire') || currentPath.startsWith('/contact')
-                    : currentPath.startsWith(link.path);
+                    : link.path.startsWith('/our-products')
+                      ? currentPath.startsWith('/our-products') ||
+                        currentPath.startsWith('/products') ||
+                        currentPath.startsWith('/brands')
+                      : currentPath.startsWith(link.path);
             return (
               <a
                 key={link.path}
@@ -214,6 +230,16 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           </div>
         </div>
       )}
+      {/* Subtle Reading Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-transparent overflow-hidden"
+      >
+        <div
+          className="h-full bg-[#C6A46A] origin-left transition-transform duration-150 ease-out"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
     </header>
   );
 }

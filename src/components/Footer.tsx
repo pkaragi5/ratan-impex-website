@@ -40,10 +40,11 @@ export function Footer({ onNavigate }: FooterProps) {
             <ul className="space-y-2.5 text-sm font-sans">
               {[
                 { label: 'Home', path: '/' },
-                { label: 'Our Brands', path: '/brands' },
-                { label: 'Distribution', path: '/distribution' },
+                { label: 'Our Products', path: '/our-products/' },
                 { label: 'About Us', path: '/about-us/' },
-                { label: 'Get in Touch', path: '/enquire' },
+                { label: 'Contact', path: '/enquire' },
+                { label: 'Privacy Policy', path: '/privacy-policy' },
+                { label: 'Terms & Conditions', path: '/terms-and-conditions' },
               ].map((item) => (
                 <li key={item.path}>
                   <a
@@ -66,14 +67,14 @@ export function Footer({ onNavigate }: FooterProps) {
             <h3 className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#C6A46A]">
               Brands
             </h3>
-            <ul className="space-y-2.5 text-sm font-sans">
+            <ul className="space-y-2 text-sm font-sans">
               {BRANDS.map((brand) => (
                 <li key={brand.slug}>
                   <a
-                    href={`/brands/${brand.slug}`}
+                    href={`/our-products/${brand.slug}/`}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(`/brands/${brand.slug}`);
+                      onNavigate(`/our-products/${brand.slug}/`);
                     }}
                     className="text-[#D8CBC4] hover:text-[#F5EBDD] transition-colors duration-200"
                   >
@@ -161,9 +162,33 @@ export function Footer({ onNavigate }: FooterProps) {
           <p>
             &copy; {new Date().getFullYear()} {COMPANY_INFO.legalName} All rights reserved.
           </p>
-          <p>
-            {COMPANY_INFO.distributionReach} · {COMPANY_INFO.city}, {COMPANY_INFO.country}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a
+              href="/privacy-policy"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/privacy-policy');
+              }}
+              className="hover:text-[#F5EBDD] transition-colors"
+            >
+              Privacy Policy
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/terms-and-conditions"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/terms-and-conditions');
+              }}
+              className="hover:text-[#F5EBDD] transition-colors"
+            >
+              Terms and Conditions
+            </a>
+            <span aria-hidden="true">·</span>
+            <span>
+              {COMPANY_INFO.distributionReach} · {COMPANY_INFO.city}, {COMPANY_INFO.country}
+            </span>
+          </div>
         </div>
       </div>
     </footer>

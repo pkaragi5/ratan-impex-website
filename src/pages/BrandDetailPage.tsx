@@ -1,20 +1,37 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Check, MessageCircle, Minus, Plus } from 'lucide-react';
 import {
   BRANDS,
+  COMPANY_INFO,
   SEQUENCE_SHOWCASES,
   getBrandBySlug,
   type SequenceShowcaseItem,
 } from '../data/brands';
+import {
+  CATALOGUE_BRANDS,
+  getCatalogueBrandBySlug,
+  getProductsByBrandSlug,
+  type CatalogueProduct,
+  type EnquiryCartItem,
+} from '../data/catalogue';
 import { SequenceStage } from '../components/SequenceStage';
 import { PackagingVisual } from '../components/PackagingVisual';
-import { trackBrandView, trackQuoteRequestClick } from '../utils/analytics';
+import { CatalogueProductImage } from '../components/CatalogueProductImage';
+import {
+  trackBrandView,
+  trackQuoteRequestClick,
+  trackWhatsAppClick,
+} from '../utils/analytics';
 
 interface BrandDetailPageProps {
   slug: string;
   onNavigate: (path: string) => void;
   shortlistedBrands: string[];
   onToggleShortlist: (brandName: string) => void;
+  enquiryItems?: EnquiryCartItem[];
+  onAddToEnquiry?: (product: CatalogueProduct, quantity?: number) => void;
+  onUpdateEnquiryQty?: (productId: string, quantity: number) => void;
+  onRemoveEnquiryItem?: (productId: string) => void;
 }
 
 export function BrandDetailPage({
@@ -22,15 +39,23 @@ export function BrandDetailPage({
   onNavigate,
   shortlistedBrands,
   onToggleShortlist,
+  enquiryItems = [],
+  onAddToEnquiry,
+  onUpdateEnquiryQty,
+  onRemoveEnquiryItem,
 }: BrandDetailPageProps) {
   const brand = getBrandBySlug(slug);
+  const catBrand = getCatalogueBrandBySlug(slug);
+  const catalogueProducts = useMemo(() => getProductsByBrandSlug(slug), [slug]);
   const brandSequences = SEQUENCE_SHOWCASES.filter((s) => s.brandSlug === slug);
 
   const [activeSeqId, setActiveSeqId] = useState<SequenceShowcaseItem['id']>(
     brandSequences[0]?.id || SEQUENCE_SHOWCASES[0].id,
   );
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all');
 
   useEffect(() => {
+    setSelectedSubcategory('all');
     if (brandSequences.length > 0) {
       setActiveSeqId(brandSequences[0].id);
     }
@@ -43,14 +68,14 @@ export function BrandDetailPage({
   if (!brand) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-24 text-center space-y-4">
-        <h1 className="font-display text-3xl font-normal text-[#14213D]">Brand Not Found</h1>
-        <p className="text-slate-600">
+        <h1 className="font-display text-3xl font-medium text-[#260B13]">Brand Not Found</h1>
+        <p className="text-[#260B13]/72">
           We couldn&apos;t find that brand in our current lineup.
         </p>
         <button
           type="button"
           onClick={() => onNavigate('/brands')}
-          className="px-5 py-2.5 rounded-lg bg-[#14213D] text-white text-sm font-semibold cursor-pointer"
+          className="px-5 py-2.5 rounded-sm bg-[#42121F] text-[#F5EBDD] text-sm font-medium cursor-pointer"
         >
           Back to Our Brands
         </button>
@@ -58,40 +83,80 @@ export function BrandDetailPage({
     );
   }
 
+  const subcategories = Array.from(new Set(catalogueProducts.map((p) => p.subcategory)));
+  const visibleProducts =
+    selectedSubcategory === 'all'
+      ? catalogueProducts
+      : catalogueProducts.filter((p) => p.subcategory === selectedSubcategory);
+
+  const cartMap = new Map(enquiryItems.map((item) => [item.productId, item]));
   const isShortlisted = shortlistedBrands.includes(brand.name);
+  const whatsappUrl = `${COMPANY_INFO.whatsappHref}?text=${encodeURIComponent(
+    `Hello Ratan Impex Pvt. Ltd., I would like wholesale details and trade pricing for ${brand.name}.`,
+  )}`;
 
   return (
-    <div className="bg-white">
+    <div className="bg-white text-[#260B13]">
       {/* Brand-Tinted Hero */}
       <section
-        className="py-14 sm:py-20 border-b border-slate-200/40"
-        style={{ background: brand.world.gradient, color: brand.accentInk }}
+        className="py-14 sm:py-20 border-b border-[#C6A46A]/20 bg-[#260B13] text-[#F5EBDD]"
+        style={{ background: brand.world.gradient }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <button
-            type="button"
-            onClick={() => onNavigate('/brands')}
-            className="inline-flex items-center gap-2 font-sans text-xs font-medium opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 font-sans text-xs text-[#F5EBDD]/75"
           >
-            <ArrowLeft className="w-4 h-4" strokeWidth={1.65} />
-            <span>Back to All Brands</span>
-          </button>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/');
+              }}
+              className="hover:text-[#F5EBDD] transition-colors"
+            >
+              Home
+            </a>
+            <span aria-hidden="true">/</span>
+            <a
+              href="/brands"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/brands');
+              }}
+              className="hover:text-[#F5EBDD] transition-colors"
+            >
+              Our Brands
+            </a>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#C6A46A] font-medium">{brand.name}</span>
+          </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5 space-y-5">
-              <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FFD84A]">
-                {brand.categoryLabel} · {brand.world.worldName}
+              {catBrand?.logo && (
+                <div className="inline-flex items-center justify-center bg-white/95 rounded-sm px-4 py-2.5 max-w-[180px]">
+                  <img
+                    src={catBrand.logo}
+                    alt={`${brand.name} official logo`}
+                    className="max-h-12 w-auto object-contain"
+                  />
+                </div>
+              )}
+
+              <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#C6A46A]">
+                {brand.categoryLabel} · Origin: {brand.country}
               </p>
-              <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-[-0.015em] leading-[1.08]">
+              <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-[-0.015em] leading-[1.08] text-[#F5EBDD]">
                 {brand.name}
               </h1>
-              <p className="font-sans text-lg font-medium opacity-95">{brand.tagline}</p>
-              <p className="font-sans text-sm sm:text-base opacity-85 leading-[1.7]">
+              <p className="font-sans text-lg font-medium text-[#F5EBDD]/95">{brand.tagline}</p>
+              <p className="font-sans text-sm sm:text-base text-[#D8CBC4] leading-[1.72]">
                 {brand.summary}
               </p>
 
-              <p className="font-sans text-xs text-white/75 pt-1">
-                Highlights: {brand.world.ingredients.join(' · ')}
+              <p className="font-sans text-xs text-[#C6A46A]/85 pt-1">
+                Ranges: {subcategories.length > 0 ? subcategories.join(' · ') : brand.world.ingredients.join(' · ')}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -102,26 +167,26 @@ export function BrandDetailPage({
                     if (!isShortlisted) onToggleShortlist(brand.name);
                     onNavigate(`/enquire?brand=${encodeURIComponent(brand.name)}`);
                   }}
-                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#E5254B] hover:bg-[#c81e3f] text-white font-sans text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap text-center"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] font-sans text-sm font-medium tracking-[0.02em] transition-colors cursor-pointer sm:whitespace-nowrap text-center"
                 >
-                  <span>Interested in {brand.name}? Let&apos;s talk.</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.65} />
+                  <span>Request Information</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onToggleShortlist(brand.name)}
-                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-white/15 hover:bg-white/25 border border-current/20 font-sans text-sm font-semibold transition-colors cursor-pointer sm:whitespace-nowrap"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-sm bg-[#42121F]/65 hover:bg-[#42121F] border border-[#F5EBDD]/20 text-[#F5EBDD] font-sans text-sm font-medium transition-colors cursor-pointer sm:whitespace-nowrap"
                 >
                   {isShortlisted ? (
                     <>
-                      <Check className="w-4 h-4" strokeWidth={1.65} />
+                      <Check className="w-4 h-4 text-[#C6A46A]" strokeWidth={1.5} />
                       <span>Added to Enquiry</span>
                     </>
                   ) : (
                     <>
-                      <Plus className="w-4 h-4" strokeWidth={1.65} />
-                      <span>Add to Enquiry</span>
+                      <Plus className="w-4 h-4" strokeWidth={1.5} />
+                      <span>Add Brand to Enquiry</span>
                     </>
                   )}
                 </button>
@@ -149,137 +214,195 @@ export function BrandDetailPage({
         </div>
       </section>
 
-      {/* Verified Variants & Supply Channels */}
-      <section className="py-16 sm:py-20">
+      {/* Complete Brand Product Range + Sidebar */}
+      <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-1">
-              <h2 className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.015em] text-[#14213D]">
-                Products in This Range
-              </h2>
-              <p className="font-sans text-sm text-slate-600">
-                Select any item below to see pack details, origin notes and wholesale order info.
-              </p>
+          <div className="lg:col-span-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E7DDD1]">
+              <div className="space-y-1">
+                <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#260B13]">
+                  All {brand.name} Products ({visibleProducts.length || brand.variants.length})
+                </h2>
+                <p className="font-sans text-sm text-[#260B13]/70">
+                  Select any SKU to view details or add cartons directly to your enquiry list.
+                </p>
+              </div>
             </div>
 
-            <div className="space-y-4">
-              {brand.variants.map((variant, idx) => (
-                <div
-                  key={variant.id}
-                  className="border border-slate-200 hover:border-slate-300 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-5 bg-white transition-colors"
+            {subcategories.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubcategory('all')}
+                  aria-pressed={selectedSubcategory === 'all'}
+                  className={`px-3.5 py-1.5 rounded-sm text-xs font-medium border transition-colors cursor-pointer ${
+                    selectedSubcategory === 'all'
+                      ? 'bg-[#42121F] text-[#F5EBDD] border-[#42121F]'
+                      : 'bg-[#FAF7F2] text-[#260B13]/80 border-[#E2D6C8] hover:border-[#C6A46A]'
+                  }`}
                 >
-                  {variant.keyframeSrc ? (
-                    <a
-                      href={`/brands/${brand.slug}/${variant.slug}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(`/brands/${brand.slug}/${variant.slug}`);
-                      }}
-                      className="w-full sm:w-40 aspect-video rounded-xl overflow-hidden bg-slate-950 shrink-0 block"
+                  All ({catalogueProducts.length})
+                </button>
+                {subcategories.map((sub) => {
+                  const active = selectedSubcategory === sub;
+                  const count = catalogueProducts.filter((p) => p.subcategory === sub).length;
+                  return (
+                    <button
+                      key={sub}
+                      type="button"
+                      onClick={() => setSelectedSubcategory(sub)}
+                      aria-pressed={active}
+                      className={`px-3.5 py-1.5 rounded-sm text-xs font-medium border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#42121F] text-[#F5EBDD] border-[#42121F]'
+                          : 'bg-[#FAF7F2] text-[#260B13]/80 border-[#E2D6C8] hover:border-[#C6A46A]'
+                      }`}
                     >
-                      <img
-                        src={variant.keyframeSrc}
-                        alt={variant.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300"
-                      />
-                    </a>
-                  ) : (
-                    <a
-                      href={`/brands/${brand.slug}/${variant.slug}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(`/brands/${brand.slug}/${variant.slug}`);
-                      }}
-                      className="w-full sm:w-40 aspect-video rounded-xl flex items-center justify-center font-mono text-xs font-semibold shrink-0 border border-slate-200 overflow-hidden relative"
-                      style={{
-                        backgroundColor: brand.accentBg,
-                        color: brand.accentInk,
-                      }}
+                      {sub} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {catalogueProducts.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {visibleProducts.map((product) => {
+                  const cartEntry = cartMap.get(product.id);
+                  const detailUrl = `/brands/${product.brandSlug}/${product.slug}`;
+
+                  return (
+                    <article
+                      key={product.id}
+                      className="group flex flex-col justify-between border border-[#E7DDD1] hover:border-[#C6A46A]/80 rounded-lg overflow-hidden bg-white transition-colors"
                     >
-                      {variant.atmosphericSrc && (
-                        <>
-                          <img
-                            src={variant.atmosphericSrc}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="absolute inset-0 w-full h-full object-cover opacity-50"
-                          />
-                          <div className="absolute inset-0 bg-black/45" aria-hidden="true" />
-                        </>
-                      )}
-                      <span className="relative z-10">
-                        SKU {String(idx + 1).padStart(2, '0')}
-                      </span>
-                    </a>
-                  )}
+                      <div>
+                        <a
+                          href={detailUrl}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(detailUrl);
+                          }}
+                          className="block border-b border-[#EFE7DC]"
+                        >
+                          <CatalogueProductImage product={product} brand={catBrand} />
+                        </a>
 
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <h3 className="font-display text-xl font-normal tracking-[-0.01em] text-[#14213D]">
-                      <a
-                        href={`/brands/${brand.slug}/${variant.slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(`/brands/${brand.slug}/${variant.slug}`);
-                        }}
-                        className="hover:text-[#E5254B] transition-colors"
-                      >
-                        {variant.name}
-                      </a>
-                    </h3>
-                    <p className="font-sans text-sm text-slate-600 leading-[1.65]">
-                      {variant.description}
-                    </p>
-                    <p className="font-sans text-xs text-slate-500">{variant.note}</p>
+                        <div className="p-5 space-y-1.5">
+                          <p className="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[#9C7B42]">
+                            {product.subcategory} · {product.country}
+                          </p>
+                          <h3 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.01em] text-[#260B13]">
+                            <a
+                              href={detailUrl}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                onNavigate(detailUrl);
+                              }}
+                              className="hover:text-[#42121F] transition-colors"
+                            >
+                              {product.name}
+                            </a>
+                          </h3>
+                          {product.flavour && (
+                            <p className="font-sans text-xs text-[#260B13]/68">
+                              Flavour: {product.flavour}
+                            </p>
+                          )}
+                        </div>
+                      </div>
 
-                    <div className="flex flex-wrap items-center gap-4 pt-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(`/brands/${brand.slug}/${variant.slug}`)}
-                        className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-[#14213D] hover:text-[#E5254B] cursor-pointer"
-                      >
-                        <span>See Product Details</span>
-                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.65} />
-                      </button>
-
-                      {variant.sequenceKey && (
+                      <div className="px-5 pb-4 pt-3 border-t border-[#F2ECE3] flex items-center justify-between gap-2.5">
                         <button
                           type="button"
-                          onClick={() => {
-                            setActiveSeqId(variant.sequenceKey!);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="text-xs font-semibold text-[#E5254B] hover:underline cursor-pointer"
+                          onClick={() => onNavigate(detailUrl)}
+                          className="inline-flex items-center gap-1 font-sans text-xs font-medium text-[#42121F] hover:text-[#260B13] cursor-pointer whitespace-nowrap"
                         >
-                          Preview Pack Above
+                          <span>View Details</span>
+                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                         </button>
-                      )}
-                    </div>
+
+                        {onAddToEnquiry && onUpdateEnquiryQty && onRemoveEnquiryItem ? (
+                          cartEntry ? (
+                            <div className="inline-flex items-center border border-[#42121F]/25 rounded-sm bg-[#FAF7F2]">
+                              <button
+                                type="button"
+                                aria-label={`Decrease quantity for ${product.name}`}
+                                onClick={() => {
+                                  if (cartEntry.quantity <= 1) {
+                                    onRemoveEnquiryItem(product.id);
+                                  } else {
+                                    onUpdateEnquiryQty(product.id, cartEntry.quantity - 1);
+                                  }
+                                }}
+                                className="w-7 h-7 inline-flex items-center justify-center text-[#260B13] hover:bg-[#EFE7DC] cursor-pointer"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-2 font-mono text-xs font-medium tabular-nums">
+                                {cartEntry.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Increase quantity for ${product.name}`}
+                                onClick={() => onUpdateEnquiryQty(product.id, cartEntry.quantity + 1)}
+                                className="w-7 h-7 inline-flex items-center justify-center text-[#260B13] hover:bg-[#EFE7DC] cursor-pointer"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => onAddToEnquiry(product, 1)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#FAF7F2] hover:bg-[#42121F] border border-[#E2D6C8] hover:border-[#42121F] text-[#260B13] hover:text-[#F5EBDD] font-sans text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Add to Enquiry</span>
+                            </button>
+                          )
+                        ) : null}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {brand.variants.map((variant) => (
+                  <div
+                    key={variant.id}
+                    className="border border-[#E7DDD1] rounded-lg p-5 bg-[#FAF7F2]/40 space-y-2"
+                  >
+                    <h3 className="font-display text-xl font-medium text-[#260B13]">
+                      {variant.name}
+                    </h3>
+                    <p className="font-sans text-sm text-[#260B13]/74">{variant.description}</p>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          <aside className="lg:col-span-5 space-y-6">
-            <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+          <aside className="lg:col-span-4 space-y-6">
+            <div className="bg-[#FAF7F2] border border-[#E7DDD1] rounded-lg p-6 sm:p-7 space-y-6 lg:sticky lg:top-24">
               <div>
-                <h3 className="font-display text-2xl font-normal tracking-[-0.01em] text-[#14213D]">
+                <h3 className="font-display text-2xl font-medium tracking-[-0.01em] text-[#260B13]">
                   Supply &amp; Availability
                 </h3>
-                <p className="font-sans text-sm text-slate-600 mt-1">
+                <p className="font-sans text-sm text-[#260B13]/72 mt-1">
                   Dispatched across India from our Hyderabad warehouse.
                 </p>
               </div>
 
-              <div className="space-y-3 pt-4 border-t border-slate-200">
-                <p className="font-sans text-xs font-semibold text-slate-500">
+              <div className="space-y-3 pt-4 border-t border-[#E7DDD1]">
+                <p className="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#9C7B42]">
                   Who Usually Stocks This
                 </p>
-                <ul className="space-y-2 text-sm text-[#14213D] font-medium">
+                <ul className="space-y-2 text-sm text-[#260B13] font-medium">
                   {brand.channels.map((ch) => (
                     <li key={ch} className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#E5254B] shrink-0" strokeWidth={1.65} />
+                      <Check className="w-4 h-4 text-[#42121F] shrink-0" strokeWidth={1.5} />
                       <span>{ch}</span>
                     </li>
                   ))}
@@ -287,7 +410,7 @@ export function BrandDetailPage({
               </div>
 
               {brand.isPendingDetails && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-950 space-y-1">
+                <div className="bg-amber-50 border border-amber-200 rounded-md p-4 text-xs text-amber-950 space-y-1">
                   <p className="font-semibold">Vida Product Details: [ADD]</p>
                   <p>
                     Full item names, pack dimensions and official visuals for Vida are awaiting
@@ -296,34 +419,47 @@ export function BrandDetailPage({
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  trackQuoteRequestClick('brand_detail_sidebar', [brand.name]);
-                  if (!isShortlisted) onToggleShortlist(brand.name);
-                  onNavigate(`/enquire?brand=${encodeURIComponent(brand.name)}`);
-                }}
-                className="w-full py-3 px-4 rounded-lg bg-[#14213D] hover:bg-[#1e3056] text-white font-sans text-sm font-semibold transition-colors cursor-pointer"
-              >
-                Ask About Pricing &amp; Case Sizes
-              </button>
-            </div>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackQuoteRequestClick('brand_detail_sidebar', [brand.name]);
+                    if (!isShortlisted) onToggleShortlist(brand.name);
+                    onNavigate(`/enquire?brand=${encodeURIComponent(brand.name)}`);
+                  }}
+                  className="w-full py-3 px-4 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] font-sans text-sm font-medium transition-colors cursor-pointer"
+                >
+                  Ask About Pricing &amp; Case Sizes
+                </button>
 
-            <div className="border border-slate-200 rounded-2xl p-6 space-y-3">
-              <p className="font-sans text-xs font-semibold text-slate-500">
-                Other Brands We Supply
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {BRANDS.filter((b) => b.slug !== brand.slug).map((other) => (
-                  <button
-                    key={other.slug}
-                    type="button"
-                    onClick={() => onNavigate(`/brands/${other.slug}`)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#14213D] text-xs font-semibold text-[#14213D] transition-colors cursor-pointer"
-                  >
-                    {other.name}
-                  </button>
-                ))}
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick('brand_detail_sidebar', brand.name)}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-sm bg-white border border-[#E2D6C8] hover:border-[#C6A46A] text-[#260B13] font-sans text-xs font-medium transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#42121F]" strokeWidth={1.5} />
+                  <span>Enquire via WhatsApp</span>
+                </a>
+              </div>
+
+              <div className="pt-4 border-t border-[#E7DDD1] space-y-3">
+                <p className="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#9C7B42]">
+                  Other Brands We Supply
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {CATALOGUE_BRANDS.filter((b) => b.slug !== brand.slug).map((other) => (
+                    <button
+                      key={other.slug}
+                      type="button"
+                      onClick={() => onNavigate(`/brands/${other.slug}`)}
+                      className="px-3 py-1.5 rounded-sm border border-[#E2D6C8] bg-white hover:border-[#42121F] text-xs font-medium text-[#260B13] transition-colors cursor-pointer"
+                    >
+                      {other.name}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </aside>

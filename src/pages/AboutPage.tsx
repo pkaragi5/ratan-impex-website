@@ -5,6 +5,7 @@ import {
   MANDATORY_PLACEHOLDERS,
 } from '../data/brands';
 import { trackEmailClick, trackPhoneClick } from '../utils/analytics';
+import { FaqSection } from '../components/FaqSection';
 
 interface AboutPageProps {
   onNavigate: (path: string) => void;
@@ -12,73 +13,97 @@ interface AboutPageProps {
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
   return (
-    <div className="bg-white">
+    <div className="bg-white text-[#260B13]">
       {/* Header */}
-      <section className="bg-[#14213D] text-white py-14 sm:py-20 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FFD84A]">
-            {COMPANY_INFO.city}, {COMPANY_INFO.state} · Since {COMPANY_INFO.foundedYear}
+      <section className="bg-[#260B13] text-[#F5EBDD] py-14 sm:py-20 border-b border-[#C6A46A]/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 font-sans text-xs text-[#D8CBC4]/75"
+          >
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/');
+              }}
+              className="hover:text-[#F5EBDD] transition-colors"
+            >
+              Home
+            </a>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#C6A46A]">About Us</span>
+          </nav>
+
+          <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#C6A46A]">
+            About Ratan Impex · Founded in {COMPANY_INFO.foundedYear}
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-[-0.015em] leading-[1.1] max-w-3xl">
-            Who We Are at {COMPANY_INFO.legalName}
+          <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.015em] leading-[1.08] max-w-3xl text-balance">
+            Bringing Global Brands Closer to India.
           </h1>
-          <p className="font-sans text-base sm:text-lg text-white/85 max-w-2xl leading-[1.68]">
-            An independent importer and distributor bringing international confectionery, biscuits
-            and beverages to retail and wholesale businesses across India.
+          <p className="font-sans text-base sm:text-lg text-[#D8CBC4] max-w-2xl leading-[1.7]">
+            Founded in 2005, Ratan Impex Private Limited (RI) has built its business around
+            bringing recognised international FMCG brands to the Indian market.
           </p>
         </div>
       </section>
 
       {/* Corporate Overview Split */}
-      <section className="py-16 sm:py-24">
+      <section className="py-16 sm:py-24 bg-[#FAF7F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-6 space-y-6">
-            <h2 className="font-display text-3xl sm:text-[34px] font-normal tracking-[-0.015em] text-[#14213D] leading-[1.15]">
-              Built on steady partnerships since 2015.
+            <h2 className="font-display text-3xl sm:text-[36px] font-medium tracking-[-0.015em] text-[#260B13] leading-[1.15]">
+              Built on lasting partnerships since {COMPANY_INFO.foundedYear}.
             </h2>
-            <p className="font-sans text-base text-slate-600 leading-[1.7]">
-              When {COMPANY_INFO.legalName} began in {COMPANY_INFO.city} in{' '}
-              {COMPANY_INFO.foundedYear}, the goal was straightforward: source international food
-              and beverage brands that belong on Indian shelves, and supply them reliably to local
-              partners.
+            <p className="font-sans text-base text-[#260B13]/78 leading-[1.75]">
+              Headquartered in Hyderabad, we specialise in the marketing, brand development and
+              distribution of global confectionery, biscuits and beverages. Over the years, we have
+              continued to strengthen our distribution capabilities and build lasting relationships
+              with the brands and businesses we work with.
             </p>
-            <p className="font-sans text-base text-slate-600 leading-[1.7]">
-              Today we carry seven brands—Julie&apos;s, Roshen, Chiko, Coco Royal, Milami, Captain
-              Dolphin and Vida. Retailers, supermarkets, regional distributors, HORECA buyers and
-              institutions work directly with our Goshamahal office for orders and trade support.
+            <p className="font-sans text-base text-[#260B13]/78 leading-[1.75]">
+              Behind our operations is an experienced team working across sales, marketing, supply
+              chain and logistics, ensuring that our products reach businesses across India.
+            </p>
+            <p className="font-sans text-base text-[#260B13]/78 leading-[1.75]">
+              We believe that good products deserve the right market, the right distribution and
+              the right partnerships. That&apos;s what drives us forward.
+            </p>
+            <p className="font-display text-xl sm:text-2xl font-medium tracking-[-0.01em] text-[#42121F]">
+              Ratan Impex — Good Products. Good Partnerships. That&apos;s How We Grow.
             </p>
 
             {/* Verified Office & Contact Details */}
-            <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 space-y-4">
-              <h3 className="font-display text-xl font-normal tracking-[-0.01em] text-[#14213D]">
+            <div className="bg-white border border-[#E7DDD1] rounded-lg p-6 space-y-4">
+              <h3 className="font-display text-2xl font-medium tracking-[-0.01em] text-[#260B13]">
                 Hyderabad Office &amp; Trade Desk
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#E5254B] mt-0.5 shrink-0" strokeWidth={1.5} />
-                  <div className="text-slate-700">
+                  <MapPin className="w-4 h-4 text-[#42121F] mt-0.5 shrink-0" strokeWidth={1.5} />
+                  <div className="text-[#260B13]/78">
                     <p>{COMPANY_INFO.addressLines[0]}</p>
                     <p>{COMPANY_INFO.addressLines[1]}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#E5254B] mt-0.5 shrink-0" strokeWidth={1.5} />
-                  <div className="text-slate-700">
-                    <p className="font-medium text-[#14213D]">Business Hours</p>
+                  <Clock className="w-4 h-4 text-[#42121F] mt-0.5 shrink-0" strokeWidth={1.5} />
+                  <div className="text-[#260B13]/78">
+                    <p className="font-medium text-[#260B13]">Business Hours</p>
                     <p>{COMPANY_INFO.businessHours}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="w-4 h-4 text-[#E5254B] mt-0.5 shrink-0" strokeWidth={1.5} />
+                  <Phone className="w-4 h-4 text-[#42121F] mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <p className="font-medium text-[#14213D]">Phone</p>
+                    <p className="font-medium text-[#260B13]">Phone</p>
                     <a
                       href={COMPANY_INFO.phoneHref}
                       onClick={() => trackPhoneClick('about_page')}
-                      className="text-slate-700 hover:text-[#E5254B] tabular-nums"
+                      className="text-[#260B13]/78 hover:text-[#42121F] tabular-nums transition-colors"
                     >
                       {COMPANY_INFO.phoneDisplay}
                     </a>
@@ -86,13 +111,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#E5254B] mt-0.5 shrink-0" strokeWidth={1.5} />
+                  <Mail className="w-4 h-4 text-[#42121F] mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <p className="font-medium text-[#14213D]">Email</p>
+                    <p className="font-medium text-[#260B13]">Email</p>
                     <a
                       href={COMPANY_INFO.emailHref}
                       onClick={() => trackEmailClick('about_page')}
-                      className="text-slate-700 hover:text-[#E5254B] break-all"
+                      className="text-[#260B13]/78 hover:text-[#42121F] break-all transition-colors"
                     >
                       {COMPANY_INFO.email}
                     </a>
@@ -104,45 +129,47 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/enquire')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#E5254B] hover:bg-[#c81e3f] text-white font-sans text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] font-sans text-sm font-medium transition-colors cursor-pointer"
             >
               <span>Have a question? Let&apos;s talk.</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.65} />
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            <div className="overflow-hidden rounded-2xl border border-slate-200">
+            <div className="overflow-hidden rounded-lg border border-[#E7DDD1] bg-white">
               <img
                 src={EDITORIAL_IMAGES.coldChainFleet}
                 alt="Ratan Impex delivery dispatch vehicles"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full aspect-video object-cover"
               />
             </div>
 
             {/* Mandatory Placeholders Governance Ledger */}
-            <div className="border border-slate-200 rounded-2xl p-6 space-y-4">
+            <div className="bg-white border border-[#E7DDD1] rounded-lg p-6 space-y-4">
               <div>
-                <h3 className="font-display text-xl font-normal tracking-[-0.01em] text-[#14213D]">
+                <h3 className="font-display text-2xl font-medium tracking-[-0.01em] text-[#260B13]">
                   Details Pending Confirmation
                 </h3>
-                <p className="font-sans text-xs text-slate-600 mt-1">
+                <p className="font-sans text-xs text-[#260B13]/70 mt-1">
                   Company and product records awaiting official confirmation are marked clearly as
                   [ADD].
                 </p>
               </div>
-              <div className="divide-y divide-slate-100 text-sm">
+              <div className="divide-y divide-[#EFE7DC] text-sm">
                 {MANDATORY_PLACEHOLDERS.map((item) => (
                   <div
                     key={item.label}
                     className="py-2.5 flex items-center justify-between gap-4"
                   >
                     <div>
-                      <span className="font-medium text-[#14213D]">{item.label}</span>
-                      <span className="block text-xs text-slate-500">{item.scope}</span>
+                      <span className="font-medium text-[#260B13]">{item.label}</span>
+                      <span className="block text-xs text-[#260B13]/60">{item.scope}</span>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-[#E5254B]">
+                    <span className="font-mono text-xs font-medium text-[#42121F]">
                       {item.value}
                     </span>
                   </div>
@@ -152,6 +179,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
         </div>
       </section>
+
+      <FaqSection
+        id="faq"
+        surface="white"
+        onEnquire={() => onNavigate('/enquire')}
+        enquireLabel="Send an Enquiry"
+      />
     </div>
   );
 }

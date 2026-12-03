@@ -19,9 +19,12 @@ const ALLOWED_BRANDS = new Set([
   "Julie's",
   'Roshen',
   'Chiko',
+  'Nahil',
+  'Captain Dolphin',
+  'Koko Kraft',
+  'Bika',
   'Coco Royal',
   'Milami',
-  'Captain Dolphin',
   'Vida',
 ]);
 
@@ -100,10 +103,10 @@ async function startServer() {
       new Set(
         rawProducts
           .filter((item): item is string => typeof item === 'string')
-          .map((item) => sanitizeText(item, 100))
+          .map((item) => sanitizeText(item, 140))
           .filter(Boolean),
       ),
-    ).slice(0, 25);
+    ).slice(0, 60);
 
     if (companyName.length < 2) {
       res.status(400).json({ ok: false, error: 'Please enter your registered company or store name.' });

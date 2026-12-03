@@ -1,6 +1,13 @@
 import sequenceManifest from './sequenceManifest.json';
+import {
+  CATALOGUE_BRANDS,
+  CATALOGUE_PRODUCTS,
+  getProductsByBrandSlug,
+  type CatalogueBrand,
+  type CatalogueProduct,
+} from './catalogue';
 
-export type BrandCategory = 'confectionery' | 'beverages' | 'pending';
+export type BrandCategory = 'confectionery' | 'beverages' | 'snacks' | 'pending';
 
 export interface ProductSpecs {
   packSize: string;
@@ -15,6 +22,8 @@ export interface BrandVariant {
   id: string;
   slug: string;
   name: string;
+  subcategory?: string;
+  flavour?: string;
   note: string;
   description: string;
   sequenceKey?: keyof typeof sequenceManifest;
@@ -36,6 +45,8 @@ export interface BrandWorldTheme {
 export interface BrandItem {
   slug: string;
   name: string;
+  country: string;
+  logo: string | null;
   category: BrandCategory;
   categoryLabel: string;
   tagline: string;
@@ -72,7 +83,7 @@ export const COMPANY_INFO = {
   city: 'Hyderabad',
   state: 'Telangana',
   country: 'India',
-  foundedYear: 2015,
+  foundedYear: 2005,
   distributionReach: 'Delivering across India',
   phoneDisplay: '+91 80747 05165',
   phoneHref: 'tel:+918074705165',
@@ -90,13 +101,9 @@ export const COMPANY_INFO = {
 
 export const MANDATORY_PLACEHOLDERS = [
   { label: 'FSSAI Number', value: '[ADD]', scope: 'Regulatory & Food Safety' },
-  { label: 'GST Number', value: '[ADD]', scope: 'Corporate Tax Registration' },
   { label: 'Distributor Count', value: '[ADD]', scope: 'Distribution Network Scale' },
   { label: 'States Served', value: '[ADD]', scope: 'Geographic Coverage Metrics' },
   { label: 'Testimonials', value: '[ADD]', scope: 'Partner Endorsements' },
-  { label: 'Customer Logos', value: '[ADD]', scope: 'Retail & HORECA Partners' },
-  { label: 'Press Coverage', value: '[ADD]', scope: 'Media & Trade Publications' },
-  { label: 'Vida Product Details', value: '[ADD]', scope: 'SKU & Formulation Specifications' },
 ] as const;
 
 export const EDITORIAL_IMAGES = {
@@ -175,397 +182,282 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
   },
 ];
 
-export const BRANDS: BrandItem[] = [
-  {
-    slug: 'chiko',
-    name: 'Chiko',
-    category: 'confectionery',
-    categoryLabel: 'Confectionery',
-    tagline: 'Cream fudge crafted to a traditional Polish recipe.',
-    summary:
-      'Rich, melt-in-the-mouth cream fudge made in Poland and packed in co-marked Milami / Chiko clear-window pouches.',
-    accentBg: '#251436',
-    accentInk: '#FFFFFF',
-    accentHighlight: '#FFD84A',
-    hasSuppliedVisuals: true,
-    heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
-    sequenceKey: 'chikoCreamFudge',
-    world: {
-      worldName: 'Confectionery',
-      bgColor: '#251436',
-      gradient: 'linear-gradient(135deg, #251436 0%, #3E1F2A 55%, #4A2408 100%)',
-      accentColor: '#FFD84A',
-      secondaryColor: '#FFF5E9',
-      ingredients: ['Flowing Caramel', 'Golden Fudge Cubes', 'Polish Dairy Recipe'],
+function mapCatalogueProductToVariant(product: CatalogueProduct): BrandVariant {
+  const sequenceKey: BrandVariant['sequenceKey'] =
+    product.brandSlug === 'chiko' && product.slug === 'cream-fudge'
+      ? 'chikoCreamFudge'
+      : product.brandSlug === 'coco-royal' && product.slug === 'red-grape-basil-seed-drink'
+        ? 'cocoRoyalRedGrape'
+        : product.brandSlug === 'julies' && product.slug === 'le-mond-cheddar-cheese-puff-sandwich'
+          ? 'juliesLemondCheddar'
+          : product.brandSlug === 'captain-dolphin' && product.slug === 'assorted-jelly-with-nata-de-coco'
+            ? 'captainDolphinAssortedJelly'
+            : undefined;
+
+  const packSize =
+    product.brandSlug === 'julies' && product.slug === 'le-mond-cheddar-cheese-puff-sandwich'
+      ? '180g / 10 convenience packs (as printed on supplied pack)'
+      : '[ADD]';
+
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    subcategory: product.subcategory,
+    flavour: product.flavour,
+    note: product.image
+      ? `${product.subcategory} · ${product.country} · Supplied product photo`
+      : `${product.subcategory} · ${product.country} · Pack photo to be updated`,
+    description: product.description,
+    sequenceKey,
+    keyframeSrc:
+      sequenceKey
+        ? SEQUENCE_SHOWCASES.find((s) => s.id === sequenceKey)?.keyframeSrc
+        : product.image || undefined,
+    specs: {
+      ...PENDING_SPECS,
+      countryOfOrigin: product.country,
+      packSize,
     },
-    variants: [
-      {
-        id: 'chiko-cream-fudge',
-        slug: 'cream-fudge',
-        name: 'Cream Fudge',
-        note: "Made in Poland · Clear-window stand-up pouch (Milami / Chiko co-marked)",
-        description:
-          "Soft, slow-cooked dairy cream fudge squares wrapped individually inside a clear-window stand-up pouch marked Made in Poland.",
+  };
+}
+
+function buildBrandTheme(catBrand: CatalogueBrand): Pick<
+  BrandItem,
+  'category' | 'accentBg' | 'accentInk' | 'accentHighlight' | 'hasSuppliedVisuals' | 'heroKeyframeSrc' | 'sequenceKey' | 'world' | 'channels'
+> {
+  switch (catBrand.slug) {
+    case 'chiko':
+      return {
+        category: 'confectionery',
+        accentBg: '#251436',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#FFD84A',
+        hasSuppliedVisuals: true,
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
         sequenceKey: 'chikoCreamFudge',
-        keyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
-        specs: {
-          ...PENDING_SPECS,
-          countryOfOrigin: 'Poland (as printed on supplied pack)',
+        world: {
+          worldName: 'Confectionery & Chocolates',
+          bgColor: '#251436',
+          gradient: 'linear-gradient(135deg, #251436 0%, #3E1F2A 55%, #4A2408 100%)',
+          accentColor: '#FFD84A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Flowing Caramel', 'Golden Fudge Cubes', 'Polish Dairy Recipe'],
         },
-      },
-    ],
-    channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
-  },
-  {
-    slug: 'coco-royal',
-    name: 'Coco Royal',
-    category: 'beverages',
-    categoryLabel: 'Beverages',
-    tagline: 'Basil seed drinks and coconut milk drinks with nata de coco.',
-    summary:
-      'Chilled tropical drinks featuring Red Grape, Lychee and Pineapple basil seed drinks alongside smooth Coconut Milk with Nata de Coco.',
-    accentBg: '#2A0B16',
-    accentInk: '#FFFFFF',
-    accentHighlight: '#7FE0C4',
-    hasSuppliedVisuals: true,
-    heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
-    sequenceKey: 'cocoRoyalRedGrape',
-    world: {
-      worldName: 'Tropical Drinks',
-      bgColor: '#193529',
-      gradient: 'linear-gradient(135deg, #132A21 0%, #2A0B16 55%, #4A1124 100%)',
-      accentColor: '#7FE0C4',
-      secondaryColor: '#FFD84A',
-      ingredients: ['Basil Seeds', 'Red Grape', 'Fresh Lychee', 'Golden Pineapple'],
-    },
-    variants: [
-      {
-        id: 'coco-royal-basil-red-grape',
-        slug: 'red-grape-basil-seed-drink',
-        name: 'Red Grape Basil Seed Drink',
-        note: 'Clear glass bottle with hydrated basil seeds',
-        description:
-          'Lightly sweet red grape drink filled with plump, hydrated basil seeds in a clear glass bottle.',
-        sequenceKey: 'cocoRoyalRedGrape',
-        keyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'coco-royal-basil-lychee',
-        slug: 'lychee-basil-seed-drink',
-        name: 'Lychee Basil Seed Drink',
-        note: 'Glass bottle range · Pack photo [ADD]',
-        description:
-          'Fragrant lychee drink paired with hydrated basil seeds—cool and refreshing straight from the chiller.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'coco-royal-basil-pineapple',
-        slug: 'pineapple-basil-seed-drink',
-        name: 'Pineapple Basil Seed Drink',
-        note: 'Glass bottle range · Pack photo [ADD]',
-        description:
-          'Bright, tangy pineapple flavour with hydrated basil seeds made for retail chillers and café counters.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'coco-royal-nata-de-coco',
-        slug: 'coconut-milk-drink-nata-de-coco',
-        name: 'Coconut Milk Drink with Nata de Coco',
-        note: 'Coco Royal beverage range · Pack photo [ADD]',
-        description:
-          'Smooth, creamy coconut milk blended with chewy nata de coco cubes.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
-        specs: { ...PENDING_SPECS },
-      },
-    ],
-    channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
-  },
-  {
-    slug: 'milami',
-    name: 'Milami',
-    category: 'beverages',
-    categoryLabel: 'Beverages & Confectionery',
-    tagline: 'Juicy Crush fruit drinks and traditional Cream Fudge.',
-    summary:
-      'Fruity drinks in Grape, Lychee and Mango Juicy Crush flavours, plus the co-marked Milami / Chiko Cream Fudge pouch.',
-    accentBg: '#6B173D',
-    accentInk: '#FFFFFF',
-    accentHighlight: '#FFD84A',
-    hasSuppliedVisuals: false,
-    world: {
-      worldName: 'Fruit Beverages & Fudge',
-      bgColor: '#561636',
-      gradient: 'linear-gradient(135deg, #4A1331 0%, #862149 52%, #B55B10 100%)',
-      accentColor: '#FFD84A',
-      secondaryColor: '#FFF5E9',
-      ingredients: ['Purple Grapes', 'Sweet Lychee', 'Ripe Mango', 'Cream Fudge'],
-      atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
-    },
-    variants: [
-      {
-        id: 'milami-juicy-crush-grape',
-        slug: 'juicy-crush-grape',
-        name: 'Juicy Crush Grape',
-        note: 'Milami Juicy Crush flavour · Pack photo [ADD]',
-        description: 'Sweet purple grape fruit drink suited for supermarket chillers, local stores and wholesale orders.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'milami-juicy-crush-lychee',
-        slug: 'juicy-crush-lychee',
-        name: 'Juicy Crush Lychee',
-        note: 'Milami Juicy Crush flavour · Pack photo [ADD]',
-        description: 'Crisp, floral lychee drink made for warm-weather refreshment across retail and hospitality counters.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'milami-juicy-crush-mango',
-        slug: 'juicy-crush-mango',
-        name: 'Juicy Crush Mango',
-        note: 'Milami Juicy Crush flavour · Pack photo [ADD]',
-        description: 'Ripe, sunny mango drink ready for everyday retail shelves and wholesale distribution.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'milami-cream-fudge',
-        slug: 'cream-fudge',
-        name: 'Cream Fudge (Milami / Chiko)',
-        note: 'Clear-window pouch displaying both Milami and Chiko marks',
-        description:
-          "Soft dairy cream fudge made to Poland's traditional recipe, individually wrapped inside a clear-window pouch.",
-        sequenceKey: 'chikoCreamFudge',
-        keyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
-        specs: {
-          ...PENDING_SPECS,
-          countryOfOrigin: 'Poland (as printed on supplied pack)',
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'roshen':
+      return {
+        category: 'confectionery',
+        accentBg: '#36170E',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#FFD84A',
+        hasSuppliedVisuals: false,
+        world: {
+          worldName: 'Candies, Chocolate Bars & Wafers',
+          bgColor: '#36170E',
+          gradient: 'linear-gradient(135deg, #2A0B16 0%, #3E1C11 55%, #5C2E14 100%)',
+          accentColor: '#FFD84A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Creamy Toffees', 'Aerated Chocolates', 'Konafetto Wafers', 'Fruit Jellies'],
+          atmosphericSrc: ATMOSPHERIC_IMAGES.roshenWorld,
         },
-      },
-    ],
-    channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
-  },
-  {
-    slug: 'roshen',
-    name: 'Roshen',
-    category: 'confectionery',
-    categoryLabel: 'Confectionery & Wafers',
-    tagline: 'Chocolates, Milky Splash, Minky Binky, Candy Nut and Konafetto.',
-    summary:
-      'Popular European chocolates and sweets including Milky Splash toffees, Minky Binky fruit-filled candies, Candy Nut peanut caramel, Konafetto wafers and chopped almond bars.',
-    accentBg: '#36170E',
-    accentInk: '#FFFFFF',
-    accentHighlight: '#FFD84A',
-    hasSuppliedVisuals: false,
-    world: {
-      worldName: 'Chocolate & Wafers',
-      bgColor: '#36170E',
-      gradient: 'linear-gradient(135deg, #2A0B16 0%, #3E1C11 55%, #5C2E14 100%)',
-      accentColor: '#FFD84A',
-      secondaryColor: '#FFF5E9',
-      ingredients: ['Creamy Toffee', 'Fruit Jelly', 'Roasted Peanuts', 'Crisp Wafer'],
-      atmosphericSrc: ATMOSPHERIC_IMAGES.roshenWorld,
-    },
-    variants: [
-      {
-        id: 'roshen-milky-splash',
-        slug: 'milky-splash',
-        name: 'Roshen Milky Splash',
-        note: 'Roshen candy range · Pack photo [ADD]',
-        description: 'Soft caramel toffees with a smooth, creamy milk filling inside every twist-wrapped piece.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.roshenWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'roshen-minky-binky',
-        slug: 'minky-binky',
-        name: 'Roshen Minky Binky',
-        note: 'Roshen candy range · Pack photo [ADD]',
-        description: 'Chewy milk toffee sweets with a bright fruit jelly centre inside.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.roshenWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'roshen-candy-nut',
-        slug: 'candy-nut',
-        name: 'Roshen Candy Nut',
-        note: 'Roshen candy range · Pack photo [ADD]',
-        description: 'Soft caramel loaded with crunchy roasted peanuts and finished with a chocolate glaze.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.roshenWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'roshen-konafetto',
-        slug: 'konafetto-wafers',
-        name: 'Konafetto Wafers',
-        note: 'Roshen wafer line · Pack photo [ADD]',
-        description: 'Light, crisp rolled wafer sticks filled with smooth cream for tea-time snacks and gifting.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.roshenWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'roshen-chopped-almonds',
-        slug: 'chopped-almonds',
-        name: 'Chocolates & Chopped Almonds',
-        note: 'Roshen chocolate line · Pack photo [ADD]',
-        description: 'Smooth chocolate bars and chopped almond assortments for gifting shelves and candy counters.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.roshenWorld,
-        specs: { ...PENDING_SPECS },
-      },
-    ],
-    channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
-  },
-  {
-    slug: 'julies',
-    name: "Julie's",
-    category: 'confectionery',
-    categoryLabel: 'Biscuits & Savoury',
-    tagline: 'Butter crackers, cheddar cheese and lemon puff sandwiches.',
-    summary:
-      "Crisp tea-time biscuits from Julie's, featuring Le-mond Cheddar Cheese Puff Sandwich, Le-mond Lemon Puff Sandwich and classic Butter Crackers.",
-    accentBg: '#7A5406',
-    accentInk: '#FFFFFF',
-    accentHighlight: '#FFD84A',
-    hasSuppliedVisuals: true,
-    heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
-    sequenceKey: 'juliesLemondCheddar',
-    world: {
-      worldName: 'Biscuits & Crackers',
-      bgColor: '#5B3E07',
-      gradient: 'linear-gradient(135deg, #4B3308 0%, #8A610C 58%, #3B2705 100%)',
-      accentColor: '#FFD84A',
-      secondaryColor: '#FFF5E9',
-      ingredients: ['Flaky Puff Biscuits', 'Cheddar Cream', 'Zesty Lemon', 'Baked Butter Crackers'],
-      atmosphericSrc: ATMOSPHERIC_IMAGES.juliesWorld,
-    },
-    variants: [
-      {
-        id: 'julies-lemond-cheddar',
-        slug: 'le-mond-cheddar-cheese-puff-sandwich',
-        name: 'Le-mond Cheddar Cheese Puff Sandwich',
-        note: 'Golden flaky puff sandwiches · 180g (10 convenience packs) as shown on pack',
-        description: 'Light, flaky puff biscuits layered with a savoury cheddar cheese cream filling.',
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'julies':
+      return {
+        category: 'confectionery',
+        accentBg: '#7A5406',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#FFD84A',
+        hasSuppliedVisuals: true,
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
         sequenceKey: 'juliesLemondCheddar',
-        keyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
-        specs: {
-          ...PENDING_SPECS,
-          packSize: '180g / 10 convenience packs (as printed on supplied pack)',
+        world: {
+          worldName: 'Biscuits & Crackers',
+          bgColor: '#5B3E07',
+          gradient: 'linear-gradient(135deg, #4B3308 0%, #8A610C 58%, #3B2705 100%)',
+          accentColor: '#FFD84A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Le-Mond Puff Sandwiches', 'Butter & Wheat Crackers', 'Oat 25 Biscuits', 'Love Letters'],
+          atmosphericSrc: ATMOSPHERIC_IMAGES.juliesWorld,
         },
-      },
-      {
-        id: 'julies-lemond-lemon',
-        slug: 'le-mond-lemon-puff-sandwich',
-        name: 'Le-mond Lemon Puff Sandwich',
-        note: 'Julie’s biscuit range · Pack photo [ADD]',
-        description: 'Crisp golden puff biscuits sandwiching a bright, tangy lemon cream.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.juliesWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'julies-butter-crackers',
-        slug: 'butter-crackers',
-        name: 'Butter Crackers',
-        note: 'Julie’s biscuit range · Pack photo [ADD]',
-        description: 'Crisp, oven-baked butter crackers made to go alongside daily tea or coffee.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.juliesWorld,
-        specs: { ...PENDING_SPECS },
-      },
-    ],
-    channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
-  },
-  {
-    slug: 'captain-dolphin',
-    name: 'Captain Dolphin',
-    category: 'confectionery',
-    categoryLabel: 'Confectionery & Jellies',
-    tagline: 'Fruity jellies, nata de coco puddings and konjac jelly.',
-    summary:
-      'Playful fruit jelly treats including Assorted Fruit Shape Pudding Nata-De-Coco, Assorted Jelly With Nata-De-Coco and Konjac Jelly Grape.',
-    accentBg: '#123640',
-    accentInk: '#FFFFFF',
-    accentHighlight: '#7FE0C4',
-    hasSuppliedVisuals: true,
-    heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
-    sequenceKey: 'captainDolphinAssortedJelly',
-    world: {
-      worldName: 'Fruit Jellies',
-      bgColor: '#123640',
-      gradient: 'linear-gradient(135deg, #0E2B36 0%, #1F545E 55%, #4A1C40 100%)',
-      accentColor: '#7FE0C4',
-      secondaryColor: '#FFD84A',
-      ingredients: ['Fruit Shape Pudding', 'Nata de Coco Cubes', 'Grape Konjac', 'Assorted Jellies'],
-      atmosphericSrc: ATMOSPHERIC_IMAGES.captainDolphinWorld,
-    },
-    variants: [
-      {
-        id: 'cd-assorted-pudding',
-        slug: 'assorted-fruit-shape-pudding-nata-de-coco',
-        name: 'Assorted Fruit Shape Pudding Nata-De-Coco',
-        note: 'Captain Dolphin range · Pack photo [ADD]',
-        description: 'Fruit-shaped jelly pudding cups dotted with chewy nata de coco pieces.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.captainDolphinWorld,
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'cd-assorted-jelly',
-        slug: 'assorted-jelly-with-nata-de-coco',
-        name: 'Assorted Jelly With Nata-De-Coco',
-        note: 'Assorted fruit jelly cups with nata de coco · Clear display tray with spoons',
-        description: 'Bite-sized assorted fruit jellies with nata de coco cubes for snack aisles and checkout displays.',
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'nahil':
+      return {
+        category: 'confectionery',
+        accentBg: '#4A2B18',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#C6A46A',
+        hasSuppliedVisuals: false,
+        world: {
+          worldName: 'Digestives, Oat & Nut Cookies',
+          bgColor: '#4A2B18',
+          gradient: 'linear-gradient(135deg, #2E190D 0%, #4A2B18 60%, #6D4126 100%)',
+          accentColor: '#C6A46A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Digestive Original & Sugar-Free', 'Nutgestive Biscuits', 'Relish Oat Cookies', 'Choco Chips'],
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'captain-dolphin':
+      return {
+        category: 'confectionery',
+        accentBg: '#123640',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#7FE0C4',
+        hasSuppliedVisuals: true,
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
         sequenceKey: 'captainDolphinAssortedJelly',
-        keyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
-        specs: { ...PENDING_SPECS },
-      },
-      {
-        id: 'cd-konjac-grape',
-        slug: 'konjac-jelly-grape',
-        name: 'Konjac Jelly Grape',
-        note: 'Captain Dolphin range · Pack photo [ADD]',
-        description: 'Juicy, bouncy grape-flavoured konjac jelly in convenient grab-and-go pouches.',
-        atmosphericSrc: ATMOSPHERIC_IMAGES.captainDolphinWorld,
-        specs: { ...PENDING_SPECS },
-      },
-    ],
-    channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers'],
-  },
-  {
-    slug: 'vida',
-    name: 'Vida',
-    category: 'pending',
-    categoryLabel: 'Details Pending',
-    tagline: 'Product information coming soon [ADD].',
-    summary:
-      'Part of the Ratan Impex Pvt. Ltd. portfolio. Product names, packaging photos and pack specifications are marked [ADD] until confirmed.',
-    accentBg: '#1E293B',
-    accentInk: '#FFFFFF',
-    accentHighlight: '#FFD84A',
-    hasSuppliedVisuals: false,
-    isPendingDetails: true,
-    world: {
-      worldName: 'Upcoming Portfolio Details',
-      bgColor: '#1E293B',
-      gradient: 'linear-gradient(135deg, #14213D 0%, #27354F 100%)',
-      accentColor: '#FFD84A',
-      secondaryColor: '#FFF5E9',
-      ingredients: ['Product Details [ADD]', 'Packaging Visuals [ADD]'],
-    },
-    variants: [
-      {
-        id: 'vida-pending',
-        slug: 'vida-details-pending',
-        name: 'Vida Product Details [ADD]',
-        note: 'Product specifications awaiting confirmation from Ratan Impex Pvt. Ltd.',
-        description: 'Specifications, ingredients and packaging details for Vida are marked [ADD] until confirmed.',
-        specs: { ...PENDING_SPECS },
-      },
-    ],
-    channels: ['Trade Enquiries Open'],
-  },
+        world: {
+          worldName: 'Jellies & Desserts',
+          bgColor: '#123640',
+          gradient: 'linear-gradient(135deg, #0E2B36 0%, #1F545E 55%, #4A1C40 100%)',
+          accentColor: '#7FE0C4',
+          secondaryColor: '#FFD84A',
+          ingredients: ['Nata de Coco Jellies', 'Konjac Jelly Cups & Pouches', 'Crystal Bubble', 'Magic Balls & Yogurt Jelly'],
+          atmosphericSrc: ATMOSPHERIC_IMAGES.captainDolphinWorld,
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'koko-kraft':
+      return {
+        category: 'confectionery',
+        accentBg: '#2F1510',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#C6A46A',
+        hasSuppliedVisuals: false,
+        world: {
+          worldName: 'Dubai Chocolates & Stuffed Dates',
+          bgColor: '#2F1510',
+          gradient: 'linear-gradient(135deg, #260B13 0%, #3E1C16 55%, #5C2F22 100%)',
+          accentColor: '#C6A46A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Choco Dunes Kunafa', 'Chocolate Bars', 'Luxury Royal Treats', 'Chocolaty Dates'],
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'bika':
+      return {
+        category: 'snacks',
+        accentBg: '#5A3409',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#FFD84A',
+        hasSuppliedVisuals: false,
+        world: {
+          worldName: 'Savoury Extruded Snacks',
+          bgColor: '#5A3409',
+          gradient: 'linear-gradient(135deg, #3D2105 0%, #5A3409 60%, #7C4710 100%)',
+          accentColor: '#FFD84A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ["Mix 'N' Shake Canisters", 'Cheesy Cheese Rings & Balls', 'Fika Cheese Corn Snacks'],
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers'],
+      };
+    case 'coco-royal':
+      return {
+        category: 'beverages',
+        accentBg: '#2A0B16',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#7FE0C4',
+        hasSuppliedVisuals: true,
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
+        sequenceKey: 'cocoRoyalRedGrape',
+        world: {
+          worldName: 'Tropical Beverages',
+          bgColor: '#193529',
+          gradient: 'linear-gradient(135deg, #132A21 0%, #2A0B16 55%, #4A1124 100%)',
+          accentColor: '#7FE0C4',
+          secondaryColor: '#FFD84A',
+          ingredients: ['Basil Seed Drinks', 'Coconut Milk with Nata de Coco', 'Water Pulp'],
+          atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'milami':
+    default:
+      return {
+        category: 'beverages',
+        accentBg: '#6B173D',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#FFD84A',
+        hasSuppliedVisuals: false,
+        world: {
+          worldName: 'Juicy Crush Beverages',
+          bgColor: '#561636',
+          gradient: 'linear-gradient(135deg, #4A1331 0%, #862149 52%, #B55B10 100%)',
+          accentColor: '#FFD84A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Strawberry', 'Grape', 'Orange', 'Melon', 'Mango', 'Lychee'],
+          atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+  }
+}
+
+export const BRANDS: BrandItem[] = [
+  ...CATALOGUE_BRANDS.map((catBrand): BrandItem => {
+    const theme = buildBrandTheme(catBrand);
+    const variants = getProductsByBrandSlug(catBrand.slug).map(mapCatalogueProductToVariant);
+    return {
+      slug: catBrand.slug,
+      name: catBrand.name,
+      country: catBrand.country,
+      logo: catBrand.logo,
+      category: theme.category,
+      categoryLabel: catBrand.categoryLabel,
+      tagline: catBrand.tagline,
+      summary: catBrand.description,
+      accentBg: theme.accentBg,
+      accentInk: theme.accentInk,
+      accentHighlight: theme.accentHighlight,
+      hasSuppliedVisuals: theme.hasSuppliedVisuals,
+      heroKeyframeSrc: theme.heroKeyframeSrc,
+      sequenceKey: theme.sequenceKey,
+      world: theme.world,
+      variants,
+      channels: theme.channels,
+    };
+  }),
 ];
+
+const VIDA_FALLBACK_BRAND: BrandItem = {
+  slug: 'vida',
+  name: 'Vida',
+  country: '[ADD]',
+  logo: null,
+  category: 'pending',
+  categoryLabel: 'Details Pending',
+  tagline: 'Product information coming soon [ADD].',
+  summary:
+    'Part of the Ratan Impex Pvt. Ltd. portfolio. Product names, packaging photos and pack specifications are marked [ADD] until confirmed.',
+  accentBg: '#260B13',
+  accentInk: '#F5EBDD',
+  accentHighlight: '#C6A46A',
+  hasSuppliedVisuals: false,
+  isPendingDetails: true,
+  world: {
+    worldName: 'Upcoming Portfolio Details',
+    bgColor: '#260B13',
+    gradient: 'linear-gradient(135deg, #260B13 0%, #42121F 100%)',
+    accentColor: '#FFD84A',
+    secondaryColor: '#FFF5E9',
+    ingredients: ['Product Details [ADD]', 'Packaging Visuals [ADD]'],
+  },
+  variants: [
+    {
+      id: 'vida-pending',
+      slug: 'vida-details-pending',
+      name: 'Vida Product Details [ADD]',
+      note: 'Product specifications awaiting confirmation from Ratan Impex Pvt. Ltd.',
+      description: 'Specifications, ingredients and packaging details for Vida are marked [ADD] until confirmed.',
+      specs: { ...PENDING_SPECS },
+    },
+  ],
+  channels: ['Trade Enquiries Open'],
+};
 
 export const BUYER_CHANNELS = [
   {
@@ -603,18 +495,42 @@ export const BUYER_CHANNELS = [
 ] as const;
 
 export function getBrandBySlug(slug: string): BrandItem | undefined {
+  if (slug === 'vida') return VIDA_FALLBACK_BRAND;
   return BRANDS.find((b) => b.slug === slug);
 }
 
 export function getProductBySlugs(
   brandSlug: string,
   productSlug: string,
-): { brand: BrandItem; variant: BrandVariant } | undefined {
+): { brand: BrandItem; variant: BrandVariant; catalogueProduct?: CatalogueProduct } | undefined {
   const brand = getBrandBySlug(brandSlug);
   if (!brand) return undefined;
-  const variant = brand.variants.find((v) => v.slug === productSlug);
-  if (!variant) return undefined;
-  return { brand, variant };
+
+  const matchingCatalogueProduct = CATALOGUE_PRODUCTS.find(
+    (item) =>
+      item.brandSlug === brandSlug &&
+      (item.slug === productSlug || item.legacySlugs?.includes(productSlug)),
+  );
+
+  if (matchingCatalogueProduct) {
+    const variant =
+      brand.variants.find((v) => v.id === matchingCatalogueProduct.id) ||
+      mapCatalogueProductToVariant(matchingCatalogueProduct);
+    return { brand, variant, catalogueProduct: matchingCatalogueProduct };
+  }
+
+  // Support Milami co-marked Cream Fudge route gracefully
+  if (brandSlug === 'milami' && productSlug === 'cream-fudge') {
+    const chiko = getBrandBySlug('chiko');
+    if (chiko && chiko.variants[0]) {
+      const catProd = CATALOGUE_PRODUCTS.find((p) => p.id === chiko.variants[0].id);
+      return { brand, variant: chiko.variants[0], catalogueProduct: catProd };
+    }
+  }
+
+  const directVariant = brand.variants.find((v) => v.slug === productSlug);
+  if (!directVariant) return undefined;
+  return { brand, variant: directVariant };
 }
 
 export function getSequenceById(id: keyof typeof sequenceManifest): SequenceShowcaseItem {

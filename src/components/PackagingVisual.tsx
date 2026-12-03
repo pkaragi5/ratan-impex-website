@@ -22,13 +22,14 @@ export function PackagingVisual({
   if (src && !failed) {
     return (
       <div
-        className={`relative w-full ${aspectClass} overflow-hidden rounded-xl bg-slate-950`}
+        className={`relative w-full ${aspectClass} overflow-hidden rounded-lg bg-[#19060C] border border-[#E7DDD1]/40`}
       >
         <img
           src={src}
           alt={alt}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
@@ -38,7 +39,7 @@ export function PackagingVisual({
 
   return (
     <div
-      className={`relative w-full ${aspectClass} overflow-hidden rounded-xl flex flex-col justify-between p-6 border border-slate-200/80`}
+      className={`relative w-full ${aspectClass} overflow-hidden rounded-lg flex flex-col justify-between p-6 border border-[#E7DDD1]/60`}
       style={{
         backgroundColor: brand.accentBg,
         color: brand.accentInk,

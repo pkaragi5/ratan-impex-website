@@ -150,7 +150,7 @@ export function SequenceStage({
   return (
     <div className="space-y-4">
       <div
-        className="relative w-full aspect-video rounded-2xl overflow-hidden border border-white/15 shadow-2xl"
+        className="relative w-full aspect-video rounded-lg overflow-hidden border border-[#C6A46A]/25 shadow-2xl"
         style={{ backgroundColor: activeSeq.surfaceTint }}
       >
         <img
@@ -177,20 +177,20 @@ export function SequenceStage({
                 key={seq.id}
                 type="button"
                 onClick={() => onSelectSequence(seq.id)}
-                className={`text-left px-3.5 py-2.5 rounded-xl border transition-colors duration-150 cursor-pointer ${
+                className={`text-left px-3.5 py-2.5 rounded-sm border transition-colors duration-150 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#14213D] text-white border-[#14213D]'
-                    : 'bg-white text-[#14213D] border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'bg-[#260B13] text-[#F5EBDD] border-[#C6A46A]'
+                    : 'bg-white text-[#260B13] border-[#E7DDD1] hover:border-[#C6A46A] hover:bg-[#FAF7F2]'
                 }`}
               >
                 <span
                   className={`block text-[11px] font-medium ${
-                    isSelected ? 'text-[#FFD84A]' : 'text-slate-500'
+                    isSelected ? 'text-[#C6A46A]' : 'text-[#9C7B42]'
                   }`}
                 >
                   {seq.brandName}
                 </span>
-                <span className="block text-sm font-semibold truncate mt-0.5">
+                <span className="block text-sm font-medium truncate mt-0.5">
                   {seq.productTitle}
                 </span>
               </button>

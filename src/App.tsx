@@ -2,21 +2,45 @@ import { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { BrandsPage } from './pages/BrandsPage';
-import { BrandDetailPage } from './pages/BrandDetailPage';
+import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { DistributionPage } from './pages/DistributionPage';
 import { AboutPage } from './pages/AboutPage';
 import { EnquirePage } from './pages/EnquirePage';
+import { LegalPage } from './pages/LegalPage';
+import type { CatalogueProduct, EnquiryCartItem } from './data/catalogue';
 import {
   initGA4,
   trackBrandShortlistToggle,
   trackPageView,
 } from './utils/analytics';
+import { applyRouteSeo } from './utils/seo';
 
 interface LocationState {
   pathname: string;
   search: string;
+}
+
+const ENQUIRY_STORAGE_KEY = 'ratan_impex_enquiry_list_v1';
+
+function readStoredEnquiryItems(): EnquiryCartItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(ENQUIRY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is EnquiryCartItem =>
+        Boolean(item) &&
+        typeof item.productId === 'string' &&
+        typeof item.productName === 'string' &&
+        typeof item.brandName === 'string' &&
+        typeof item.quantity === 'number' &&
+        item.quantity > 0,
+    );
+  } catch {
+    return [];
+  }
 }
 
 function normalizePath(rawPath: string): string {
@@ -37,6 +61,9 @@ function readLocation(): LocationState {
 export default function App() {
   const [location, setLocation] = useState<LocationState>(() => readLocation());
   const [shortlistedBrands, setShortlistedBrands] = useState<string[]>([]);
+  const [enquiryItems, setEnquiryItems] = useState<EnquiryCartItem[]>(() =>
+    readStoredEnquiryItems(),
+  );
 
   useEffect(() => {
     initGA4();
@@ -48,7 +75,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(ENQUIRY_STORAGE_KEY, JSON.stringify(enquiryItems));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [enquiryItems]);
+
+  useEffect(() => {
     trackPageView(`${location.pathname}${location.search}`);
+    applyRouteSeo(location.pathname);
   }, [location.pathname, location.search]);
 
   const navigate = (targetUrl: string) => {
@@ -82,6 +118,57 @@ export default function App() {
     });
   };
 
+  const addToEnquiry = (product: CatalogueProduct, quantity = 1) => {
+    const safeQty = Math.max(1, Math.floor(quantity));
+    setEnquiryItems((prev) => {
+      const existingIndex = prev.findIndex((i) => i.productId === product.id);
+      if (existingIndex >= 0) {
+        const updated = [...prev];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + safeQty,
+        };
+        return updated;
+      }
+      return [
+        ...prev,
+        {
+          productId: product.id,
+          productName: product.name,
+          brandName: product.brandName,
+          brandSlug: product.brandSlug,
+          category: product.category,
+          subcategory: product.subcategory,
+          quantity: safeQty,
+        },
+      ];
+    });
+    setShortlistedBrands((prev) =>
+      prev.includes(product.brandName) ? prev : [...prev, product.brandName],
+    );
+  };
+
+  const updateEnquiryQty = (productId: string, quantity: number) => {
+    const safeQty = Math.max(1, Math.floor(quantity));
+    setEnquiryItems((prev) =>
+      prev.map((item) =>
+        item.productId === productId ? { ...item, quantity: safeQty } : item,
+      ),
+    );
+  };
+
+  const removeEnquiryItem = (productId: string) => {
+    setEnquiryItems((prev) => prev.filter((item) => item.productId !== productId));
+  };
+
+  const clearAllEnquiry = () => {
+    setShortlistedBrands([]);
+    setEnquiryItems([]);
+  };
+
+  const totalEnquiryBadgeCount =
+    enquiryItems.length > 0 ? enquiryItems.length : shortlistedBrands.length;
+
   const path = location.pathname;
 
   const renderPage = () => {
@@ -91,16 +178,72 @@ export default function App() {
           onNavigate={navigate}
           shortlistedBrands={shortlistedBrands}
           onToggleShortlist={toggleShortlist}
+          onClearShortlist={clearAllEnquiry}
+          enquiryItems={enquiryItems}
+          onAddToEnquiry={addToEnquiry}
+          onUpdateEnquiryQty={updateEnquiryQty}
+          onRemoveEnquiryItem={removeEnquiryItem}
         />
       );
     }
 
+    if (path === '/our-products' || path === '/products') {
+      const params = new URLSearchParams(location.search);
+      return (
+        <ProductsPage
+          onNavigate={navigate}
+          enquiryItems={enquiryItems}
+          onAddToEnquiry={addToEnquiry}
+          onUpdateEnquiryQty={updateEnquiryQty}
+          onRemoveEnquiryItem={removeEnquiryItem}
+          initialBrandSlug={params.get('brand')}
+          basePath="/our-products"
+        />
+      );
+    }
+
+    if (path.startsWith('/our-products/') || path.startsWith('/products/')) {
+      const prefix = path.startsWith('/our-products/') ? '/our-products/' : '/products/';
+      const parts = path.replace(prefix, '').split('/').filter(Boolean);
+      if (parts.length >= 2) {
+        return (
+          <ProductDetailPage
+            brandSlug={parts[0]}
+            productSlug={parts[1]}
+            onNavigate={navigate}
+            shortlistedBrands={shortlistedBrands}
+            onToggleShortlist={toggleShortlist}
+            enquiryItems={enquiryItems}
+            onAddToEnquiry={addToEnquiry}
+            onUpdateEnquiryQty={updateEnquiryQty}
+            baseSection="our-products"
+          />
+        );
+      }
+      if (parts.length === 1) {
+        return (
+          <ProductsPage
+            onNavigate={navigate}
+            enquiryItems={enquiryItems}
+            onAddToEnquiry={addToEnquiry}
+            onUpdateEnquiryQty={updateEnquiryQty}
+            onRemoveEnquiryItem={removeEnquiryItem}
+            initialBrandSlug={parts[0]}
+            basePath="/our-products"
+          />
+        );
+      }
+    }
+
     if (path === '/brands') {
       return (
-        <BrandsPage
+        <ProductsPage
           onNavigate={navigate}
-          shortlistedBrands={shortlistedBrands}
-          onToggleShortlist={toggleShortlist}
+          enquiryItems={enquiryItems}
+          onAddToEnquiry={addToEnquiry}
+          onUpdateEnquiryQty={updateEnquiryQty}
+          onRemoveEnquiryItem={removeEnquiryItem}
+          basePath="/our-products"
         />
       );
     }
@@ -115,23 +258,26 @@ export default function App() {
             onNavigate={navigate}
             shortlistedBrands={shortlistedBrands}
             onToggleShortlist={toggleShortlist}
+            enquiryItems={enquiryItems}
+            onAddToEnquiry={addToEnquiry}
+            onUpdateEnquiryQty={updateEnquiryQty}
+            baseSection="our-products"
           />
         );
       }
       if (parts.length === 1) {
         return (
-          <BrandDetailPage
-            slug={parts[0]}
+          <ProductsPage
             onNavigate={navigate}
-            shortlistedBrands={shortlistedBrands}
-            onToggleShortlist={toggleShortlist}
+            enquiryItems={enquiryItems}
+            onAddToEnquiry={addToEnquiry}
+            onUpdateEnquiryQty={updateEnquiryQty}
+            onRemoveEnquiryItem={removeEnquiryItem}
+            initialBrandSlug={parts[0]}
+            basePath="/our-products"
           />
         );
       }
-    }
-
-    if (path === '/distribution') {
-      return <DistributionPage onNavigate={navigate} />;
     }
 
     if (path === '/about' || path === '/about-us') {
@@ -143,11 +289,24 @@ export default function App() {
       return (
         <EnquirePage
           shortlistedBrands={shortlistedBrands}
-          onClearShortlist={() => setShortlistedBrands([])}
+          onClearShortlist={clearAllEnquiry}
+          enquiryItems={enquiryItems}
+          onAddToEnquiry={addToEnquiry}
+          onUpdateEnquiryQty={updateEnquiryQty}
+          onRemoveEnquiryItem={removeEnquiryItem}
+          onNavigate={navigate}
           initialBrand={params.get('brand')}
           initialProduct={params.get('product')}
         />
       );
+    }
+
+    if (path === '/privacy-policy') {
+      return <LegalPage mode="privacy" onNavigate={navigate} />;
+    }
+
+    if (path === '/terms-and-conditions') {
+      return <LegalPage mode="terms" onNavigate={navigate} />;
     }
 
     return (
@@ -155,6 +314,11 @@ export default function App() {
         onNavigate={navigate}
         shortlistedBrands={shortlistedBrands}
         onToggleShortlist={toggleShortlist}
+        onClearShortlist={clearAllEnquiry}
+        enquiryItems={enquiryItems}
+        onAddToEnquiry={addToEnquiry}
+        onUpdateEnquiryQty={updateEnquiryQty}
+        onRemoveEnquiryItem={removeEnquiryItem}
       />
     );
   };
@@ -164,9 +328,9 @@ export default function App() {
       <Navbar
         currentPath={path}
         onNavigate={navigate}
-        shortlistCount={shortlistedBrands.length}
+        shortlistCount={totalEnquiryBadgeCount}
       />
-      <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16'}>
+      <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[72px] lg:pt-[80px]'}>
         {renderPage()}
       </main>
       <Footer onNavigate={navigate} />
