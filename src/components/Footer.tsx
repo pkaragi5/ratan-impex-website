@@ -40,9 +40,11 @@ export function Footer({ onNavigate }: FooterProps) {
             <ul className="space-y-2.5 text-sm font-sans">
               {[
                 { label: 'Home', path: '/' },
-                { label: 'Our Products', path: '/our-products/' },
                 { label: 'About Us', path: '/about-us/' },
-                { label: 'Contact', path: '/enquire' },
+                { label: 'Our Products', path: '/our-products/' },
+                { label: 'Distribution', path: '/distribution/' },
+                { label: 'Gallery', path: '/gallery/' },
+                { label: 'Contact Us', path: '/contact/' },
                 { label: 'Privacy Policy', path: '/privacy-policy' },
                 { label: 'Terms & Conditions', path: '/terms-and-conditions' },
               ].map((item) => (

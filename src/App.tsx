@@ -5,6 +5,8 @@ import { HomePage } from './pages/HomePage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { AboutPage } from './pages/AboutPage';
+import { DistributionPage } from './pages/DistributionPage';
+import { GalleryPage } from './pages/GalleryPage';
 import { EnquirePage } from './pages/EnquirePage';
 import { LegalPage } from './pages/LegalPage';
 import type { CatalogueProduct, EnquiryCartItem } from './data/catalogue';
@@ -282,6 +284,14 @@ export default function App() {
 
     if (path === '/about' || path === '/about-us') {
       return <AboutPage onNavigate={navigate} />;
+    }
+
+    if (path === '/distribution') {
+      return <DistributionPage onNavigate={navigate} />;
+    }
+
+    if (path === '/gallery') {
+      return <GalleryPage onNavigate={navigate} />;
     }
 
     if (path === '/enquire' || path === '/contact') {

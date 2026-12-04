@@ -108,12 +108,30 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
     };
   }
 
+  if (pathname === '/distribution') {
+    return {
+      title: 'Distribution | Ratan Impex Pvt. Ltd. — Global Brands, Hyderabad Destination',
+      description:
+        'Explore the six countries of origin behind Ratan Impex’s nine represented international brands converging in Hyderabad, Telangana, India.',
+      canonicalPath: '/distribution/',
+    };
+  }
+
+  if (pathname === '/gallery') {
+    return {
+      title: 'Gallery | Ratan Impex Pvt. Ltd. — Product & Distribution Visuals',
+      description:
+        'Browse packaging photography, featured brand showcases, and Hyderabad distribution operations from Ratan Impex Pvt. Ltd.',
+      canonicalPath: '/gallery/',
+    };
+  }
+
   if (pathname === '/enquire' || pathname === '/contact') {
     return {
-      title: 'Trade & Business Enquiries | Ratan Impex Pvt. Ltd.',
+      title: 'Contact Us | Ratan Impex Pvt. Ltd.',
       description:
         'Request trade pricing, brand catalogues or distribution partnerships with Ratan Impex Pvt. Ltd. in Hyderabad. Supplying across India Monday to Saturday.',
-      canonicalPath: '/enquire',
+      canonicalPath: '/contact/',
     };
   }
 

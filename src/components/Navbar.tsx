@@ -9,9 +9,11 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
-  { label: 'Our Products', path: '/our-products/' },
   { label: 'About Us', path: '/about-us/' },
-  { label: 'Contact', path: '/enquire' },
+  { label: 'Our Products', path: '/our-products/' },
+  { label: 'Distribution', path: '/distribution/' },
+  { label: 'Gallery', path: '/gallery/' },
+  { label: 'Contact Us', path: '/contact/' },
 ];
 
 export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps) {
@@ -64,6 +66,24 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
     onNavigate(path);
   };
 
+  const isLinkActive = (path: string) => {
+    if (path === '/') return currentPath === '/';
+    if (path.startsWith('/about')) return currentPath.startsWith('/about');
+    if (path.startsWith('/our-products')) {
+      return (
+        currentPath.startsWith('/our-products') ||
+        currentPath.startsWith('/products') ||
+        currentPath.startsWith('/brands')
+      );
+    }
+    if (path.startsWith('/distribution')) return currentPath.startsWith('/distribution');
+    if (path.startsWith('/gallery')) return currentPath.startsWith('/gallery');
+    if (path.startsWith('/contact')) {
+      return currentPath.startsWith('/contact') || currentPath.startsWith('/enquire');
+    }
+    return currentPath.startsWith(path);
+  };
+
   const isHomeHero = currentPath === '/' && !scrolled;
 
   return (
@@ -94,7 +114,7 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           />
         </a>
 
-        {/* Zone 2: Single-line Editorial Navigation Links */}
+        {/* Zone 2: Single-line Editorial Navigation Links (6 required items) */}
         <nav
           aria-label="Primary navigation"
           className={`hidden md:flex items-center gap-5 lg:gap-7 font-sans text-[13px] font-normal tracking-[0.04em] ${
@@ -102,18 +122,8 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           }`}
         >
           {NAV_LINKS.map((link) => {
-            const isActive =
-              link.path === '/'
-                ? currentPath === '/'
-                : link.path.startsWith('/about')
-                  ? currentPath.startsWith('/about')
-                  : link.path === '/enquire'
-                    ? currentPath.startsWith('/enquire') || currentPath.startsWith('/contact')
-                    : link.path.startsWith('/our-products')
-                      ? currentPath.startsWith('/our-products') ||
-                        currentPath.startsWith('/products') ||
-                        currentPath.startsWith('/brands')
-                      : currentPath.startsWith(link.path);
+            const isActive = isLinkActive(link.path);
+            const showCount = link.path.startsWith('/contact') && shortlistCount > 0;
 
             return (
               <a
@@ -123,7 +133,7 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                   e.preventDefault();
                   handleLinkClick(link.path);
                 }}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-300 rounded-sm ${
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-300 rounded-sm inline-flex items-center gap-1.5 ${
                   isHomeHero ? 'hover:text-[#F5EBDD]' : 'hover:text-[#260B13]'
                 } ${
                   isActive
@@ -133,7 +143,16 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                     : ''
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                {showCount && (
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      isHomeHero ? 'text-[#C6A46A]' : 'text-[#42121F]'
+                    }`}
+                  >
+                    ({shortlistCount})
+                  </span>
+                )}
                 <span
                   aria-hidden="true"
                   className={`absolute left-0 right-0 -bottom-0.5 h-px transition-transform duration-300 origin-left ${
@@ -145,39 +164,25 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           })}
         </nav>
 
-        {/* Zone 3: Single Understated Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleLinkClick('/enquire')}
-            className={`hidden md:inline-flex items-center justify-center px-5 py-2 font-sans text-[13px] font-medium tracking-[0.04em] rounded-sm transition-colors duration-300 whitespace-nowrap shrink-0 cursor-pointer ${
-              isHomeHero
-                ? 'border border-[#C6A46A]/55 bg-[#42121F]/65 hover:bg-[#C6A46A] text-[#F5EBDD] hover:text-[#260B13]'
-                : 'bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD]'
-            }`}
-          >
-            {shortlistCount > 0 ? `Enquiry List (${shortlistCount})` : 'Get in Touch'}
-          </button>
-
-          <button
-            type="button"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation-drawer"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-sm transition-colors duration-200 cursor-pointer ${
-              isHomeHero
-                ? 'text-[#F5EBDD] hover:bg-[#F5EBDD]/10'
-                : 'text-[#260B13] hover:bg-[#260B13]/5'
-            }`}
-          >
-            {mobileOpen ? (
-              <X className="w-5 h-5" strokeWidth={1.35} />
-            ) : (
-              <Menu className="w-5 h-5" strokeWidth={1.35} />
-            )}
-          </button>
-        </div>
+        {/* Mobile Collapsible Menu Toggle */}
+        <button
+          type="button"
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation-drawer"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-sm transition-colors duration-200 cursor-pointer ${
+            isHomeHero
+              ? 'text-[#F5EBDD] hover:bg-[#F5EBDD]/10'
+              : 'text-[#260B13] hover:bg-[#260B13]/5'
+          }`}
+        >
+          {mobileOpen ? (
+            <X className="w-5 h-5" strokeWidth={1.35} />
+          ) : (
+            <Menu className="w-5 h-5" strokeWidth={1.35} />
+          )}
+        </button>
       </div>
 
       {/* Mobile Drawer */}
@@ -189,18 +194,8 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           className="md:hidden border-t border-[#E7DDD1] bg-[#FAF7F2] px-4 py-4 space-y-1.5 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-lg"
         >
           {NAV_LINKS.map((link) => {
-            const isActive =
-              link.path === '/'
-                ? currentPath === '/'
-                : link.path.startsWith('/about')
-                  ? currentPath.startsWith('/about')
-                  : link.path === '/enquire'
-                    ? currentPath.startsWith('/enquire') || currentPath.startsWith('/contact')
-                    : link.path.startsWith('/our-products')
-                      ? currentPath.startsWith('/our-products') ||
-                        currentPath.startsWith('/products') ||
-                        currentPath.startsWith('/brands')
-                      : currentPath.startsWith(link.path);
+            const isActive = isLinkActive(link.path);
+            const showCount = link.path.startsWith('/contact') && shortlistCount > 0;
             return (
               <a
                 key={link.path}
@@ -209,25 +204,21 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                   e.preventDefault();
                   handleLinkClick(link.path);
                 }}
-                className={`flex items-center min-h-[44px] px-3.5 py-2.5 rounded-sm font-sans text-sm tracking-[0.02em] transition-colors ${
+                className={`flex items-center justify-between min-h-[44px] px-3.5 py-2.5 rounded-sm font-sans text-sm tracking-[0.02em] transition-colors ${
                   isActive
                     ? 'bg-[#260B13]/5 text-[#260B13] font-medium'
                     : 'text-[#260B13]/75 hover:bg-[#260B13]/5 hover:text-[#260B13]'
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                {showCount && (
+                  <span className="font-mono text-xs text-[#42121F] tabular-nums">
+                    ({shortlistCount})
+                  </span>
+                )}
               </a>
             );
           })}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={() => handleLinkClick('/enquire')}
-              className="w-full min-h-[44px] px-4 py-2.5 font-sans text-sm font-medium tracking-[0.03em] text-[#F5EBDD] bg-[#42121F] hover:bg-[#260B13] rounded-sm transition-colors cursor-pointer"
-            >
-              {shortlistCount > 0 ? `Enquiry List (${shortlistCount})` : 'Get in Touch'}
-            </button>
-          </div>
         </div>
       )}
       {/* Subtle Reading Progress Hairline */}
