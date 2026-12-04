@@ -2,6 +2,7 @@
 
 @theme {
   --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-calligraphy: "Pinyon Script", "Cormorant Garamond", cursive;
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
