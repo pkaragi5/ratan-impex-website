@@ -188,7 +188,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         className="py-18 sm:py-24 bg-[#1B060D] text-[#F5EBDD] border-t border-b border-[#C6A46A]/20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl mx-auto text-center space-y-4">
             <p className="type-kicker text-[#C6A46A]">
               REACHING BUSINESSES ACROSS INDIA
             </p>
@@ -201,7 +201,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </p>
           </div>
 
-          <IndiaDistributionMap onNavigate={onNavigate} />
+          <IndiaDistributionMap />
         </div>
       </section>
 
