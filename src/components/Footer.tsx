@@ -16,17 +16,17 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-[#F5EBDD]/12">
           {/* Corporate Identity */}
           <div className="md:col-span-5 space-y-4">
-            <p className="font-display text-2xl sm:text-[28px] font-medium tracking-[0.04em] uppercase text-[#F5EBDD]">
+            <p className="font-display text-2xl sm:text-[28px] font-medium tracking-[0.04em] uppercase leading-[1.15] text-[#F5EBDD]">
               {COMPANY_INFO.legalName}
             </p>
-            <p className="font-sans text-sm text-[#D8CBC4] leading-relaxed max-w-md">
+            <p className="type-body-sm text-[#D8CBC4] max-w-md">
               {COMPANY_INFO.businessLine}. Based in {COMPANY_INFO.city},{' '}
               {COMPANY_INFO.state}, {COMPANY_INFO.country} since {COMPANY_INFO.foundedYear}.
             </p>
-            <div className="pt-2 font-sans text-sm text-[#D8CBC4]/90 space-y-1">
+            <div className="pt-2 type-body-sm text-[#D8CBC4]/90 space-y-1">
               <p>{COMPANY_INFO.addressLines[0]}</p>
               <p>{COMPANY_INFO.addressLines[1]}</p>
-              <p className="text-[#C6A46A]/85 pt-1 text-xs tracking-[0.03em]">
+              <p className="type-meta text-[#C6A46A]/85 pt-1">
                 {COMPANY_INFO.businessHours}
               </p>
             </div>
@@ -34,10 +34,10 @@ export function Footer({ onNavigate }: FooterProps) {
 
           {/* Navigation */}
           <div className="md:col-span-2 space-y-3">
-            <h3 className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#C6A46A]">
+            <h3 className="type-kicker text-[#C6A46A]">
               Navigation
             </h3>
-            <ul className="space-y-2.5 text-sm font-sans">
+            <ul className="space-y-2.5 type-body-sm">
               {[
                 { label: 'Home', path: '/' },
                 { label: 'About Us', path: '/about-us/' },
@@ -66,10 +66,10 @@ export function Footer({ onNavigate }: FooterProps) {
 
           {/* Brands */}
           <div className="md:col-span-2 space-y-3">
-            <h3 className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#C6A46A]">
+            <h3 className="type-kicker text-[#C6A46A]">
               Brands
             </h3>
-            <ul className="space-y-2 text-sm font-sans">
+            <ul className="space-y-2 type-body-sm">
               {BRANDS.map((brand) => (
                 <li key={brand.slug}>
                   <a
@@ -89,12 +89,12 @@ export function Footer({ onNavigate }: FooterProps) {
 
           {/* Direct Trade Desk */}
           <div className="md:col-span-3 space-y-3">
-            <h3 className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#C6A46A]">
+            <h3 className="type-kicker text-[#C6A46A]">
               Talk to Us
             </h3>
-            <div className="space-y-2.5 text-sm font-sans">
+            <div className="space-y-2.5 type-body-sm">
               <p>
-                <span className="block text-[#D8CBC4]/65 text-xs">Phone</span>
+                <span className="block type-meta text-[#D8CBC4]/65">Phone</span>
                 <a
                   href={COMPANY_INFO.phoneHref}
                   onClick={() => trackPhoneClick('footer')}
@@ -104,7 +104,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 </a>
               </p>
               <p>
-                <span className="block text-[#D8CBC4]/65 text-xs">WhatsApp</span>
+                <span className="block type-meta text-[#D8CBC4]/65">WhatsApp</span>
                 <a
                   href={COMPANY_INFO.whatsappHref}
                   target="_blank"
@@ -116,7 +116,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 </a>
               </p>
               <p>
-                <span className="block text-[#D8CBC4]/65 text-xs">Email</span>
+                <span className="block type-meta text-[#D8CBC4]/65">Email</span>
                 <a
                   href={COMPANY_INFO.emailHref}
                   onClick={() => trackEmailClick('footer')}
@@ -126,7 +126,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 </a>
               </p>
               <p>
-                <span className="block text-[#D8CBC4]/65 text-xs">Instagram</span>
+                <span className="block type-meta text-[#D8CBC4]/65">Instagram</span>
                 <a
                   href={COMPANY_INFO.instagramHref}
                   target="_blank"
@@ -142,17 +142,17 @@ export function Footer({ onNavigate }: FooterProps) {
 
         {/* Mandatory Placeholder Disclosure Ledger */}
         <div className="py-8 border-b border-[#F5EBDD]/12">
-          <p className="font-sans text-xs font-medium tracking-[0.04em] text-[#D8CBC4]/80 mb-4">
+          <p className="type-label text-[#D8CBC4]/80 mb-4">
             Business &amp; Portfolio Details Pending Confirmation
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {MANDATORY_PLACEHOLDERS.map((item) => (
               <div
                 key={item.label}
                 className="bg-[#42121F]/40 border border-[#F5EBDD]/10 rounded-sm px-3.5 py-2.5"
               >
-                <span className="block text-[#D8CBC4]/70">{item.label}</span>
-                <span className="font-mono font-medium text-[#C6A46A] mt-0.5 block">
+                <span className="block type-meta text-[#D8CBC4]/70">{item.label}</span>
+                <span className="type-mono-index text-[#C6A46A] mt-0.5 block">
                   {item.value}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#D8CBC4]/70 font-sans">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 type-meta text-[#D8CBC4]/70">
           <p>
             &copy; {new Date().getFullYear()} {COMPANY_INFO.legalName} All rights reserved.
           </p>

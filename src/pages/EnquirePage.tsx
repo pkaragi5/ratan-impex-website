@@ -55,7 +55,7 @@ export function EnquirePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-sans text-xs text-[#D8CBC4]/75"
+            className="flex items-center gap-2 type-meta text-[#D8CBC4]/75"
           >
             <a
               href="/"
@@ -73,13 +73,13 @@ export function EnquirePage({
             <span className="text-[#C6A46A]">Contact &amp; Enquiry</span>
           </nav>
 
-          <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#C6A46A]">
+          <p className="type-kicker text-[#C6A46A]">
             Hyderabad Trade Desk · Delivering Across India
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.015em] leading-[1.08] max-w-3xl">
+          <h1 className="type-hero-page-title max-w-3xl">
             Let&apos;s Build a Good Business Relationship.
           </h1>
-          <p className="font-sans text-base sm:text-lg text-[#D8CBC4] max-w-2xl leading-[1.7]">
+          <p className="type-lead text-[#D8CBC4] max-w-2xl">
             Whether you&apos;re looking to add international brands to your shelves or discuss
             regional distribution, send a message and our team in Hyderabad will follow up.
           </p>
@@ -107,19 +107,19 @@ export function EnquirePage({
           <aside className="lg:col-span-5 space-y-6">
             <div className="bg-[#260B13] text-[#F5EBDD] border border-[#C6A46A]/20 rounded-lg p-6 sm:p-8 space-y-6">
               <div>
-                <h2 className="font-display text-2xl sm:text-[26px] font-medium tracking-[-0.01em]">
+                <h2 className="type-subsection-title text-[#F5EBDD]">
                   Talk Directly With Our Team
                 </h2>
-                <p className="font-sans text-sm text-[#D8CBC4]/85 mt-1">
+                <p className="type-body-sm text-[#D8CBC4]/85 mt-1">
                   Prefer a quick call or message? Reach our team in Hyderabad Monday to Saturday.
                 </p>
               </div>
 
-              <div className="space-y-4 text-sm pt-4 border-t border-[#F5EBDD]/12">
+              <div className="space-y-4 type-body-sm pt-4 border-t border-[#F5EBDD]/12">
                 <div className="flex items-start gap-3">
                   <Phone className="w-4 h-4 text-[#C6A46A] mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <p className="text-[#D8CBC4]/70 text-xs">Telephone</p>
+                    <p className="type-meta text-[#D8CBC4]/70">Telephone</p>
                     <a
                       href={COMPANY_INFO.phoneHref}
                       onClick={() => trackPhoneClick('enquire_sidebar')}
@@ -133,7 +133,7 @@ export function EnquirePage({
                 <div className="flex items-start gap-3">
                   <Mail className="w-4 h-4 text-[#C6A46A] mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <p className="text-[#D8CBC4]/70 text-xs">Email</p>
+                    <p className="type-meta text-[#D8CBC4]/70">Email</p>
                     <a
                       href={COMPANY_INFO.emailHref}
                       onClick={() => trackEmailClick('enquire_sidebar')}
@@ -147,7 +147,7 @@ export function EnquirePage({
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#C6A46A] mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <p className="text-[#D8CBC4]/70 text-xs">Head Office</p>
+                    <p className="type-meta text-[#D8CBC4]/70">Head Office</p>
                     <p className="text-[#D8CBC4]">{COMPANY_INFO.addressLines[0]}</p>
                     <p className="text-[#D8CBC4]">{COMPANY_INFO.addressLines[1]}</p>
                   </div>
@@ -156,7 +156,7 @@ export function EnquirePage({
                 <div className="flex items-start gap-3">
                   <Clock className="w-4 h-4 text-[#C6A46A] mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <p className="text-[#D8CBC4]/70 text-xs">Business Hours</p>
+                    <p className="type-meta text-[#D8CBC4]/70">Business Hours</p>
                     <p className="text-[#D8CBC4]">{COMPANY_INFO.businessHours}</p>
                   </div>
                 </div>
@@ -172,18 +172,18 @@ export function EnquirePage({
                     shortlistedBrands.join(', ') || initialBrand || 'portfolio',
                   )
                 }
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] font-sans text-sm font-medium transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] type-btn transition-colors"
               >
                 <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
                 <span>Message Us on WhatsApp</span>
               </a>
             </div>
 
-            <div className="bg-white border border-[#E7DDD1] rounded-lg p-6 text-sm space-y-2">
-              <p className="font-display text-xl font-medium text-[#260B13]">
+            <div className="bg-white border border-[#E7DDD1] rounded-lg p-6 space-y-2">
+              <p className="type-card-title text-[#260B13]">
                 For Institutional Buyers
               </p>
-              <p className="font-sans text-[#260B13]/72 leading-[1.7]">
+              <p className="type-body-sm text-[#260B13]/72">
                 Let us know your format and delivery schedule in your note, and our team will
                 confirm which brands and pack sizes fit your setup.
               </p>

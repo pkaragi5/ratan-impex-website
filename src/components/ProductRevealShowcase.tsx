@@ -470,16 +470,16 @@ export function ProductRevealShowcase({
       />
 
       <div className="relative z-10 space-y-8 sm:space-y-10">
-        {/* Clean Editorial Section Intro (Preserved) */}
+        {/* Clean Editorial Section Intro */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="pb-6 border-b border-[#F5EBDD]/12 space-y-2 max-w-2xl">
-            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-[#C6A46A]">
+            <p className="type-kicker text-[#C6A46A]">
               Portfolio Showcase · Featured Selection
             </p>
-            <h2 className="font-display text-3xl sm:text-[42px] font-medium tracking-[-0.015em] text-[#F5EBDD] leading-[1.08]">
+            <h2 className="type-section-title text-[#F5EBDD]">
               Good Products. Worth Discovering.
             </h2>
-            <p className="font-sans text-sm sm:text-[15px] text-[#D8CBC4] leading-[1.68]">
+            <p className="type-body-sm text-[#D8CBC4]">
               From everyday favourites to something a little different, explore the brands and
               products we bring to businesses across India.
             </p>
@@ -510,17 +510,17 @@ export function ProductRevealShowcase({
           </div>
         </div>
 
-        {/* Synced Active Sequence Details & Direct Trade Actions (Preserved Typography & Actions) */}
+        {/* Synced Active Sequence Details & Direct Trade Actions */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-1">
             <div className="space-y-2 max-w-2xl">
-              <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#C6A46A]">
+              <p className="type-kicker text-[#C6A46A]">
                 {activePalette.categoryLabel} · {activeSeq.brandName}
               </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#F5EBDD] leading-[1.12]">
+              <h3 className="type-subsection-title text-[#F5EBDD]">
                 {activeSeq.name}
               </h3>
-              <p className="font-sans text-sm sm:text-[15px] text-[#D8CBC4] leading-[1.68]">
+              <p className="type-body-sm text-[#D8CBC4]">
                 {activeSeq.description}
               </p>
             </div>
@@ -531,7 +531,7 @@ export function ProductRevealShowcase({
                 onClick={() =>
                   onNavigate(`/our-products/${activeSeq.brandSlug}/${activeSeq.productSlug}/`)
                 }
-                className="min-h-[42px] inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] font-sans text-xs sm:text-[13px] font-medium tracking-[0.03em] transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
                 <span>See Pack Details</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -540,7 +540,7 @@ export function ProductRevealShowcase({
               <button
                 type="button"
                 onClick={() => onNavigate(`/our-products/${activeSeq.brandSlug}/`)}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-sm bg-transparent hover:bg-[#42121F]/70 border border-[#F5EBDD]/22 hover:border-[#C6A46A]/55 text-[#F5EBDD] font-sans text-xs sm:text-[13px] font-medium tracking-[0.02em] transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-sm bg-transparent hover:bg-[#42121F]/70 border border-[#F5EBDD]/22 hover:border-[#C6A46A]/55 text-[#F5EBDD] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
                 <span>More from {activeSeq.brandName}</span>
               </button>
@@ -554,7 +554,7 @@ export function ProductRevealShowcase({
                     `/enquire?brand=${encodeURIComponent(activeSeq.brandName)}&product=${encodeURIComponent(activeSeq.name)}`,
                   );
                 }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-[#D8CBC4] hover:text-[#F5EBDD] font-sans text-xs sm:text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-[#D8CBC4] hover:text-[#F5EBDD] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
                 {isShortlisted ? (
                   <>

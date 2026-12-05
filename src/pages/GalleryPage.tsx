@@ -212,7 +212,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-sans text-xs text-[#D8CBC4]/75"
+            className="flex items-center gap-2 type-meta text-[#D8CBC4]/75"
           >
             <a
               href="/"
@@ -228,13 +228,13 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             <span className="text-[#C6A46A]">Gallery</span>
           </nav>
 
-          <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#C6A46A]">
+          <p className="type-kicker text-[#C6A46A]">
             Visual Portfolio · Brands &amp; Operations
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.015em] leading-[1.08] max-w-3xl text-balance">
+          <h1 className="type-hero-page-title max-w-3xl">
             Ratan Impex Portfolio Gallery.
           </h1>
-          <p className="font-sans text-base sm:text-lg text-[#D8CBC4] max-w-2xl leading-[1.7]">
+          <p className="type-lead text-[#D8CBC4] max-w-2xl">
             Explore packaging photography, featured brand campaigns, and distribution operations
             connecting international FMCG brands with businesses across India.
           </p>
@@ -255,7 +255,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] px-4 py-2 rounded-sm font-sans text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-sm type-btn-sm transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#42121F] text-[#F5EBDD]'
                         : 'bg-white text-[#260B13]/75 border border-[#E7DDD1] hover:border-[#C6A46A] hover:text-[#260B13]'
@@ -267,7 +267,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
               })}
             </div>
 
-            <p className="font-sans text-xs text-[#260B13]/60 tabular-nums">
+            <p className="type-meta text-[#260B13]/60 tabular-nums">
               Showing {visibleItems.length} visual{visibleItems.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -306,20 +306,20 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4 border-t border-[#EFE7DC]">
                   <div className="space-y-1">
-                    <p className="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#9C7B42]">
+                    <p className="type-kicker-sm text-[#9C7B42]">
                       {item.category}
                     </p>
-                    <h2 className="font-display text-xl font-medium tracking-[-0.01em] text-[#260B13] leading-[1.22]">
+                    <h2 className="type-card-title text-[#260B13]">
                       {item.title}
                     </h2>
-                    <p className="font-sans text-xs text-[#260B13]/68">{item.subtitle}</p>
+                    <p className="type-meta text-[#260B13]/68">{item.subtitle}</p>
                   </div>
 
                   {item.linkPath && (
                     <button
                       type="button"
                       onClick={() => onNavigate(item.linkPath!)}
-                      className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer self-start"
+                      className="inline-flex items-center gap-1.5 type-btn-sm text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer self-start"
                     >
                       <span>{item.linkLabel || 'Explore'}</span>
                       <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -369,13 +369,13 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
 
             <div className="p-5 sm:p-6 bg-[#FAF7F2] border-t border-[#E7DDD1] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#9C7B42]">
+                <p className="type-kicker-sm text-[#9C7B42]">
                   {activeItem.category}
                 </p>
-                <h3 className="font-display text-2xl font-medium text-[#260B13]">
+                <h3 className="type-subsection-title text-[#260B13]">
                   {activeItem.title}
                 </h3>
-                <p className="font-sans text-xs text-[#260B13]/70">{activeItem.subtitle}</p>
+                <p className="type-meta text-[#260B13]/70">{activeItem.subtitle}</p>
               </div>
 
               {activeItem.linkPath && (
@@ -386,7 +386,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     setActiveItem(null);
                     onNavigate(target);
                   }}
-                  className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] font-sans text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                  className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
                 >
                   <span>{activeItem.linkLabel || 'View Details'}</span>
                   <ArrowRight className="w-4 h-4" strokeWidth={1.5} />

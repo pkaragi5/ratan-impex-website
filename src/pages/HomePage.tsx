@@ -1,8 +1,6 @@
-import { ArrowRight } from 'lucide-react';
 import { RatanImpexHero } from '../components/RatanImpexHero';
 import { ProductRevealShowcase } from '../components/ProductRevealShowcase';
 import { WhyChooseUsSection } from '../components/WhyChooseUsSection';
-import { IndiaDistributionMap } from '../components/IndiaDistributionMap';
 import { FaqSection } from '../components/FaqSection';
 import { trackQuoteRequestClick } from '../utils/analytics';
 
@@ -102,10 +100,10 @@ export function HomePage({
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-xl mx-auto space-y-3 mb-16 sm:mb-20">
-            <h2 className="font-display text-4xl sm:text-[48px] font-medium tracking-[-0.015em] text-[#260B13] leading-[1.08]">
+            <h2 className="type-section-title text-[#260B13]">
               Our Brands
             </h2>
-            <p className="font-sans text-[15px] sm:text-base text-[#260B13]/68 leading-[1.68]">
+            <p className="type-lead text-[#260B13]/68">
               The brands we proudly bring together.
             </p>
           </div>
@@ -139,80 +137,7 @@ export function HomePage({
       {/* SECTION 03 — WHY CHOOSE RATAN IMPEX? */}
       <WhyChooseUsSection />
 
-      {/* SECTION 04 — DISTRIBUTION NETWORK ACROSS INDIA */}
-      <section
-        id="distribution-network"
-        aria-label="Distribution Network Across India"
-        className="py-20 sm:py-28 bg-[#FAF7F2] border-t border-[#E7DDD1]"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#9C7B42]">
-              Pan-India Distribution · Hyderabad Hub
-            </p>
-            <h2 className="font-display text-3xl sm:text-[46px] font-medium tracking-[-0.015em] text-[#260B13] leading-[1.08]">
-              Connecting Brands with Businesses Across India.
-            </h2>
-            <div className="space-y-4 font-sans text-base text-[#260B13]/78 leading-[1.75] max-w-[54ch]">
-              <p>
-                From our warehouse and office in Goshamahal, Hyderabad, Ratan Impex Pvt. Ltd.
-                supplies retailers, regional distributors and HORECA businesses nationwide.
-              </p>
-              <p>
-                Every enquiry is handled directly by our trade team—so pack assortment, carton
-                pricing and dispatch scheduling for your city are confirmed clearly upfront.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="border-t border-[#E7DDD1] pt-4 space-y-1">
-                <p className="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[#9C7B42]">
-                  Dispatch Origin
-                </p>
-                <p className="font-display text-xl font-medium text-[#260B13]">
-                  Goshamahal, Hyderabad
-                </p>
-                <p className="font-sans text-xs text-[#260B13]/68">
-                  Telangana · Established 2005
-                </p>
-              </div>
-              <div className="border-t border-[#E7DDD1] pt-4 space-y-1">
-                <p className="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[#9C7B42]">
-                  Delivery Footprint
-                </p>
-                <p className="font-display text-xl font-medium text-[#260B13]">
-                  Delivering Across India
-                </p>
-                <p className="font-sans text-xs text-[#260B13]/68">
-                  Route options confirmed on enquiry
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-3 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => {
-                  trackQuoteRequestClick('distribution_section_cta', shortlistedBrands);
-                  navigateToContact();
-                }}
-                className="min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] font-sans text-sm font-medium tracking-[0.03em] transition-colors cursor-pointer"
-              >
-                <span>Discuss Distribution Opportunities</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.4} />
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="bg-white border border-[#E7DDD1] rounded-lg p-6 sm:p-10">
-              <IndiaDistributionMap />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 05 — FREQUENTLY ASKED QUESTIONS */}
+      {/* SECTION 04 — FREQUENTLY ASKED QUESTIONS */}
       <FaqSection
         id="faq"
         surface="white"

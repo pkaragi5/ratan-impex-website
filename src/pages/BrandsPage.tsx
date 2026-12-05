@@ -46,7 +46,7 @@ export function BrandsPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-sans text-xs text-[#D8CBC4]/75"
+            className="flex items-center gap-2 type-meta text-[#D8CBC4]/75"
           >
             <a
               href="/"
@@ -62,13 +62,13 @@ export function BrandsPage({
             <span className="text-[#C6A46A]">Our Brands</span>
           </nav>
 
-          <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#C6A46A]">
+          <p className="type-kicker text-[#C6A46A]">
             Portfolio Directory · {CATALOGUE_BRANDS.length} International Brands
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.015em] leading-[1.08] max-w-3xl text-balance">
+          <h1 className="type-hero-page-title max-w-3xl">
             Nine global brands spanning chocolates, biscuits, drinks, jellies and snacks.
           </h1>
-          <p className="font-sans text-base sm:text-lg text-[#D8CBC4] max-w-2xl leading-[1.7]">
+          <p className="type-lead text-[#D8CBC4] max-w-2xl">
             Browse all international brand partners distributed across India by Ratan Impex Pvt. Ltd.,
             inspect their full SKU ranges, or explore the searchable{' '}
             <a
@@ -104,7 +104,7 @@ export function BrandsPage({
                   role="tab"
                   aria-selected={filter === tab}
                   onClick={() => setFilter(tab)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-3.5 py-2 type-btn-sm rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
                     filter === tab
                       ? 'bg-[#42121F] text-[#F5EBDD]'
                       : 'text-[#260B13]/72 hover:text-[#260B13]'
@@ -136,7 +136,7 @@ export function BrandsPage({
               <button
                 type="button"
                 onClick={() => onNavigate('/enquire')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] font-sans text-xs font-medium tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] type-btn-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Enquire Now ({shortlistedBrands.length} Selected)</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -151,10 +151,10 @@ export function BrandsPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {filtered.length === 0 ? (
             <div className="text-center py-16 border border-[#E7DDD1] rounded-lg bg-[#FAF7F2] space-y-3">
-              <p className="font-display text-2xl font-medium text-[#260B13]">
+              <p className="type-subsection-title text-[#260B13]">
                 Nothing matched your search
               </p>
-              <p className="text-sm text-[#260B13]/72">
+              <p className="type-body-sm text-[#260B13]/72">
                 Reset your search or category filter to view all nine brands.
               </p>
               <button
@@ -163,7 +163,7 @@ export function BrandsPage({
                   setFilter('all');
                   setQuery('');
                 }}
-                className="px-4 py-2 rounded-sm bg-[#42121F] text-[#F5EBDD] text-xs font-medium cursor-pointer"
+                className="px-4 py-2 rounded-sm bg-[#42121F] text-[#F5EBDD] type-btn-sm cursor-pointer"
               >
                 Show All Brands
               </button>
@@ -205,7 +205,7 @@ export function BrandsPage({
                             <span className="block font-display text-3xl font-medium tracking-[-0.01em] text-[#260B13]">
                               {brand.name}
                             </span>
-                            <span className="block font-sans text-[11px] uppercase tracking-[0.16em] text-[#9C7B42]">
+                            <span className="block type-kicker-sm text-[#9C7B42]">
                               Origin · {brand.country}
                             </span>
                           </div>
@@ -213,11 +213,11 @@ export function BrandsPage({
                       </a>
 
                       <div className="space-y-2">
-                        <p className="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[#9C7B42]">
+                        <p className="type-kicker-sm text-[#9C7B42]">
                           {brand.categoryLabel} · {brand.country}
                         </p>
                         <div className="flex items-baseline justify-between gap-2">
-                          <h2 className="font-display text-2xl sm:text-[26px] font-medium tracking-[-0.01em] text-[#260B13]">
+                          <h2 className="type-card-title text-[#260B13]">
                             <a
                               href={`/brands/${brand.slug}`}
                               onClick={(e) => {
@@ -229,16 +229,16 @@ export function BrandsPage({
                               {brand.name}
                             </a>
                           </h2>
-                          <span className="font-mono text-xs text-[#260B13]/60 tabular-nums whitespace-nowrap">
+                          <span className="type-mono-index text-[#260B13]/60 whitespace-nowrap">
                             {brandProducts.length} {brandProducts.length === 1 ? 'SKU' : 'SKUs'}
                           </span>
                         </div>
-                        <p className="font-sans text-sm text-[#260B13]/74 leading-[1.68]">
+                        <p className="type-body-sm text-[#260B13]/74">
                           {brand.description}
                         </p>
                       </div>
 
-                      <p className="pt-3 border-t border-[#E7DDD1] font-sans text-xs text-[#260B13]/68 leading-relaxed">
+                      <p className="pt-3 border-t border-[#E7DDD1] type-meta text-[#260B13]/68 leading-relaxed">
                         Ranges: {subcategories.join(' · ')}
                       </p>
                     </div>
@@ -247,7 +247,7 @@ export function BrandsPage({
                       <button
                         type="button"
                         onClick={() => onNavigate(`/brands/${brand.slug}`)}
-                        className="inline-flex items-center gap-1.5 font-sans text-sm font-medium text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 type-btn text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <span>View Products ({brandProducts.length})</span>
                         <ArrowRight className="w-4 h-4" strokeWidth={1.4} />
@@ -256,7 +256,7 @@ export function BrandsPage({
                       <button
                         type="button"
                         onClick={() => onToggleShortlist(brand.name)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-sans text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm type-btn-sm transition-colors cursor-pointer whitespace-nowrap ${
                           isShortlisted
                             ? 'bg-[#260B13] text-[#F5EBDD]'
                             : 'bg-white border border-[#E2D6C8] text-[#260B13] hover:border-[#C6A46A]'

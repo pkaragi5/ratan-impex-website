@@ -117,7 +117,7 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
         {/* Zone 2: Single-line Editorial Navigation Links (6 required items) */}
         <nav
           aria-label="Primary navigation"
-          className={`hidden md:flex items-center gap-5 lg:gap-7 font-sans text-[13px] font-normal tracking-[0.04em] ${
+          className={`hidden md:flex items-center gap-5 lg:gap-7 type-nav-link font-normal ${
             isHomeHero ? 'text-[#D8CBC4]' : 'text-[#260B13]/75'
           }`}
         >
@@ -146,7 +146,7 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                 <span>{link.label}</span>
                 {showCount && (
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`type-mono-index text-[11px] ${
                       isHomeHero ? 'text-[#C6A46A]' : 'text-[#42121F]'
                     }`}
                   >
@@ -204,10 +204,10 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                   e.preventDefault();
                   handleLinkClick(link.path);
                 }}
-                className={`flex items-center justify-between min-h-[44px] px-3.5 py-2.5 rounded-sm font-sans text-sm tracking-[0.02em] transition-colors ${
+                className={`flex items-center justify-between min-h-[44px] px-3.5 py-2.5 rounded-sm type-btn transition-colors ${
                   isActive
                     ? 'bg-[#260B13]/5 text-[#260B13] font-medium'
-                    : 'text-[#260B13]/75 hover:bg-[#260B13]/5 hover:text-[#260B13]'
+                    : 'text-[#260B13]/75 font-normal hover:bg-[#260B13]/5 hover:text-[#260B13]'
                 }`}
               >
                 <span>{link.label}</span>

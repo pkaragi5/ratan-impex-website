@@ -52,6 +52,144 @@
   }
 }
 
+@layer components {
+  /* --------------------------------------------------------------------------
+   * Ratan Impex Luxury Editorial Typography System
+   * Coordinated with the homepage hero (Cormorant Garamond + Figtree + JetBrains Mono)
+   * -------------------------------------------------------------------------- */
+  .type-hero-page-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.6vw, 3.125rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .type-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 3.1vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .type-subsection-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.2vw, 2.125rem);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .type-card-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.45vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  .type-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .type-kicker-sm {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .type-lead {
+    font-family: var(--font-sans);
+    font-size: clamp(0.96875rem, 1.15vw, 1.0625rem);
+    font-weight: 400;
+    line-height: 1.72;
+    letter-spacing: 0.005em;
+  }
+
+  .type-body {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.75;
+    letter-spacing: 0.004em;
+  }
+
+  @media (min-width: 640px) {
+    .type-body {
+      font-size: 1rem;
+    }
+  }
+
+  .type-body-sm {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.68;
+    letter-spacing: 0.004em;
+  }
+
+  .type-meta {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.015em;
+  }
+
+  .type-nav-link {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+  }
+
+  .type-btn {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.025em;
+  }
+
+  .type-btn-sm {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.025em;
+  }
+
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+
+  .type-mono-index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

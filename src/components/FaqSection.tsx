@@ -101,13 +101,13 @@ export function FaqSection({
         {/* Left Sticky Editorial Intro */}
         <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
           <div className="space-y-3">
-            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#9C7B42]">
+            <p className="type-kicker text-[#9C7B42]">
               Trade &amp; Partnership Guide
             </p>
-            <h2 className="font-display text-3xl sm:text-[44px] font-medium tracking-[-0.015em] text-[#260B13] leading-[1.08] text-balance">
+            <h2 className="type-section-title text-[#260B13]">
               Frequently Asked Questions
             </h2>
-            <p className="font-sans text-base text-[#260B13]/75 leading-[1.72] max-w-[38ch]">
+            <p className="type-lead text-[#260B13]/75 max-w-[38ch]">
               Clear answers about our international portfolio, quality approach, nationwide reach
               and how to partner with us.
             </p>
@@ -123,7 +123,7 @@ export function FaqSection({
               <button
                 type="button"
                 onClick={onEnquire}
-                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] font-sans text-sm font-medium tracking-[0.03em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>{enquireLabel}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.4} />
@@ -133,7 +133,7 @@ export function FaqSection({
             <button
               type="button"
               onClick={toggleAll}
-              className="min-h-[40px] font-sans text-xs sm:text-sm font-medium text-[#42121F] hover:text-[#260B13] underline underline-offset-4 decoration-[#C6A46A] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] type-btn-sm text-[#42121F] hover:text-[#260B13] underline underline-offset-4 decoration-[#C6A46A] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {allExpanded ? 'Collapse all answers' : 'Expand all answers'}
             </button>
@@ -159,11 +159,11 @@ export function FaqSection({
                     className="w-full py-6 sm:py-7 flex items-start justify-between gap-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A46A] rounded-sm"
                   >
                     <span className="flex items-baseline gap-3.5 sm:gap-5 pr-2">
-                      <span className="font-mono text-xs font-medium tracking-[0.14em] text-[#9C7B42] tabular-nums shrink-0">
+                      <span className="type-mono-index text-[#9C7B42] shrink-0">
                         {item.index}
                       </span>
                       <span
-                        className={`font-display text-xl sm:text-2xl font-medium tracking-[-0.01em] leading-[1.25] transition-colors duration-200 ${
+                        className={`type-card-title transition-colors duration-200 ${
                           isOpen
                             ? 'text-[#42121F]'
                             : 'text-[#260B13] group-hover:text-[#42121F]'
@@ -197,7 +197,7 @@ export function FaqSection({
                   hidden={!isOpen}
                   className={isOpen ? 'pb-7 pl-8 sm:pl-10 pr-4 sm:pr-12' : ''}
                 >
-                  <p className="font-sans text-[15px] sm:text-base text-[#260B13]/78 leading-[1.75] max-w-[65ch]">
+                  <p className="type-body text-[#260B13]/78 max-w-[65ch]">
                     {item.answer}
                   </p>
                 </div>

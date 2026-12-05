@@ -16,7 +16,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-sans text-xs text-[#D8CBC4]/75"
+            className="flex items-center gap-2 type-meta text-[#D8CBC4]/75"
           >
             <a
               href="/"
@@ -34,10 +34,10 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
             </span>
           </nav>
 
-          <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.015em] leading-[1.08]">
+          <h1 className="type-hero-page-title">
             {isPrivacy ? 'Privacy Policy' : 'Terms and Conditions'}
           </h1>
-          <p className="font-sans text-sm sm:text-base text-[#D8CBC4] max-w-2xl leading-[1.7]">
+          <p className="type-lead text-[#D8CBC4] max-w-2xl">
             {COMPANY_INFO.legalName} · {COMPANY_INFO.city}, {COMPANY_INFO.state},{' '}
             {COMPANY_INFO.country}
           </p>
@@ -47,11 +47,11 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
       {/* Main Legal Body */}
       <section className="py-14 sm:py-20 bg-[#FAF7F2]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="bg-white border border-[#E7DDD1] rounded-lg p-7 sm:p-10 space-y-8 font-sans text-sm sm:text-[15px] text-[#260B13]/80 leading-[1.78]">
+          <div className="bg-white border border-[#E7DDD1] rounded-lg p-7 sm:p-10 space-y-8 type-body text-[#260B13]/80">
             {isPrivacy ? (
               <>
                 <div className="space-y-2.5">
-                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#260B13]">
+                  <h2 className="type-subsection-title text-[#260B13]">
                     1. Information We Collect Through Enquiries
                   </h2>
                   <p>
@@ -63,7 +63,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#260B13]">
+                  <h2 className="type-subsection-title text-[#260B13]">
                     2. How We Use Your Contact Details
                   </h2>
                   <p>
@@ -75,7 +75,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#260B13]">
+                  <h2 className="type-subsection-title text-[#260B13]">
                     3. Data Retention &amp; Contact
                   </h2>
                   <p>
@@ -94,7 +94,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
             ) : (
               <>
                 <div className="space-y-2.5">
-                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#260B13]">
+                  <h2 className="type-subsection-title text-[#260B13]">
                     1. Website Scope &amp; Trade Information
                   </h2>
                   <p>
@@ -106,20 +106,20 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#260B13]">
+                  <h2 className="type-subsection-title text-[#260B13]">
                     2. Product Availability &amp; Specifications
                   </h2>
                   <p>
                     Submitting an enquiry does not constitute a confirmed commercial order. Wholesale
                     pricing, minimum order quantities, pack sizes, shelf-life schedules and dispatch
                     timelines are confirmed directly by our Hyderabad office in writing. Items marked{' '}
-                    <span className="font-mono text-[#42121F]">[ADD]</span> await official
+                    <span className="type-mono-index text-[#42121F]">[ADD]</span> await official
                     specification confirmation.
                   </p>
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#260B13]">
+                  <h2 className="type-subsection-title text-[#260B13]">
                     3. Brand Ownership &amp; Statutory Disclosures
                   </h2>
                   <p>
@@ -136,7 +136,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
-                className="inline-flex items-center gap-2 font-sans text-sm font-medium text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 type-btn text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
                 <span>Return to Homepage</span>

@@ -45,15 +45,15 @@ export function ProductTextOverlays({
           className="absolute inset-x-4 sm:inset-x-10 top-1/2 -translate-y-1/2 text-center space-y-3 sm:space-y-4"
         >
           <p
-            className="font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em]"
+            className="type-kicker"
             style={{ color: product.accentTextColor }}
           >
             {product.brandName} · Imported by Ratan Impex Pvt. Ltd.
           </p>
-          <h1 className="font-display text-4xl sm:text-7xl lg:text-[84px] font-normal tracking-[-0.015em] text-white leading-[1.04] drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)]">
+          <h1 className="font-display text-4xl sm:text-7xl lg:text-[84px] font-medium tracking-[-0.015em] text-white leading-[1.04] drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)]">
             {product.section1.title}
           </h1>
-          <p className="font-sans text-base sm:text-2xl font-normal text-white/90 max-w-2xl mx-auto leading-relaxed drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)]">
+          <p className="type-lead sm:text-xl text-white/90 max-w-2xl mx-auto drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)]">
             {product.section1.subtitle}
           </p>
         </motion.div>
@@ -64,15 +64,15 @@ export function ProductTextOverlays({
           className="absolute left-4 sm:left-12 right-4 sm:right-auto bottom-14 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 max-w-xl space-y-2.5 sm:space-y-3"
         >
           <p
-            className="font-sans text-[11px] font-semibold uppercase tracking-[0.18em]"
+            className="type-kicker"
             style={{ color: product.accentTextColor }}
           >
             01. Taste &amp; Texture
           </p>
-          <h2 className="font-display text-3xl sm:text-6xl font-normal tracking-[-0.015em] text-white leading-[1.06] drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]">
+          <h2 className="font-display text-3xl sm:text-6xl font-medium tracking-[-0.015em] text-white leading-[1.06] drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]">
             {product.section2.title}
           </h2>
-          <p className="font-sans text-sm sm:text-lg text-white/90 leading-[1.6] sm:leading-[1.65] drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
+          <p className="type-body sm:text-lg text-white/90 drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
             {product.section2.subtitle}
           </p>
         </motion.div>
@@ -83,15 +83,15 @@ export function ProductTextOverlays({
           className="absolute right-4 sm:right-12 left-4 sm:left-auto bottom-14 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 max-w-xl sm:text-right space-y-2.5 sm:space-y-3"
         >
           <p
-            className="font-sans text-[11px] font-semibold uppercase tracking-[0.18em]"
+            className="type-kicker"
             style={{ color: product.accentTextColor }}
           >
             02. Ready for Your Shelves
           </p>
-          <h2 className="font-display text-3xl sm:text-6xl font-normal tracking-[-0.015em] text-white leading-[1.06] drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]">
+          <h2 className="font-display text-3xl sm:text-6xl font-medium tracking-[-0.015em] text-white leading-[1.06] drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]">
             {product.section3.title}
           </h2>
-          <p className="font-sans text-sm sm:text-lg text-white/90 leading-[1.6] sm:leading-[1.65] drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
+          <p className="type-body sm:text-lg text-white/90 drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
             {product.section3.subtitle}
           </p>
         </motion.div>
@@ -101,12 +101,12 @@ export function ProductTextOverlays({
           style={{ opacity: opacity4, y: y4 }}
           className="absolute inset-x-4 sm:inset-x-10 bottom-14 sm:bottom-28 text-center space-y-2"
         >
-          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.015em] text-white leading-[1.06] drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.015em] text-white leading-[1.06] drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
             {product.section4.title}
           </h2>
           {product.section4.subtitle && (
             <p
-              className="font-sans text-sm sm:text-xl font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
+              className="type-lead font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
               style={{ color: product.accentTextColor }}
             >
               {product.section4.subtitle}
@@ -119,7 +119,7 @@ export function ProductTextOverlays({
           style={{ opacity: cueOpacity }}
           className="absolute bottom-10 sm:bottom-24 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-white/80"
         >
-          <span className="font-sans text-xs font-medium tracking-[0.04em] whitespace-nowrap">
+          <span className="type-btn-sm whitespace-nowrap">
             Scroll to see the pack
           </span>
           <ChevronDown className="w-4 h-4" strokeWidth={1.65} />

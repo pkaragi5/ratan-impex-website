@@ -76,24 +76,24 @@ export function PackagingVisual({
         </>
       )}
 
-      <div className="relative z-10 flex items-center justify-between gap-2 font-sans text-xs text-white/85">
+      <div className="relative z-10 flex items-center justify-between gap-2 type-meta text-white/85">
         <span>{brand.categoryLabel}</span>
       </div>
 
       <div className="relative z-10 space-y-1.5 my-auto py-4">
-        <p className="font-display text-2xl sm:text-3xl font-normal tracking-[-0.01em] text-white">
+        <p className="type-subsection-title text-white">
           {brand.name}
         </p>
-        <p className="font-sans text-sm text-white/90 line-clamp-2">{brand.tagline}</p>
+        <p className="type-body-sm text-white/90 line-clamp-2">{brand.tagline}</p>
       </div>
 
-      <div className="relative z-10 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-white/80">
+      <div className="relative z-10 pt-3 border-t border-white/20 flex items-center justify-between type-meta text-white/80">
         <span>
           {brand.isPendingDetails
             ? 'Vida Product Details: [ADD]'
             : 'Pack photo coming soon'}
         </span>
-        <span className="font-mono tabular-nums">
+        <span className="type-mono-index">
           {brand.variants.length} item{brand.variants.length > 1 ? 's' : ''}
         </span>
       </div>

@@ -1404,23 +1404,23 @@ export function DistributionGlobe({
         <div className="absolute bottom-20 left-4 right-4 sm:right-auto sm:w-[340px] z-20 bg-[#1B070E]/95 border border-[#C6A46A]/40 rounded-md p-4 text-[#F5EBDD] shadow-xl">
           <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-[#F5EBDD]/12">
             <div>
-              <p className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#C6A46A]">
+              <p className="type-kicker-sm text-[#C6A46A]">
                 {activeOrigin.regionLabel}
               </p>
-              <h3 className="font-display text-xl font-medium text-[#F5EBDD] leading-tight mt-0.5">
+              <h3 className="type-card-title text-[#F5EBDD] mt-0.5">
                 {activeOrigin.countryLabel}
               </h3>
             </div>
             <button
               type="button"
               onClick={() => focusOriginOnGlobe(null)}
-              className="font-sans text-[11px] text-[#D8CBC4]/80 hover:text-[#F5EBDD] px-2 py-1 cursor-pointer"
+              className="type-btn-sm text-[#D8CBC4]/80 hover:text-[#F5EBDD] px-2 py-1 cursor-pointer"
             >
               Close
             </button>
           </div>
           <div className="pt-3 space-y-2">
-            <p className="font-sans text-[11px] text-[#D8CBC4]/75">
+            <p className="type-meta text-[#D8CBC4]/75">
               Represented brands connected to Hyderabad:
             </p>
             <div className="flex flex-wrap gap-2">
@@ -1429,7 +1429,7 @@ export function DistributionGlobe({
                   key={brand.slug}
                   type="button"
                   onClick={() => onSelectBrand(brand.slug)}
-                  className="min-h-[34px] px-3 py-1.5 rounded-sm bg-[#42121F] hover:bg-[#571A2B] border border-[#C6A46A]/35 text-[#F5EBDD] font-sans text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[34px] px-3 py-1.5 rounded-sm bg-[#42121F] hover:bg-[#571A2B] border border-[#C6A46A]/35 text-[#F5EBDD] type-btn-sm transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {brand.name}
                 </button>
@@ -1447,7 +1447,7 @@ export function DistributionGlobe({
             <button
               type="button"
               onClick={() => focusOriginOnGlobe(null)}
-              className={`min-h-[34px] px-2.5 py-1 rounded-sm font-sans text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[34px] px-2.5 py-1 rounded-sm type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedOriginId === null
                   ? 'bg-[#C6A46A] text-[#260B13]'
                   : 'text-[#D8CBC4] hover:text-[#F5EBDD] hover:bg-[#F5EBDD]/10'
@@ -1462,7 +1462,7 @@ export function DistributionGlobe({
                   key={origin.id}
                   type="button"
                   onClick={() => focusOriginOnGlobe(active ? null : origin.id)}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-sm font-sans text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-sm type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#42121F] text-[#F5EBDD] border border-[#C6A46A]/60'
                       : 'text-[#D8CBC4]/85 hover:text-[#F5EBDD] hover:bg-[#F5EBDD]/10'
@@ -1477,7 +1477,7 @@ export function DistributionGlobe({
           {/* Playback & Camera Controls */}
           {!showFallback && (
             <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-              <span className="hidden lg:inline font-sans text-[11px] text-[#D8CBC4]/70 mr-2">
+              <span className="hidden lg:inline type-meta text-[#D8CBC4]/70 mr-2">
                 {stageCaption}
               </span>
               <button

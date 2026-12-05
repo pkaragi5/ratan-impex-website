@@ -184,13 +184,13 @@ export function SequenceStage({
                 }`}
               >
                 <span
-                  className={`block text-[11px] font-medium ${
+                  className={`block type-kicker-sm ${
                     isSelected ? 'text-[#C6A46A]' : 'text-[#9C7B42]'
                   }`}
                 >
                   {seq.brandName}
                 </span>
-                <span className="block text-sm font-medium truncate mt-0.5">
+                <span className="block type-btn truncate mt-0.5">
                   {seq.productTitle}
                 </span>
               </button>

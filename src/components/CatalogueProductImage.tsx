@@ -132,7 +132,7 @@ export function CatalogueProductImage({
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <span
-              className={`inline-flex items-center justify-center w-12 h-12 rounded-sm font-display text-xl font-semibold tracking-[0.04em] border border-[#260B13]/12 ${palette.monogramBg}`}
+              className={`inline-flex items-center justify-center w-12 h-12 rounded-sm font-display text-xl font-medium tracking-[0.04em] border border-[#260B13]/12 ${palette.monogramBg}`}
             >
               {getInitials(product.brandName)}
             </span>
@@ -143,7 +143,7 @@ export function CatalogueProductImage({
         )}
 
         {showPendingCaption && (
-          <p className="font-sans text-[11px] tracking-[0.06em] uppercase text-[#260B13]/55">
+          <p className="type-kicker-sm text-[#260B13]/55">
             {product.subcategory} · Photo to be updated
           </p>
         )}

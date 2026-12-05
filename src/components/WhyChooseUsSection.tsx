@@ -84,15 +84,15 @@ export function FeatureBlock({ feature }: FeatureBlockProps) {
 
         <div className="space-y-2">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-[11px] font-medium tracking-[0.16em] text-[#9C7B42] tabular-nums">
+            <span className="type-mono-index text-[#9C7B42]">
               {index}
             </span>
-            <h3 className="font-display text-2xl sm:text-[26px] font-medium tracking-[-0.01em] text-[#260B13] leading-[1.2] transition-colors duration-300 group-hover:text-[#42121F]">
+            <h3 className="type-card-title text-[#260B13] transition-colors duration-300 group-hover:text-[#42121F]">
               {title}
             </h3>
           </div>
 
-          <p className="font-sans text-[14.5px] sm:text-[15px] text-[#260B13]/72 group-hover:text-[#260B13]/85 leading-[1.72] max-w-[44ch] transition-colors duration-300">
+          <p className="type-body-sm text-[#260B13]/72 group-hover:text-[#260B13]/85 max-w-[44ch] transition-colors duration-300">
             {description}
           </p>
         </div>
@@ -179,13 +179,13 @@ export function WhyChooseUsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 sm:space-y-16">
         {/* Section Header */}
         <div ref={headerRef} className="max-w-2xl space-y-4">
-          <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#9C7B42]">
+          <p className="type-kicker text-[#9C7B42]">
             Working With Us
           </p>
-          <h2 className="font-display text-3xl sm:text-[44px] font-medium tracking-[-0.015em] text-[#260B13] leading-[1.1]">
+          <h2 className="type-section-title text-[#260B13]">
             Why Choose Ratan Impex?
           </h2>
-          <p className="font-sans text-base sm:text-[17px] text-[#260B13]/75 leading-[1.72]">
+          <p className="type-lead text-[#260B13]/75">
             Bringing good brands closer to the businesses that serve you.
           </p>
           <div aria-hidden="true" className="pt-1 flex items-center gap-2">

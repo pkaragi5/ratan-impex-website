@@ -24,10 +24,10 @@ function BrandLogoTile({ brand }: { brand: CatalogueBrand }) {
 
   return (
     <div className="flex flex-col items-center justify-center text-center select-none px-2">
-      <span className="font-display text-2xl sm:text-[26px] font-medium tracking-[-0.01em] text-[#260B13] leading-none">
+      <span className="font-display text-2xl sm:text-[26px] font-medium tracking-[-0.01em] text-[#260B13] leading-[1.1]">
         {brand.name}
       </span>
-      <span className="mt-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#9C7B42]">
+      <span className="mt-1.5 type-kicker-sm text-[#9C7B42]">
         {brand.country}
       </span>
     </div>
@@ -54,7 +54,7 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-6 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-sans text-xs text-[#D8CBC4]/75"
+            className="flex items-center gap-2 type-meta text-[#D8CBC4]/75"
           >
             <a
               href="/"
@@ -72,15 +72,15 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div className="space-y-3 max-w-3xl">
-              <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#C6A46A]">
+              <p className="type-kicker text-[#C6A46A]">
                 Brand Origins · {HYDERABAD_DESTINATION.fullLabel}
               </p>
-              <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.015em] leading-[1.08] text-[#F5EBDD]">
+              <h1 className="type-hero-page-title text-[#F5EBDD]">
                 Connecting Global Confectionery, Biscuits &amp; Beverages to India.
               </h1>
             </div>
 
-            <div className="flex items-center gap-2.5 text-xs font-sans text-[#D8CBC4]/80 pb-1">
+            <div className="flex items-center gap-2.5 type-meta text-[#D8CBC4]/80 pb-1">
               <MapPin className="w-4 h-4 text-[#C6A46A] shrink-0" strokeWidth={1.5} />
               <span>Central Hub: {HYDERABAD_DESTINATION.fullLabel}</span>
             </div>
@@ -95,7 +95,7 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
         />
 
         {/* Quiet Geographic Visual Accuracy Disclosure */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-[#F5EBDD]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans text-[#D8CBC4]/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-[#F5EBDD]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 type-meta text-[#D8CBC4]/70">
           <p>
             Visual representation of our nine represented brands&apos; countries of origin and
             their association with Ratan Impex Pvt. Ltd. in Hyderabad, Telangana, India.
@@ -114,13 +114,13 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           <div className="max-w-2xl space-y-4">
-            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#9C7B42]">
+            <p className="type-kicker text-[#9C7B42]">
               Portfolio Origin Directory
             </p>
-            <h2 className="font-display text-3xl sm:text-[46px] font-medium tracking-[-0.015em] leading-[1.08] text-[#260B13]">
+            <h2 className="type-section-title text-[#260B13]">
               Global Brands. One Destination.
             </h2>
-            <p className="font-sans text-base sm:text-lg text-[#260B13]/75 leading-[1.72]">
+            <p className="type-lead text-[#260B13]/75">
               Bringing recognised international brands closer to the Indian market through Ratan
               Impex, headquartered in Hyderabad.
             </p>
@@ -138,10 +138,10 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                     <div className="space-y-1">
-                      <p className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#9C7B42]">
+                      <p className="type-kicker-sm text-[#9C7B42]">
                         {group.regionLabel} · Origin Country
                       </p>
-                      <h3 className="font-display text-2xl sm:text-[32px] font-medium tracking-[-0.01em] text-[#260B13]">
+                      <h3 className="type-subsection-title text-[#260B13]">
                         {group.countryLabel}
                       </h3>
                     </div>
@@ -149,7 +149,7 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
                     <button
                       type="button"
                       onClick={() => handleFocusOnGlobe(group.id)}
-                      className={`self-start sm:self-auto min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-sm font-sans text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`self-start sm:self-auto min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-sm type-btn-sm border transition-colors cursor-pointer whitespace-nowrap ${
                         isFocused
                           ? 'bg-[#42121F] text-[#F5EBDD] border-[#42121F]'
                           : 'bg-white text-[#260B13]/85 border-[#E2D6C8] hover:border-[#C6A46A] hover:text-[#260B13]'
@@ -177,26 +177,26 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
 
                         <div className="space-y-2">
                           <div className="flex items-baseline justify-between gap-3">
-                            <h4 className="font-display text-2xl font-medium text-[#260B13] group-hover:text-[#42121F] transition-colors">
+                            <h4 className="type-card-title text-[#260B13] group-hover:text-[#42121F] transition-colors">
                               {brand.name}
                             </h4>
-                            <span className="font-sans text-xs text-[#260B13]/55 tabular-nums whitespace-nowrap">
+                            <span className="type-meta text-[#260B13]/55 tabular-nums whitespace-nowrap">
                               {productCount} {productCount === 1 ? 'product' : 'products'}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-xs text-[#260B13]/72">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 type-meta text-[#260B13]/72">
                             <span>Origin: {originLabel}</span>
                             <span aria-hidden="true">·</span>
                             <span>{brand.categoryLabel}</span>
                           </div>
 
-                          <p className="font-sans text-sm text-[#260B13]/68 leading-[1.6] line-clamp-2 pt-1">
+                          <p className="type-body-sm text-[#260B13]/68 line-clamp-2 pt-1">
                             {brand.tagline}
                           </p>
                         </div>
 
-                        <div className="pt-2 flex items-center gap-1.5 font-sans text-xs font-medium text-[#42121F] group-hover:text-[#260B13]">
+                        <div className="pt-2 flex items-center gap-1.5 type-btn-sm text-[#42121F] group-hover:text-[#260B13]">
                           <span>View Brand Collection</span>
                           <ArrowRight
                             className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -217,13 +217,13 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
       <section className="py-16 sm:py-20 bg-white border-t border-[#E7DDD1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="space-y-2 max-w-2xl">
-            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#9C7B42]">
+            <p className="type-kicker text-[#9C7B42]">
               Hyderabad Headquarters · Established 2005
             </p>
-            <h2 className="font-display text-2xl sm:text-4xl font-medium tracking-[-0.015em] text-[#260B13]">
+            <h2 className="type-subsection-title text-[#260B13]">
               Partner With Ratan Impex Across India
             </h2>
-            <p className="font-sans text-sm sm:text-base text-[#260B13]/72 leading-[1.68]">
+            <p className="type-body-sm text-[#260B13]/72">
               Explore individual brand product lines or speak directly with our Goshamahal,
               Hyderabad trade desk regarding wholesale stock availability and pricing.
             </p>
@@ -236,7 +236,7 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
                 e.preventDefault();
                 onNavigate('/our-products/');
               }}
-              className="min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-sm border border-[#42121F]/35 hover:border-[#42121F] text-[#260B13] font-sans text-sm font-medium transition-colors"
+              className="min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-sm border border-[#42121F]/35 hover:border-[#42121F] text-[#260B13] type-btn transition-colors"
             >
               <span>Browse Our Products</span>
             </a>
@@ -246,7 +246,7 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
                 e.preventDefault();
                 onNavigate('/contact/');
               }}
-              className="min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] font-sans text-sm font-medium transition-colors"
+              className="min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn transition-colors"
             >
               <span>Contact Us</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
