@@ -5,6 +5,7 @@ import { HomePage } from './pages/HomePage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { AboutPage } from './pages/AboutPage';
+import { OurTeamPage } from './pages/OurTeamPage';
 import { DistributionPage } from './pages/DistributionPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { EnquirePage } from './pages/EnquirePage';
@@ -284,6 +285,10 @@ export default function App() {
 
     if (path === '/about' || path === '/about-us') {
       return <AboutPage onNavigate={navigate} />;
+    }
+
+    if (path === '/our-team' || path === '/team') {
+      return <OurTeamPage onNavigate={navigate} />;
     }
 
     if (path === '/distribution') {

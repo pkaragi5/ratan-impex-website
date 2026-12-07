@@ -188,11 +188,11 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     name: 'Alicafé',
     country: 'International',
     mainCategories: ['Beverages'],
-    categoryLabel: 'Beverages & Coffee',
+    categoryLabel: 'Beverages, Coffee & Tea',
     logo: '/assets/aistudio/ALICAFE_logo_c102ded2.png',
-    tagline: 'Signature premix coffee and beverage collection.',
+    tagline: 'Signature Alicafé premix coffee and Alitéa instant tea collection.',
     description:
-      'Alicafé beverage collection available for retail, wholesale and HORECA supply across India through Ratan Impex Pvt. Ltd.',
+      'Alicafé coffee and Alitéa instant tea premix collection available for retail, wholesale and HORECA supply across India through Ratan Impex Pvt. Ltd.',
     accentBg: '#1C1410',
     accentTint: '#F3EEEA',
   },
@@ -705,6 +705,158 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     customSlug: `juicy-crush-${flavour.toLowerCase()}`,
     description: `Chilled tropical ${flavour.toLowerCase()} fruit drink suited for supermarket chillers, cafés and wholesale distribution.`,
   })),
+
+  // 10. Alicafé & Alitéa — 15 SKUs
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Instant Coffee 3 in 1',
+    name: 'Alicafe Creamy White Coffee',
+    flavour: '30gm × 10 sticks × 24 packs × 1 ctn',
+    customSlug: 'alicafe-creamy-white-coffee',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_2.50.33_PM_edc29ea7.jpeg',
+    description:
+      'Alicafé Creamy White Coffee Instant Coffee 3 in 1 — 30gm × 10 sticks × 24 packs × 1 ctn (300g net weight per pack). Smooth, rich creamy white coffee sachet pack supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Instant Coffee 5 in 1',
+    name: 'Alicafe With Ginseng Instant',
+    flavour: '20gm × 20 sticks × 20 bags × 1 ctn',
+    customSlug: 'alicafe-with-ginseng-instant',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_2.50.35_PM_5941f0e0.jpeg',
+    description:
+      'Alicafé 5 in 1 Instant Coffee with Essence of Ginseng — 20gm × 20 sticks × 20 bags × 1 ctn (400g net weight per bag). Aromatic instant coffee blend infused with ginseng essence supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Instant Coffee 3 in 1',
+    name: 'Alicafe Classic French Roast Coffee Instant',
+    flavour: '18.5gm × 20 sticks × 20 packs × 1 ctn',
+    customSlug: 'alicafe-classic-french-roast-coffee-instant',
+    image: '/assets/aistudio/image_92f0fe19.png',
+    description:
+      'Alicafé Classic French Roast 3 in 1 Instant Coffee with microground coffee — 18.5gm × 20 sticks × 20 packs × 1 ctn (370g net weight per pack). Rich roasted coffee premix supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Instant Black Coffee',
+    name: 'Alicafe Black Gold With Ginseng Instant',
+    flavour: '2.5gm × 40 sticks × 20 bags × 1 ctn',
+    customSlug: 'alicafe-black-gold-with-ginseng-instant',
+    image: '/assets/aistudio/image_24ab4907.png',
+    description:
+      'Alicafé Black Gold Premium Instant Black Coffee with Essence of Ginseng and Columbia Arabica — 2.5gm × 40 sticks × 20 bags × 1 ctn (100g net weight per bag). Supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Instant Coffee 3 in 1',
+    name: 'Alicafe Classic Instant',
+    flavour: '20gm × 20 sticks × 24 packs × 1 ctn',
+    customSlug: 'alicafe-classic-instant',
+    image: '/assets/aistudio/image_33e623be.png',
+    description:
+      'Alicafé Classic Instant Coffee 3 in 1 — 20gm × 20 sticks × 24 packs × 1 ctn (400g net weight per pack). Smooth, creamy classic 3-in-1 coffee blend supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Cappuccino Instant Coffee',
+    name: 'Alicafe French Roast Cappuccino Instant (Twin Pack)',
+    flavour: '25gm × 20 sticks × 12 packs × 1 ctn',
+    customSlug: 'alicafe-french-roast-cappuccino-instant-twin-pack',
+    image: '/assets/aistudio/image_dddc9956.png',
+    description:
+      'Alicafé French Roast Cappuccino Instant Coffee with creamer, sugar and choco granules (Twin Pack) — 25gm × 20 sticks × 12 packs × 1 ctn. Supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Indulgence 3 in 1',
+    name: 'Alicafe Indulgence Hazelnut Instant',
+    flavour: '18gm × 20 sticks × 24 packs × 1 ctn',
+    customSlug: 'alicafe-indulgence-hazelnut-instant',
+    image: '/assets/aistudio/image_61d01905.png',
+    description:
+      'Alicafé Indulgence Hazelnut 3 in 1 Instant Coffee with microground coffee — 18gm × 20 sticks × 24 packs × 1 ctn (360g net weight per pack). Nutty hazelnut roast blend supplied across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Indulgence 3 in 1',
+    name: 'Alicafe Indulgence Originale Instant',
+    flavour: '18gm × 20 sticks × 24 packs × 1 ctn',
+    customSlug: 'alicafe-indulgence-originale-instant',
+    image: '/assets/aistudio/image_7b2b789e.png',
+    description:
+      'Alicafé Indulgence Originale 3 in 1 Instant Coffee with microground coffee — 18gm × 20 sticks × 24 packs × 1 ctn (360g net weight per pack). Balanced signature blend supplied across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Indulgence 3 in 1',
+    name: 'Alicafe Indulgence Salted Caramel Instant',
+    flavour: '18gm × 20 sticks × 24 packs × 1 ctn',
+    customSlug: 'alicafe-indulgence-salted-caramel-instant',
+    image: '/assets/aistudio/image_b1371674.png',
+    description:
+      'Alicafé Indulgence Salted Caramel 3 in 1 Instant Coffee with microground coffee — 18gm × 20 sticks × 24 packs × 1 ctn (360g net weight per pack). Rich salted caramel coffee premix supplied across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Instant Coffee 3 in 1',
+    name: 'Alicafe Italian Roast 3 In 1 Instant Coffee',
+    flavour: '16.5gm × 30 sticks × 16 packs × 1 ctn',
+    customSlug: 'alicafe-italian-roast-3-in-1-instant-coffee',
+    image: '/assets/aistudio/image_adbad241.png',
+    description:
+      'Alicafé Italian Roast 3 in 1 Instant Coffee with microground coffee — 16.5gm × 30 sticks × 16 packs × 1 ctn (495g net weight per pack). Smooth Italian roast premix supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Instant Coffee 3 in 1',
+    name: 'Alicafe Signature French Roast Instant',
+    flavour: '22gm × 30 sticks × 12 bags × 1 ctn',
+    customSlug: 'alicafe-signature-french-roast-instant',
+    image: '/assets/aistudio/image_f5470912.png',
+    description:
+      'Alicafé Signature French Roast 3 in 1 Instant Coffee with microground coffee — 22gm × 30 sticks × 12 bags × 1 ctn (660g net weight per bag). Rich French roast coffee blend supplied across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Alitéa Instant Tea 3 in 1',
+    name: 'AliTEA Signature Ginger Tea XTRA VALUE Instant',
+    flavour: '20gm × 20+5 sticks × 24 packs × 1 ctn',
+    customSlug: 'alitea-signature-ginger-tea-xtra-value-instant',
+    image: '/assets/aistudio/image_300f59f0.png',
+    description:
+      'Alitéa Signature Ginger Tea 3 in 1 Instant Tea with Ginger, Creamer and Sugar (Xtra Value 20+5 Free sachets) — 20gm × 25 sticks × 24 packs × 1 ctn. Supplied across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Alitéa Instant Tea 3 in 1',
+    name: 'AliTEA Signature Cardamom Instant',
+    flavour: '23gm × 20 sticks × 30 packs × 1 ctn',
+    customSlug: 'alitea-signature-cardamom-instant',
+    image: '/assets/aistudio/image_f1ee2714.png',
+    description:
+      'Alitéa Signature Cardamom Tea 3 in 1 Instant Tea with Cardamom, Creamer and Sugar — 23gm × 20 sticks × 30 packs × 1 ctn (460g net weight per pack). Supplied across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Alitéa Instant Tea 3 in 1',
+    name: 'AliTEA Classic Instant (Free 5 Sticks)',
+    flavour: '20gm × 25+5 sticks × 20 packs × 1 ctn',
+    customSlug: 'alitea-classic-instant-free-5-sticks',
+    image: '/assets/aistudio/image_85bd2b92.png',
+    description:
+      'Alitéa Classic Karak Chai 3 in 1 Instant Tea with Creamer and Sugar (25+5 Free sachets) — 20gm × 30 sticks × 20 packs × 1 ctn. Supplied for retail, wholesale and HORECA counters across India.',
+  },
+  {
+    brandSlug: 'alicafe',
+    subcategory: 'Alitéa Instant Tea 5 in 1',
+    name: 'AliTEA With Ginseng 5 In 1 Instant',
+    flavour: '20gm × 18 sticks × 20 bags × 1 ctn',
+    customSlug: 'alitea-with-ginseng-5-in-1-instant',
+    image: '/assets/aistudio/image_c07ad9a4.png',
+    description:
+      'Alitéa Latte 5 in 1 Instant Tea with Essence of Ginseng — 20gm × 18 sticks × 20 bags × 1 ctn (360g net weight per bag). Supplied across India.',
+  },
 ];
 
 const PDF_PRODUCT_IMAGES: Record<string, string> = {

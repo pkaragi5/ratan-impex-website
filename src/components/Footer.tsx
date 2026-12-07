@@ -44,6 +44,7 @@ export function Footer({ onNavigate }: FooterProps) {
               {[
                 { label: 'Home', path: '/' },
                 { label: 'About Us', path: '/about-us/' },
+                { label: 'Our Team', path: '/our-team/' },
                 { label: 'Our Products', path: '/our-products/' },
                 { label: 'Distribution', path: '/distribution/' },
                 { label: 'Gallery', path: '/gallery/' },

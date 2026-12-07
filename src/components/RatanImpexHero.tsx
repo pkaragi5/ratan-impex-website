@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import { BRANDS } from '../data/brands';
+import { ArrowRight } from 'lucide-react';
 import { HERO_SHOWCASE_FRAMES } from '../data/heroShowcaseFrames';
 
 const HERO_BACKGROUND_VIDEO = '/assets/aistudio/products_1592f1a6.mp4';
@@ -10,13 +9,11 @@ const HERO_POSTER_IMAGE = HERO_SHOWCASE_FRAMES[0];
 interface RatanImpexHeroProps {
   onExplorePortfolio: () => void;
   onGetInTouch: () => void;
-  onSelectBrand: (slug: string) => void;
 }
 
 export function RatanImpexHero({
   onExplorePortfolio,
   onGetInTouch,
-  onSelectBrand,
 }: RatanImpexHeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -26,7 +23,6 @@ export function RatanImpexHero({
   const signatureRef = useRef<HTMLParagraphElement | null>(null);
   const copyRef = useRef<HTMLParagraphElement | null>(null);
   const ctaRef = useRef<HTMLDivElement | null>(null);
-  const footerStripRef = useRef<HTMLDivElement | null>(null);
   const ambientGlowRef = useRef<HTMLDivElement | null>(null);
 
   const [videoReady, setVideoReady] = useState<boolean>(false);
@@ -152,15 +148,6 @@ export function RatanImpexHero({
           ctaRef.current,
           { autoAlpha: 0, y: 10 },
           { autoAlpha: 1, y: 0, duration: 0.8 },
-          '-=0.55',
-        );
-      }
-
-      if (footerStripRef.current) {
-        tl.fromTo(
-          footerStripRef.current,
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.8 },
           '-=0.55',
         );
       }
@@ -324,44 +311,6 @@ export function RatanImpexHero({
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Quiet Editorial Portfolio Bar */}
-      <div
-        ref={footerStripRef}
-        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-5 border-t border-[#F5EBDD]/10 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4"
-      >
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1.5 sm:gap-x-4 font-sans text-xs sm:text-[13px] text-[#D8CBC4]/80">
-          <span className="text-[#C6A46A] font-medium tracking-[0.03em]">Our Brands</span>
-          <span aria-hidden="true" className="text-[#F5EBDD]/20">
-            ·
-          </span>
-          {BRANDS.map((brand, idx) => (
-            <span key={brand.slug} className="inline-flex items-center gap-3 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => onSelectBrand(brand.slug)}
-                className="font-normal hover:text-[#F5EBDD] transition-colors duration-300 cursor-pointer whitespace-nowrap"
-              >
-                {brand.name}
-              </button>
-              {idx < BRANDS.length - 1 && (
-                <span aria-hidden="true" className="text-[#F5EBDD]/20">
-                  ·
-                </span>
-              )}
-            </span>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={onExplorePortfolio}
-          className="inline-flex items-center gap-2 font-sans text-xs font-normal tracking-[0.04em] text-[#D8CBC4]/80 hover:text-[#C6A46A] transition-colors duration-300 cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <span>Scroll to explore</span>
-          <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.35} />
-        </button>
       </div>
     </section>
   );

@@ -70,7 +70,10 @@ export function CatalogueProductImage({
 
   if (hasAuthenticImage && product.image) {
     const isHeroCutout = product.image.startsWith('/assets/hero/');
-    const isCatalogueCutout = product.image.startsWith('/products/');
+    const isCatalogueCutout =
+      product.image.startsWith('/products/') ||
+      (product.image.startsWith('/assets/aistudio/') &&
+        !product.image.startsWith('/assets/aistudio/ezgif-frame-'));
     return (
       <div
         className={`relative w-full ${aspectClass} overflow-hidden ${

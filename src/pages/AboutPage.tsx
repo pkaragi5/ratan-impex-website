@@ -1,12 +1,11 @@
 import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import {
   COMPANY_INFO,
-  EDITORIAL_IMAGES,
   MANDATORY_PLACEHOLDERS,
 } from '../data/brands';
+import { HERO_SHOWCASE_FRAMES } from '../data/heroShowcaseFrames';
 import { trackEmailClick, trackPhoneClick } from '../utils/analytics';
 import { IndiaDistributionMap } from '../components/IndiaDistributionMap';
-import { FaqSection } from '../components/FaqSection';
 
 interface AboutPageProps {
   onNavigate: (path: string) => void;
@@ -138,14 +137,18 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            <div className="overflow-hidden rounded-lg border border-[#E7DDD1] bg-white">
-              <img
-                src={EDITORIAL_IMAGES.coldChainFleet}
-                alt="Ratan Impex delivery dispatch vehicles"
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-full aspect-video object-cover"
+            <div className="overflow-hidden rounded-lg border border-[#E7DDD1] bg-[#260B13]">
+              <video
+                src="/assets/aistudio/products_1592f1a6.mp4"
+                poster={HERO_SHOWCASE_FRAMES[0]}
+                aria-label="Ratan Impex international product portfolio showcase"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                className="w-full aspect-video object-cover block"
               />
             </div>
 
@@ -204,8 +207,6 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           <IndiaDistributionMap />
         </div>
       </section>
-
-      <FaqSection id="faq" surface="white" />
     </div>
   );
 }

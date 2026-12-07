@@ -113,7 +113,6 @@ export function HomePage({
           trackQuoteRequestClick('hero_get_in_touch', shortlistedBrands);
           navigateToContact();
         }}
-        onSelectBrand={(slug) => onNavigate(`/our-products/${slug}/`)}
       />
 
       <ProductRevealShowcase

@@ -108,6 +108,15 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
     };
   }
 
+  if (pathname === '/our-team' || pathname === '/team') {
+    return {
+      title: 'Our Team | Ratan Impex Pvt. Ltd. — Leadership, Sales & Logistics',
+      description:
+        'Meet the operating teams behind Ratan Impex Pvt. Ltd. in Hyderabad—spanning leadership, trade partnerships, supply chain, and regulatory quality compliance across India.',
+      canonicalPath: '/our-team/',
+    };
+  }
+
   if (pathname === '/distribution') {
     return {
       title: 'Distribution | Ratan Impex Pvt. Ltd. — Global Brands, Hyderabad Destination',

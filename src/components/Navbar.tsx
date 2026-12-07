@@ -10,6 +10,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
   { label: 'About Us', path: '/about-us/' },
+  { label: 'Our Team', path: '/our-team/' },
   { label: 'Our Products', path: '/our-products/' },
   { label: 'Distribution', path: '/distribution/' },
   { label: 'Gallery', path: '/gallery/' },
@@ -69,6 +70,9 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
   const isLinkActive = (path: string) => {
     if (path === '/') return currentPath === '/';
     if (path.startsWith('/about')) return currentPath.startsWith('/about');
+    if (path.startsWith('/our-team')) {
+      return currentPath.startsWith('/our-team') || currentPath.startsWith('/team');
+    }
     if (path.startsWith('/our-products')) {
       return (
         currentPath.startsWith('/our-products') ||
@@ -94,7 +98,7 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           : 'bg-[#FAF7F2]/95 backdrop-blur-xl border-b border-[#E7DDD1]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-4 md:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Official Ratan Impex Company Logo */}
         <a
           href="/"
@@ -110,14 +114,14 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
             alt="Ratan Impex"
             decoding="async"
             draggable={false}
-            className="w-[138px] sm:w-[154px] lg:w-[176px] h-auto object-contain block rounded-[3px] select-none"
+            className="w-[132px] sm:w-[144px] lg:w-[172px] h-auto object-contain block rounded-[3px] select-none"
           />
         </a>
 
-        {/* Zone 2: Single-line Editorial Navigation Links (6 required items) */}
+        {/* Zone 2: Single-line Editorial Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className={`hidden md:flex items-center gap-5 lg:gap-7 type-nav-link font-normal ${
+          className={`hidden md:flex items-center gap-3.5 lg:gap-6 type-nav-link font-normal ${
             isHomeHero ? 'text-[#D8CBC4]' : 'text-[#260B13]/75'
           }`}
         >

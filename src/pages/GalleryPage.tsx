@@ -7,6 +7,7 @@ import {
   SEQUENCE_SHOWCASES,
 } from '../data/brands';
 import { CATALOGUE_PRODUCTS } from '../data/catalogue';
+import { HERO_SHOWCASE_FRAMES } from '../data/heroShowcaseFrames';
 
 interface GalleryPageProps {
   onNavigate: (path: string) => void;
@@ -24,6 +25,7 @@ interface GalleryItem {
   subtitle: string;
   category: Exclude<GalleryCategory, 'All'>;
   image: string;
+  video?: string;
   aspect: 'square' | 'landscape';
   surface: 'light' | 'dark';
   linkPath?: string;
@@ -154,15 +156,16 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         linkLabel: 'About Ratan Impex',
       },
       {
-        id: 'ops-fleet',
-        title: 'Nationwide Logistics & Dispatch Fleet',
-        subtitle: 'Supply Chain & Scheduled Replenishment',
-        category: 'Operations & Trade',
-        image: EDITORIAL_IMAGES.coldChainFleet,
+        id: 'brand-portfolio-video',
+        title: 'International FMCG Portfolio Showcase',
+        subtitle: 'Confectionery, Biscuits, Beverages & Snacks',
+        category: 'Brand Showcases',
+        image: HERO_SHOWCASE_FRAMES[0],
+        video: '/assets/aistudio/products_1592f1a6.mp4',
         aspect: 'landscape',
         surface: 'dark',
-        linkPath: '/contact/',
-        linkLabel: 'Discuss Distribution',
+        linkPath: '/our-products/',
+        linkLabel: 'Explore Our Products',
       },
       {
         id: 'ops-retail',
@@ -286,16 +289,31 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     item.surface === 'light' ? 'bg-white' : 'bg-[#19060C]'
                   }`}
                 >
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
-                      item.surface === 'light' ? 'object-contain p-5' : 'object-cover'
-                    }`}
-                  />
+                  {item.video ? (
+                    <video
+                      src={item.video}
+                      poster={item.image}
+                      aria-label={item.title}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      preload="metadata"
+                      disablePictureInPicture
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
+                        item.surface === 'light' ? 'object-contain p-5' : 'object-cover'
+                      }`}
+                    />
+                  )}
                   <span
                     aria-hidden="true"
                     className="absolute top-3 right-3 w-8 h-8 rounded-sm bg-[#260B13]/75 text-[#F5EBDD] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
@@ -359,12 +377,26 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                 activeItem.surface === 'light' ? 'bg-white p-6 sm:p-10' : 'bg-[#19060C]'
               }`}
             >
-              <img
-                src={activeItem.image}
-                alt={activeItem.title}
-                referrerPolicy="no-referrer"
-                className="max-h-full max-w-full w-auto h-auto object-contain"
-              />
+              {activeItem.video ? (
+                <video
+                  src={activeItem.video}
+                  poster={activeItem.image}
+                  aria-label={activeItem.title}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  className="max-h-full max-w-full w-auto h-auto object-contain"
+                />
+              ) : (
+                <img
+                  src={activeItem.image}
+                  alt={activeItem.title}
+                  referrerPolicy="no-referrer"
+                  className="max-h-full max-w-full w-auto h-auto object-contain"
+                />
+              )}
             </div>
 
             <div className="p-5 sm:p-6 bg-[#FAF7F2] border-t border-[#E7DDD1] flex flex-col sm:flex-row sm:items-center justify-between gap-4">

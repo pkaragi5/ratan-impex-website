@@ -1,6 +1,7 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { COMPANY_INFO } from '../data/brands';
 import { TradeEnquiryForm } from '../components/TradeEnquiryForm';
+import { FaqSection } from '../components/FaqSection';
 import {
   trackEmailClick,
   trackPhoneClick,
@@ -190,6 +191,8 @@ export function EnquirePage({
           </aside>
         </div>
       </section>
+
+      <FaqSection id="faq" surface="white" />
     </div>
   );
 }

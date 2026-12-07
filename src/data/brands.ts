@@ -195,10 +195,39 @@ function mapCatalogueProductToVariant(product: CatalogueProduct): BrandVariant {
             ? 'captainDolphinAssortedJelly'
             : undefined;
 
-  const packSize =
-    product.brandSlug === 'julies' && product.slug === 'le-mond-cheddar-cheese-puff-sandwich'
-      ? '180g / 10 convenience packs (as printed on supplied pack)'
-      : '[ADD]';
+  const CONFIRMED_PACK_SIZES: Record<string, string> = {
+    'julies__le-mond-cheddar-cheese-puff-sandwich':
+      '180g / 10 convenience packs (as printed on supplied pack)',
+    'alicafe__alicafe-creamy-white-coffee': '30gm × 10 sticks × 24 packs × 1 ctn (300g per pack)',
+    'alicafe__alicafe-with-ginseng-instant': '20gm × 20 sticks × 20 bags × 1 ctn (400g per bag)',
+    'alicafe__alicafe-classic-french-roast-coffee-instant':
+      '18.5gm × 20 sticks × 20 packs × 1 ctn (370g per pack)',
+    'alicafe__alicafe-black-gold-with-ginseng-instant':
+      '2.5gm × 40 sticks × 20 bags × 1 ctn (100g per bag)',
+    'alicafe__alicafe-classic-instant': '20gm × 20 sticks × 24 packs × 1 ctn (400g per pack)',
+    'alicafe__alicafe-french-roast-cappuccino-instant-twin-pack':
+      '25gm × 20 sticks × 12 packs × 1 ctn',
+    'alicafe__alicafe-indulgence-hazelnut-instant':
+      '18gm × 20 sticks × 24 packs × 1 ctn (360g per pack)',
+    'alicafe__alicafe-indulgence-originale-instant':
+      '18gm × 20 sticks × 24 packs × 1 ctn (360g per pack)',
+    'alicafe__alicafe-indulgence-salted-caramel-instant':
+      '18gm × 20 sticks × 24 packs × 1 ctn (360g per pack)',
+    'alicafe__alicafe-italian-roast-3-in-1-instant-coffee':
+      '16.5gm × 30 sticks × 16 packs × 1 ctn (495g per pack)',
+    'alicafe__alicafe-signature-french-roast-instant':
+      '22gm × 30 sticks × 12 bags × 1 ctn (660g per bag)',
+    'alicafe__alitea-signature-ginger-tea-xtra-value-instant':
+      '20gm × 20+5 sticks × 24 packs × 1 ctn (500g per pack)',
+    'alicafe__alitea-signature-cardamom-instant':
+      '23gm × 20 sticks × 30 packs × 1 ctn (460g per pack)',
+    'alicafe__alitea-classic-instant-free-5-sticks':
+      '20gm (Free 5 Sticks) × 25+5 sticks × 20 packs × 1 ctn (600g per pack)',
+    'alicafe__alitea-with-ginseng-5-in-1-instant':
+      '20gm × 18 sticks × 20 bags × 1 ctn (360g per bag)',
+  };
+
+  const packSize = CONFIRMED_PACK_SIZES[product.id] ?? '[ADD]';
 
   return {
     id: product.id,
