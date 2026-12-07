@@ -3,6 +3,7 @@ import { ArrowRight, Globe2, MapPin } from 'lucide-react';
 import { DistributionGlobe } from '../components/DistributionGlobe';
 import { BRAND_ORIGIN_GROUPS, HYDERABAD_DESTINATION } from '../data/distributionOrigins';
 import type { CatalogueBrand } from '../data/catalogue';
+import { BrandLogoImage } from '../components/BrandLogoImage';
 
 interface DistributionPageProps {
   onNavigate: (path: string) => void;
@@ -11,13 +12,12 @@ interface DistributionPageProps {
 function BrandLogoTile({ brand }: { brand: CatalogueBrand }) {
   if (brand.logo) {
     return (
-      <img
+      <BrandLogoImage
         src={brand.logo}
         alt={`${brand.name} logo`}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className="max-h-14 sm:max-h-16 max-w-[82%] w-auto h-auto object-contain select-none transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+        framedSizeClass="h-12 sm:h-14"
+        imgClassName="max-h-14 sm:max-h-16 max-w-[82%] w-auto h-auto object-contain select-none"
+        interactionClass="transition-transform duration-300 ease-out group-hover:scale-[1.04]"
       />
     );
   }

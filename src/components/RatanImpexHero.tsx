@@ -1,14 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { BRANDS } from '../data/brands';
 import { HERO_SHOWCASE_FRAMES } from '../data/heroShowcaseFrames';
 
-const HERO_TARGET_FPS = 24;
-const HERO_FRAME_INTERVAL_MS = 1000 / HERO_TARGET_FPS;
-const HERO_KEYFRAME_STRIDE = 8;
-const HERO_LOOKAHEAD_FRAMES = 24;
-const HERO_MAX_CONCURRENT_FETCHES = 4;
+const HERO_BACKGROUND_VIDEO = '/assets/aistudio/products_1592f1a6.mp4';
+const HERO_POSTER_IMAGE = HERO_SHOWCASE_FRAMES[0];
 
 interface RatanImpexHeroProps {
   onExplorePortfolio: () => void;
@@ -22,7 +19,7 @@ export function RatanImpexHero({
   onSelectBrand,
 }: RatanImpexHeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const wordmarkRef = useRef<HTMLDivElement | null>(null);
   const dividerRef = useRef<HTMLDivElement | null>(null);
   const headlineRef = useRef<HTMLParagraphElement | null>(null);
@@ -32,12 +29,8 @@ export function RatanImpexHero({
   const footerStripRef = useRef<HTMLDivElement | null>(null);
   const ambientGlowRef = useRef<HTMLDivElement | null>(null);
 
-  const cacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
-  const inFlightRef = useRef<Set<string>>(new Set());
-  const frameIndexRef = useRef<number>(0);
-  const lastDrawnFrameRef = useRef<number>(-1);
-  const isMountedRef = useRef<boolean>(true);
-
+  const [videoReady, setVideoReady] = useState<boolean>(false);
+  const [videoFailed, setVideoFailed] = useState<boolean>(false);
   const [isInViewport, setIsInViewport] = useState<boolean>(true);
   const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.hidden : false,
@@ -49,7 +42,6 @@ export function RatanImpexHero({
   );
 
   useEffect(() => {
-    isMountedRef.current = true;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     setReducedMotion(mq.matches);
@@ -61,13 +53,12 @@ export function RatanImpexHero({
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
-      isMountedRef.current = false;
       mq.removeEventListener('change', onChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 
-  // Pause hero frame animation whenever scrolled below fold
+  // Pause background video whenever scrolled below fold or tab is hidden
   useEffect(() => {
     const el = heroRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -83,173 +74,26 @@ export function RatanImpexHero({
     return () => observer.disconnect();
   }, []);
 
-  const drawHeroFrame = useCallback((force = false) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const displayW = canvas.clientWidth;
-    const displayH = canvas.clientHeight;
-    if (displayW === 0 || displayH === 0) return;
+  // Ensure muted autoplay resumes reliably across browsers & tab switches
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || videoFailed) return;
 
-    const cache = cacheRef.current;
-    const targetIdx = Math.max(
-      0,
-      Math.min(frameIndexRef.current, HERO_SHOWCASE_FRAMES.length - 1),
-    );
+    video.muted = true;
+    video.defaultMuted = true;
 
-    let img = cache.get(HERO_SHOWCASE_FRAMES[targetIdx]);
-    const isExactReady = Boolean(img && img.complete && img.naturalWidth > 0);
-    if (!isExactReady) {
-      img = undefined;
-      for (let offset = 1; offset < HERO_SHOWCASE_FRAMES.length; offset++) {
-        const prev = targetIdx - offset;
-        const next = targetIdx + offset;
-        if (prev >= 0) {
-          const cand = cache.get(HERO_SHOWCASE_FRAMES[prev]);
-          if (cand && cand.complete && cand.naturalWidth > 0) {
-            img = cand;
-            break;
-          }
-        }
-        if (next < HERO_SHOWCASE_FRAMES.length) {
-          const cand = cache.get(HERO_SHOWCASE_FRAMES[next]);
-          if (cand && cand.complete && cand.naturalWidth > 0) {
-            img = cand;
-            break;
-          }
-        }
-      }
-    }
-
-    if (!img || !img.complete || img.naturalWidth === 0) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const targetW = Math.round(displayW * dpr);
-    const targetH = Math.round(displayH * dpr);
-
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-    } else if (!force && lastDrawnFrameRef.current === targetIdx && isExactReady) {
+    if (reducedMotion || !isInViewport || isTabHidden) {
+      video.pause();
       return;
     }
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
-    const scale = Math.max(targetW / iw, targetH / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const dx = (targetW - dw) * 0.5;
-    const dy = (targetH - dh) * 0.46;
-
-    ctx.drawImage(img, dx, dy, dw, dh);
-    if (isExactReady) {
-      lastDrawnFrameRef.current = targetIdx;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Fallback poster image remains visible if autoplay is blocked by device power-saver mode
+      });
     }
-  }, []);
-
-  const ensureLookaheadLoaded = useCallback(
-    (startIdx: number) => {
-      const cache = cacheRef.current;
-      const inFlight = inFlightRef.current;
-      const total = HERO_SHOWCASE_FRAMES.length;
-
-      for (let step = 0; step <= HERO_LOOKAHEAD_FRAMES; step++) {
-        if (inFlight.size >= HERO_MAX_CONCURRENT_FETCHES) break;
-        const idx = (startIdx + step) % total;
-        const url = HERO_SHOWCASE_FRAMES[idx];
-        if (cache.has(url) || inFlight.has(url)) continue;
-
-        inFlight.add(url);
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          inFlight.delete(url);
-          if (!isMountedRef.current) return;
-          cache.set(url, img);
-          if (Math.abs(idx - frameIndexRef.current) <= 2) {
-            drawHeroFrame(true);
-          }
-        };
-        img.onerror = () => {
-          inFlight.delete(url);
-        };
-        img.src = url;
-      }
-    },
-    [drawHeroFrame],
-  );
-
-  // Warm sparse keyframes right away so first paint transitions seamlessly into loop
-  useEffect(() => {
-    const cache = cacheRef.current;
-    const total = HERO_SHOWCASE_FRAMES.length;
-    const initialIndices = new Set<number>([0]);
-
-    if (!reducedMotion) {
-      for (let i = 0; i < total; i += HERO_KEYFRAME_STRIDE) {
-        initialIndices.add(i);
-      }
-    }
-
-    initialIndices.forEach((idx) => {
-      const url = HERO_SHOWCASE_FRAMES[idx];
-      if (cache.has(url)) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        if (!isMountedRef.current) return;
-        cache.set(url, img);
-        if (idx === frameIndexRef.current || idx === 0) {
-          drawHeroFrame(true);
-        }
-      };
-      img.src = url;
-    });
-  }, [drawHeroFrame, reducedMotion]);
-
-  // Keep canvas scaled cleanly on viewport / orientation change
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
-      drawHeroFrame(true);
-    });
-    ro.observe(hero);
-    return () => ro.disconnect();
-  }, [drawHeroFrame]);
-
-  // Smooth continuous 24fps background playback loop
-  useEffect(() => {
-    if (!isInViewport || isTabHidden || reducedMotion) return;
-
-    let rafId = 0;
-    let lastTime = performance.now();
-    let accumulatorMs = 0;
-
-    const tick = (now: number) => {
-      const deltaMs = Math.min(now - lastTime, 80);
-      lastTime = now;
-      accumulatorMs += deltaMs;
-
-      if (accumulatorMs >= HERO_FRAME_INTERVAL_MS) {
-        const steps = Math.min(3, Math.floor(accumulatorMs / HERO_FRAME_INTERVAL_MS));
-        accumulatorMs = accumulatorMs % HERO_FRAME_INTERVAL_MS;
-
-        const nextIdx = (frameIndexRef.current + steps) % HERO_SHOWCASE_FRAMES.length;
-        frameIndexRef.current = nextIdx;
-        ensureLookaheadLoaded(nextIdx);
-        drawHeroFrame(false);
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isInViewport, isTabHidden, reducedMotion, ensureLookaheadLoaded, drawHeroFrame]);
+  }, [isInViewport, isTabHidden, reducedMotion, videoFailed]);
 
   // Restrained, unhurried editorial entrance & gentle background breathing
   useEffect(() => {
@@ -343,33 +187,48 @@ export function RatanImpexHero({
     >
       {/* Full-Bleed Top-Down Product Photoshoot Background Showcase */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-        {/* Zero-blank immediate first-frame poster */}
+        {/* Zero-blank immediate flat-lay poster fallback */}
         <img
-          src={HERO_SHOWCASE_FRAMES[0]}
+          src={HERO_POSTER_IMAGE}
           alt=""
           loading="eager"
           decoding="async"
           fetchPriority="high"
           draggable={false}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-[50%_46%] select-none"
+          className="absolute inset-0 w-full h-full object-cover object-[49%_48%] sm:object-[50%_46%] select-none"
         />
 
-        {/* Continuous 24fps flat-lay frame sequence canvas */}
-        <canvas
-          ref={canvasRef}
-          className="relative z-[1] w-full h-full block pointer-events-none"
-        />
+        {/* Continuous muted cinematic flat-lay product campaign video */}
+        {!reducedMotion && !videoFailed && (
+          <video
+            ref={videoRef}
+            src={HERO_BACKGROUND_VIDEO}
+            poster={HERO_POSTER_IMAGE}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            onLoadedData={() => setVideoReady(true)}
+            onCanPlay={() => setVideoReady(true)}
+            onError={() => setVideoFailed(true)}
+            className={`relative z-[1] w-full h-full object-cover object-[49%_48%] sm:object-[50%_46%] pointer-events-none select-none transition-opacity duration-700 ease-out ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
 
         {/* Subtle Burgundy Editorial Harmonization Wash */}
-        <div className="absolute inset-0 z-[2] bg-[#260B13]/28" />
+        <div className="absolute inset-0 z-[2] bg-[#260B13]/22" />
 
         {/* Focused Center Radial Burgundy Contrast Scrim (preserves perimeter packaging while keeping center text sharp) */}
         <div
           className="absolute inset-0 z-[3]"
           style={{
             background:
-              'radial-gradient(ellipse 66% 58% at 50% 48%, rgba(22, 5, 10, 0.86) 0%, rgba(30, 8, 15, 0.74) 40%, rgba(38, 11, 19, 0.34) 72%, rgba(20, 4, 9, 0.46) 100%)',
+              'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(22, 5, 10, 0.78) 0%, rgba(30, 8, 15, 0.62) 38%, rgba(38, 11, 19, 0.28) 70%, rgba(20, 4, 9, 0.42) 100%)',
           }}
         />
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CatalogueBrand, CatalogueProduct, MainCatalogueCategory } from '../data/catalogue';
+import { BrandLogoImage } from './BrandLogoImage';
 
 interface CatalogueProductImageProps {
   product: Pick<CatalogueProduct, 'name' | 'image' | 'category' | 'subcategory' | 'brandName'>;
@@ -121,13 +122,11 @@ export function CatalogueProductImage({
 
       <div className="relative z-10 flex flex-col items-center justify-center gap-3 max-w-[82%]">
         {brand?.logo ? (
-          <img
+          <BrandLogoImage
             src={brand.logo}
             alt={`${brand.name} brand mark`}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="max-h-16 sm:max-h-[72px] max-w-[160px] w-auto h-auto object-contain opacity-90"
+            framedSizeClass="h-14 sm:h-16 opacity-95"
+            imgClassName="max-h-16 sm:max-h-[72px] max-w-[160px] w-auto h-auto object-contain opacity-90"
           />
         ) : (
           <div className="flex flex-col items-center gap-1.5">

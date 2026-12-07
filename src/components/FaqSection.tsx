@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 
 export interface FaqItem {
   index: string;
@@ -61,32 +61,18 @@ export const RATAN_IMPEX_FAQS: FaqItem[] = [
 interface FaqSectionProps {
   id?: string;
   surface?: 'white' | 'ivory';
-  onEnquire?: () => void;
-  enquireLabel?: string;
 }
 
 export function FaqSection({
   id = 'faq',
   surface = 'white',
-  onEnquire,
-  enquireLabel = 'Send an Enquiry',
 }: FaqSectionProps) {
   const [openIndices, setOpenIndices] = useState<string[]>(['01']);
-
-  const allExpanded = openIndices.length === RATAN_IMPEX_FAQS.length;
 
   const toggleItem = (index: string) => {
     setOpenIndices((prev) =>
       prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index],
     );
-  };
-
-  const toggleAll = () => {
-    if (allExpanded) {
-      setOpenIndices([]);
-    } else {
-      setOpenIndices(RATAN_IMPEX_FAQS.map((item) => item.index));
-    }
   };
 
   const bgClass = surface === 'ivory' ? 'bg-[#FAF7F2]' : 'bg-white';
@@ -116,27 +102,6 @@ export function FaqSection({
           <div aria-hidden="true" className="flex items-center gap-2">
             <span className="h-[1.5px] w-12 bg-[#42121F]" />
             <span className="h-[1.5px] w-6 bg-[#C6A46A]" />
-          </div>
-
-          <div className="pt-2 flex flex-wrap items-center gap-5">
-            {onEnquire && (
-              <button
-                type="button"
-                onClick={onEnquire}
-                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <span>{enquireLabel}</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.4} />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleAll}
-              className="min-h-[40px] type-btn-sm text-[#42121F] hover:text-[#260B13] underline underline-offset-4 decoration-[#C6A46A] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {allExpanded ? 'Collapse all answers' : 'Expand all answers'}
-            </button>
           </div>
         </div>
 

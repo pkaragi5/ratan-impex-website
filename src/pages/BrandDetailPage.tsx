@@ -17,6 +17,7 @@ import {
 import { SequenceStage } from '../components/SequenceStage';
 import { PackagingVisual } from '../components/PackagingVisual';
 import { CatalogueProductImage } from '../components/CatalogueProductImage';
+import { BrandLogoImage } from '../components/BrandLogoImage';
 import {
   trackBrandView,
   trackQuoteRequestClick,
@@ -52,10 +53,8 @@ export function BrandDetailPage({
   const [activeSeqId, setActiveSeqId] = useState<SequenceShowcaseItem['id']>(
     brandSequences[0]?.id || SEQUENCE_SHOWCASES[0].id,
   );
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all');
 
   useEffect(() => {
-    setSelectedSubcategory('all');
     if (brandSequences.length > 0) {
       setActiveSeqId(brandSequences[0].id);
     }
@@ -84,10 +83,6 @@ export function BrandDetailPage({
   }
 
   const subcategories = Array.from(new Set(catalogueProducts.map((p) => p.subcategory)));
-  const visibleProducts =
-    selectedSubcategory === 'all'
-      ? catalogueProducts
-      : catalogueProducts.filter((p) => p.subcategory === selectedSubcategory);
 
   const cartMap = new Map(enquiryItems.map((item) => [item.productId, item]));
   const isShortlisted = shortlistedBrands.includes(brand.name);
@@ -136,10 +131,12 @@ export function BrandDetailPage({
             <div className="lg:col-span-5 space-y-5">
               {catBrand?.logo && (
                 <div className="inline-flex items-center justify-center bg-white/95 rounded-sm px-4 py-2.5 max-w-[180px]">
-                  <img
+                  <BrandLogoImage
                     src={catBrand.logo}
                     alt={`${brand.name} official logo`}
-                    className="max-h-12 w-auto object-contain"
+                    framedSizeClass="h-11"
+                    imgClassName="max-h-12 w-auto object-contain"
+                    loading="eager"
                   />
                 </div>
               )}
@@ -223,7 +220,7 @@ export function BrandDetailPage({
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E7DDD1]">
               <div className="space-y-1">
                 <h2 className="type-subsection-title text-[#260B13]">
-                  All {brand.name} Products ({visibleProducts.length || brand.variants.length})
+                  All {brand.name} Products
                 </h2>
                 <p className="type-body-sm text-[#260B13]/70">
                   Select any SKU to view details or add cartons directly to your enquiry list.
@@ -231,45 +228,9 @@ export function BrandDetailPage({
               </div>
             </div>
 
-            {subcategories.length > 1 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubcategory('all')}
-                  aria-pressed={selectedSubcategory === 'all'}
-                  className={`px-3.5 py-1.5 rounded-sm type-btn-sm border transition-colors cursor-pointer ${
-                    selectedSubcategory === 'all'
-                      ? 'bg-[#42121F] text-[#F5EBDD] border-[#42121F]'
-                      : 'bg-[#FAF7F2] text-[#260B13]/80 border-[#E2D6C8] hover:border-[#C6A46A]'
-                  }`}
-                >
-                  All ({catalogueProducts.length})
-                </button>
-                {subcategories.map((sub) => {
-                  const active = selectedSubcategory === sub;
-                  const count = catalogueProducts.filter((p) => p.subcategory === sub).length;
-                  return (
-                    <button
-                      key={sub}
-                      type="button"
-                      onClick={() => setSelectedSubcategory(sub)}
-                      aria-pressed={active}
-                      className={`px-3.5 py-1.5 rounded-sm type-btn-sm border transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#42121F] text-[#F5EBDD] border-[#42121F]'
-                          : 'bg-[#FAF7F2] text-[#260B13]/80 border-[#E2D6C8] hover:border-[#C6A46A]'
-                      }`}
-                    >
-                      {sub} ({count})
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
             {catalogueProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {visibleProducts.map((product) => {
+                {catalogueProducts.map((product) => {
                   const cartEntry = cartMap.get(product.id);
                   const detailUrl = `/brands/${product.brandSlug}/${product.slug}`;
 
@@ -369,7 +330,7 @@ export function BrandDetailPage({
                   );
                 })}
               </div>
-            ) : (
+            ) : brand.variants.length > 0 ? (
               <div className="space-y-4">
                 {brand.variants.map((variant) => (
                   <div
@@ -382,6 +343,26 @@ export function BrandDetailPage({
                     <p className="type-body-sm text-[#260B13]/74">{variant.description}</p>
                   </div>
                 ))}
+              </div>
+            ) : (
+              <div className="border border-[#E7DDD1] rounded-lg p-8 bg-[#FAF7F2]/50 space-y-3">
+                <h3 className="type-card-title text-[#260B13]">
+                  {brand.name} Range Available on Trade Enquiry
+                </h3>
+                <p className="type-body-sm text-[#260B13]/74">
+                  Full SKU specifications, pack formats and wholesale supply options for{' '}
+                  {brand.name} are available directly from our Hyderabad trade team.
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(`/contact/?brand=${encodeURIComponent(brand.name)}`)
+                  }
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn-sm transition-colors cursor-pointer"
+                >
+                  <span>Request {brand.name} Catalogue</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                </button>
               </div>
             )}
           </div>

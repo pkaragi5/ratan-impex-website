@@ -1,8 +1,14 @@
 import { RatanImpexHero } from '../components/RatanImpexHero';
 import { ProductRevealShowcase } from '../components/ProductRevealShowcase';
 import { WhyChooseUsSection } from '../components/WhyChooseUsSection';
-import { FaqSection } from '../components/FaqSection';
 import { trackQuoteRequestClick } from '../utils/analytics';
+import {
+  ALICAFE_LOGO_SRC,
+  BIKA_LOGO_SRC,
+  BrandLogoImage,
+  MOMELTO_LOGO_SRC,
+  NAHIL_LOGO_SRC,
+} from '../components/BrandLogoImage';
 
 import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
 
@@ -53,6 +59,30 @@ const OUR_BRAND_LOGOS = [
     slug: 'chiko',
     logoSrc: '/assets/aistudio/image_eb966933.png',
     sizeClass: 'max-h-[94px] sm:max-h-[118px] md:max-h-[130px] max-w-[82%]',
+  },
+  {
+    name: 'Nahil',
+    slug: 'nahil',
+    logoSrc: NAHIL_LOGO_SRC,
+    sizeClass: 'h-[76px] sm:h-[94px] md:h-[106px]',
+  },
+  {
+    name: 'Bika',
+    slug: 'bika',
+    logoSrc: BIKA_LOGO_SRC,
+    sizeClass: 'max-h-[78px] sm:max-h-[96px] md:max-h-[108px] max-w-[84%]',
+  },
+  {
+    name: 'Alicafé',
+    slug: 'alicafe',
+    logoSrc: ALICAFE_LOGO_SRC,
+    sizeClass: 'max-h-[72px] sm:max-h-[88px] md:max-h-[98px] max-w-[82%]',
+  },
+  {
+    name: 'Momelto',
+    slug: 'momelto',
+    logoSrc: MOMELTO_LOGO_SRC,
+    sizeClass: 'max-h-[92px] sm:max-h-[114px] md:max-h-[126px] max-w-[82%]',
   },
 ] as const;
 
@@ -108,7 +138,7 @@ export function HomePage({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 sm:gap-x-12 sm:gap-y-16 lg:gap-x-16 lg:gap-y-20 items-center">
+          <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-12 sm:gap-x-12 sm:gap-y-16 lg:gap-x-16 lg:gap-y-20">
             {OUR_BRAND_LOGOS.map((brand) => (
               <a
                 key={brand.slug}
@@ -118,15 +148,14 @@ export function HomePage({
                   e.preventDefault();
                   onNavigate(`/our-products/${brand.slug}/`);
                 }}
-                className="group flex items-center justify-center w-full h-32 sm:h-40 md:h-44 px-3 sm:px-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] rounded-sm"
+                className="group flex items-center justify-center w-[calc(50%-1rem)] sm:w-[calc(50%-1.5rem)] lg:w-[calc(33.333%-2.7rem)] h-32 sm:h-40 md:h-44 px-3 sm:px-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] rounded-sm"
               >
-                <img
+                <BrandLogoImage
                   src={brand.logoSrc}
                   alt={`${brand.name} logo`}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  className={`w-auto h-auto ${brand.sizeClass} object-contain select-none transition-transform duration-300 ease-out group-hover:scale-105`}
+                  framedSizeClass={brand.sizeClass}
+                  imgClassName={`w-auto h-auto ${brand.sizeClass} object-contain select-none`}
+                  interactionClass="transition-transform duration-300 ease-out group-hover:scale-105"
                 />
               </a>
             ))}
@@ -136,17 +165,6 @@ export function HomePage({
 
       {/* SECTION 03 — WHY CHOOSE RATAN IMPEX? */}
       <WhyChooseUsSection />
-
-      {/* SECTION 04 — FREQUENTLY ASKED QUESTIONS */}
-      <FaqSection
-        id="faq"
-        surface="white"
-        onEnquire={() => {
-          trackQuoteRequestClick('faq_get_in_touch', shortlistedBrands);
-          navigateToContact();
-        }}
-        enquireLabel="Send an Enquiry"
-      />
     </div>
   );
 }

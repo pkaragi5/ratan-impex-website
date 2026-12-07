@@ -9,6 +9,7 @@ import {
   type EnquiryCartItem,
 } from '../data/catalogue';
 import { CatalogueProductImage } from '../components/CatalogueProductImage';
+import { BrandLogoImage } from '../components/BrandLogoImage';
 
 interface ProductsPageProps {
   onNavigate: (path: string) => void;
@@ -29,15 +30,14 @@ function BrandIdentityMark({
 }) {
   if (brand.logo) {
     return (
-      <img
+      <BrandLogoImage
         src={brand.logo}
         alt={`${brand.name} logo`}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className={`w-auto h-auto object-contain select-none transition-transform duration-300 ease-out group-hover:scale-[1.04] ${
+        framedSizeClass={compact ? 'h-12 sm:h-14' : 'h-14 sm:h-20'}
+        imgClassName={`w-auto h-auto object-contain select-none ${
           compact ? 'max-h-14 sm:max-h-18 max-w-[82%]' : 'max-h-16 sm:max-h-24 max-w-[78%]'
         }`}
+        interactionClass="transition-transform duration-300 ease-out group-hover:scale-[1.04]"
       />
     );
   }
@@ -67,7 +67,6 @@ export function ProductsPage({
   initialBrandSlug,
   basePath = '/our-products',
 }: ProductsPageProps) {
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const normalizedSlug = initialBrandSlug ? initialBrandSlug.trim().toLowerCase() : null;
@@ -75,7 +74,6 @@ export function ProductsPage({
   const isUnknownBrandSlug = Boolean(normalizedSlug && !activeBrand);
 
   useEffect(() => {
-    setSelectedSubcategory('all');
     setSearchQuery('');
   }, [normalizedSlug]);
 
@@ -92,30 +90,21 @@ export function ProductsPage({
     return getProductsByBrandSlug(activeBrand.slug);
   }, [activeBrand]);
 
-  const brandSubcategories = useMemo(() => {
-    return Array.from(new Set(brandProducts.map((item) => item.subcategory)));
-  }, [brandProducts]);
-
   const filteredBrandProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    if (!q) return brandProducts;
     return brandProducts.filter((product) => {
-      if (selectedSubcategory !== 'all' && product.subcategory !== selectedSubcategory) {
-        return false;
-      }
-      if (q) {
-        const haystack = [
-          product.name,
-          product.subcategory,
-          product.flavour || '',
-          product.description,
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
-      return true;
+      const haystack = [
+        product.name,
+        product.subcategory,
+        product.flavour || '',
+        product.description,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
     });
-  }, [brandProducts, selectedSubcategory, searchQuery]);
+  }, [brandProducts, searchQuery]);
 
   const enquiryItemMap = useMemo(
     () => new Map(enquiryItems.map((item) => [item.productId, item])),
@@ -171,8 +160,8 @@ export function ProductsPage({
             Brand Collection Not Found
           </h1>
           <p className="type-body-sm text-[#260B13]/72">
-            We couldn&apos;t find that brand in our current portfolio. Choose from our nine
-            international brands below.
+            We couldn&apos;t find that brand in our current portfolio. Choose from our{' '}
+            {CATALOGUE_BRANDS.length} international brands below.
           </p>
           <button
             type="button"
@@ -192,8 +181,7 @@ export function ProductsPage({
    * VIEW 2: DEDICATED BRAND COLLECTION PAGE (WHEN A BRAND IS SELECTED)
    * -------------------------------------------------------------------------- */
   if (activeBrand) {
-    const hasCollectionFilters =
-      selectedSubcategory !== 'all' || searchQuery.trim().length > 0;
+    const hasCollectionFilters = searchQuery.trim().length > 0;
 
     return (
       <div className="bg-white text-[#260B13]">
@@ -255,11 +243,15 @@ export function ProductsPage({
                   <span>Origin: {activeBrand.country}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeBrand.categoryLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">
-                    {brandProducts.length}{' '}
-                    {brandProducts.length === 1 ? 'Product' : 'Products'}
-                  </span>
+                  {brandProducts.length > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">
+                        {brandProducts.length}{' '}
+                        {brandProducts.length === 1 ? 'Product' : 'Products'}
+                      </span>
+                    </>
+                  )}
                 </div>
 
                 <h1 className="type-hero-page-title text-[#F5EBDD]">
@@ -274,71 +266,27 @@ export function ProductsPage({
           </div>
         </section>
 
-        {/* Brand-Specific Category Filters & Live Search */}
-        <section className="py-6 sm:py-8 bg-[#FAF7F2] border-b border-[#E7DDD1]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              {/* Subcategory Tabs (Horizontally Scrollable on Mobile) */}
-              <div
-                role="tablist"
-                aria-label={`Filter ${activeBrand.name} products by category`}
-                className="flex items-center gap-2 overflow-x-auto flex-nowrap sm:flex-wrap pb-1 sm:pb-0 -mx-1 px-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedSubcategory === 'all'}
-                  onClick={() => setSelectedSubcategory('all')}
-                  className={`min-h-[40px] px-4 py-2 rounded-sm type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-                    selectedSubcategory === 'all'
-                      ? 'bg-[#42121F] text-[#F5EBDD] border-[#42121F]'
-                      : 'bg-white text-[#260B13]/80 border-[#E2D6C8] hover:border-[#C6A46A] hover:text-[#260B13]'
-                  }`}
-                >
-                  All Products ({brandProducts.length})
-                </button>
-
-                {brandSubcategories.map((sub) => {
-                  const active = selectedSubcategory === sub;
-                  const count = brandProducts.filter((p) => p.subcategory === sub).length;
-                  return (
-                    <button
-                      key={sub}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setSelectedSubcategory(sub)}
-                      className={`min-h-[40px] px-4 py-2 rounded-sm type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-                        active
-                          ? 'bg-[#42121F] text-[#F5EBDD] border-[#42121F]'
-                          : 'bg-white text-[#260B13]/80 border-[#E2D6C8] hover:border-[#C6A46A] hover:text-[#260B13]'
-                      }`}
-                    >
-                      {sub} ({count})
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Search Input Scoped to Selected Brand */}
-              <div className="relative w-full lg:w-72 shrink-0">
-                <Search
-                  className="w-4 h-4 text-[#260B13]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  strokeWidth={1.5}
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Search ${activeBrand.name} products...`}
-                  aria-label={`Search ${activeBrand.name} products`}
-                  className="w-full min-h-[40px] pl-10 pr-4 py-2 font-sans text-sm bg-white border border-[#E2D6C8] rounded-sm text-[#260B13] placeholder:text-[#260B13]/45 focus:outline-none focus:border-[#42121F]"
-                />
-              </div>
+        {/* Brand Product Search & Result Bar */}
+        <section className="py-5 sm:py-6 bg-[#FAF7F2] border-b border-[#E7DDD1]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            {/* Search Input Scoped to Selected Brand */}
+            <div className="relative w-full md:w-80 shrink-0">
+              <Search
+                className="w-4 h-4 text-[#260B13]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                strokeWidth={1.5}
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={`Search ${activeBrand.name} products...`}
+                aria-label={`Search ${activeBrand.name} products`}
+                className="w-full min-h-[40px] pl-10 pr-4 py-2 font-sans text-sm bg-white border border-[#E2D6C8] rounded-sm text-[#260B13] placeholder:text-[#260B13]/45 focus:outline-none focus:border-[#42121F]"
+              />
             </div>
 
             {/* Result Counter & Actions */}
-            <div className="pt-3 border-t border-[#E7DDD1] flex flex-wrap items-center justify-between gap-3 type-meta">
+            <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 type-meta">
               <p className="text-[#260B13]/75 tabular-nums">
                 Showing{' '}
                 <span className="font-semibold text-[#260B13]">
@@ -347,38 +295,32 @@ export function ProductsPage({
                 of <span className="font-medium">{brandProducts.length}</span>{' '}
                 {activeBrand.name}{' '}
                 {brandProducts.length === 1 ? 'product' : 'products'}
-                {selectedSubcategory !== 'all' && <> · {selectedSubcategory}</>}
               </p>
 
-              <div className="flex flex-wrap items-center gap-4">
-                {hasCollectionFilters && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSubcategory('all');
-                      setSearchQuery('');
-                    }}
-                    className="inline-flex items-center gap-1.5 type-btn-sm text-[#42121F] hover:text-[#260B13] cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" strokeWidth={1.6} />
-                    <span>Clear filters</span>
-                  </button>
-                )}
+              {hasCollectionFilters && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="inline-flex items-center gap-1.5 type-btn-sm text-[#42121F] hover:text-[#260B13] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  <span>Clear search</span>
+                </button>
+              )}
 
-                {enquiryItems.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/enquire')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] type-btn-sm transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <span>
-                      Review Enquiry List ({enquiryItems.length}{' '}
-                      {enquiryItems.length === 1 ? 'item' : 'items'})
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-                  </button>
-                )}
-              </div>
+              {enquiryItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/enquire')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] type-btn-sm transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>
+                    Review Enquiry List ({enquiryItems.length}{' '}
+                    {enquiryItems.length === 1 ? 'item' : 'items'})
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -386,21 +328,46 @@ export function ProductsPage({
         {/* Brand Products Grid */}
         <section className="py-12 sm:py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-            {filteredBrandProducts.length === 0 ? (
+            {brandProducts.length === 0 ? (
+              <div className="text-center py-16 px-6 border border-[#E7DDD1] rounded-lg bg-[#FAF7F2] space-y-4">
+                <h2 className="type-subsection-title text-[#260B13]">
+                  {activeBrand.name} Trade Range Available on Request
+                </h2>
+                <p className="type-body-sm text-[#260B13]/72 max-w-lg mx-auto">
+                  Product assortment, pack configurations and wholesale pricing for{' '}
+                  {activeBrand.name} are shared directly by our Hyderabad trade desk.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate(`/contact/?brand=${encodeURIComponent(activeBrand.name)}`)
+                    }
+                    className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn-sm cursor-pointer transition-colors"
+                  >
+                    <span>Enquire About {activeBrand.name}</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={returnToAllBrands}
+                    className="min-h-[42px] px-5 py-2 rounded-sm bg-white border border-[#E2D6C8] hover:border-[#42121F] text-[#260B13] type-btn-sm cursor-pointer transition-colors"
+                  >
+                    Browse All Brands
+                  </button>
+                </div>
+              </div>
+            ) : filteredBrandProducts.length === 0 ? (
               <div className="text-center py-16 px-6 border border-[#E7DDD1] rounded-lg bg-[#FAF7F2] space-y-4">
                 <h2 className="type-subsection-title text-[#260B13]">
                   No {activeBrand.name} products matched your search
                 </h2>
                 <p className="type-body-sm text-[#260B13]/72 max-w-md mx-auto">
-                  Reset the category filter or try a different keyword within{' '}
-                  {activeBrand.name}.
+                  Try a different keyword within {activeBrand.name}.
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedSubcategory('all');
-                    setSearchQuery('');
-                  }}
+                  onClick={() => setSearchQuery('')}
                   className="min-h-[42px] px-5 py-2 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn-sm cursor-pointer transition-colors"
                 >
                   Show All {activeBrand.name} Products
@@ -570,9 +537,9 @@ export function ProductsPage({
           </h1>
 
           <p className="type-lead text-[#D8CBC4] max-w-2xl">
-            Explore our portfolio of nine international confectionery, biscuit, beverage, jelly
-            and snack brands distributed across India from Hyderabad. Select a brand to browse its
-            dedicated product collection.
+            Explore our portfolio of {CATALOGUE_BRANDS.length} international confectionery, biscuit,
+            beverage, jelly and snack brands distributed across India from Hyderabad. Select a
+            brand to browse its dedicated product collection.
           </p>
         </div>
       </section>
@@ -631,7 +598,9 @@ export function ProductsPage({
 
                     <div className="pt-3 border-t border-[#F2ECE3] flex items-center justify-between gap-2 type-meta">
                       <span className="text-[#260B13]/65 tabular-nums whitespace-nowrap">
-                        {productCount} {productCount === 1 ? 'Product' : 'Products'}
+                        {productCount > 0
+                          ? `${productCount} ${productCount === 1 ? 'Product' : 'Products'}`
+                          : 'Range on Request'}
                       </span>
 
                       <span className="inline-flex items-center gap-1 type-btn-sm text-[#42121F] group-hover:text-[#260B13] whitespace-nowrap">

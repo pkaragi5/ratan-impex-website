@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from '../data/brands';
+import { COMPANY_INFO } from '../data/brands';
 
 interface LegalPageProps {
   mode: 'privacy' | 'terms';
@@ -124,9 +124,10 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                   </h2>
                   <p>
                     All third-party brand names and product packaging displayed across this site remain
-                    the property of their respective brand owners. Statutory registrations pending
-                    publication—including FSSAI ({MANDATORY_PLACEHOLDERS[0].value})—are displayed
-                    transparently and provided on trade documentation upon confirmation.
+                    the property of their respective brand owners. {COMPANY_INFO.legalName} operates
+                    under FSSAI License No. {COMPANY_INFO.fssaiNumber}. Any additional records
+                    pending publication are marked transparently and provided on trade documentation
+                    upon confirmation.
                   </p>
                 </div>
               </>

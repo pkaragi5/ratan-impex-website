@@ -29,6 +29,9 @@ export function Footer({ onNavigate }: FooterProps) {
               <p className="type-meta text-[#C6A46A]/85 pt-1">
                 {COMPANY_INFO.businessHours}
               </p>
+              <p className="type-meta text-[#C6A46A]/85 tabular-nums">
+                FSSAI Lic. No. {COMPANY_INFO.fssaiNumber}
+              </p>
             </div>
           </div>
 
@@ -140,10 +143,10 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        {/* Mandatory Placeholder Disclosure Ledger */}
+        {/* Regulatory & Placeholder Disclosure Ledger */}
         <div className="py-8 border-b border-[#F5EBDD]/12">
           <p className="type-label text-[#D8CBC4]/80 mb-4">
-            Business &amp; Portfolio Details Pending Confirmation
+            Regulatory &amp; Portfolio Disclosures
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {MANDATORY_PLACEHOLDERS.map((item) => (

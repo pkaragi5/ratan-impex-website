@@ -149,15 +149,15 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               />
             </div>
 
-            {/* Mandatory Placeholders Governance Ledger */}
+            {/* Regulatory & Placeholder Governance Ledger */}
             <div className="bg-white border border-[#E7DDD1] rounded-lg p-6 space-y-4">
               <div>
                 <h3 className="type-card-title text-[#260B13]">
-                  Details Pending Confirmation
+                  Regulatory &amp; Portfolio Disclosures
                 </h3>
                 <p className="type-meta text-[#260B13]/70 mt-1">
-                  Company and product records awaiting official confirmation are marked clearly as
-                  [ADD].
+                  Confirmed registration details and company records awaiting verification (marked
+                  [ADD]).
                 </p>
               </div>
               <div className="divide-y divide-[#EFE7DC] type-body-sm">
@@ -205,12 +205,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
-      <FaqSection
-        id="faq"
-        surface="white"
-        onEnquire={() => onNavigate('/enquire')}
-        enquireLabel="Send an Enquiry"
-      />
+      <FaqSection id="faq" surface="white" />
     </div>
   );
 }

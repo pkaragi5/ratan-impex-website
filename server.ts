@@ -1,178 +1,89 @@
+import 'dotenv/config';
 import express from 'express';
 import type { Request, Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { createSupabaseEnquiryRepository } from './src/server/supabaseEnquiryRepo.ts';
+import { createResendEnquiryMailer } from './src/server/resendMailer.ts';
+import { processEnquirySubmission } from './src/server/enquiryService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ALLOWED_BUYER_TYPES = new Set([
-  'Retailer / Supermarket',
-  'Distributor / Wholesaler',
-  'HORECA Buyer',
-  'Institution (Applicability Verification)',
-]);
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const ipSubmissionLog = new Map<string, number[]>();
 
-const ALLOWED_BRANDS = new Set([
-  "Julie's",
-  'Roshen',
-  'Chiko',
-  'Nahil',
-  'Captain Dolphin',
-  'Koko Kraft',
-  'Bika',
-  'Coco Royal',
-  'Milami',
-  'Vida',
-]);
+function isRateLimited(ipKey: string): boolean {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (ipSubmissionLog.get(ipKey) || []).filter((ts) => ts > windowStart);
 
-interface TradeEnquiryRecord {
-  referenceId: string;
-  companyName: string;
-  contactName: string;
-  buyerType: string;
-  cityState: string;
-  phone: string;
-  email: string;
-  brands: string[];
-  products: string[];
-  monthlyVolume: string;
-  notes: string;
-  submittedAt: string;
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    ipSubmissionLog.set(ipKey, recent);
+    return true;
+  }
+
+  recent.push(now);
+  ipSubmissionLog.set(ipKey, recent);
+
+  if (ipSubmissionLog.size > 2000) {
+    for (const [key, timestamps] of ipSubmissionLog.entries()) {
+      if (timestamps.every((ts) => ts <= windowStart)) {
+        ipSubmissionLog.delete(key);
+      }
+    }
+  }
+
+  return false;
 }
 
-const enquiryStore: TradeEnquiryRecord[] = [];
-const MAX_STORED_ENQUIRIES = 500;
-
-function sanitizeText(value: unknown, maxLen: number): string {
-  if (typeof value !== 'string') return '';
-  return value.trim().slice(0, maxLen);
-}
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 160;
-}
-
-function isValidPhone(phone: string): boolean {
-  const digits = phone.replace(/[^0-9]/g, '');
-  return digits.length >= 8 && digits.length <= 15 && /^[+0-9()\s-]+$/.test(phone);
-}
+const enquiryRepo = createSupabaseEnquiryRepository();
+const enquiryMailer = createResendEnquiryMailer();
 
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
   const isProd = process.env.NODE_ENV === 'production';
 
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(express.json({ limit: '32kb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ ok: true });
+    res.json({
+      ok: true,
+      storageConfigured: enquiryRepo.isConfigured(),
+      emailConfigured: Boolean(process.env.RESEND_API_KEY?.trim()),
+    });
   });
 
-  app.post('/api/enquiries', (req: Request, res: Response) => {
-    const body = req.body;
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      res.status(400).json({ ok: false, error: 'Invalid enquiry payload.' });
+  app.post('/api/enquiries', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({
+        ok: false,
+        error:
+          'Too many enquiry attempts from this network in a short time. Please wait a few minutes or contact +91 80747 05165 directly.',
+      });
       return;
     }
 
-    const companyName = sanitizeText(body.companyName, 140);
-    const contactName = sanitizeText(body.contactName, 100);
-    const buyerType = sanitizeText(body.buyerType, 60);
-    const cityState = sanitizeText(body.cityState, 120);
-    const phone = sanitizeText(body.phone, 32);
-    const email = sanitizeText(body.email, 160);
-    const monthlyVolume = sanitizeText(body.monthlyVolume, 80);
-    const notes = sanitizeText(body.notes, 1000);
-
-    const rawBrands: unknown[] = Array.isArray(body.brands) ? body.brands : [];
-    const brands = Array.from(
-      new Set(
-        rawBrands
-          .filter((item): item is string => typeof item === 'string')
-          .map((item) => item.trim())
-          .filter((item) => ALLOWED_BRANDS.has(item)),
-      ),
-    );
-
-    const rawProducts: unknown[] = Array.isArray(body.products) ? body.products : [];
-    const products = Array.from(
-      new Set(
-        rawProducts
-          .filter((item): item is string => typeof item === 'string')
-          .map((item) => sanitizeText(item, 140))
-          .filter(Boolean),
-      ),
-    ).slice(0, 60);
-
-    if (companyName.length < 2) {
-      res.status(400).json({ ok: false, error: 'Please enter your registered company or store name.' });
-      return;
+    try {
+      const outcome = await processEnquirySubmission(req.body, {
+        repo: enquiryRepo,
+        mailer: enquiryMailer,
+      });
+      res.status(outcome.status).json(outcome.body);
+    } catch (err) {
+      console.error('Unhandled /api/enquiries error:', err);
+      res.status(500).json({
+        ok: false,
+        error:
+          'Unexpected server error recording your enquiry. Please try again or call +91 80747 05165.',
+      });
     }
-    if (contactName.length < 2) {
-      res.status(400).json({ ok: false, error: 'Please enter a contact person name.' });
-      return;
-    }
-    if (!ALLOWED_BUYER_TYPES.has(buyerType)) {
-      res.status(400).json({ ok: false, error: 'Please select a valid buyer channel.' });
-      return;
-    }
-    if (cityState.length < 2) {
-      res.status(400).json({ ok: false, error: 'Please provide your delivery city and state.' });
-      return;
-    }
-    if (!isValidPhone(phone)) {
-      res.status(400).json({ ok: false, error: 'Please enter a valid contact phone number.' });
-      return;
-    }
-    if (!isValidEmail(email)) {
-      res.status(400).json({ ok: false, error: 'Please enter a valid business email address.' });
-      return;
-    }
-    if (brands.length === 0) {
-      res.status(400).json({ ok: false, error: 'Please select at least one brand from our portfolio.' });
-      return;
-    }
-
-    const referenceId = `RI-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    const submittedAt = new Date().toISOString();
-
-    const record: TradeEnquiryRecord = {
-      referenceId,
-      companyName,
-      contactName,
-      buyerType,
-      cityState,
-      phone,
-      email,
-      brands,
-      products,
-      monthlyVolume: monthlyVolume || 'Not specified',
-      notes,
-      submittedAt,
-    };
-
-    if (enquiryStore.length >= MAX_STORED_ENQUIRIES) {
-      enquiryStore.shift();
-    }
-    enquiryStore.push(record);
-
-    res.status(201).json({
-      ok: true,
-      referenceId,
-      submittedAt,
-      summary: {
-        companyName,
-        contactName,
-        buyerType,
-        cityState,
-        brands,
-        products,
-      },
-    });
   });
 
   if (!isProd) {

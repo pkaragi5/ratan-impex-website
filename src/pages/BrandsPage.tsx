@@ -6,6 +6,7 @@ import {
   getProductsByBrandSlug,
   type MainCatalogueCategory,
 } from '../data/catalogue';
+import { BrandLogoImage } from '../components/BrandLogoImage';
 
 interface BrandsPageProps {
   onNavigate: (path: string) => void;
@@ -66,7 +67,8 @@ export function BrandsPage({
             Portfolio Directory · {CATALOGUE_BRANDS.length} International Brands
           </p>
           <h1 className="type-hero-page-title max-w-3xl">
-            Nine global brands spanning chocolates, biscuits, drinks, jellies and snacks.
+            {CATALOGUE_BRANDS.length} global brands spanning chocolates, biscuits, coffee, drinks,
+            jellies and snacks.
           </h1>
           <p className="type-lead text-[#D8CBC4] max-w-2xl">
             Browse all international brand partners distributed across India by Ratan Impex Pvt. Ltd.,
@@ -155,7 +157,7 @@ export function BrandsPage({
                 Nothing matched your search
               </p>
               <p className="type-body-sm text-[#260B13]/72">
-                Reset your search or category filter to view all nine brands.
+                Reset your search or category filter to view all {CATALOGUE_BRANDS.length} brands.
               </p>
               <button
                 type="button"
@@ -192,13 +194,12 @@ export function BrandsPage({
                         className="flex items-center justify-center h-36 sm:h-40 bg-white border border-[#EFE7DC] rounded-md px-6 transition-colors group-hover:border-[#C6A46A]/60"
                       >
                         {brand.logo ? (
-                          <img
+                          <BrandLogoImage
                             src={brand.logo}
                             alt={`${brand.name} logo`}
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                            className="max-h-24 max-w-[78%] w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                            framedSizeClass="h-20 sm:h-24"
+                            imgClassName="max-h-24 max-w-[78%] w-auto h-auto object-contain"
+                            interactionClass="transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
                           <div className="text-center space-y-1">
@@ -230,7 +231,9 @@ export function BrandsPage({
                             </a>
                           </h2>
                           <span className="type-mono-index text-[#260B13]/60 whitespace-nowrap">
-                            {brandProducts.length} {brandProducts.length === 1 ? 'SKU' : 'SKUs'}
+                            {brandProducts.length > 0
+                              ? `${brandProducts.length} ${brandProducts.length === 1 ? 'SKU' : 'SKUs'}`
+                              : 'On Request'}
                           </span>
                         </div>
                         <p className="type-body-sm text-[#260B13]/74">
@@ -238,9 +241,11 @@ export function BrandsPage({
                         </p>
                       </div>
 
-                      <p className="pt-3 border-t border-[#E7DDD1] type-meta text-[#260B13]/68 leading-relaxed">
-                        Ranges: {subcategories.join(' · ')}
-                      </p>
+                      {subcategories.length > 0 && (
+                        <p className="pt-3 border-t border-[#E7DDD1] type-meta text-[#260B13]/68 leading-relaxed">
+                          Ranges: {subcategories.join(' · ')}
+                        </p>
+                      )}
                     </div>
 
                     <div className="mt-6 pt-4 border-t border-[#E7DDD1] flex items-center justify-between gap-3">
@@ -249,7 +254,11 @@ export function BrandsPage({
                         onClick={() => onNavigate(`/brands/${brand.slug}`)}
                         className="inline-flex items-center gap-1.5 type-btn text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        <span>View Products ({brandProducts.length})</span>
+                        <span>
+                          {brandProducts.length > 0
+                            ? `View Products (${brandProducts.length})`
+                            : 'View Brand'}
+                        </span>
                         <ArrowRight className="w-4 h-4" strokeWidth={1.4} />
                       </button>
 

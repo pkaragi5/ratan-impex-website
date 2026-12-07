@@ -1,6 +1,5 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { COMPANY_INFO } from '../data/brands';
-import { FaqSection } from '../components/FaqSection';
 import { TradeEnquiryForm } from '../components/TradeEnquiryForm';
 import {
   trackEmailClick,
@@ -191,18 +190,6 @@ export function EnquirePage({
           </aside>
         </div>
       </section>
-
-      {/* Frequently Asked Questions */}
-      <FaqSection
-        id="faq"
-        surface="white"
-        onEnquire={() => {
-          document
-            .getElementById('enquire-form-section')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }}
-        enquireLabel="Go to Enquiry Form"
-      />
     </div>
   );
 }

@@ -97,10 +97,11 @@ export const COMPANY_INFO = {
     'Goshamahal, Hyderabad 500012, India',
   ],
   businessHours: 'Monday to Saturday, 10 AM to 6 PM',
+  fssaiNumber: '10017047000778',
 } as const;
 
 export const MANDATORY_PLACEHOLDERS = [
-  { label: 'FSSAI Number', value: '[ADD]', scope: 'Regulatory & Food Safety' },
+  { label: 'FSSAI Number', value: '10017047000778', scope: 'Regulatory & Food Safety' },
   { label: 'Distributor Count', value: '[ADD]', scope: 'Distribution Network Scale' },
   { label: 'States Served', value: '[ADD]', scope: 'Geographic Coverage Metrics' },
   { label: 'Testimonials', value: '[ADD]', scope: 'Partner Endorsements' },
@@ -279,7 +280,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
           gradient: 'linear-gradient(135deg, #4B3308 0%, #8A610C 58%, #3B2705 100%)',
           accentColor: '#FFD84A',
           secondaryColor: '#FFF5E9',
-          ingredients: ['Le-Mond Puff Sandwiches', 'Butter & Wheat Crackers', 'Oat 25 Biscuits', 'Love Letters'],
+          ingredients: ['Le-Mond Puff Sandwiches', 'Peanut Butter Sandwiches', 'Butter & Wheat Crackers', 'Oat 25 Biscuits'],
           atmosphericSrc: ATMOSPHERIC_IMAGES.juliesWorld,
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
@@ -297,7 +298,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
           gradient: 'linear-gradient(135deg, #2E190D 0%, #4A2B18 60%, #6D4126 100%)',
           accentColor: '#C6A46A',
           secondaryColor: '#FFF5E9',
-          ingredients: ['Digestive Original & Sugar-Free', 'Nutgestive Biscuits', 'Relish Oat Cookies', 'Choco Chips'],
+          ingredients: ['Digestive Original', 'Digestive Sugar-Free', 'Nutgestive Almond & Cashew', 'Relish Oat Cookies'],
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };
@@ -372,6 +373,40 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
           secondaryColor: '#FFD84A',
           ingredients: ['Basil Seed Drinks', 'Coconut Milk with Nata de Coco', 'Water Pulp'],
           atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'alicafe':
+      return {
+        category: 'beverages',
+        accentBg: '#1C1410',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#C6A46A',
+        hasSuppliedVisuals: false,
+        world: {
+          worldName: 'Coffee & Premix Beverages',
+          bgColor: '#1C1410',
+          gradient: 'linear-gradient(135deg, #140E0B 0%, #2A1D16 60%, #443025 100%)',
+          accentColor: '#C6A46A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Signature Coffee Mixes', 'Retail Multipacks', 'HORECA Supply'],
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'momelto':
+      return {
+        category: 'confectionery',
+        accentBg: '#3A2810',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#E2BD6B',
+        hasSuppliedVisuals: false,
+        world: {
+          worldName: 'International Portfolio',
+          bgColor: '#3A2810',
+          gradient: 'linear-gradient(135deg, #261909 0%, #3A2810 60%, #5B401B 100%)',
+          accentColor: '#E2BD6B',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Trade Assortments', 'Retail Packs', 'Pan-India Supply'],
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };

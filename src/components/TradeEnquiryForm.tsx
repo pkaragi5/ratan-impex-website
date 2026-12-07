@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { CheckCircle2, MessageCircle, Minus, Plus, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  MailCheck,
+  MessageCircle,
+  Minus,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
 import { COMPANY_INFO } from '../data/brands';
 import {
   CATALOGUE_BRANDS,
@@ -7,6 +16,10 @@ import {
   type CatalogueProduct,
   type EnquiryCartItem,
 } from '../data/catalogue';
+import {
+  buildWhatsAppEnquiryUrl,
+  validateEnquiryPayload,
+} from '../utils/enquiryValidation';
 import {
   trackEnquirySubmit,
   trackQuoteRequestClick,
@@ -23,17 +36,32 @@ export const BUYER_TYPE_OPTIONS = [
   },
 ] as const;
 
+interface EmailDeliveryStatus {
+  attempted: boolean;
+  sent: boolean;
+  status: 'sent' | 'failed';
+  emailId?: string;
+}
+
 interface SubmissionReceipt {
-  ok: boolean;
+  ok: true;
+  persisted: true;
   referenceId: string;
   submittedAt: string;
+  emailStatus: EmailDeliveryStatus;
+  whatsappUrl: string;
+  whatsappLaunchState: 'opened' | 'blocked';
   summary: {
     companyName: string;
     contactName: string;
     buyerType: string;
     cityState: string;
+    phone: string;
+    email: string;
     brands: string[];
     products: string[];
+    monthlyVolume: string;
+    notes: string;
   };
 }
 
@@ -48,6 +76,13 @@ interface TradeEnquiryFormProps {
   initialProduct?: string | null;
   sourceLabel?: string;
   compact?: boolean;
+}
+
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `ri-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 export function TradeEnquiryForm({
@@ -93,6 +128,9 @@ export function TradeEnquiryForm({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
+
+  const submittingRef = useRef(false);
+  const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
 
   useEffect(() => {
     const brandSet = new Set<string>(selectedBrands);
@@ -176,46 +214,120 @@ export function TradeEnquiryForm({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     setErrorMsg(null);
 
-    if (combinedBrands.length === 0) {
-      setErrorMsg('Please select at least one brand or product from the catalogue.');
+    const clientPayload = {
+      companyName,
+      contactName,
+      buyerType,
+      cityState,
+      phone,
+      email,
+      brands: combinedBrands,
+      products: formattedProductsPayload,
+      monthlyVolume,
+      notes,
+      idempotencyKey: idempotencyKeyRef.current,
+    };
+
+    const clientValidation = validateEnquiryPayload(clientPayload);
+    if (!clientValidation.ok) {
+      setErrorMsg(clientValidation.error);
       return;
     }
 
-    trackQuoteRequestClick(`${sourceLabel}_submit`, combinedBrands);
+    submittingRef.current = true;
     setSubmitting(true);
+    trackQuoteRequestClick(`${sourceLabel}_submit`, combinedBrands);
+
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          companyName,
-          contactName,
-          buyerType,
-          cityState,
-          phone,
-          email,
-          brands: combinedBrands,
-          products: formattedProductsPayload,
-          monthlyVolume,
-          notes,
-        }),
+        body: JSON.stringify(clientPayload),
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setErrorMsg(data.error || 'Unable to submit enquiry. Please verify your inputs.');
+
+      const rawText = await res.text();
+      let data: Record<string, unknown> | null = null;
+      try {
+        data = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : null;
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok || !data || data.ok !== true || data.persisted !== true) {
+        const serverError =
+          data && typeof data.error === 'string'
+            ? data.error
+            : `Unable to submit enquiry (HTTP ${res.status}). Your form details are preserved — please review and try again.`;
+        setErrorMsg(serverError);
         return;
       }
-      trackEnquirySubmit(buyerType, combinedBrands, data.referenceId);
-      setReceipt(data);
+
+      const summary = data.summary as SubmissionReceipt['summary'];
+      const referenceId = String(data.referenceId || '');
+      const submittedAt = String(data.submittedAt || new Date().toISOString());
+      const emailStatus = (data.emailStatus as EmailDeliveryStatus) || {
+        attempted: true,
+        sent: false,
+        status: 'failed',
+      };
+
+      const whatsappUrl = buildWhatsAppEnquiryUrl({
+        referenceId,
+        contactName: summary.contactName,
+        companyName: summary.companyName,
+        cityState: summary.cityState,
+        buyerType: summary.buyerType,
+        phone: summary.phone,
+        email: summary.email,
+        brands: summary.brands,
+        products: summary.products,
+        monthlyVolume: summary.monthlyVolume,
+        notes: summary.notes,
+      });
+
+      let whatsappLaunchState: 'opened' | 'blocked' = 'blocked';
+      try {
+        const popup = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        if (popup) {
+          whatsappLaunchState = 'opened';
+        }
+      } catch {
+        whatsappLaunchState = 'blocked';
+      }
+
+      trackEnquirySubmit(buyerType, combinedBrands, referenceId);
+
+      // Only clear shortlist and form fields AFTER confirmed persistence in Supabase
+      setReceipt({
+        ok: true,
+        persisted: true,
+        referenceId,
+        submittedAt,
+        emailStatus,
+        whatsappUrl,
+        whatsappLaunchState,
+        summary,
+      });
       setSelectedProducts([]);
+      setCompanyName('');
+      setContactName('');
+      setCityState('');
+      setPhone('');
+      setEmail('');
+      setMonthlyVolume('');
+      setNotes('');
+      setSkuSearch('');
       onClearShortlist();
     } catch {
       setErrorMsg(
-        `Network error submitting enquiry. Please call ${COMPANY_INFO.phoneDisplay} directly.`,
+        `Network error submitting enquiry. Your details are preserved — please retry or call ${COMPANY_INFO.phoneDisplay} directly.`,
       );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -225,34 +337,113 @@ export function TradeEnquiryForm({
       <div className="border border-emerald-200 bg-emerald-50/60 rounded-lg p-7 sm:p-9 space-y-6">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-7 h-7 text-emerald-700 shrink-0 mt-0.5" strokeWidth={1.5} />
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <p className="type-mono-index text-emerald-800">
               Reference: {receipt.referenceId}
             </p>
             <h3 className="type-subsection-title text-[#260B13]">
-              Thanks — we&apos;ve got your enquiry.
+              Thank you! Your enquiry has been recorded.
             </h3>
             <p className="type-body-sm text-[#260B13]/80">
-              Thank you, {receipt.summary.contactName}. Our team has received your note for{' '}
-              <span className="font-semibold">{receipt.summary.companyName}</span> and will get
-              back to you during business hours ({COMPANY_INFO.businessHours}).
+              Thank you, {receipt.summary.contactName}. Your trade enquiry for{' '}
+              <span className="font-semibold">{receipt.summary.companyName}</span> has been saved
+              under reference <span className="font-semibold">{receipt.referenceId}</span>.
             </p>
           </div>
         </div>
 
+        {/* WhatsApp Action & Clear Manual Send Explanation */}
+        <div className="bg-[#FAF7F2] border border-[#C6A46A]/65 rounded-md p-5 space-y-4">
+          <div className="space-y-1.5">
+            <p className="type-kicker-sm text-[#9C7B42]">
+              Next Step — Send via WhatsApp
+            </p>
+            <p className="type-body-sm text-[#260B13]">
+              WhatsApp is ready with your enquiry details. Please press Send in WhatsApp to share
+              your enquiry directly with our trade team.
+            </p>
+            {receipt.whatsappLaunchState === 'blocked' && (
+              <p className="type-meta text-[#42121F]">
+                If WhatsApp did not open automatically in a new tab, use the button below to launch
+                WhatsApp with your pre-filled enquiry message.
+              </p>
+            )}
+          </div>
+
+          <a
+            href={receipt.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              trackWhatsAppClick(`${sourceLabel}_receipt_reopen`, receipt.summary.brands.join(', '))
+            }
+            className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 text-[#C6A46A]" strokeWidth={1.6} />
+            <span>
+              {receipt.whatsappLaunchState === 'opened'
+                ? 'Reopen WhatsApp'
+                : 'Open WhatsApp with Enquiry'}
+            </span>
+          </a>
+        </div>
+
+        {/* Acknowledgement Email Delivery Status */}
+        <div
+          className={`rounded-md border px-4 py-3.5 flex items-start gap-3 type-body-sm ${
+            receipt.emailStatus.sent
+              ? 'bg-white border-emerald-200 text-[#260B13]/85'
+              : 'bg-amber-50/80 border-amber-200 text-amber-950'
+          }`}
+        >
+          {receipt.emailStatus.sent ? (
+            <MailCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" strokeWidth={1.6} />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" strokeWidth={1.6} />
+          )}
+          <p>
+            {receipt.emailStatus.sent
+              ? `An acknowledgement email with your reference ID has been sent to ${receipt.summary.email}.`
+              : `Your enquiry is recorded in our system, though the automatic acknowledgement email to ${receipt.summary.email} could not be sent right now. Our team can still follow up with you directly, or you can message us on WhatsApp above.`}
+          </p>
+        </div>
+
+        {/* Recorded Enquiry Summary */}
         <div className="bg-white border border-[#E7DDD1] rounded-md p-5 space-y-2.5 type-body-sm">
           <div className="flex justify-between gap-4">
+            <span className="text-[#260B13]/60">Business Name</span>
+            <span className="font-medium text-[#260B13] text-right">
+              {receipt.summary.companyName}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4">
             <span className="text-[#260B13]/60">Business Type</span>
-            <span className="font-medium text-[#260B13]">{receipt.summary.buyerType}</span>
+            <span className="font-medium text-[#260B13] text-right">
+              {receipt.summary.buyerType}
+            </span>
           </div>
           <div className="flex justify-between gap-4">
             <span className="text-[#260B13]/60">City</span>
-            <span className="font-medium text-[#260B13]">{receipt.summary.cityState}</span>
+            <span className="font-medium text-[#260B13] text-right">
+              {receipt.summary.cityState}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-[#260B13]/60">Phone / Email</span>
+            <span className="font-medium text-[#260B13] text-right">
+              {receipt.summary.phone} · {receipt.summary.email}
+            </span>
           </div>
           <div className="flex justify-between gap-4">
             <span className="text-[#260B13]/60">Interested Brands</span>
             <span className="font-medium text-[#260B13] text-right">
               {receipt.summary.brands.join(', ')}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-[#260B13]/60">Monthly Volume</span>
+            <span className="font-medium text-[#260B13] text-right">
+              {receipt.summary.monthlyVolume || 'Not specified'}
             </span>
           </div>
           {receipt.summary.products && receipt.summary.products.length > 0 && (
@@ -265,15 +456,22 @@ export function TradeEnquiryForm({
               </ul>
             </div>
           )}
+          {receipt.summary.notes && (
+            <div className="pt-2 border-t border-[#EFE7DC] space-y-1">
+              <span className="text-[#260B13]/60 block">Product Requirements</span>
+              <p className="type-meta text-[#260B13]">{receipt.summary.notes}</p>
+            </div>
+          )}
         </div>
 
         <button
           type="button"
           onClick={() => {
+            idempotencyKeyRef.current = generateIdempotencyKey();
             setReceipt(null);
-            setNotes('');
+            setErrorMsg(null);
           }}
-          className="px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#F5EBDD] type-btn transition-colors cursor-pointer"
+          className="px-5 py-2.5 rounded-sm bg-white hover:bg-[#FAF7F2] border border-[#E2D6C8] text-[#260B13] type-btn transition-colors cursor-pointer"
         >
           Send Another Enquiry
         </button>
@@ -509,7 +707,7 @@ export function TradeEnquiryForm({
               type="search"
               value={skuSearch}
               onChange={(e) => setSkuSearch(e.target.value)}
-              placeholder="Search any of 162 products to add (e.g. Kunafa, Konafetto, Relish Oat)..."
+              placeholder={`Search any of ${CATALOGUE_PRODUCTS.length} products to add (e.g. Kunafa, Konafetto, Relish Oat)...`}
               className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm border border-[#E2D6C8] rounded-sm bg-[#FAF7F2]/40 focus:bg-white focus:outline-none focus:border-[#42121F]"
             />
           </div>
@@ -566,7 +764,7 @@ export function TradeEnquiryForm({
           disabled={submitting}
           className="flex-1 min-h-[46px] py-3 px-6 rounded-sm bg-[#42121F] hover:bg-[#260B13] disabled:opacity-60 text-[#F5EBDD] type-btn transition-colors cursor-pointer"
         >
-          {submitting ? 'Submitting Enquiry...' : 'Submit Enquiry'}
+          {submitting ? 'Recording Enquiry...' : 'Submit Enquiry'}
         </button>
 
         <a

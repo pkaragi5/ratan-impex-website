@@ -92,9 +92,9 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     mainCategories: ['Biscuits & Crackers'],
     categoryLabel: 'Biscuits & Crackers',
     logo: '/assets/aistudio/image_c83a62e3.png',
-    tagline: 'Baked puff sandwiches, butter crackers, oat biscuits and cookies.',
+    tagline: 'Baked puff sandwiches, butter crackers and oat biscuits.',
     description:
-      "Malaysian biscuit craftsmanship featuring the Le-Mond puff sandwich line, Peanut Butter Sandwiches, classic Crackers, Oat 25 biscuits, and Love Letters wafers.",
+      "Malaysian biscuit craftsmanship featuring the Le-Mond puff sandwich line, Peanut Butter Sandwiches, classic Crackers, and Oat 25 biscuits.",
     accentBg: '#6B4907',
     accentTint: '#F7EFE0',
   },
@@ -105,10 +105,10 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Oman',
     mainCategories: ['Biscuits & Crackers'],
     categoryLabel: 'Biscuits & Cookies',
-    logo: null,
-    tagline: 'Digestives, nut biscuits, Relish oat cookies and traditional bakes.',
+    logo: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_2.49.19_PM_2904500d.jpeg',
+    tagline: 'Digestives, nut biscuits and Relish oat cookies.',
     description:
-      'Bakery biscuits from Oman covering Digestive ranges, Nutgestive Almond & Cashew varieties, Relish Oat Cookies in eight flavours, and chocolate chip cookies.',
+      'Bakery biscuits from Oman covering Digestive ranges, Nutgestive Almond & Cashew varieties, and Relish Oat Cookies in five flavours.',
     accentBg: '#4A2B18',
     accentTint: '#F4ECE4',
   },
@@ -147,7 +147,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Malaysia',
     mainCategories: ['Savoury Snacks'],
     categoryLabel: 'Savoury Snacks',
-    logo: null,
+    logo: '/assets/aistudio/image_05058d34.png',
     tagline: "Mix 'N' Shake canisters and Fika cheese corn snacks.",
     description:
       "Malaysian extruded savoury snacks featuring interactive Mix 'N' Shake seasoned canisters and Fika cheese corn balls.",
@@ -181,6 +181,34 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
       'Thai tropical Juicy Crush beverage range in six refreshing fruit flavours tailored for chilled retail counters and hospitality buyers.',
     accentBg: '#561636',
     accentTint: '#F5EAF0',
+  },
+  {
+    id: 'alicafe',
+    slug: 'alicafe',
+    name: 'Alicafé',
+    country: 'International',
+    mainCategories: ['Beverages'],
+    categoryLabel: 'Beverages & Coffee',
+    logo: '/assets/aistudio/ALICAFE_logo_c102ded2.png',
+    tagline: 'Signature premix coffee and beverage collection.',
+    description:
+      'Alicafé beverage collection available for retail, wholesale and HORECA supply across India through Ratan Impex Pvt. Ltd.',
+    accentBg: '#1C1410',
+    accentTint: '#F3EEEA',
+  },
+  {
+    id: 'momelto',
+    slug: 'momelto',
+    name: 'Momelto',
+    country: 'International',
+    mainCategories: ['Confectionery & Chocolates'],
+    categoryLabel: 'International FMCG',
+    logo: '/assets/aistudio/image_11e5cb32.png',
+    tagline: 'Curated international FMCG collection available on request.',
+    description:
+      'Momelto range supplied across India by Ratan Impex Pvt. Ltd. Product assortment and pack specifications available on trade enquiry.',
+    accentBg: '#3A2810',
+    accentTint: '#F7F1E3',
   },
 ];
 
@@ -217,7 +245,7 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
       'Soft, slow-cooked dairy cream fudge squares wrapped individually inside a clear-window stand-up pouch marked Made in Poland.',
   },
 
-  // 2. Roshen (Ukraine) — 38 SKUs (Candies & Toffees: 18, Chocolate Bars: 7, Wafers & Wafer Products: 13)
+  // 2. Roshen (Ukraine) — 24 SKUs (Candies & Toffees: 10, Chocolate Bars: 6, Wafers & Wafer Products: 8)
   ...[
     { name: 'Milky Splash', flavour: 'Creamy Milk', desc: 'Soft caramel toffees with a smooth, creamy milk filling inside every twist-wrapped piece.' },
     { name: 'Minky Binky', flavour: 'Fruit Jelly Assorted', desc: 'Chewy milk toffee sweets with a bright fruit jelly centre inside.' },
@@ -225,18 +253,10 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     { name: 'Toffelini', flavour: 'Caramel Cream', desc: 'Smooth caramel toffee candies from Roshen for everyday candy counters and gifting assortments.' },
     { name: 'Yogurtini', flavour: 'Fruit Yogurt', desc: 'Refreshing fruit and yogurt flavoured hard candies.' },
     { name: 'Crazy Bee Fruity', flavour: 'Assorted Fruit Juice', desc: 'Soft gummy jelly candies with liquid fruit juice centres.' },
-    { name: 'Korivka', flavour: 'Traditional Milk Fudge', desc: 'Classic Eastern European milk fudge candies with a tender crystalline centre.' },
-    { name: 'Slyvky-Lenyvky', flavour: 'Creamy Wafer & Caramel', desc: 'Creamy milk glaze confections layered with crisp wafer notes.' },
     { name: 'Juice Mix', flavour: 'Assorted Fruit', desc: 'Bright assorted fruit hard candies suited for jars and impulse checkouts.' },
-    { name: 'Citrus Mix', flavour: 'Orange, Lemon & Grapefruit', desc: 'Tangy citrus-flavoured hard caramel drops.' },
     { name: 'Bim Bom', flavour: 'Fruit Filled Caramel', desc: 'Translucent hard candies filled with tropical fruit jam.' },
     { name: 'LolliPops Fruit Assorted', flavour: 'Assorted Fruit', desc: 'Colourful fruit-flavoured lollipops for retail and checkout stands.' },
     { name: 'Fizzy Boom', flavour: 'Cola, Lime & Orange', desc: 'Playful fizzy powder-filled hard candies.' },
-    { name: 'Yummigummi Mix', flavour: 'Assorted Fruit', desc: 'Chewy fruit-shaped gummy sweets in bright assorted flavours.' },
-    { name: 'Mont Blanc Praline & Sesame', flavour: 'Chocolate & Sesame Praline', desc: 'Layered praline dome sweets finished with toasted sesame notes.' },
-    { name: 'Konafetto Nero', flavour: 'Dark Cocoa Cream', desc: 'Fine wafer-crisp confections dipped in rich dark cocoa glaze.' },
-    { name: 'Roshen Espresso Candy', flavour: 'Roasted Espresso Coffee', desc: 'Rich coffee caramel hard candies with an aromatic espresso centre.' },
-    { name: 'Roshen Mint Eucalyptus', flavour: 'Mint & Eucalyptus', desc: 'Cooling mint and eucalyptus hard drops for counter jars and family packs.' },
   ].map((item) => ({
     brandSlug: 'roshen',
     subcategory: 'Candies & Toffees',
@@ -251,29 +271,22 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     { name: 'Aerated Bubble Caramel Chocolate', flavour: 'Caramelised White Chocolate', desc: 'Golden caramelised aerated chocolate bar with rich toffee notes.' },
     { name: 'Special Dark Chocolate Brut 56%', flavour: 'Dark Cocoa 56%', desc: 'Smooth continental dark chocolate crafted with 56% cocoa solids.' },
     { name: 'Special Dark Chocolate Brut 80%', flavour: 'Intense Dark Cocoa 80%', desc: 'Deep, intense 80% cocoa dark chocolate bar for discerning chocolate buyers.' },
-    { name: 'Milk Chocolate with Chopped Almonds', flavour: 'Milk Chocolate & Almonds', desc: 'Creamy Roshen milk chocolate generously studded with chopped roasted almonds.' },
   ].map((item) => ({
     brandSlug: 'roshen',
     subcategory: 'Chocolate Bars',
     name: item.name,
     flavour: item.flavour,
-    customSlug: item.name.includes('Chopped Almonds') ? 'chopped-almonds' : undefined,
     description: item.desc,
   })),
   ...[
     { name: 'Konafetto Milk', flavour: 'Milk Cream', desc: 'Crisp rolled wafer tubes filled with delicate milk cream.' },
-    { name: 'Konafetto Bianco', flavour: 'White Vanilla Cream', desc: 'Light rolled wafer sticks filled with smooth white cream.' },
     { name: 'Konafetto Choco', flavour: 'Chocolate Cream', desc: 'Crispy wafer tubes filled with rich cocoa cream and chocolate finish.' },
-    { name: 'Konafetto Vanilla', flavour: 'Vanilla Cream', desc: 'Golden rolled wafer sticks with sweet vanilla cream filling.' },
     { name: 'Konafetto Hazelnut', flavour: 'Hazelnut Cream', desc: 'Delicate wafer rolls paired with roasted hazelnut praline cream.' },
     { name: 'Konafetto Coconut', flavour: 'Coconut Cream', desc: 'Tropical coconut cream folded inside light rolled wafers.' },
     { name: 'Johnny Krocker Milk Wafer', flavour: 'Milk Chocolate Glaze', desc: 'Layered crisp wafers filled with milk cream and finished in smooth chocolate glaze.' },
     { name: 'Johnny Krocker Choco Wafer', flavour: 'Cocoa Glaze', desc: 'Chocolate-glazed crispy wafer bars for snack aisles and lunchboxes.' },
     { name: 'Wafer Sandwich Crunch Milk', flavour: 'Milk Cream', desc: 'Crunchy multi-layer wafer sandwiches with creamy milk filling.' },
     { name: 'Wafer Sandwich Crunch Hazelnut', flavour: 'Hazelnut Cream', desc: 'Layered crispy wafer biscuits filled with nut-rich hazelnut cream.' },
-    { name: 'Roshen Wafers Hazelnut', flavour: 'Hazelnut', desc: 'Family-pack crisp layered wafers with aromatic hazelnut cream.' },
-    { name: 'Roshen Wafers Chocolate', flavour: 'Chocolate', desc: 'Crisp multi-layered chocolate cream wafers for tea counters and modern retail.' },
-    { name: 'Roshen Wafers Milk Cream', flavour: 'Milk Cream', desc: 'Light baked wafers layered with velvety milk cream.' },
   ].map((item) => ({
     brandSlug: 'roshen',
     subcategory: 'Wafers & Wafer Products',
@@ -283,7 +296,7 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     description: item.desc,
   })),
 
-  // 3. Julie's (Malaysia) — 23 SKUs (Sandwich Biscuits: 9, Crackers: 5, Oat Biscuits: 4, Cookies & Other Biscuits: 5)
+  // 3. Julie's (Malaysia) — 16 SKUs (Sandwich Biscuits: 8, Crackers: 4, Oat Biscuits: 3, Cookies & Other Biscuits: 1)
   {
     brandSlug: 'julies',
     subcategory: 'Sandwich Biscuits',
@@ -347,19 +360,11 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     flavour: 'Lemon',
     description: 'Crisp finger-shaped biscuits filled with bright lemon cream.',
   },
-  {
-    brandSlug: 'julies',
-    subcategory: 'Sandwich Biscuits',
-    name: 'Choco More Sandwich',
-    flavour: 'Dark Chocolate Cream',
-    description: 'Rich cocoa biscuits layered with smooth chocolate cream.',
-  },
   ...[
     { name: 'Butter Crackers', flavour: 'Butter', slug: 'butter-crackers', desc: 'Crisp, oven-baked butter crackers made to go alongside daily tea or coffee.' },
     { name: 'Wheat Crackers', flavour: 'Whole Wheat', desc: 'Wholesome, lightly salted crispy wheat crackers for everyday snacking.' },
     { name: 'Sugar Crackers', flavour: 'Lightly Sweetened', desc: 'Classic flaky crackers dusted gently with fine sugar crystals.' },
     { name: 'Golden Crackers', flavour: 'Savory Golden Baked', desc: 'Thin, crisp oven-baked savoury crackers suited for cheeses and spreads.' },
-    { name: 'Cream Crackers', flavour: 'Classic Cream Cracker', desc: 'Tender, flaky cream crackers fermented and baked for clean crunch.' },
   ].map((item) => ({
     brandSlug: 'julies',
     subcategory: 'Crackers',
@@ -372,7 +377,6 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     { name: 'Oat 25 Ten Grains', flavour: 'Ten Grains & Rolled Oats', desc: 'Wholesome oat biscuits baked with Australian rolled oats and multigrain goodness.' },
     { name: 'Oat 25 Strawberry', flavour: 'Strawberry & Oats', desc: 'Crunchy oat biscuits studded with real strawberry pieces.' },
     { name: 'Oat 25 Chocolate Hazelnut', flavour: 'Chocolate Hazelnut & Oats', desc: 'Nutty chocolate hazelnut chips folded into toasted oat cookies.' },
-    { name: 'Oat 25 Honey', flavour: 'Honey & Oats', desc: 'Gently sweetened honey oat biscuits with crisp grain texture.' },
   ].map((item) => ({
     brandSlug: 'julies',
     subcategory: 'Oat Biscuits',
@@ -381,10 +385,6 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     description: item.desc,
   })),
   ...[
-    { name: 'Love Letters Strawberry', flavour: 'Strawberry Cream', desc: 'Delicate crispy wafer rolls swirled with sweet strawberry cream inside collectible tins.' },
-    { name: 'Love Letters Chocolate', flavour: 'Chocolate Cream', desc: 'Thin, crispy rolled egg wafers lined with smooth chocolate cream.' },
-    { name: 'Love Letters Vanilla', flavour: 'Vanilla Cream', desc: 'Classic golden Love Letters wafer rolls filled with aromatic vanilla cream.' },
-    { name: "Hershey's Chocolate Chip Cookies", flavour: "Hershey's Chocolate Chip", desc: 'Rich cocoa cookies baked with chocolate chips.' },
     { name: 'Osborne Crackers', flavour: 'Lightly Salted Biscuit', desc: 'Traditional crisp rectangular tea crackers suited for retail and hospitality counters.' },
   ].map((item) => ({
     brandSlug: 'julies',
@@ -394,7 +394,7 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     description: item.desc,
   })),
 
-  // 4. Nahil (Oman) — 13 SKUs (Digestive Biscuits: 2, Nut Biscuits: 2, Relish Oat Cookies: 8, Traditional Cookies: 1)
+  // 4. Nahil (Oman) — 9 SKUs (Digestive Biscuits: 2, Nut Biscuits: 2, Relish Oat Cookies: 5)
   {
     brandSlug: 'nahil',
     subcategory: 'Digestive Biscuits',
@@ -429,9 +429,6 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     'Chocolate Chips & Oats',
     'Coconut & Oats',
     'Ginger & Oats',
-    'Almond & Oats',
-    'Pistachio & Oats',
-    'Cashew & Oats',
   ].map((flavour) => ({
     brandSlug: 'nahil',
     subcategory: 'Relish Oat Cookies',
@@ -439,13 +436,6 @@ const RAW_CATALOGUE_SEEDS: RawSkuSeed[] = [
     flavour,
     description: `Crunchy Omani bakery cookies crafted with hearty oats and ${flavour.toLowerCase()}.`,
   })),
-  {
-    brandSlug: 'nahil',
-    subcategory: 'Traditional Cookies',
-    name: 'Choco Chips Chocolate Cookies',
-    flavour: 'Chocolate & Choc Chips',
-    description: 'Rich chocolate bakery cookies generously loaded with dark chocolate chips.',
-  },
 
   // 5. Captain Dolphin (Malaysia) — 36 SKUs
   {
