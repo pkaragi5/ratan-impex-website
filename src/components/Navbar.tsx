@@ -110,11 +110,11 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] rounded-sm"
         >
           <img
-            src="/assets/aistudio/image_404b8ee8.png"
-            alt="Ratan Impex"
+            src={isHomeHero ? '/assets/ratan-impex-logo-light.png' : '/assets/ratan-impex-logo.png'}
+            alt="Ratan Impex Pvt. Ltd."
             decoding="async"
             draggable={false}
-            className="w-[132px] sm:w-[144px] lg:w-[172px] h-auto object-contain block rounded-[3px] select-none"
+            className="w-[144px] sm:w-[162px] lg:w-[188px] h-auto object-contain block select-none transition-opacity duration-200"
           />
         </a>
 
