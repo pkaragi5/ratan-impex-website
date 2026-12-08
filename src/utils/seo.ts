@@ -53,7 +53,7 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
     return {
       title: 'Our Products | Ratan Impex Pvt. Ltd. — International Brand Collections',
       description:
-        "Select from international FMCG brands distributed across India by Ratan Impex Pvt. Ltd.: Chiko, Roshen, Julie's, Nahil, Captain Dolphin, Koko Kraft, Bika, Coco Royal, Milami, Alicafé and Momelto.",
+        "Select from international FMCG brands distributed across India by Ratan Impex Pvt. Ltd.: Chiko, Roshen, Julie's, Nabil, Captain Dolphin, Koko Kraft, Bika, Coco Royal, Milami, Alicafé and Momelto.",
       canonicalPath: '/our-products/',
     };
   }

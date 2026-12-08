@@ -7,7 +7,7 @@ import {
   BIKA_LOGO_SRC,
   BrandLogoImage,
   MOMELTO_LOGO_SRC,
-  NAHIL_LOGO_SRC,
+  NABIL_LOGO_SRC,
 } from '../components/BrandLogoImage';
 
 import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
@@ -61,9 +61,9 @@ const OUR_BRAND_LOGOS = [
     sizeClass: 'max-h-[94px] sm:max-h-[118px] md:max-h-[130px] max-w-[82%]',
   },
   {
-    name: 'Nahil',
-    slug: 'nahil',
-    logoSrc: NAHIL_LOGO_SRC,
+    name: 'Nabil',
+    slug: 'nabil',
+    logoSrc: NABIL_LOGO_SRC,
     sizeClass: 'h-[76px] sm:h-[94px] md:h-[106px]',
   },
   {

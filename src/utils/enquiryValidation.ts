@@ -11,7 +11,7 @@ export const ALLOWED_BRAND_NAMES = [
   "Julie's",
   'Roshen',
   'Chiko',
-  'Nahil',
+  'Nabil',
   'Captain Dolphin',
   'Koko Kraft',
   'Bika',

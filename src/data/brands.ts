@@ -314,7 +314,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };
-    case 'nahil':
+    case 'nabil':
       return {
         category: 'confectionery',
         accentBg: '#4A2B18',

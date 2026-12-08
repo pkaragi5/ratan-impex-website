@@ -77,7 +77,7 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     regionLabel: 'Middle East',
     isoNumericId: '512',
     coordinates: { lat: 21.4735, lng: 55.9754 },
-    brandSlugs: ['nahil'],
+    brandSlugs: ['nabil'],
   },
   {
     id: 'ukraine',

@@ -1,4 +1,4 @@
-export const NAHIL_LOGO_SRC =
+export const NABIL_LOGO_SRC =
   '/assets/aistudio/WhatsApp_Image_2026-12-07_at_2.49.19_PM_2904500d.jpeg';
 export const BIKA_LOGO_SRC = '/assets/aistudio/image_05058d34.png';
 export const ALICAFE_LOGO_SRC = '/assets/aistudio/ALICAFE_logo_c102ded2.png';
@@ -21,7 +21,7 @@ export function BrandLogoImage({
   interactionClass = '',
   loading = 'lazy',
 }: BrandLogoImageProps) {
-  if (src === NAHIL_LOGO_SRC) {
+  if (src === NABIL_LOGO_SRC) {
     return (
       <span
         className={`relative inline-block overflow-hidden aspect-[1085/655] rounded-[9%] shadow-[0_2px_10px_rgba(38,11,19,0.08)] select-none ${framedSizeClass} ${interactionClass}`}
