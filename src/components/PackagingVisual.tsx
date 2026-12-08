@@ -22,7 +22,7 @@ export function PackagingVisual({
   if (src && !failed) {
     return (
       <div
-        className={`relative w-full ${aspectClass} overflow-hidden rounded-lg bg-[#19060C] border border-[#E7DDD1]/40`}
+        className={`relative w-full ${aspectClass} overflow-hidden rounded-lg bg-white border border-[#E7DDD1]/60`}
       >
         <img
           src={src}
@@ -31,7 +31,7 @@ export function PackagingVisual({
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          className="w-full h-full object-contain p-6"
         />
       </div>
     );
@@ -53,7 +53,7 @@ export function PackagingVisual({
             referrerPolicy="no-referrer"
             loading="lazy"
             onError={() => setAtmoFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-cover opacity-55"
           />
           <div
             aria-hidden="true"

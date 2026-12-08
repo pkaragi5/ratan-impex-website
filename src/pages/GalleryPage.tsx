@@ -44,6 +44,7 @@ const FEATURED_PRODUCT_GALLERY_IDS = [
   'julies__oat-25-ten-grains',
   'nabil__digestive-original-biscuits',
   'nabil__nutgestive-almond-and-cashew-biscuits',
+  'nabil__relish-oat-cookies-chocolate-chips-and-oats',
   'captain-dolphin__assorted-jelly-with-nata-de-coco',
   'captain-dolphin__assorted-fruit-shape-pudding-nata-de-coco',
   'captain-dolphin__konjac-jelly-cup-mango',

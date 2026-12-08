@@ -266,4 +266,120 @@ export const scrollyProducts: ScrollyProduct[] = [
         'Carton packs and order terms confirmed clearly prior to dispatch.',
     },
   },
+  {
+    id: 'roshen-konafetto-hazelnut',
+    brandSlug: 'roshen',
+    productSlug: 'konafetto-hazelnut',
+    brandName: 'Roshen',
+    name: 'Konafetto Hazelnut',
+    shortLabel: 'Konafetto Hazelnut',
+    subName: 'Crisp wafer rolls filled with rich hazelnut cream.',
+    description: 'Crispy Wafer Rolls With Hazelnut Cream Filling · 156g e',
+    frames: sequenceManifest.roshenKonafettoHazelnut,
+    keyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
+    detailImageSrc: EDITORIAL_IMAGES.retailAisle,
+    themeColor: '#1E5B32',
+    accentTextColor: '#E2BD6B',
+    gradient: 'linear-gradient(135deg, #0D2415 0%, #1A4228 55%, #2D1810 100%)',
+    features: ['Crispy Wafer Rolls', 'Hazelnut Cream Filling', '156g Retail Pack'],
+    stats: [
+      { label: 'Net Weight', val: '156g e' },
+      { label: 'Flavour', val: 'Hazelnut' },
+      { label: 'Channel', val: 'Pan-India' },
+    ],
+    section1: {
+      title: 'Roshen Konafetto.',
+      subtitle: 'Roasted hazelnut richness inside a delicate crisp wafer.',
+    },
+    section2: {
+      title: 'Silky hazelnut chocolate core.',
+      subtitle: 'Golden striped wafer rolls generously filled with smooth nutty cream.',
+    },
+    section3: {
+      title: 'Eye-catching green 156g pack.',
+      subtitle: 'Sealed freshness built for supermarket confectionery aisles and gifting counters.',
+    },
+    section4: {
+      title: 'Roshen Konafetto Hazelnut.',
+      subtitle: 'Imported and supplied across India by Ratan Impex Pvt. Ltd.',
+    },
+    detailsSection: {
+      title: 'Crispy Rolled Wafers Crafted for Repeat Cravings',
+      description:
+        'Roshen Konafetto Hazelnut pairs light, crunchy spiral-patterned wafer tubes with a velvety hazelnut-chocolate cream centre inside a distinctive 156g green flowpack.',
+      imageAlt: 'Roshen Konafetto Hazelnut 156g wafer roll pack',
+    },
+    freshnessSection: {
+      title: 'Sealed Texture from First Crunch to Last',
+      description:
+        'Protective sealed flowpacks keep every wafer roll delicate and aromatic across modern trade, gifting assortments and neighbourhood retail.',
+    },
+    buyNowSection: {
+      priceLabel: 'Trade Pricing on Enquiry',
+      unit: 'Retailers · Wholesalers · HORECA',
+      processingParams: ['156g Retail Pack', 'Hazelnut Cream Wafer', 'Supplied Across India'],
+      deliveryPromise:
+        'Dispatched nationwide from our Goshamahal, Hyderabad hub. Call +91 80747 05165 for case quantities.',
+      returnPolicy:
+        'Carton packs, shelf life and trade terms confirmed clearly prior to dispatch.',
+    },
+  },
+  {
+    id: 'nabil-relish-chocolate-chips-and-oats',
+    brandSlug: 'nabil',
+    productSlug: 'relish-oat-cookies-chocolate-chips-and-oats',
+    brandName: 'Nabil',
+    name: 'Relish Oat Cookies — Chocolate Chips & Oats',
+    shortLabel: 'Relish Oat Cookies',
+    subName: 'Hearty rolled oats baked with rich chocolate chips.',
+    description: 'Relish Oat Cookies · Chocolate Chips & Oats · Omani Bakery Pack',
+    frames: sequenceManifest.nabilRelishChocolateChipsOats,
+    keyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
+    detailImageSrc: EDITORIAL_IMAGES.retailAisle,
+    themeColor: '#6B3A1E',
+    accentTextColor: '#E8C688',
+    gradient: 'linear-gradient(135deg, #2E190D 0%, #4A2B18 55%, #6D4126 100%)',
+    features: ['Chocolate Chips & Oats', 'Omani Bakery Craft', 'Retail Flowpack'],
+    stats: [
+      { label: 'Origin', val: 'Oman' },
+      { label: 'Flavour', val: 'Choc Chip & Oats' },
+      { label: 'Channel', val: 'Pan-India' },
+    ],
+    section1: {
+      title: 'Nabil Relish.',
+      subtitle: 'Golden oat cookies studded with dark chocolate chips.',
+    },
+    section2: {
+      title: 'Wholesome oats meet rich cocoa.',
+      subtitle: 'Toasted rolled oats and melting chocolate drops baked to a crisp crunch.',
+    },
+    section3: {
+      title: 'Distinctive red bakery pack.',
+      subtitle: 'Designed to stand out in biscuit aisles, office pantries and modern retail.',
+    },
+    section4: {
+      title: 'Relish Chocolate Chip & Oats.',
+      subtitle: 'Imported and supplied across India by Ratan Impex Pvt. Ltd.',
+    },
+    detailsSection: {
+      title: 'Crunchy Omani Oat Cookies with Strong Repeat Appeal',
+      description:
+        'Nabil Relish Chocolate Chips & Oats Cookies combine hearty rolled oats with generous chocolate chips inside a vibrant red flowpack crafted for everyday tea and coffee pairings.',
+      imageAlt: 'Nabil Relish Chocolate Chips & Oats Cookies pack',
+    },
+    freshnessSection: {
+      title: 'Sealed Bakery Crispness',
+      description:
+        'Protective sealed packaging locks in roasted oat aroma and crisp cookie texture from our Hyderabad hub to retail shelves nationwide.',
+    },
+    buyNowSection: {
+      priceLabel: 'Trade Pricing on Enquiry',
+      unit: 'Retailers · Wholesalers · HORECA',
+      processingParams: ['Imported from Oman', 'Oat & Chocolate Chip', 'Supplied Across India'],
+      deliveryPromise:
+        'Dispatched nationwide from Goshamahal, Hyderabad. Call +91 80747 05165 for carton quantities.',
+      returnPolicy:
+        'Carton packs, shelf life and trade terms confirmed clearly prior to dispatch.',
+    },
+  },
 ];

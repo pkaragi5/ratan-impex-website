@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { ArrowRight, Check, MessageCircle, Minus, Plus } from 'lucide-react';
 import {
-  BRANDS,
   COMPANY_INFO,
   SEQUENCE_SHOWCASES,
   getBrandBySlug,
-  type SequenceShowcaseItem,
 } from '../data/brands';
 import {
   CATALOGUE_BRANDS,
@@ -14,7 +12,6 @@ import {
   type CatalogueProduct,
   type EnquiryCartItem,
 } from '../data/catalogue';
-import { SequenceStage } from '../components/SequenceStage';
 import { PackagingVisual } from '../components/PackagingVisual';
 import { CatalogueProductImage } from '../components/CatalogueProductImage';
 import { BrandLogoImage } from '../components/BrandLogoImage';
@@ -49,15 +46,15 @@ export function BrandDetailPage({
   const catBrand = getCatalogueBrandBySlug(slug);
   const catalogueProducts = useMemo(() => getProductsByBrandSlug(slug), [slug]);
   const brandSequences = SEQUENCE_SHOWCASES.filter((s) => s.brandSlug === slug);
-
-  const [activeSeqId, setActiveSeqId] = useState<SequenceShowcaseItem['id']>(
-    brandSequences[0]?.id || SEQUENCE_SHOWCASES[0].id,
-  );
+  const featuredStaticProduct = useMemo(() => {
+    const seqSlug = brandSequences[0]?.productSlug;
+    return (
+      (seqSlug ? catalogueProducts.find((p) => p.slug === seqSlug && p.image) : undefined) ||
+      catalogueProducts.find((p) => Boolean(p.image))
+    );
+  }, [catalogueProducts, brandSequences]);
 
   useEffect(() => {
-    if (brandSequences.length > 0) {
-      setActiveSeqId(brandSequences[0].id);
-    }
     if (brand) {
       trackBrandView(brand.slug, brand.name);
     }
@@ -193,16 +190,24 @@ export function BrandDetailPage({
             </div>
 
             <div className="lg:col-span-7">
-              {brandSequences.length > 0 ? (
-                <SequenceStage
-                  sequences={brandSequences}
-                  activeId={activeSeqId}
-                  onSelectSequence={setActiveSeqId}
-                />
+              {featuredStaticProduct ? (
+                <div className="rounded-lg overflow-hidden border border-[#C6A46A]/25 bg-white shadow-2xl">
+                  <CatalogueProductImage
+                    product={featuredStaticProduct}
+                    brand={catBrand}
+                    aspectClass="aspect-video"
+                    priority
+                  />
+                </div>
               ) : (
                 <PackagingVisual
                   brand={brand}
-                  src={brand.heroKeyframeSrc}
+                  src={
+                    brand.heroKeyframeSrc &&
+                    !brand.heroKeyframeSrc.startsWith('/assets/aistudio/ezgif-frame-')
+                      ? brand.heroKeyframeSrc
+                      : undefined
+                  }
                   atmosphericSrc={brand.world.atmosphericSrc}
                   alt={`${brand.name} showcase`}
                   aspectClass="aspect-video"

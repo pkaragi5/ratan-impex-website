@@ -77,7 +77,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Ukraine',
     mainCategories: ['Confectionery & Chocolates'],
     categoryLabel: 'Confectionery & Chocolates',
-    logo: '/assets/aistudio/image_f45a8a9c.png',
+    logo: '/assets/brands/roshen.png',
     tagline: 'Chocolates, cream-filled toffees, candies and rolled wafers.',
     description:
       'International European confectionery range spanning aerated bubble chocolates, Milky Splash and Minky Binky toffees, Candy Nut, and Konafetto wafer lines.',
@@ -91,7 +91,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Malaysia',
     mainCategories: ['Biscuits & Crackers'],
     categoryLabel: 'Biscuits & Crackers',
-    logo: '/assets/aistudio/image_c83a62e3.png',
+    logo: '/assets/brands/julies.png',
     tagline: 'Baked puff sandwiches, butter crackers and oat biscuits.',
     description:
       "Malaysian biscuit craftsmanship featuring the Le-Mond puff sandwich line, Peanut Butter Sandwiches, classic Crackers, and Oat 25 biscuits.",
@@ -105,7 +105,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Oman',
     mainCategories: ['Biscuits & Crackers'],
     categoryLabel: 'Biscuits & Cookies',
-    logo: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_2.49.19_PM_2904500d.jpeg',
+    logo: '/assets/brands/nabil.png',
     tagline: 'Digestives, nut biscuits and Relish oat cookies.',
     description:
       'Bakery biscuits from Oman covering Digestive ranges, Nutgestive Almond & Cashew varieties, and Relish Oat Cookies in five flavours.',
@@ -119,7 +119,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Malaysia',
     mainCategories: ['Jellies & Desserts'],
     categoryLabel: 'Jellies & Desserts',
-    logo: '/assets/aistudio/image_4dc610a1.png',
+    logo: '/assets/brands/captain-dolphin.png',
     tagline: 'Nata de coco jellies, puddings, konjac jelly, crystal bubble and magic balls.',
     description:
       'Comprehensive Malaysian fruit dessert and topping collection spanning nata de coco cup jellies, fruit-shaped puddings, konjac jelly cups & pouches, Crystal Bubble, Magic Balls, and Yogo Snapz yogurt jellies.',
@@ -161,7 +161,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Thailand',
     mainCategories: ['Beverages'],
     categoryLabel: 'Beverages',
-    logo: '/assets/aistudio/image_f9942d6f.png',
+    logo: '/assets/brands/coco-royal.png',
     tagline: 'Basil seed drinks, coconut milk drinks with nata de coco and water pulp.',
     description:
       'Thai tropical refreshment portfolio featuring fruit-infused Basil Seed Drinks in glass bottles, creamy Coconut Milk Drinks with Nata de Coco, and Water Pulp.',
@@ -175,7 +175,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Thailand',
     mainCategories: ['Beverages'],
     categoryLabel: 'Beverages',
-    logo: '/assets/aistudio/image_3e6c7013.png',
+    logo: '/assets/brands/milami.png',
     tagline: 'Juicy Crush tropical fruit drinks.',
     description:
       'Thai tropical Juicy Crush beverage range in six refreshing fruit flavours tailored for chilled retail counters and hospitality buyers.',

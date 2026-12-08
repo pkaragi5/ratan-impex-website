@@ -8,6 +8,7 @@ interface CatalogueProductImageProps {
   aspectClass?: string;
   className?: string;
   showPendingCaption?: boolean;
+  priority?: boolean;
 }
 
 const CATEGORY_SURFACE: Record<
@@ -63,6 +64,7 @@ export function CatalogueProductImage({
   aspectClass = 'aspect-[4/3]',
   className = '',
   showPendingCaption = true,
+  priority = false,
 }: CatalogueProductImageProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const palette = CATEGORY_SURFACE[product.category];
@@ -97,16 +99,17 @@ export function CatalogueProductImage({
         <img
           src={product.image}
           alt={`${product.brandName} — ${product.name}`}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className={`relative z-10 w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+          className={`relative z-10 w-full h-full ${
             isCatalogueCutout
               ? 'object-contain p-4 sm:p-5'
               : isHeroCutout
                 ? 'object-contain p-6 sm:p-8'
-                : 'object-cover'
+                : 'object-contain p-4 sm:p-5'
           }`}
         />
       </div>

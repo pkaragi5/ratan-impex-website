@@ -149,7 +149,7 @@ export function Footer({ onNavigate }: FooterProps) {
           <p className="type-label text-[#D8CBC4]/80 mb-4">
             Regulatory &amp; Portfolio Disclosures
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {MANDATORY_PLACEHOLDERS.map((item) => (
               <div
                 key={item.label}

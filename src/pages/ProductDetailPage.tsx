@@ -8,7 +8,6 @@ import {
   type EnquiryCartItem,
 } from '../data/catalogue';
 import { scrollyProducts } from '../data/scrollyProducts';
-import { ProductBottleScroll } from '../components/ProductBottleScroll';
 import { CatalogueProductImage } from '../components/CatalogueProductImage';
 import {
   trackBrandView,
@@ -208,15 +207,12 @@ export function ProductDetailPage({
         </div>
       </div>
 
-      {/* 1. Scrollytelling Hero (when supplied sequence exists) OR Editorial Product Hero */}
-      {scrollyProduct ? (
-        <ProductBottleScroll product={scrollyProduct} />
-      ) : (
-        <section
-          className="py-14 sm:py-20 border-b border-[#C6A46A]/20 bg-[#260B13] text-[#F5EBDD]"
-          style={{ background: brand.world.gradient }}
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* 1. Static Editorial Product Hero */}
+      <section
+        className="py-14 sm:py-20 border-b border-[#C6A46A]/20 bg-[#260B13] text-[#F5EBDD]"
+        style={{ background: brand.world.gradient }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-5">
               <p className="type-kicker text-[#C6A46A]">
                 {brand.name} ·{' '}
@@ -300,12 +296,13 @@ export function ProductDetailPage({
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-lg overflow-hidden border border-[#F5EBDD]/15 bg-white">
+              <div className="rounded-lg overflow-hidden border border-[#F5EBDD]/15 bg-white shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
                 {catalogueProduct ? (
                   <CatalogueProductImage
                     product={catalogueProduct}
                     brand={catBrand}
                     aspectClass="aspect-[4/3]"
+                    priority
                   />
                 ) : (
                   <CatalogueProductImage
@@ -314,17 +311,21 @@ export function ProductDetailPage({
                       brandName: brand.name,
                       category: 'Confectionery & Chocolates',
                       subcategory: variant.subcategory || brand.categoryLabel,
-                      image: variant.keyframeSrc || null,
+                      image:
+                        variant.keyframeSrc &&
+                        !variant.keyframeSrc.startsWith('/assets/aistudio/ezgif-frame-')
+                          ? variant.keyframeSrc
+                          : null,
                     }}
                     brand={catBrand}
                     aspectClass="aspect-[4/3]"
+                    priority
                   />
                 )}
               </div>
             </div>
           </div>
         </section>
-      )}
 
       {/* 2. Verified Catalogue Overview & Contiguous Trade Desk Module */}
       <section className="py-16 sm:py-24 bg-white">

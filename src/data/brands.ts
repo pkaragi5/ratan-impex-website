@@ -102,9 +102,8 @@ export const COMPANY_INFO = {
 
 export const MANDATORY_PLACEHOLDERS = [
   { label: 'FSSAI Number', value: '10017047000778', scope: 'Regulatory & Food Safety' },
-  { label: 'Distributor Count', value: '[ADD]', scope: 'Distribution Network Scale' },
-  { label: 'States Served', value: '[ADD]', scope: 'Geographic Coverage Metrics' },
-  { label: 'Testimonials', value: '[ADD]', scope: 'Partner Endorsements' },
+  { label: 'Distributor Count', value: '150+', scope: 'Distribution Network Scale' },
+  { label: 'States Served', value: '25+', scope: 'Geographic Coverage Metrics' },
 ] as const;
 
 export const EDITORIAL_IMAGES = {
@@ -181,6 +180,30 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     frames: sequenceManifest.captainDolphinAssortedJelly,
     keyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
   },
+  {
+    id: 'roshenKonafettoHazelnut',
+    brandName: 'Roshen',
+    brandSlug: 'roshen',
+    productSlug: 'konafetto-hazelnut',
+    productTitle: 'Konafetto Hazelnut',
+    subtitle: 'Supplied 250-frame product reveal',
+    accentColor: '#C6E36A',
+    surfaceTint: '#102819',
+    frames: sequenceManifest.roshenKonafettoHazelnut,
+    keyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
+  },
+  {
+    id: 'nabilRelishChocolateChipsOats',
+    brandName: 'Nabil',
+    brandSlug: 'nabil',
+    productSlug: 'relish-oat-cookies-chocolate-chips-and-oats',
+    productTitle: 'Relish Oat Cookies — Chocolate Chips & Oats',
+    subtitle: 'Supplied 250-frame product reveal',
+    accentColor: '#E8C688',
+    surfaceTint: '#2E190D',
+    frames: sequenceManifest.nabilRelishChocolateChipsOats,
+    keyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
+  },
 ];
 
 function mapCatalogueProductToVariant(product: CatalogueProduct): BrandVariant {
@@ -193,11 +216,17 @@ function mapCatalogueProductToVariant(product: CatalogueProduct): BrandVariant {
           ? 'juliesLemondCheddar'
           : product.brandSlug === 'captain-dolphin' && product.slug === 'assorted-jelly-with-nata-de-coco'
             ? 'captainDolphinAssortedJelly'
-            : undefined;
+            : product.brandSlug === 'roshen' && product.slug === 'konafetto-hazelnut'
+              ? 'roshenKonafettoHazelnut'
+              : product.brandSlug === 'nabil' &&
+                  product.slug === 'relish-oat-cookies-chocolate-chips-and-oats'
+                ? 'nabilRelishChocolateChipsOats'
+                : undefined;
 
   const CONFIRMED_PACK_SIZES: Record<string, string> = {
     'julies__le-mond-cheddar-cheese-puff-sandwich':
       '180g / 10 convenience packs (as printed on supplied pack)',
+    'roshen__konafetto-hazelnut': '156g e (as printed on supplied pack)',
     'alicafe__alicafe-creamy-white-coffee': '30gm × 10 sticks × 24 packs × 1 ctn (300g per pack)',
     'alicafe__alicafe-with-ginseng-instant': '20gm × 20 sticks × 20 bags × 1 ctn (400g per bag)',
     'alicafe__alicafe-classic-french-roast-coffee-instant':
@@ -279,14 +308,16 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
     case 'roshen':
       return {
         category: 'confectionery',
-        accentBg: '#36170E',
+        accentBg: '#102819',
         accentInk: '#FFFFFF',
-        accentHighlight: '#FFD84A',
-        hasSuppliedVisuals: false,
+        accentHighlight: '#C6E36A',
+        hasSuppliedVisuals: true,
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
+        sequenceKey: 'roshenKonafettoHazelnut',
         world: {
           worldName: 'Candies, Chocolate Bars & Wafers',
-          bgColor: '#36170E',
-          gradient: 'linear-gradient(135deg, #2A0B16 0%, #3E1C11 55%, #5C2E14 100%)',
+          bgColor: '#102819',
+          gradient: 'linear-gradient(135deg, #0D2114 0%, #173623 55%, #36170E 100%)',
           accentColor: '#FFD84A',
           secondaryColor: '#FFF5E9',
           ingredients: ['Creamy Toffees', 'Aerated Chocolates', 'Konafetto Wafers', 'Fruit Jellies'],
@@ -320,7 +351,9 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentBg: '#4A2B18',
         accentInk: '#FFFFFF',
         accentHighlight: '#C6A46A',
-        hasSuppliedVisuals: false,
+        hasSuppliedVisuals: true,
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
+        sequenceKey: 'nabilRelishChocolateChipsOats',
         world: {
           worldName: 'Digestives, Oat & Nut Cookies',
           bgColor: '#4A2B18',

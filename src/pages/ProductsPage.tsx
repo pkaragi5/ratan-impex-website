@@ -382,7 +382,7 @@ export function ProductsPage({
                   return (
                     <article
                       key={product.id}
-                      className="group flex flex-col justify-between bg-white border border-[#E7DDD1] hover:border-[#C6A46A]/80 rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(38,11,19,0.06)]"
+                      className="group flex flex-col justify-between bg-white border border-[#E7DDD1] hover:border-[#C6A46A]/80 rounded-lg overflow-hidden transition-colors duration-200 hover:shadow-[0_12px_30px_rgba(38,11,19,0.06)]"
                     >
                       <div>
                         <a

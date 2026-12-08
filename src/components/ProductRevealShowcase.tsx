@@ -45,6 +45,18 @@ const SEQUENCE_PALETTES: Record<string, SequencePalette> = {
     orbPrimary: 'rgba(127, 224, 196, 0.16)',
     orbSecondary: 'rgba(198, 164, 106, 0.15)',
   },
+  'roshen-konafetto-hazelnut': {
+    categoryLabel: 'Wafers & Confectionery',
+    bgColor: '#102819',
+    orbPrimary: 'rgba(134, 189, 76, 0.22)',
+    orbSecondary: 'rgba(198, 164, 106, 0.16)',
+  },
+  'nabil-relish-chocolate-chips-and-oats': {
+    categoryLabel: 'Biscuits & Cookies',
+    bgColor: '#2B170D',
+    orbPrimary: 'rgba(198, 146, 86, 0.22)',
+    orbSecondary: 'rgba(110, 56, 28, 0.36)',
+  },
 };
 
 const TARGET_FPS = 24;

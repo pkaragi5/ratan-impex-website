@@ -159,8 +159,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                   Regulatory &amp; Portfolio Disclosures
                 </h3>
                 <p className="type-meta text-[#260B13]/70 mt-1">
-                  Confirmed registration details and company records awaiting verification (marked
-                  [ADD]).
+                  Confirmed statutory registration and pan-India distribution scale.
                 </p>
               </div>
               <div className="divide-y divide-[#EFE7DC] type-body-sm">
