@@ -11,75 +11,80 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="bg-[#260B13] text-[#F5EBDD] border-t border-[#F5EBDD]/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-[#F5EBDD]/12">
+    <footer className="bg-[#F4ECE0] text-[#260B13] border-t border-[#DFD1BE]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-[#DFD1BE]">
           {/* Corporate Identity */}
           <div className="md:col-span-7 space-y-4">
-            <p className="font-display text-2xl sm:text-[28px] font-medium tracking-[0.04em] uppercase leading-[1.15] text-[#F5EBDD]">
-              {COMPANY_INFO.legalName}
-            </p>
-            <p className="type-body-sm text-[#D8CBC4] max-w-md">
+            <div className="space-y-2">
+              <p className="type-kicker text-[#8C6B35]">
+                Est. {COMPANY_INFO.foundedYear} · {COMPANY_INFO.city}, {COMPANY_INFO.country}
+              </p>
+              <p className="font-display text-2xl sm:text-[30px] font-medium tracking-[0.03em] uppercase leading-[1.15] text-[#260B13]">
+                {COMPANY_INFO.legalName}
+              </p>
+            </div>
+            <p className="type-body-sm text-[#4A3F3A] max-w-md">
               {COMPANY_INFO.businessLine}. Based in {COMPANY_INFO.city},{' '}
               {COMPANY_INFO.state}, {COMPANY_INFO.country} since {COMPANY_INFO.foundedYear}.
             </p>
-            <div className="pt-2 type-body-sm text-[#D8CBC4]/90 space-y-1">
+            <div className="pt-2 type-body-sm text-[#4A3F3A] space-y-1">
               <p>{COMPANY_INFO.addressLines[0]}</p>
               <p>{COMPANY_INFO.addressLines[1]}</p>
-              <p className="type-meta text-[#C6A46A]/85 pt-1">
+              <p className="type-meta text-[#8C6B35] pt-1.5 font-medium">
                 {COMPANY_INFO.businessHours}
               </p>
-              <p className="type-meta text-[#C6A46A]/85 tabular-nums">
+              <p className="type-meta text-[#8C6B35] tabular-nums font-medium">
                 FSSAI Lic. No. {COMPANY_INFO.fssaiNumber}
               </p>
             </div>
           </div>
 
           {/* Direct Trade Desk */}
-          <div className="md:col-span-5 space-y-3">
-            <h3 className="type-kicker text-[#C6A46A]">
+          <div className="md:col-span-5 space-y-4">
+            <h3 className="type-kicker text-[#8C6B35]">
               Talk to Us
             </h3>
-            <div className="space-y-2.5 type-body-sm">
+            <div className="space-y-3 type-body-sm">
               <p>
-                <span className="block type-meta text-[#D8CBC4]/65">Phone</span>
+                <span className="block type-meta text-[#6B5B53]">Phone</span>
                 <a
                   href={COMPANY_INFO.phoneHref}
                   onClick={() => trackPhoneClick('footer')}
-                  className="text-[#F5EBDD] hover:text-[#C6A46A] transition-colors tabular-nums"
+                  className="text-[#260B13] hover:text-[#42121F] font-medium transition-colors tabular-nums"
                 >
                   {COMPANY_INFO.phoneDisplay}
                 </a>
               </p>
               <p>
-                <span className="block type-meta text-[#D8CBC4]/65">WhatsApp</span>
+                <span className="block type-meta text-[#6B5B53]">WhatsApp</span>
                 <a
                   href={COMPANY_INFO.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick('footer')}
-                  className="text-[#F5EBDD] hover:text-[#C6A46A] transition-colors tabular-nums"
+                  className="text-[#260B13] hover:text-[#42121F] font-medium transition-colors tabular-nums"
                 >
                   Message on WhatsApp ({COMPANY_INFO.phoneDisplay})
                 </a>
               </p>
               <p>
-                <span className="block type-meta text-[#D8CBC4]/65">Email</span>
+                <span className="block type-meta text-[#6B5B53]">Email</span>
                 <a
                   href={COMPANY_INFO.emailHref}
                   onClick={() => trackEmailClick('footer')}
-                  className="text-[#F5EBDD] hover:text-[#C6A46A] transition-colors break-all"
+                  className="text-[#260B13] hover:text-[#42121F] font-medium transition-colors break-all"
                 >
                   {COMPANY_INFO.email}
                 </a>
               </p>
               <p>
-                <span className="block type-meta text-[#D8CBC4]/65">Instagram</span>
+                <span className="block type-meta text-[#6B5B53]">Instagram</span>
                 <a
                   href={COMPANY_INFO.instagramHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#F5EBDD] hover:text-[#C6A46A] transition-colors"
+                  className="text-[#260B13] hover:text-[#42121F] font-medium transition-colors"
                 >
                   {COMPANY_INFO.instagramHandle}
                 </a>
@@ -89,18 +94,18 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         {/* Regulatory & Placeholder Disclosure Ledger */}
-        <div className="py-8 border-b border-[#F5EBDD]/12">
-          <p className="type-label text-[#D8CBC4]/80 mb-4">
+        <div className="py-8 border-b border-[#DFD1BE]">
+          <p className="type-kicker-sm text-[#8C6B35] mb-4">
             Regulatory &amp; Portfolio Disclosures
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {MANDATORY_PLACEHOLDERS.map((item) => (
               <div
                 key={item.label}
-                className="bg-[#42121F]/40 border border-[#F5EBDD]/10 rounded-sm px-3.5 py-2.5"
+                className="bg-[#FAF7F2] border border-[#E5D8C7] rounded-[2px] px-4 py-3"
               >
-                <span className="block type-meta text-[#D8CBC4]/70">{item.label}</span>
-                <span className="type-mono-index text-[#C6A46A] mt-0.5 block">
+                <span className="block type-meta text-[#6B5B53]">{item.label}</span>
+                <span className="type-mono-index text-[#42121F] mt-1 block">
                   {item.value}
                 </span>
               </div>
@@ -108,7 +113,7 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 type-meta text-[#D8CBC4]/70">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 type-meta text-[#6B5B53]">
           <p>
             &copy; {new Date().getFullYear()} {COMPANY_INFO.legalName} All rights reserved.
           </p>
@@ -119,7 +124,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('/privacy-policy');
               }}
-              className="hover:text-[#F5EBDD] transition-colors"
+              className="text-[#4A3F3A] hover:text-[#42121F] transition-colors"
             >
               Privacy Policy
             </a>
@@ -130,7 +135,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('/terms-and-conditions');
               }}
-              className="hover:text-[#F5EBDD] transition-colors"
+              className="text-[#4A3F3A] hover:text-[#42121F] transition-colors"
             >
               Terms and Conditions
             </a>

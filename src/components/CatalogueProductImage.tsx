@@ -16,34 +16,34 @@ const CATEGORY_SURFACE: Record<
   { bg: string; border: string; monogramBg: string; monogramInk: string }
 > = {
   'Confectionery & Chocolates': {
-    bg: 'bg-[#F6EFEA]',
-    border: 'border-[#E6D8D0]',
+    bg: 'bg-[#F8F1E7]',
+    border: 'border-[#E5D8C7]',
     monogramBg: 'bg-[#42121F]/8 text-[#42121F]',
     monogramInk: 'text-[#42121F]',
   },
   'Biscuits & Crackers': {
-    bg: 'bg-[#F8F3E8]',
-    border: 'border-[#EAE0CA]',
-    monogramBg: 'bg-[#7A5406]/10 text-[#6B4907]',
+    bg: 'bg-[#FBF3E8]',
+    border: 'border-[#E5D8C7]',
+    monogramBg: 'bg-[#8C6B35]/10 text-[#8C6B35]',
     monogramInk: 'text-[#6B4907]',
   },
   Beverages: {
-    bg: 'bg-[#ECF4F0]',
-    border: 'border-[#D5E6DD]',
-    monogramBg: 'bg-[#163529]/10 text-[#163529]',
-    monogramInk: 'text-[#163529]',
+    bg: 'bg-[#F6EFE5]',
+    border: 'border-[#E5D8C7]',
+    monogramBg: 'bg-[#42121F]/8 text-[#42121F]',
+    monogramInk: 'text-[#42121F]',
   },
   'Jellies & Desserts': {
-    bg: 'bg-[#ECF3F5]',
-    border: 'border-[#D4E3E8]',
-    monogramBg: 'bg-[#123640]/10 text-[#123640]',
-    monogramInk: 'text-[#123640]',
+    bg: 'bg-[#F8F2E8]',
+    border: 'border-[#E5D8C7]',
+    monogramBg: 'bg-[#8C6B35]/10 text-[#8C6B35]',
+    monogramInk: 'text-[#6B4907]',
   },
   'Savoury Snacks': {
-    bg: 'bg-[#F7F1E5]',
-    border: 'border-[#E7DBC4]',
-    monogramBg: 'bg-[#5A3409]/10 text-[#5A3409]',
-    monogramInk: 'text-[#5A3409]',
+    bg: 'bg-[#F7EFE3]',
+    border: 'border-[#E5D8C7]',
+    monogramBg: 'bg-[#42121F]/8 text-[#42121F]',
+    monogramInk: 'text-[#42121F]',
   },
 };
 
@@ -82,20 +82,10 @@ export function CatalogueProductImage({
           isCatalogueCutout
             ? 'bg-white'
             : isHeroCutout
-              ? 'bg-[#260B13]'
-              : 'bg-[#19060C]'
+              ? 'bg-[#FBF3E8]'
+              : 'bg-[#F4ECE0]'
         } ${className}`}
       >
-        {isHeroCutout && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 48%, rgba(66,18,31,0.86) 0%, rgba(25,6,12,0.98) 100%)',
-            }}
-          />
-        )}
         <img
           src={product.image}
           alt={`${product.brandName} — ${product.name}`}
@@ -123,7 +113,7 @@ export function CatalogueProductImage({
       {/* Subtle architectural hairline frame */}
       <div
         aria-hidden="true"
-        className="absolute inset-3 border border-[#260B13]/8 rounded-sm pointer-events-none"
+        className="absolute inset-3 border border-[#8C6B35]/18 rounded-[2px] pointer-events-none"
       />
 
       <div className="relative z-10 flex flex-col items-center justify-center gap-3 max-w-[82%]">
@@ -137,7 +127,7 @@ export function CatalogueProductImage({
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <span
-              className={`inline-flex items-center justify-center w-12 h-12 rounded-sm font-display text-xl font-medium tracking-[0.04em] border border-[#260B13]/12 ${palette.monogramBg}`}
+              className={`inline-flex items-center justify-center w-12 h-12 rounded-[2px] font-display text-xl font-medium tracking-[0.04em] border border-[#E5D8C7] ${palette.monogramBg}`}
             >
               {getInitials(product.brandName)}
             </span>
@@ -148,7 +138,7 @@ export function CatalogueProductImage({
         )}
 
         {showPendingCaption && (
-          <p className="type-kicker-sm text-[#260B13]/55">
+          <p className="type-kicker-sm text-[#6B5B53]">
             {product.subcategory} · Photo to be updated
           </p>
         )}

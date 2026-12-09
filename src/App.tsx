@@ -291,7 +291,7 @@ export default function App() {
       return <OurTeamPage onNavigate={navigate} />;
     }
 
-    if (path === '/distribution') {
+    if (path === '/our-network' || path === '/distribution') {
       return <DistributionPage onNavigate={navigate} />;
     }
 
@@ -345,7 +345,7 @@ export default function App() {
         onNavigate={navigate}
         shortlistCount={totalEnquiryBadgeCount}
       />
-      <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[72px] lg:pt-[80px]'}>
+      <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[74px] lg:pt-[82px]'}>
         {renderPage()}
       </main>
       <Footer onNavigate={navigate} />

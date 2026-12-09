@@ -425,7 +425,7 @@ export function ProductRevealShowcase({
           onNavigate(`/our-products/${seq.brandSlug}/${seq.productSlug}/`);
         }
       }}
-      className="group relative shrink-0 w-[82vw] sm:w-[64vw] md:w-[52vw] lg:w-[44vw] max-w-[760px] aspect-video overflow-hidden bg-[#19060C] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C6A46A]"
+      className="group relative shrink-0 w-[82vw] sm:w-[64vw] md:w-[52vw] lg:w-[44vw] max-w-[760px] aspect-video overflow-hidden bg-[#F5EBDD] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9C7B42]"
     >
       {/* Zero-blank keyframe poster beneath active sequence canvas */}
       <img
@@ -443,16 +443,6 @@ export function ProductRevealShowcase({
         className="relative z-10 w-full h-full block pointer-events-none"
         aria-hidden="true"
       />
-
-      {/* Subtle soft edge feathering so adjacent product sequences flow without hard cuts */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#19060C]/45 to-transparent z-20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#19060C]/45 to-transparent z-20"
-      />
     </div>
   );
 
@@ -461,37 +451,19 @@ export function ProductRevealShowcase({
       id="product-showcase"
       ref={sectionRef}
       aria-label="Featured Ratan Impex product showcase"
-      className="relative w-full overflow-x-clip py-14 sm:py-20 lg:py-24 text-[#F5EBDD] transition-colors duration-700"
-      style={{ backgroundColor: activePalette.bgColor }}
+      className="relative w-full overflow-x-clip py-14 sm:py-20 lg:py-24 bg-[#FBF3E8] text-[#260B13]"
     >
-      {/* Adaptive Atmospheric Contrast Scrim & Subtle Rim Lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_75%_at_50%_46%,transparent_32%,rgba(16,4,8,0.68)_100%)]"
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 right-[8%] w-[min(560px,80vw)] h-[360px] rounded-full blur-3xl opacity-55 transition-colors duration-700"
-        style={{ backgroundColor: activePalette.orbPrimary }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-[6%] w-[min(460px,70vw)] h-[280px] rounded-full blur-3xl opacity-45 transition-colors duration-700"
-        style={{ backgroundColor: activePalette.orbSecondary }}
-      />
-
       <div className="relative z-10 space-y-8 sm:space-y-10">
         {/* Clean Editorial Section Intro */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="pb-6 border-b border-[#F5EBDD]/12 space-y-2 max-w-2xl">
-            <p className="type-kicker text-[#C6A46A]">
+          <div className="pb-6 border-b border-[#E5D8C7] space-y-2 max-w-2xl">
+            <p className="type-kicker text-[#8C6B35]">
               Portfolio Showcase · Featured Selection
             </p>
-            <h2 className="type-section-title text-[#F5EBDD]">
+            <h2 className="type-section-title text-[#260B13]">
               Good Products. Worth Discovering.
             </h2>
-            <p className="type-body-sm text-[#D8CBC4]">
+            <p className="type-body-sm text-[#4A3F3A]">
               From everyday favourites to something a little different, explore the brands and
               products we bring to businesses across India.
             </p>
@@ -501,18 +473,8 @@ export function ProductRevealShowcase({
         {/* Continuous Right-to-Left Horizontal Video-Frame Playback Track */}
         <div
           ref={viewportRef}
-          className="relative w-full overflow-hidden touch-pan-y border-y border-[#C6A46A]/22 bg-[#19060C] shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+          className="relative w-full overflow-hidden touch-pan-y border-y border-[#E5D8C7] bg-[#F5EBDD]"
         >
-          {/* Subtle viewport edge vignettes */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#19060C]/75 to-transparent z-30"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#19060C]/75 to-transparent z-30"
-          />
-
           <div
             ref={trackRef}
             className="flex flex-nowrap w-max items-stretch gap-0 will-change-transform"
@@ -526,13 +488,13 @@ export function ProductRevealShowcase({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-1">
             <div className="space-y-2 max-w-2xl">
-              <p className="type-kicker text-[#C6A46A]">
+              <p className="type-kicker text-[#8C6B35]">
                 {activePalette.categoryLabel} · {activeSeq.brandName}
               </p>
-              <h3 className="type-subsection-title text-[#F5EBDD]">
+              <h3 className="type-subsection-title text-[#260B13]">
                 {activeSeq.name}
               </h3>
-              <p className="type-body-sm text-[#D8CBC4]">
+              <p className="type-body-sm text-[#4A3F3A]">
                 {activeSeq.description}
               </p>
             </div>
@@ -543,7 +505,7 @@ export function ProductRevealShowcase({
                 onClick={() =>
                   onNavigate(`/our-products/${activeSeq.brandSlug}/${activeSeq.productSlug}/`)
                 }
-                className="min-h-[42px] inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
                 <span>See Pack Details</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -552,7 +514,7 @@ export function ProductRevealShowcase({
               <button
                 type="button"
                 onClick={() => onNavigate(`/our-products/${activeSeq.brandSlug}/`)}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-sm bg-transparent hover:bg-[#42121F]/70 border border-[#F5EBDD]/22 hover:border-[#C6A46A]/55 text-[#F5EBDD] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-sm bg-transparent hover:bg-[#42121F]/6 border border-[#260B13]/22 hover:border-[#8C6B35] text-[#260B13] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
                 <span>More from {activeSeq.brandName}</span>
               </button>
@@ -566,11 +528,11 @@ export function ProductRevealShowcase({
                     `/enquire?brand=${encodeURIComponent(activeSeq.brandName)}&product=${encodeURIComponent(activeSeq.name)}`,
                   );
                 }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-[#D8CBC4] hover:text-[#F5EBDD] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-[#4A3F3A] hover:text-[#260B13] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
               >
                 {isShortlisted ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#C6A46A]" strokeWidth={1.6} />
+                    <Check className="w-3.5 h-3.5 text-[#8C6B35]" strokeWidth={1.6} />
                     <span>Shortlisted · Enquire</span>
                   </>
                 ) : (

@@ -1,313 +1,85 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { ArrowRight } from 'lucide-react';
-import { HERO_SHOWCASE_FRAMES } from '../data/heroShowcaseFrames';
-
-const HERO_BACKGROUND_VIDEO = '/assets/aistudio/products_1592f1a6.mp4';
-const HERO_POSTER_IMAGE = HERO_SHOWCASE_FRAMES[0];
 
 interface RatanImpexHeroProps {
   onExplorePortfolio: () => void;
-  onGetInTouch: () => void;
+  onGetInTouch?: () => void;
 }
 
-export function RatanImpexHero({
-  onExplorePortfolio,
-  onGetInTouch,
-}: RatanImpexHeroProps) {
-  const heroRef = useRef<HTMLElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const wordmarkRef = useRef<HTMLDivElement | null>(null);
-  const dividerRef = useRef<HTMLDivElement | null>(null);
-  const headlineRef = useRef<HTMLParagraphElement | null>(null);
-  const signatureRef = useRef<HTMLParagraphElement | null>(null);
-  const copyRef = useRef<HTMLParagraphElement | null>(null);
-  const ctaRef = useRef<HTMLDivElement | null>(null);
-  const ambientGlowRef = useRef<HTMLDivElement | null>(null);
+const HERO_BACKGROUND_IMAGE = '/assets/aistudio/image_83756e52.png';
 
-  const [videoReady, setVideoReady] = useState<boolean>(false);
-  const [videoFailed, setVideoFailed] = useState<boolean>(false);
-  const [isInViewport, setIsInViewport] = useState<boolean>(true);
-  const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
-    typeof document !== 'undefined' ? document.hidden : false,
-  );
-  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    setReducedMotion(mq.matches);
-    mq.addEventListener('change', onChange);
-
-    const onVisibilityChange = () => {
-      setIsTabHidden(document.hidden);
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    return () => {
-      mq.removeEventListener('change', onChange);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, []);
-
-  // Pause background video whenever scrolled below fold or tab is hidden
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setIsInViewport(entries.some((entry) => entry.isIntersecting));
-      },
-      { rootMargin: '160px 0px', threshold: 0.01 },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // Ensure muted autoplay resumes reliably across browsers & tab switches
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || videoFailed) return;
-
-    video.muted = true;
-    video.defaultMuted = true;
-
-    if (reducedMotion || !isInViewport || isTabHidden) {
-      video.pause();
-      return;
-    }
-
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Fallback poster image remains visible if autoplay is blocked by device power-saver mode
-      });
-    }
-  }, [isInViewport, isTabHidden, reducedMotion, videoFailed]);
-
-  // Restrained, unhurried editorial entrance & gentle background breathing
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || reducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
-
-      if (wordmarkRef.current) {
-        tl.fromTo(
-          wordmarkRef.current,
-          { autoAlpha: 0, y: 12 },
-          { autoAlpha: 1, y: 0, duration: 1.0 },
-        );
-      }
-
-      if (dividerRef.current) {
-        tl.fromTo(
-          dividerRef.current,
-          { autoAlpha: 0, scaleX: 0.4 },
-          { autoAlpha: 1, scaleX: 1, duration: 0.8 },
-          '-=0.6',
-        );
-      }
-
-      if (headlineRef.current) {
-        tl.fromTo(
-          headlineRef.current,
-          { autoAlpha: 0, y: 12 },
-          { autoAlpha: 1, y: 0, duration: 0.95 },
-          '-=0.55',
-        );
-      }
-
-      if (signatureRef.current) {
-        tl.fromTo(
-          signatureRef.current,
-          { autoAlpha: 0, y: 10 },
-          { autoAlpha: 1, y: 0, duration: 0.9 },
-          '-=0.55',
-        );
-      }
-
-      if (copyRef.current) {
-        tl.fromTo(
-          copyRef.current,
-          { autoAlpha: 0, y: 10 },
-          { autoAlpha: 1, y: 0, duration: 0.85 },
-          '-=0.55',
-        );
-      }
-
-      if (ctaRef.current) {
-        tl.fromTo(
-          ctaRef.current,
-          { autoAlpha: 0, y: 10 },
-          { autoAlpha: 1, y: 0, duration: 0.8 },
-          '-=0.55',
-        );
-      }
-
-      if (ambientGlowRef.current) {
-        gsap.to(ambientGlowRef.current, {
-          opacity: 0.72,
-          duration: 7,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-      }
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, [reducedMotion]);
-
+export function RatanImpexHero({ onExplorePortfolio }: RatanImpexHeroProps) {
   return (
     <section
-      ref={heroRef}
       aria-label="Ratan Impex Pvt. Ltd. introduction"
-      className="relative min-h-[100dvh] supports-[height:100svh]:min-h-[100svh] w-full overflow-x-clip overflow-y-hidden flex flex-col justify-between pt-24 pb-6 sm:pt-28 sm:pb-8 md:pt-32 md:pb-10 bg-[#260B13] text-[#F5EBDD]"
+      className="relative w-full overflow-hidden pt-16 sm:pt-[74px] lg:pt-[82px] bg-[#FBF3E8] text-[#260B13]"
     >
-      {/* Full-Bleed Top-Down Product Photoshoot Background Showcase */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-        {/* Zero-blank immediate flat-lay poster fallback */}
-        <img
-          src={HERO_POSTER_IMAGE}
-          alt=""
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-          draggable={false}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-[49%_48%] sm:object-[50%_46%] select-none"
-        />
-
-        {/* Continuous muted cinematic flat-lay product campaign video */}
-        {!reducedMotion && !videoFailed && (
-          <video
-            ref={videoRef}
-            src={HERO_BACKGROUND_VIDEO}
-            poster={HERO_POSTER_IMAGE}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            onLoadedData={() => setVideoReady(true)}
-            onCanPlay={() => setVideoReady(true)}
-            onError={() => setVideoFailed(true)}
-            className={`relative z-[1] w-full h-full object-cover object-[49%_48%] sm:object-[50%_46%] pointer-events-none select-none transition-opacity duration-700 ease-out ${
-              videoReady ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-        )}
-
-        {/* Subtle Burgundy Editorial Harmonization Wash */}
-        <div className="absolute inset-0 z-[2] bg-[#260B13]/22" />
-
-        {/* Focused Center Radial Burgundy Contrast Scrim (preserves perimeter packaging while keeping center text sharp) */}
-        <div
-          className="absolute inset-0 z-[3]"
-          style={{
-            background:
-              'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(22, 5, 10, 0.78) 0%, rgba(30, 8, 15, 0.62) 38%, rgba(38, 11, 19, 0.28) 70%, rgba(20, 4, 9, 0.42) 100%)',
-          }}
-        />
-
-        {/* Top Header Clearance & Bottom Portfolio Bar Contrast Gradients */}
-        <div className="absolute inset-x-0 top-0 h-32 z-[4] bg-gradient-to-b from-[#1A050B]/70 via-[#1A050B]/28 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-44 z-[4] bg-gradient-to-t from-[#16040A]/92 via-[#260B13]/62 to-transparent" />
-
-        {/* Subtle Atmospheric Champagne Rim Lighting */}
-        <div
-          ref={ambientGlowRef}
-          className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[min(860px,95vw)] h-[360px] rounded-full opacity-45 blur-3xl z-[5]"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, rgba(198, 164, 106, 0.1) 0%, rgba(66, 18, 31, 0.16) 48%, transparent 74%)',
-          }}
-        />
-      </div>
-
-      {/* Central Luxury Editorial Typography Composition */}
-      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 lg:px-12 w-full my-auto py-6 sm:py-10 md:py-12">
-        <div className="max-w-3xl mx-auto flex flex-col items-center text-center drop-shadow-[0_3px_22px_rgba(14,3,7,0.82)]">
-          {/* Calligraphic Company Wordmark & Subtle Uppercase Serif Entity Suffix */}
-          <div ref={wordmarkRef} className="w-full flex flex-col items-center">
-            <h1
-              className="font-calligraphy font-normal tracking-[0.015em] text-[#EAD09E] leading-[1.06] whitespace-nowrap pt-1 pb-1"
-              style={{
-                fontSize: 'clamp(3.35rem, 8.8vw, 7rem)',
-                textWrap: 'unset',
-              }}
+      {/* Full-bleed Hero Background Image positioned cleanly below the fixed navbar */}
+      <div
+        className="relative w-full min-h-[500px] sm:min-h-[520px] lg:min-h-[540px] xl:min-h-[580px] flex items-center justify-center bg-cover bg-no-repeat bg-[position:50%_50%] md:bg-[position:50%_50%]"
+        style={{
+          backgroundImage: `url('${HERO_BACKGROUND_IMAGE}')`,
+        }}
+      >
+        {/* Uncluttered Center Editorial Message */}
+        <div className="relative z-10 max-w-3xl mx-auto px-6 sm:px-10 py-14 sm:py-16 lg:py-20 text-center flex flex-col items-center">
+          <h1
+            className="font-display font-medium text-[#260B13] tracking-[-0.015em] leading-[1.08]"
+            style={{
+              fontSize: 'clamp(2.15rem, 4.4vw, 3.85rem)',
+              textWrap: 'balance',
+            }}
+          >
+            <span>Ratan Impex</span>
+            <span
+              aria-hidden="true"
+              className="mx-2.5 sm:mx-3.5 text-[#C6A46A] font-normal"
             >
-              Ratan Impex
-            </h1>
-            <p className="mt-2 sm:mt-2.5 pl-[0.42em] font-display text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.42em] text-[#F5EBDD]/85">
-              Pvt. Ltd.
-            </p>
-          </div>
+              ·
+            </span>
+            <span className="font-normal text-[#7D5E2F] text-[0.76em] tracking-[0.02em]">
+              Est. 2005
+            </span>
+          </h1>
 
-          {/* Intentional Editorial Pause */}
           <div
-            ref={dividerRef}
             aria-hidden="true"
-            className="my-6 sm:my-7 mx-auto w-12 h-px bg-[#C6A46A]/45"
+            className="my-5 sm:my-6 w-12 h-px bg-[#C6A46A]"
           />
 
-          {/* High-Contrast Editorial Serif Tagline */}
           <p
-            ref={headlineRef}
-            className="font-display font-normal tracking-[0.015em] leading-[1.28] text-[#F5EBDD] mx-auto max-w-xl"
-            style={{ fontSize: 'clamp(1.35rem, 2.35vw, 1.95rem)' }}
+            className="font-display font-medium text-[#260B13] tracking-[-0.01em] leading-[1.22]"
+            style={{
+              fontSize: 'clamp(1.3rem, 2.15vw, 1.85rem)',
+              textWrap: 'balance',
+            }}
           >
             <span className="block">Good Products.</span>
-            <span className="block mt-0.5">Good Partnerships.</span>
+            <span className="block">Good Partnerships.</span>
           </p>
 
-          {/* Luxury Calligraphic Signature Tagline */}
           <p
-            ref={signatureRef}
-            className="mt-3 sm:mt-3.5 font-calligraphy font-normal tracking-[0.015em] leading-[1.15] text-[#EAD09E] mx-auto pt-0.5 pb-0.5"
-            style={{ fontSize: 'clamp(1.95rem, 3.4vw, 2.85rem)' }}
+            className="mt-1.5 sm:mt-2 font-display italic font-normal text-[#7D5E2F] tracking-[0.005em] leading-[1.2]"
+            style={{
+              fontSize: 'clamp(1.1rem, 1.65vw, 1.45rem)',
+            }}
           >
             That&apos;s How We Grow.
           </p>
 
-          {/* Refined Minimalist Sans-Serif Supporting Copy */}
-          <p
-            ref={copyRef}
-            className="mt-5 sm:mt-6 font-sans text-[13.5px] sm:text-[15px] font-normal text-[#F5EBDD]/88 max-w-[46ch] mx-auto leading-[1.8] tracking-[0.008em]"
-          >
-            Bringing together confectionery, biscuits and beverages from brands around the world,
-            and making them available to businesses across India.
+          <p className="mt-4 sm:mt-5 font-sans text-[13.5px] sm:text-[14.5px] font-normal text-[#260B13]/75 max-w-[46ch] leading-[1.7]">
+            Bringing together confectionery, biscuits and beverages from brands
+            around the world, and making them available to businesses across
+            India.
           </p>
 
-          {/* Understated CTAs (Preserved) */}
-          <div
-            ref={ctaRef}
-            className="mt-7 sm:mt-9 w-full flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 max-w-md sm:max-w-lg mx-auto"
-          >
+          <div className="mt-7 sm:mt-8">
             <button
               type="button"
               onClick={onExplorePortfolio}
-              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-sm bg-[#C6A46A] hover:bg-[#D2B27A] text-[#260B13] font-sans text-[13px] sm:text-sm font-medium tracking-[0.04em] transition-colors duration-300 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-3 min-h-[48px] px-8 sm:px-9 py-3.5 rounded-[2px] bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] font-sans text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A]"
             >
-              <span>Explore Our Brands</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.4} />
-            </button>
-
-            <button
-              type="button"
-              onClick={onGetInTouch}
-              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-sm bg-transparent hover:bg-[#42121F]/65 border border-[#F5EBDD]/25 hover:border-[#C6A46A]/60 text-[#F5EBDD] font-sans text-[13px] sm:text-sm font-medium tracking-[0.04em] transition-colors duration-300 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <span>Get in Touch</span>
+              <span>EXPLORE OUR RANGE</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
             </button>
           </div>
         </div>

@@ -10,9 +10,9 @@ interface NavbarProps {
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
   { label: 'About Us', path: '/about-us/' },
-  { label: 'Our Team', path: '/our-team/' },
   { label: 'Our Products', path: '/our-products/' },
-  { label: 'Distribution', path: '/distribution/' },
+  { label: 'Our Team', path: '/our-team/' },
+  { label: 'Our Network', path: '/our-network/' },
   { label: 'Gallery', path: '/gallery/' },
   { label: 'Contact Us', path: '/contact/' },
 ];
@@ -20,21 +20,10 @@ const NAV_LINKS = [
 export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 36);
-      if (!prefersReduced) {
-        const docHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
-        setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
-      }
+      setScrolled(window.scrollY > 24);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -80,7 +69,9 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
         currentPath.startsWith('/brands')
       );
     }
-    if (path.startsWith('/distribution')) return currentPath.startsWith('/distribution');
+    if (path.startsWith('/our-network')) {
+      return currentPath.startsWith('/our-network') || currentPath.startsWith('/distribution');
+    }
     if (path.startsWith('/gallery')) return currentPath.startsWith('/gallery');
     if (path.startsWith('/contact')) {
       return currentPath.startsWith('/contact') || currentPath.startsWith('/enquire');
@@ -88,18 +79,18 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
     return currentPath.startsWith(path);
   };
 
-  const isHomeHero = currentPath === '/' && !scrolled;
+  const isHomeTop = currentPath === '/' && !scrolled;
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-        isHomeHero
-          ? 'bg-[#260B13]/70 backdrop-blur-md border-b border-[#F5EBDD]/10'
-          : 'bg-[#FAF7F2]/95 backdrop-blur-xl border-b border-[#E7DDD1]'
+      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
+        isHomeTop
+          ? 'bg-[#FAF7F2]/82 backdrop-blur-md border-b border-[#E5D8C7]/60'
+          : 'bg-[#FAF7F2]/96 backdrop-blur-xl border-b border-[#E5D8C7]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Official Ratan Impex Company Logo */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] lg:h-[82px] flex items-center justify-between gap-4 lg:gap-8">
+        {/* Official Ratan Impex Logo */}
         <a
           href="/"
           aria-label="Ratan Impex Pvt. Ltd. — Home"
@@ -107,23 +98,21 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
             e.preventDefault();
             handleLinkClick('/');
           }}
-          className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] rounded-sm"
+          className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] rounded-[2px]"
         >
           <img
-            src={isHomeHero ? '/assets/ratan-impex-logo-light.png' : '/assets/ratan-impex-logo.png'}
+            src="/assets/ratan-impex-logo.png"
             alt="Ratan Impex Pvt. Ltd."
             decoding="async"
             draggable={false}
-            className="w-[144px] sm:w-[162px] lg:w-[188px] h-auto object-contain block select-none transition-opacity duration-200"
+            className="w-[138px] sm:w-[158px] lg:w-[178px] h-auto object-contain block select-none"
           />
         </a>
 
-        {/* Zone 2: Single-line Editorial Navigation Links */}
+        {/* Primary Desktop Navigation */}
         <nav
           aria-label="Primary navigation"
-          className={`hidden md:flex items-center gap-3.5 lg:gap-6 type-nav-link font-normal ${
-            isHomeHero ? 'text-[#D8CBC4]' : 'text-[#260B13]/75'
-          }`}
+          className="hidden md:flex items-center gap-4 lg:gap-7 type-nav-link font-normal text-[#4A3F3A]"
         >
           {NAV_LINKS.map((link) => {
             const isActive = isLinkActive(link.path);
@@ -133,58 +122,47 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
               <a
                 key={link.path}
                 href={link.path}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => {
                   e.preventDefault();
                   handleLinkClick(link.path);
                 }}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-300 rounded-sm inline-flex items-center gap-1.5 ${
-                  isHomeHero ? 'hover:text-[#F5EBDD]' : 'hover:text-[#260B13]'
-                } ${
-                  isActive
-                    ? isHomeHero
-                      ? 'text-[#F5EBDD] font-medium'
-                      : 'text-[#260B13] font-medium'
-                    : ''
+                className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 rounded-[2px] inline-flex items-center gap-1.5 hover:text-[#42121F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A] ${
+                  isActive ? 'text-[#260B13] font-medium' : ''
                 }`}
               >
                 <span>{link.label}</span>
                 {showCount && (
-                  <span
-                    className={`type-mono-index text-[11px] ${
-                      isHomeHero ? 'text-[#C6A46A]' : 'text-[#42121F]'
-                    }`}
-                  >
+                  <span className="type-mono-index text-[11px] text-[#8C6B35]">
                     ({shortlistCount})
                   </span>
                 )}
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 right-0 -bottom-0.5 h-px transition-transform duration-300 origin-left ${
-                    isHomeHero ? 'bg-[#C6A46A]' : 'bg-[#42121F]'
-                  } ${isActive ? 'scale-x-100' : 'scale-x-0'}`}
+                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] transition-transform duration-200 origin-left ${
+                    isActive
+                      ? 'bg-[#42121F] scale-x-100'
+                      : 'bg-[#C6A46A] scale-x-0 group-hover:scale-x-100'
+                  }`}
                 />
               </a>
             );
           })}
         </nav>
 
-        {/* Mobile Collapsible Menu Toggle */}
+        {/* Mobile Menu Toggle */}
         <button
           type="button"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
           aria-controls="mobile-navigation-drawer"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-sm transition-colors duration-200 cursor-pointer ${
-            isHomeHero
-              ? 'text-[#F5EBDD] hover:bg-[#F5EBDD]/10'
-              : 'text-[#260B13] hover:bg-[#260B13]/5'
-          }`}
+          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-[2px] text-[#260B13] hover:bg-[#42121F]/6 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A46A]"
         >
           {mobileOpen ? (
-            <X className="w-5 h-5" strokeWidth={1.35} />
+            <X className="w-5 h-5" strokeWidth={1.5} />
           ) : (
-            <Menu className="w-5 h-5" strokeWidth={1.35} />
+            <Menu className="w-5 h-5" strokeWidth={1.5} />
           )}
         </button>
       </div>
@@ -195,7 +173,7 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           id="mobile-navigation-drawer"
           role="dialog"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#E7DDD1] bg-[#FAF7F2] px-4 py-4 space-y-1.5 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-lg"
+          className="md:hidden border-t border-[#E5D8C7] bg-[#FAF7F2] px-4 py-4 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto"
         >
           {NAV_LINKS.map((link) => {
             const isActive = isLinkActive(link.path);
@@ -204,19 +182,20 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
               <a
                 key={link.path}
                 href={link.path}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => {
                   e.preventDefault();
                   handleLinkClick(link.path);
                 }}
-                className={`flex items-center justify-between min-h-[44px] px-3.5 py-2.5 rounded-sm type-btn transition-colors ${
+                className={`flex items-center justify-between min-h-[44px] px-3.5 py-2.5 rounded-[2px] type-btn transition-colors ${
                   isActive
-                    ? 'bg-[#260B13]/5 text-[#260B13] font-medium'
-                    : 'text-[#260B13]/75 font-normal hover:bg-[#260B13]/5 hover:text-[#260B13]'
+                    ? 'bg-[#FBF3E8] border border-[#E5D8C7] text-[#42121F] font-medium'
+                    : 'text-[#4A3F3A] font-normal hover:bg-[#FBF3E8]/70 hover:text-[#260B13]'
                 }`}
               >
                 <span>{link.label}</span>
                 {showCount && (
-                  <span className="font-mono text-xs text-[#42121F] tabular-nums">
+                  <span className="font-mono text-xs text-[#8C6B35] tabular-nums">
                     ({shortlistCount})
                   </span>
                 )}
@@ -225,16 +204,6 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           })}
         </div>
       )}
-      {/* Subtle Reading Progress Hairline */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-transparent overflow-hidden"
-      >
-        <div
-          className="h-full bg-[#C6A46A] origin-left transition-transform duration-150 ease-out"
-          style={{ transform: `scaleX(${scrollProgress})` }}
-        />
-      </div>
     </header>
   );
 }

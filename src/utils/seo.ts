@@ -117,12 +117,12 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
     };
   }
 
-  if (pathname === '/distribution') {
+  if (pathname === '/our-network' || pathname === '/distribution') {
     return {
-      title: 'Distribution | Ratan Impex Pvt. Ltd. — Global Brands, Hyderabad Destination',
+      title: 'Our Network | Ratan Impex Pvt. Ltd. — Global Brands, Hyderabad Destination',
       description:
         'Explore the six countries of origin behind Ratan Impex’s nine represented international brands converging in Hyderabad, Telangana, India.',
-      canonicalPath: '/distribution/',
+      canonicalPath: '/our-network/',
     };
   }
 
