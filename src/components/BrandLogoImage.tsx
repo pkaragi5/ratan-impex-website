@@ -2,6 +2,7 @@ export const NABIL_LOGO_SRC = '/assets/brands/nabil.png';
 export const BIKA_LOGO_SRC = '/assets/aistudio/image_05058d34.png';
 export const ALICAFE_LOGO_SRC = '/assets/aistudio/ALICAFE_logo_c102ded2.png';
 export const MOMELTO_LOGO_SRC = '/assets/aistudio/image_11e5cb32.png';
+export const KOKO_KRAFT_LOGO_SRC = '/assets/brands/koko-kraft.png';
 
 interface BrandLogoImageProps {
   src: string;

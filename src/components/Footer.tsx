@@ -1,4 +1,4 @@
-import { COMPANY_INFO, BRANDS, MANDATORY_PLACEHOLDERS } from '../data/brands';
+import { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from '../data/brands';
 import {
   trackEmailClick,
   trackPhoneClick,
@@ -15,7 +15,7 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-[#F5EBDD]/12">
           {/* Corporate Identity */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="md:col-span-7 space-y-4">
             <p className="font-display text-2xl sm:text-[28px] font-medium tracking-[0.04em] uppercase leading-[1.15] text-[#F5EBDD]">
               {COMPANY_INFO.legalName}
             </p>
@@ -35,64 +35,8 @@ export function Footer({ onNavigate }: FooterProps) {
             </div>
           </div>
 
-          {/* Navigation */}
-          <div className="md:col-span-2 space-y-3">
-            <h3 className="type-kicker text-[#C6A46A]">
-              Navigation
-            </h3>
-            <ul className="space-y-2.5 type-body-sm">
-              {[
-                { label: 'Home', path: '/' },
-                { label: 'About Us', path: '/about-us/' },
-                { label: 'Our Team', path: '/our-team/' },
-                { label: 'Our Products', path: '/our-products/' },
-                { label: 'Distribution', path: '/distribution/' },
-                { label: 'Gallery', path: '/gallery/' },
-                { label: 'Contact Us', path: '/contact/' },
-                { label: 'Privacy Policy', path: '/privacy-policy' },
-                { label: 'Terms & Conditions', path: '/terms-and-conditions' },
-              ].map((item) => (
-                <li key={item.path}>
-                  <a
-                    href={item.path}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(item.path);
-                    }}
-                    className="text-[#D8CBC4] hover:text-[#F5EBDD] transition-colors duration-200"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Brands */}
-          <div className="md:col-span-2 space-y-3">
-            <h3 className="type-kicker text-[#C6A46A]">
-              Brands
-            </h3>
-            <ul className="space-y-2 type-body-sm">
-              {BRANDS.map((brand) => (
-                <li key={brand.slug}>
-                  <a
-                    href={`/our-products/${brand.slug}/`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/our-products/${brand.slug}/`);
-                    }}
-                    className="text-[#D8CBC4] hover:text-[#F5EBDD] transition-colors duration-200"
-                  >
-                    {brand.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {/* Direct Trade Desk */}
-          <div className="md:col-span-3 space-y-3">
+          <div className="md:col-span-5 space-y-3">
             <h3 className="type-kicker text-[#C6A46A]">
               Talk to Us
             </h3>

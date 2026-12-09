@@ -133,7 +133,7 @@ export const CATALOGUE_BRANDS: CatalogueBrand[] = [
     country: 'Dubai (UAE)',
     mainCategories: ['Confectionery & Chocolates'],
     categoryLabel: 'Chocolates & Premium Confectionery',
-    logo: null,
+    logo: '/assets/brands/koko-kraft.png',
     tagline: 'Kunafa chocolate dunes, artisan bars, royal treats and chocolaty dates.',
     description:
       'Dubai-crafted luxury confectionery featuring Arabian Kunafa Choco Dunes, gourmet flavoured bars, nutty Royal Treats, and chocolate-enrobed dates.',

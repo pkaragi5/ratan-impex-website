@@ -6,6 +6,7 @@ import {
   ALICAFE_LOGO_SRC,
   BIKA_LOGO_SRC,
   BrandLogoImage,
+  KOKO_KRAFT_LOGO_SRC,
   MOMELTO_LOGO_SRC,
   NABIL_LOGO_SRC,
 } from '../components/BrandLogoImage';
@@ -83,6 +84,12 @@ const OUR_BRAND_LOGOS = [
     slug: 'momelto',
     logoSrc: MOMELTO_LOGO_SRC,
     sizeClass: 'max-h-[92px] sm:max-h-[114px] md:max-h-[126px] max-w-[82%]',
+  },
+  {
+    name: 'Koko Kraft',
+    slug: 'koko-kraft',
+    logoSrc: KOKO_KRAFT_LOGO_SRC,
+    sizeClass: 'max-h-[78px] sm:max-h-[96px] md:max-h-[106px] max-w-[82%]',
   },
 ] as const;
 
