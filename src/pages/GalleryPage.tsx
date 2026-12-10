@@ -7,7 +7,6 @@ import {
   SEQUENCE_SHOWCASES,
 } from '../data/brands';
 import { CATALOGUE_PRODUCTS } from '../data/catalogue';
-import { HERO_SHOWCASE_FRAMES } from '../data/heroShowcaseFrames';
 
 interface GalleryPageProps {
   onNavigate: (path: string) => void;
@@ -27,7 +26,7 @@ interface GalleryItem {
   image: string;
   video?: string;
   aspect: 'square' | 'landscape';
-  surface: 'light' | 'dark';
+  surface: 'light' | 'dark' | 'cream';
   linkPath?: string;
   linkLabel?: string;
 }
@@ -157,14 +156,13 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         linkLabel: 'About Ratan Impex',
       },
       {
-        id: 'brand-portfolio-video',
+        id: 'brand-portfolio-showcase',
         title: 'International FMCG Portfolio Showcase',
         subtitle: 'Confectionery, Biscuits, Beverages & Snacks',
         category: 'Brand Showcases',
-        image: HERO_SHOWCASE_FRAMES[0],
-        video: '/assets/aistudio/products_1592f1a6.mp4',
+        image: '/assets/aistudio/image_83756e52.png',
         aspect: 'landscape',
-        surface: 'dark',
+        surface: 'cream',
         linkPath: '/our-products/',
         linkLabel: 'Explore Our Products',
       },
@@ -287,7 +285,11 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                   onClick={() => setActiveItem(item)}
                   aria-label={`Inspect ${item.title}`}
                   className={`relative w-full aspect-[4/3] overflow-hidden cursor-pointer ${
-                    item.surface === 'light' ? 'bg-white' : 'bg-[#F4ECE0]'
+                    item.surface === 'light'
+                      ? 'bg-white'
+                      : item.surface === 'cream'
+                        ? 'bg-[#F7ECDD]'
+                        : 'bg-[#F4ECE0]'
                   }`}
                 >
                   {item.video ? (
@@ -311,7 +313,11 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                       decoding="async"
                       referrerPolicy="no-referrer"
                       className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
-                        item.surface === 'light' ? 'object-contain p-5' : 'object-cover'
+                        item.surface === 'light'
+                          ? 'object-contain p-5'
+                          : item.surface === 'cream'
+                            ? 'object-contain p-2'
+                            : 'object-cover'
                       }`}
                     />
                   )}
@@ -375,7 +381,11 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
 
             <div
               className={`w-full max-h-[70vh] aspect-[16/10] flex items-center justify-center ${
-                activeItem.surface === 'light' ? 'bg-white p-6 sm:p-10' : 'bg-[#F4ECE0]'
+                activeItem.surface === 'light'
+                  ? 'bg-white p-6 sm:p-10'
+                  : activeItem.surface === 'cream'
+                    ? 'bg-[#F7ECDD] p-4 sm:p-6'
+                    : 'bg-[#F4ECE0]'
               }`}
             >
               {activeItem.video ? (

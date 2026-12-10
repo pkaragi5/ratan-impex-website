@@ -3,7 +3,6 @@ import {
   COMPANY_INFO,
   MANDATORY_PLACEHOLDERS,
 } from '../data/brands';
-import { HERO_SHOWCASE_FRAMES } from '../data/heroShowcaseFrames';
 import { trackEmailClick, trackPhoneClick } from '../utils/analytics';
 
 interface AboutPageProps {
@@ -144,18 +143,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <div className="lg:col-span-6 space-y-8">
-            <div className="overflow-hidden rounded-[2px] border border-[#E5D8C7] bg-[#F4ECE0]">
-              <video
-                src="/assets/aistudio/products_1592f1a6.mp4"
-                poster={HERO_SHOWCASE_FRAMES[0]}
-                aria-label="Ratan Impex international product portfolio showcase"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                disablePictureInPicture
-                className="w-full aspect-video object-cover block"
+            <div className="overflow-hidden rounded-[2px] border border-[#E5D8C7] bg-[#F7ECDD]">
+              <img
+                src="/assets/aistudio/image_83756e52.png"
+                alt="Ratan Impex international product portfolio showcase"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto object-contain block"
               />
             </div>
 

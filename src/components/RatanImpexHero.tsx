@@ -1,88 +1,187 @@
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface RatanImpexHeroProps {
-  onExplorePortfolio: () => void;
+  onExplorePortfolio?: () => void;
   onGetInTouch?: () => void;
 }
 
-const HERO_BACKGROUND_IMAGE = '/assets/aistudio/image_83756e52.png';
+interface HeroBrandBanner {
+  id: string;
+  alt: string;
+  src: string;
+  fallbackBg: string;
+}
 
-export function RatanImpexHero({ onExplorePortfolio }: RatanImpexHeroProps) {
+const HERO_BRAND_BANNERS: readonly HeroBrandBanner[] = [
+  {
+    id: 'alicafe',
+    alt: 'Alicafé Instant Coffee — Rich Aroma, Bold Taste: Salted Caramel, French Roast Cappuccino, and Creamy White Coffee',
+    src: '/assets/aistudio/image_2b09a844.png',
+    fallbackBg: '#5e0a07',
+  },
+  {
+    id: 'captain-dolphin',
+    alt: 'Captain Dolphin — Fun & Fruity Jelly Treats: Magic Balls, Konjac Jelly, and Pudding with Nata De Coco',
+    src: '/assets/aistudio/image_f9110eda.png',
+    fallbackBg: '#a6142e',
+  },
+  {
+    id: 'choco-dunes',
+    alt: 'Choco Dunes — Arabian Kunafa Chocolate: A rich blend of buttery kunafa and premium chocolate',
+    src: '/assets/aistudio/image_3b13d6e1.png',
+    fallbackBg: '#242b10',
+  },
+  {
+    id: 'julies',
+    alt: "Julie's — Irresistible Biscuit Delights: Le-mond Lemon, Wheat Crackers, and Banana Sandwich",
+    src: '/assets/aistudio/image_a5b6b22b.png',
+    fallbackBg: '#fdf2df',
+  },
+  {
+    id: 'roshen',
+    alt: 'Roshen — A World of Chocolate: Konafetto, Bubble Caramel Chocolate, and Special 56% True Dark Chocolate',
+    src: '/assets/aistudio/image_e5a451c5.png',
+    fallbackBg: '#fdf2e6',
+  },
+] as const;
+
+const SLIDE_DURATION_MS = 5500;
+const CROSSFADE_DURATION_MS = 800;
+
+export function RatanImpexHero(_props: RatanImpexHeroProps) {
+  const [slideState, setSlideState] = useState<{
+    activeIndex: number;
+    previousIndex: number | null;
+  }>({ activeIndex: 0, previousIndex: null });
+
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  // Respect user reduced-motion preference live
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    setPrefersReducedMotion(mql.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  // Preload all 5 hero banners eagerly so transitions are instant with zero flash
+  useEffect(() => {
+    HERO_BRAND_BANNERS.forEach((banner) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = banner.src;
+    });
+  }, []);
+
+  // Clear outgoing slide once the crossfade completes
+  useEffect(() => {
+    if (slideState.previousIndex === null) return;
+    const clearId = window.setTimeout(
+      () =>
+        setSlideState((prev) =>
+          prev.previousIndex === null ? prev : { ...prev, previousIndex: null },
+        ),
+      prefersReducedMotion ? 0 : CROSSFADE_DURATION_MS + 60,
+    );
+    return () => window.clearTimeout(clearId);
+  }, [slideState.previousIndex, prefersReducedMotion]);
+
+  // Automatic continuous carousel progression pausing cleanly when tab is hidden
+  useEffect(() => {
+    let timerId: number | null = null;
+
+    const clearTimer = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const startTimer = () => {
+      clearTimer();
+      if (document.hidden) return;
+      timerId = window.setInterval(() => {
+        setSlideState((prev) => ({
+          activeIndex: (prev.activeIndex + 1) % HERO_BRAND_BANNERS.length,
+          previousIndex: prev.activeIndex,
+        }));
+      }, SLIDE_DURATION_MS);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        clearTimer();
+      } else {
+        startTimer();
+      }
+    };
+
+    startTimer();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      clearTimer();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  const { activeIndex, previousIndex } = slideState;
+
   return (
     <section
-      aria-label="Ratan Impex Pvt. Ltd. introduction"
-      className="relative w-full overflow-hidden pt-16 sm:pt-[74px] lg:pt-[82px] bg-[#FBF3E8] text-[#260B13]"
+      aria-label="Ratan Impex International Brand Showcase"
+      className="relative w-full max-w-none m-0 px-0 overflow-hidden pt-16 sm:pt-[74px] lg:pt-[82px] bg-[#FAF7F2]"
     >
-      {/* Full-bleed Hero Background Image positioned cleanly below the fixed navbar */}
+      <h1 className="sr-only">
+        Ratan Impex Pvt. Ltd. — International Confectionery, Biscuits and Beverages
+      </h1>
+
+      {/* Dedicated full-width 16:9 media stage: spans 100% viewport width edge-to-edge with zero side gaps, blur, or cropping */}
       <div
-        className="relative w-full min-h-[500px] sm:min-h-[520px] lg:min-h-[540px] xl:min-h-[580px] flex items-center justify-center bg-cover bg-no-repeat bg-[position:50%_50%] md:bg-[position:50%_50%]"
-        style={{
-          backgroundImage: `url('${HERO_BACKGROUND_IMAGE}')`,
-        }}
+        style={{ aspectRatio: '1672 / 941' }}
+        className="relative w-full max-w-none overflow-hidden bg-[#5e0a07]"
       >
-        {/* Uncluttered Center Editorial Message */}
-        <div className="relative z-10 max-w-3xl mx-auto px-6 sm:px-10 py-14 sm:py-16 lg:py-20 text-center flex flex-col items-center">
-          <h1
-            className="font-display font-medium text-[#260B13] tracking-[-0.015em] leading-[1.08]"
-            style={{
-              fontSize: 'clamp(2.15rem, 4.4vw, 3.85rem)',
-              textWrap: 'balance',
-            }}
-          >
-            <span>Ratan Impex</span>
-            <span
-              aria-hidden="true"
-              className="mx-2.5 sm:mx-3.5 text-[#C6A46A] font-normal"
+        {HERO_BRAND_BANNERS.map((banner, index) => {
+          const isActive = index === activeIndex;
+          const isOutgoing = index === previousIndex && !isActive;
+
+          const zClass = isActive ? 'z-20' : isOutgoing ? 'z-10' : 'z-0';
+          const opacityClass = isActive || isOutgoing ? 'opacity-100' : 'opacity-0';
+
+          return (
+            <div
+              key={banner.id}
+              aria-hidden={!isActive}
+              style={{
+                backgroundColor: banner.fallbackBg,
+                transition:
+                  isActive && previousIndex !== null && !prefersReducedMotion
+                    ? `opacity ${CROSSFADE_DURATION_MS}ms ease-in-out`
+                    : 'none',
+              }}
+              className={`absolute inset-0 w-full h-full pointer-events-none select-none will-change-[opacity] ${zClass} ${opacityClass}`}
             >
-              ·
-            </span>
-            <span className="font-normal text-[#7D5E2F] text-[0.76em] tracking-[0.02em]">
-              Est. 2005
-            </span>
-          </h1>
-
-          <div
-            aria-hidden="true"
-            className="my-5 sm:my-6 w-12 h-px bg-[#C6A46A]"
-          />
-
-          <p
-            className="font-display font-medium text-[#260B13] tracking-[-0.01em] leading-[1.22]"
-            style={{
-              fontSize: 'clamp(1.3rem, 2.15vw, 1.85rem)',
-              textWrap: 'balance',
-            }}
-          >
-            <span className="block">Good Products.</span>
-            <span className="block">Good Partnerships.</span>
-          </p>
-
-          <p
-            className="mt-1.5 sm:mt-2 font-display italic font-normal text-[#7D5E2F] tracking-[0.005em] leading-[1.2]"
-            style={{
-              fontSize: 'clamp(1.1rem, 1.65vw, 1.45rem)',
-            }}
-          >
-            That&apos;s How We Grow.
-          </p>
-
-          <p className="mt-4 sm:mt-5 font-sans text-[13.5px] sm:text-[14.5px] font-normal text-[#260B13]/75 max-w-[46ch] leading-[1.7]">
-            Bringing together confectionery, biscuits and beverages from brands
-            around the world, and making them available to businesses across
-            India.
-          </p>
-
-          <div className="mt-7 sm:mt-8">
-            <button
-              type="button"
-              onClick={onExplorePortfolio}
-              className="inline-flex items-center justify-center gap-3 min-h-[48px] px-8 sm:px-9 py-3.5 rounded-[2px] bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] font-sans text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A]"
-            >
-              <span>EXPLORE OUR RANGE</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
-            </button>
-          </div>
-        </div>
+              <img
+                src={banner.src}
+                alt={banner.alt}
+                width={1672}
+                height={941}
+                loading="eager"
+                fetchPriority={index === 0 ? 'high' : 'auto'}
+                decoding="async"
+                draggable={false}
+                className="w-full h-auto block pointer-events-none select-none"
+              />
+            </div>
+          );
+        })}
       </div>
     </section>
   );
