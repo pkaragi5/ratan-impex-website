@@ -56,9 +56,9 @@ export function ProductDetailPage({
     return (
       <div className="ri-page">
         <div className="max-w-4xl mx-auto px-4 py-24 text-center space-y-5">
-          <p className="type-kicker text-[#8C6B35]">Our Products</p>
-          <h1 className="type-subsection-title text-[#260B13]">Product Not Found</h1>
-          <p className="type-body-sm text-[#4A3F3A]">
+          <p className="type-kicker text-[#8B4937]">Our Products</p>
+          <h1 className="type-subsection-title text-[#54251F]">Product Not Found</h1>
+          <p className="type-body-sm text-[#25201C]/85">
             We couldn&apos;t find that product in our current catalogue.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -147,11 +147,11 @@ export function ProductDetailPage({
   return (
     <div className="ri-page">
       {/* Top Breadcrumb Bar */}
-      <div className="bg-[#FAF7F2] text-[#260B13] border-b border-[#E5D8C7]">
+      <div className="bg-[#F5EBDD] text-[#25201C] border-b border-[#C5A36A]/45">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 type-meta text-[#6B5B53]"
+            className="flex flex-wrap items-center gap-2 type-meta text-[#5C5149]"
           >
             <a
               href="/"
@@ -159,7 +159,7 @@ export function ProductDetailPage({
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#42121F] transition-colors"
+              className="hover:text-[#8B4937] transition-colors"
             >
               Home
             </a>
@@ -170,7 +170,7 @@ export function ProductDetailPage({
                 e.preventDefault();
                 onNavigate(baseSection === 'our-products' ? '/our-products/' : '/brands');
               }}
-              className="hover:text-[#42121F] transition-colors"
+              className="hover:text-[#8B4937] transition-colors"
             >
               {baseSection === 'our-products' ? 'Our Products' : 'Our Brands'}
             </a>
@@ -189,12 +189,12 @@ export function ProductDetailPage({
                     : `/brands/${brand.slug}`,
                 );
               }}
-              className="hover:text-[#42121F] transition-colors"
+              className="hover:text-[#8B4937] transition-colors"
             >
               {brand.name}
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#8C6B35] font-medium truncate max-w-[220px] sm:max-w-none">
+            <span className="text-[#8B4937] font-medium truncate max-w-[220px] sm:max-w-none">
               {variant.name}
             </span>
           </nav>
@@ -202,7 +202,7 @@ export function ProductDetailPage({
           <button
             type="button"
             onClick={handleAddAndEnquire}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] font-sans text-[11px] font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#8B4937] hover:bg-[#54251F] text-[#FFFFFF] font-sans text-[11px] font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>Request Trade Info</span>
             <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
@@ -214,19 +214,19 @@ export function ProductDetailPage({
       <section className="ri-page-header py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="type-kicker text-[#8C6B35]">
+            <p className="type-kicker text-[#8B4937]">
               {brand.name} ·{' '}
               {catalogueProduct
                 ? `${catalogueProduct.category} · ${catalogueProduct.subcategory}`
                 : brand.categoryLabel}
             </p>
-            <h1 className="type-hero-page-title text-[#260B13]">
+            <h1 className="type-hero-page-title text-[#54251F]">
               {variant.name}
             </h1>
-            <p className="type-lead text-[#4A3F3A]">
+            <p className="type-lead text-[#25201C]/85">
               {variant.description}
             </p>
-            <p className="type-meta text-[#6B5B53]">
+            <p className="type-meta text-[#5C5149]">
               Origin: {catalogueProduct ? catalogueProduct.country : brand.country}
               {catalogueProduct?.flavour ? ` · Flavour: ${catalogueProduct.flavour}` : ''}
             </p>
@@ -234,12 +234,12 @@ export function ProductDetailPage({
             {/* Quantity & Add to Enquiry Controls */}
             <div className="flex flex-wrap items-center gap-3 pt-3">
               {catalogueProduct && onAddToEnquiry && (
-                <div className="inline-flex items-center bg-[#FFFDF9] border border-[#DFD1BE] rounded-[2px]">
+                <div className="inline-flex items-center bg-[#FFFFFF] border border-[#C5A36A]/60 rounded-[2px]">
                   <button
                     type="button"
                     aria-label="Decrease quantity"
                     onClick={() => setDesiredQty((q) => Math.max(1, q - 1))}
-                    className="w-10 h-[46px] inline-flex items-center justify-center text-[#260B13] hover:bg-[#FBF3E8] cursor-pointer"
+                    className="w-10 h-[46px] inline-flex items-center justify-center text-[#25201C] hover:bg-[#F5EBDD] cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
@@ -253,13 +253,13 @@ export function ProductDetailPage({
                       setDesiredQty(Number.isFinite(parsed) && parsed > 0 ? parsed : 1);
                     }}
                     aria-label="Enquiry quantity"
-                    className="w-14 h-[46px] text-center bg-transparent font-mono text-sm text-[#260B13] focus:outline-none tabular-nums"
+                    className="w-14 h-[46px] text-center bg-transparent font-mono text-sm text-[#25201C] focus:outline-none tabular-nums"
                   />
                   <button
                     type="button"
                     aria-label="Increase quantity"
                     onClick={() => setDesiredQty((q) => q + 1)}
-                    className="w-10 h-[46px] inline-flex items-center justify-center text-[#260B13] hover:bg-[#FBF3E8] cursor-pointer"
+                    className="w-10 h-[46px] inline-flex items-center justify-center text-[#25201C] hover:bg-[#F5EBDD] cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -273,7 +273,7 @@ export function ProductDetailPage({
               >
                 {existingCartItem ? (
                   <>
-                    <Check className="w-4 h-4 text-[#C6A46A]" strokeWidth={1.75} />
+                    <Check className="w-4 h-4 text-[#F5EBDD]" strokeWidth={1.75} />
                     <span>Added ({existingCartItem.quantity}) · Add More</span>
                   </>
                 ) : (
@@ -328,17 +328,17 @@ export function ProductDetailPage({
       </section>
 
       {/* 2. Verified Catalogue Overview & Contiguous Trade Desk Module */}
-      <section className="py-18 sm:py-24 bg-[#FAF7F2]">
+      <section className="py-18 sm:py-24 bg-[#F5EBDD]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-10">
             <div className="space-y-4">
-              <p className="type-kicker text-[#8C6B35]">
+              <p className="type-kicker text-[#8B4937]">
                 Catalogue Profile
               </p>
-              <h2 className="type-subsection-title text-[#260B13]">
+              <h2 className="type-subsection-title text-[#54251F]">
                 {scrollyProduct ? scrollyProduct.detailsSection.title : variant.name}
               </h2>
-              <p className="type-body text-[#4A3F3A] max-w-[65ch]">
+              <p className="type-body text-[#25201C]/88 max-w-[65ch]">
                 {scrollyProduct ? scrollyProduct.detailsSection.description : variant.description}
               </p>
             </div>
@@ -346,19 +346,19 @@ export function ProductDetailPage({
             {scrollyProduct && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
                 <div className="ri-panel p-6 space-y-2">
-                  <h3 className="type-card-title text-[#260B13]">
+                  <h3 className="type-card-title text-[#54251F]">
                     {scrollyProduct.freshnessSection.title}
                   </h3>
-                  <p className="type-body-sm text-[#4A3F3A]">
+                  <p className="type-body-sm text-[#25201C]/85">
                     {scrollyProduct.freshnessSection.description}
                   </p>
                 </div>
 
                 <div className="ri-panel p-6 space-y-2">
-                  <h3 className="type-card-title text-[#260B13]">
+                  <h3 className="type-card-title text-[#54251F]">
                     Delivering Across India
                   </h3>
-                  <p className="type-body-sm text-[#4A3F3A]">
+                  <p className="type-body-sm text-[#25201C]/85">
                     {scrollyProduct.buyNowSection.deliveryPromise}
                   </p>
                 </div>
@@ -367,23 +367,23 @@ export function ProductDetailPage({
 
             {/* Verified Catalogue Summary Table (strictly verified attributes only) */}
             <div className="ri-panel overflow-hidden">
-              <div className="px-6 py-4 bg-[#FBF3E8] border-b border-[#E5D8C7] flex flex-wrap items-center justify-between gap-4">
-                <h3 className="type-card-title text-[#260B13]">
+              <div className="px-6 py-4 bg-[#E8D4B8] border-b border-[#C5A36A]/50 flex flex-wrap items-center justify-between gap-4">
+                <h3 className="type-card-title text-[#54251F]">
                   Product Summary
                 </h3>
-                <span className="type-meta text-[#6B5B53]">
+                <span className="type-meta text-[#5C5149]">
                   Case specifications provided on trade enquiry
                 </span>
               </div>
 
-              <div className="divide-y divide-[#EFE6D8]">
+              <div className="divide-y divide-[#C5A36A]/30">
                 {infoRows.map((row) => (
                   <div
                     key={row.label}
                     className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 type-body-sm"
                   >
-                    <span className="text-[#6B5B53]">{row.label}</span>
-                    <span className="font-medium text-[#260B13]">{row.value}</span>
+                    <span className="text-[#5C5149]">{row.label}</span>
+                    <span className="font-medium text-[#25201C]">{row.value}</span>
                   </div>
                 ))}
               </div>
@@ -394,19 +394,19 @@ export function ProductDetailPage({
           <aside className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
             <div className="ri-panel-cream p-6 sm:p-8 space-y-6">
               <div className="space-y-1.5">
-                <p className="type-kicker text-[#8C6B35]">
+                <p className="type-kicker text-[#8B4937]">
                   {brand.name} · Trade Desk
                 </p>
-                <h3 className="type-subsection-title text-[#260B13]">
+                <h3 className="type-subsection-title text-[#54251F]">
                   Wholesale &amp; Distribution Enquiry
                 </h3>
-                <p className="type-body-sm text-[#4A3F3A]">
+                <p className="type-body-sm text-[#25201C]/85">
                   {brand.channels.join(' · ')}
                 </p>
               </div>
 
-              <div className="space-y-2.5 pt-4 border-t border-[#E5D8C7] type-body-sm text-[#4A3F3A]">
-                <p className="type-kicker-sm text-[#8C6B35]">
+              <div className="space-y-2.5 pt-4 border-t border-[#C5A36A]/50 type-body-sm text-[#25201C]/85">
+                <p className="type-kicker-sm text-[#8B4937]">
                   How We Supply This
                 </p>
                 <ul className="space-y-2">
@@ -416,7 +416,7 @@ export function ProductDetailPage({
                     'Case Rates & MOQs Confirmed Directly',
                   ].map((param) => (
                     <li key={param} className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#8C6B35] shrink-0" strokeWidth={1.6} />
+                      <Check className="w-4 h-4 text-[#8B4937] shrink-0" strokeWidth={1.6} />
                       <span>{param}</span>
                     </li>
                   ))}
@@ -440,22 +440,22 @@ export function ProductDetailPage({
                   onClick={() =>
                     trackWhatsAppClick('product_detail_sidebar', `${brand.name} - ${variant.name}`)
                   }
-                  className="ri-btn-secondary w-full bg-[#FFFDF9]"
+                  className="ri-btn-secondary w-full bg-[#FFFFFF]"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#42121F]" strokeWidth={1.5} />
+                  <MessageCircle className="w-4 h-4 text-[#8B4937]" strokeWidth={1.5} />
                   <span>WhatsApp Enquiry</span>
                 </a>
               </div>
 
-              <p className="type-meta text-[#6B5B53] leading-relaxed pt-3 border-t border-[#E5D8C7]">
+              <p className="type-meta text-[#5C5149] leading-relaxed pt-3 border-t border-[#C5A36A]/50">
                 Questions? Call {COMPANY_INFO.phoneDisplay} · {COMPANY_INFO.businessHours}
               </p>
             </div>
 
             {siblingCatalogueProducts.length > 0 && (
               <div className="ri-panel p-6 space-y-4">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFE6D8]">
-                  <p className="type-kicker-sm text-[#8C6B35]">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#C5A36A]/35">
+                  <p className="type-kicker-sm text-[#8B4937]">
                     More from {brand.name}
                   </p>
                   <button
@@ -467,7 +467,7 @@ export function ProductDetailPage({
                           : `/brands/${brand.slug}`,
                       )
                     }
-                    className="type-btn-sm text-[#42121F] hover:underline cursor-pointer"
+                    className="type-btn-sm text-[#8B4937] hover:text-[#54251F] hover:underline cursor-pointer"
                   >
                     See All
                   </button>
@@ -484,12 +484,12 @@ export function ProductDetailPage({
                             : `/brands/${brand.slug}/${sib.slug}`,
                         )
                       }
-                      className="w-full text-left px-4 py-3 rounded-[2px] border border-[#E5D8C7] hover:border-[#C6A46A] hover:bg-[#FBF3E8]/60 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                      className="w-full text-left px-4 py-3 rounded-[2px] border border-[#C5A36A]/40 hover:border-[#8B4937] hover:bg-[#F5EBDD] transition-colors flex items-center justify-between gap-3 cursor-pointer"
                     >
-                      <span className="type-body-sm font-medium text-[#260B13] truncate">
+                      <span className="type-body-sm font-medium text-[#54251F] truncate">
                         {sib.name}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-[#8C6B35] shrink-0" strokeWidth={1.5} />
+                      <ArrowRight className="w-4 h-4 text-[#8B4937] shrink-0" strokeWidth={1.5} />
                     </button>
                   ))}
                 </div>

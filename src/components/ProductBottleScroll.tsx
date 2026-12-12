@@ -16,6 +16,7 @@ export function ProductBottleScroll({ product }: ProductBottleScrollProps) {
   const lastDrawnExactRef = useRef<boolean>(false);
   const rafRef = useRef<number>(0);
   const [isApproaching, setIsApproaching] = useState<boolean>(false);
+  const [hasCanvasPainted, setHasCanvasPainted] = useState<boolean>(false);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -94,6 +95,7 @@ export function ProductBottleScroll({ product }: ProductBottleScrollProps) {
     ctx.drawImage(img, dx, dy, dw, dh);
     lastDrawnIdxRef.current = clamped;
     lastDrawnExactRef.current = isExactReady;
+    setHasCanvasPainted(true);
   };
 
   // Prioritize dense sequence preloading when showcase approaches viewport
@@ -124,6 +126,14 @@ export function ProductBottleScroll({ product }: ProductBottleScrollProps) {
     currentFrameRef.current = 0;
     lastDrawnIdxRef.current = -1;
     lastDrawnExactRef.current = false;
+    setHasCanvasPainted(false);
+
+    // Clear previous product frame immediately so zero remnants linger during product switch
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    }
 
     const frames = product.frames;
     const loadImage = (url: string, idx: number, forceDraw?: boolean) => {
@@ -270,13 +280,16 @@ export function ProductBottleScroll({ product }: ProductBottleScrollProps) {
       style={{ background: product.gradient }}
     >
       <div className="sticky top-0 h-[100dvh] supports-[height:100svh]:h-[100svh] w-full overflow-hidden touch-pan-y flex items-center justify-center">
-        {/* Instant base image beneath canvas before first frame paints */}
-        <img
-          src={product.frames[0]}
-          alt={product.name}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-contain"
-        />
+        {/* Instant base image shown strictly until the first canvas frame paints */}
+        {!hasCanvasPainted && (
+          <img
+            key={product.frames[0]}
+            src={product.frames[0]}
+            alt={product.name}
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-contain"
+          />
+        )}
 
         <canvas
           ref={canvasRef}

@@ -1,10 +1,17 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { ArrowRight, Check, Plus } from 'lucide-react';
-import { scrollyProducts, type ScrollyProduct } from '../data/scrollyProducts';
+  AnimatePresence,
+  motion,
+  type PanInfo,
+} from 'motion/react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+} from 'lucide-react';
 import { trackQuoteRequestClick } from '../utils/analytics';
 
 interface ProductRevealShowcaseProps {
@@ -13,127 +20,341 @@ interface ProductRevealShowcaseProps {
   onToggleShortlist: (brandName: string) => void;
 }
 
-interface SequencePalette {
-  categoryLabel: string;
-  bgColor: string;
-  orbPrimary: string;
-  orbSecondary: string;
+interface SpotlightCollection {
+  id: string;
+  brandName: string;
+  brandSlug: string;
+  origin: string;
+  category: string;
+  title: string;
+  subtitle: string;
+  editorialNote: string;
+  packHighlight: string;
+  /** Strictly ONE primary visual per product spotlight (no duplicate cutouts or companion packs) */
+  primaryImageSrc: string;
+  primaryImageAlt: string;
+  /** 'cinematic' renders full-bleed ingredient-rich product photography; 'studio' frames a single isolated packshot */
+  presentationMode: 'cinematic' | 'studio';
+  productPath: string;
+  brandPath: string;
+  ctaLabel: string;
+  studioTint: string;
 }
 
-const SEQUENCE_PALETTES: Record<string, SequencePalette> = {
-  'coco-royal-red-grape': {
-    categoryLabel: 'Beverages',
-    bgColor: '#2D0B18',
-    orbPrimary: 'rgba(182, 34, 78, 0.24)',
-    orbSecondary: 'rgba(198, 164, 106, 0.16)',
-  },
-  'chiko-cream-fudge': {
-    categoryLabel: 'Confectionery',
-    bgColor: '#311610',
-    orbPrimary: 'rgba(206, 142, 66, 0.22)',
-    orbSecondary: 'rgba(66, 18, 31, 0.38)',
-  },
-  'julies-lemond-cheddar': {
-    categoryLabel: 'Biscuits & Savoury',
-    bgColor: '#2C170E',
-    orbPrimary: 'rgba(217, 152, 54, 0.20)',
-    orbSecondary: 'rgba(66, 18, 31, 0.42)',
-  },
-  'captain-dolphin-assorted-jelly': {
-    categoryLabel: 'Confectionery & Jellies',
-    bgColor: '#1F111E',
-    orbPrimary: 'rgba(127, 224, 196, 0.16)',
-    orbSecondary: 'rgba(198, 164, 106, 0.15)',
-  },
-  'roshen-konafetto-hazelnut': {
-    categoryLabel: 'Wafers & Confectionery',
-    bgColor: '#102819',
-    orbPrimary: 'rgba(134, 189, 76, 0.22)',
-    orbSecondary: 'rgba(198, 164, 106, 0.16)',
-  },
-  'nabil-relish-chocolate-chips-and-oats': {
-    categoryLabel: 'Biscuits & Cookies',
-    bgColor: '#2B170D',
-    orbPrimary: 'rgba(198, 146, 86, 0.22)',
-    orbSecondary: 'rgba(110, 56, 28, 0.36)',
-  },
-};
+type CarouselRole = 'spotlight' | 'next' | 'previous';
 
-const TARGET_FPS = 24;
-const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
-const KEYFRAME_STRIDE = 16;
-const LOOKAHEAD_FRAMES = 20;
-const MAX_CACHED_FRAMES_PER_SEQ = 60;
-const MAX_CONCURRENT_FETCHES = 4;
+const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const AUTO_ADVANCE_MS = 5000;
+const INTERACTION_RESUME_MS = 6500;
+
+/**
+ * 8 curated international product collections using existing uploaded photography
+ * and verified product packaging assets across Ratan Impex's portfolio.
+ * Enforces strictly ONE primary packaging visual per spotlight (zero duplicate cutouts).
+ */
+const SPOTLIGHT_COLLECTIONS: readonly SpotlightCollection[] = [
+  {
+    id: 'roshen-konafetto',
+    brandName: 'Roshen',
+    brandSlug: 'roshen',
+    origin: 'Ukraine',
+    category: 'European Confectionery',
+    title: 'Konafetto Hazelnut Rolled Wafers',
+    subtitle: 'Delicate spiral-baked wafer tubes filled with velvety roasted hazelnut cream.',
+    editorialNote:
+      'A flagship European confectionery line crafted for modern retail aisles, gourmet gifting assortments and strong repeat counter demand.',
+    packHighlight: '156g Sealed Flowpack · Roasted Hazelnut Core',
+    primaryImageSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
+    primaryImageAlt: 'Roshen Konafetto Hazelnut Rolled Wafers surrounded by hazelnuts and wafer rolls',
+    presentationMode: 'cinematic',
+    productPath: '/our-products/roshen/konafetto-hazelnut/',
+    brandPath: '/our-products/roshen/',
+    ctaLabel: 'Discover Products',
+    studioTint:
+      'radial-gradient(ellipse 80% 70% at 28% 24%, rgba(196, 154, 82, 0.24) 0%, rgba(101, 18, 31, 0.14) 55%, rgba(60, 37, 34, 0.28) 100%)',
+  },
+  {
+    id: 'coco-royal-red-grape',
+    brandName: 'Coco Royal',
+    brandSlug: 'coco-royal',
+    origin: 'Thailand',
+    category: 'Botanical Refreshment',
+    title: 'Red Grape Basil Seed Drink',
+    subtitle: 'Plump hydrated basil seeds suspended in jewel-toned red grape refreshment.',
+    editorialNote:
+      'Bottled in clear glass for immediate visual presence across café chillers, gourmet grocers and hospitality tables.',
+    packHighlight: 'Clear Glass Bottle · 14 Fruit Variants',
+    primaryImageSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
+    primaryImageAlt: 'Coco Royal Red Grape Basil Seed Drink glass bottle with fresh red grapes',
+    presentationMode: 'cinematic',
+    productPath: '/our-products/coco-royal/red-grape-basil-seed-drink/',
+    brandPath: '/our-products/coco-royal/',
+    ctaLabel: 'Explore Collection',
+    studioTint:
+      'radial-gradient(ellipse 78% 68% at 32% 28%, rgba(153, 31, 45, 0.24) 0%, rgba(101, 18, 31, 0.28) 58%, rgba(45, 11, 24, 0.34) 100%)',
+  },
+  {
+    id: 'julies-lemond-cheddar',
+    brandName: "Julie's",
+    brandSlug: 'julies',
+    origin: 'Malaysia',
+    category: 'Baked Puff Sandwiches',
+    title: 'Le-mond Cheddar Cheese Puff Sandwich',
+    subtitle: 'Airy oven-baked golden crackers layered with savoury real cheddar cream.',
+    editorialNote:
+      'Ten portion-sealed convenience packs inside every 180g pouch keep every cracker crisp for supermarkets and office pantries.',
+    packHighlight: '180g Multipack · 10 Sealed Inner Packs',
+    primaryImageSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
+    primaryImageAlt: "Julie's Le-mond Cheddar Cheese Puff Sandwich with golden crackers and cheddar cubes",
+    presentationMode: 'cinematic',
+    productPath: '/our-products/julies/le-mond-cheddar-cheese-puff-sandwich/',
+    brandPath: '/our-products/julies/',
+    ctaLabel: 'Discover Products',
+    studioTint:
+      'radial-gradient(ellipse 78% 70% at 32% 30%, rgba(196, 154, 82, 0.28) 0%, rgba(101, 18, 31, 0.16) 58%, rgba(60, 37, 34, 0.28) 100%)',
+  },
+  {
+    id: 'chiko-cream-fudge',
+    brandName: 'Chiko',
+    brandSlug: 'chiko',
+    origin: 'Poland',
+    category: 'Artisan Confectionery',
+    title: 'Traditional Polish Cream Fudge',
+    subtitle: 'Slow-cooked dairy caramel cubes, individually wrapped in a clear-window pouch.',
+    editorialNote:
+      'Made to Poland’s heritage fudge recipe with warm golden shelf appeal for festive displays and everyday treats.',
+    packHighlight: 'Made in Poland · Clear-Window Stand-Up Pouch',
+    primaryImageSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
+    primaryImageAlt: 'Chiko Traditional Polish Cream Fudge pouch surrounded by golden caramel and fudge cubes',
+    presentationMode: 'cinematic',
+    productPath: '/our-products/chiko/cream-fudge/',
+    brandPath: '/our-products/chiko/',
+    ctaLabel: 'Explore Collection',
+    studioTint:
+      'radial-gradient(ellipse 75% 65% at 70% 28%, rgba(196, 154, 82, 0.26) 0%, rgba(101, 18, 31, 0.16) 62%, rgba(60, 37, 34, 0.24) 100%)',
+  },
+  {
+    id: 'koko-kraft-kunafa',
+    brandName: 'Koko Kraft',
+    brandSlug: 'koko-kraft',
+    origin: 'Dubai (UAE)',
+    category: 'Luxury Chocolate',
+    title: 'Choco Dunes Pistachio Kunafa Chocolate',
+    subtitle: 'Crispy toasted kunafa pastry folded into pistachio praline and smooth milk chocolate.',
+    editorialNote:
+      'Dubai-crafted luxury confectionery spanning Choco Dunes bars, nutty wafer Royal Treats and chocolate-enrobed dates.',
+    packHighlight: 'Dubai Craft · 12 × 80g Display Box',
+    primaryImageSrc: '/products/koko-kraft/choco-dunes-pistachio-kunafa-milk-chocolate.png',
+    primaryImageAlt: 'Koko Kraft Choco Dunes Pistachio Kunafa Milk Chocolate packaging',
+    presentationMode: 'studio',
+    productPath: '/our-products/koko-kraft/',
+    brandPath: '/our-products/koko-kraft/',
+    ctaLabel: 'Explore Collection',
+    studioTint:
+      'radial-gradient(ellipse 75% 75% at 50% 45%, rgba(255, 249, 240, 0.96) 0%, rgba(243, 229, 210, 0.88) 58%, rgba(196, 154, 82, 0.2) 100%)',
+  },
+  {
+    id: 'captain-dolphin-jelly',
+    brandName: 'Captain Dolphin',
+    brandSlug: 'captain-dolphin',
+    origin: 'Malaysia',
+    category: 'Fruit Jellies & Desserts',
+    title: 'Assorted Nata de Coco & Konjac Jellies',
+    subtitle: 'Bright tropical fruit cups with chewy coconut gel and individual spoons.',
+    editorialNote:
+      'High-visibility retail display trays and konjac pouches built for family aisles and checkout counters.',
+    packHighlight: '5 Fruit Flavours · Ready-to-Serve Cups',
+    primaryImageSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
+    primaryImageAlt: 'Captain Dolphin Assorted Jelly with Nata de Coco display tray and tropical fruits',
+    presentationMode: 'cinematic',
+    productPath: '/our-products/captain-dolphin/assorted-jelly-with-nata-de-coco/',
+    brandPath: '/our-products/captain-dolphin/',
+    ctaLabel: 'Discover Products',
+    studioTint:
+      'radial-gradient(ellipse 75% 65% at 68% 30%, rgba(196, 154, 82, 0.22) 0%, rgba(101, 18, 31, 0.18) 62%, rgba(36, 20, 28, 0.28) 100%)',
+  },
+  {
+    id: 'milami-juicy-crush',
+    brandName: 'Milami',
+    brandSlug: 'milami',
+    origin: 'Thailand',
+    category: 'Tropical Fruit Drinks',
+    title: 'Juicy Crush Mango Fruit Drink',
+    subtitle: 'Bright Thai mango fruit drink with chewy nata de coco, crafted for chilled retail displays.',
+    editorialNote:
+      'Available in six crowd-pleasing tropical flavours with vibrant bottle clarity and strong impulse velocity.',
+    packHighlight: '6 Tropical Flavours · Ready-to-Chill Format',
+    primaryImageSrc: '/products/milami/juicy-crush-mango.png',
+    primaryImageAlt: 'Milami Juicy Crush Mango fruit drink bottle',
+    presentationMode: 'studio',
+    productPath: '/our-products/milami/juicy-crush-mango/',
+    brandPath: '/our-products/milami/',
+    ctaLabel: 'Explore Collection',
+    studioTint:
+      'radial-gradient(ellipse 75% 75% at 50% 42%, rgba(255, 249, 240, 0.96) 0%, rgba(243, 229, 210, 0.86) 62%, rgba(196, 154, 82, 0.22) 100%)',
+  },
+  {
+    id: 'nabil-relish-cookies',
+    brandName: 'Nabil',
+    brandSlug: 'nabil',
+    origin: 'Oman',
+    category: 'Omani Bakery',
+    title: 'Relish Chocolate Chip & Oats Cookies',
+    subtitle: 'Hearty toasted rolled oats baked with dark chocolate chips and crisp golden edges.',
+    editorialNote:
+      'Distinctive Omani bakery craft spanning Digestive, Nutgestive Almond & Cashew and five Relish Oat cookie flavours.',
+    packHighlight: 'Imported from Oman · Sealed Bakery Crispness',
+    primaryImageSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
+    primaryImageAlt: 'Nabil Relish Chocolate Chip and Oats Cookies surrounded by oats and chocolate chips',
+    presentationMode: 'cinematic',
+    productPath: '/our-products/nabil/relish-oat-cookies-chocolate-chips-and-oats/',
+    brandPath: '/our-products/nabil/',
+    ctaLabel: 'Discover Products',
+    studioTint:
+      'radial-gradient(ellipse 75% 68% at 40% 35%, rgba(196, 154, 82, 0.22) 0%, rgba(101, 18, 31, 0.18) 60%, rgba(60, 37, 34, 0.28) 100%)',
+  },
+];
+
+interface SlotGeometry {
+  left: string;
+  top: string;
+  width: string;
+  height: string;
+  scale: number;
+  opacity: number;
+  zIndex: number;
+}
+
+/**
+ * Computes physical spatial slot geometry for the 3-card asymmetrical spotlight stage.
+ * - Desktop / Tablet (md+): Active Spotlight owns 63.5% left stage; Next Preview owns upper right
+ *   (34% × 48.5%); Previous Spotlight scales down and settles into lower right (34% × 47.5%).
+ * - Mobile (< md): Active Spotlight is symmetrically centred (left 6%, width 88%) while Previous
+ *   and Next previews peek evenly on the left and right edges ready for swipe or tap.
+ */
+function getSlotGeometry(role: CarouselRole, isDesktopStage: boolean): SlotGeometry {
+  if (isDesktopStage) {
+    switch (role) {
+      case 'spotlight':
+        return {
+          left: '0%',
+          top: '0%',
+          width: '63.5%',
+          height: '100%',
+          scale: 1,
+          opacity: 1,
+          zIndex: 30,
+        };
+      case 'next':
+        return {
+          left: '66%',
+          top: '0%',
+          width: '34%',
+          height: '48.5%',
+          scale: 0.995,
+          opacity: 0.96,
+          zIndex: 20,
+        };
+      case 'previous':
+        return {
+          left: '66%',
+          top: '52.5%',
+          width: '34%',
+          height: '47.5%',
+          scale: 0.985,
+          opacity: 0.88,
+          zIndex: 15,
+        };
+    }
+  }
+
+  // Symmetrically centred mobile spotlight stage (< 768px)
+  switch (role) {
+    case 'spotlight':
+      return {
+        left: '6%',
+        top: '0%',
+        width: '88%',
+        height: '100%',
+        scale: 1,
+        opacity: 1,
+        zIndex: 30,
+      };
+    case 'next':
+      return {
+        left: '97%',
+        top: '6%',
+        width: '58%',
+        height: '88%',
+        scale: 0.94,
+        opacity: 0.84,
+        zIndex: 20,
+      };
+    case 'previous':
+      return {
+        left: '-55%',
+        top: '6%',
+        width: '58%',
+        height: '88%',
+        scale: 0.94,
+        opacity: 0.72,
+        zIndex: 15,
+      };
+  }
+}
 
 export function ProductRevealShowcase({
   onNavigate,
   shortlistedBrands,
   onToggleShortlist,
 }: ProductRevealShowcaseProps) {
-  const sequences: ScrollyProduct[] = scrollyProducts;
-  const seqCount = sequences.length;
+  const total = SPOTLIGHT_COLLECTIONS.length;
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const resumeTimerRef = useRef<number | null>(null);
+  const wasSwipingRef = useRef(false);
 
-  const [centeredIndex, setCenteredIndex] = useState<number>(0);
-  const [isInViewport, setIsInViewport] = useState<boolean>(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [isInViewport, setIsInViewport] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.hidden : false,
   );
-  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
+  const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [isInteractionPaused, setIsInteractionPaused] = useState(false);
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+  const [isDesktopStage, setIsDesktopStage] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   );
 
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-
-  // Two seamless track copies [copy 0, copy 1], each holding seqCount canvas refs
-  const canvasRefs = useRef<(HTMLCanvasElement | null)[][]>([
-    new Array(seqCount).fill(null),
-    new Array(seqCount).fill(null),
-  ]);
-
-  // Shared decoded frame image caches (keyed by sequence index so copy 0 & copy 1 share memory/requests)
-  const cachesRef = useRef<Map<string, HTMLImageElement>[]>(
-    sequences.map(() => new Map()),
-  );
-  const inFlightRef = useRef<Set<string>[]>(sequences.map(() => new Set()));
-  const frameIndicesRef = useRef<number[]>(sequences.map(() => 0));
-  const lastDrawnFrameRef = useRef<number[]>(sequences.map(() => -1));
-  const offsetPxRef = useRef<number>(0);
-  const tileWidthRef = useRef<number>(0);
-  const viewportWidthRef = useRef<number>(1280);
-  const centeredIndexRef = useRef<number>(0);
-  const isMountedRef = useRef<boolean>(true);
-
-  const setCanvasRef =
-    (copyIdx: 0 | 1, seqIdx: number) => (el: HTMLCanvasElement | null) => {
-      canvasRefs.current[copyIdx][seqIdx] = el;
-    };
-
-  // Observe reduced-motion preference & browser tab visibility
+  // Sync viewport breakpoint, reduced-motion preference & tab visibility
   useEffect(() => {
-    isMountedRef.current = true;
+    if (typeof window === 'undefined') return;
+
+    const onResize = () => setIsDesktopStage(window.innerWidth >= 768);
+    onResize();
+    window.addEventListener('resize', onResize, { passive: true });
+
     const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onMotionChange = () => setReducedMotion(mql.matches);
+    const onMotionChange = () => setPrefersReducedMotion(mql.matches);
     onMotionChange();
     mql.addEventListener?.('change', onMotionChange);
 
-    const onVisibilityChange = () => {
-      setIsTabHidden(document.hidden);
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    const onVisibility = () => setIsTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      isMountedRef.current = false;
+      window.removeEventListener('resize', onResize);
       mql.removeEventListener?.('change', onMotionChange);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
-  // Gate loading & playback until showcase nears viewport
+  // Only run auto-rotation while section is visible on screen
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -145,404 +366,735 @@ export function ProductRevealShowcase({
       (entries) => {
         setIsInViewport(entries.some((entry) => entry.isIntersecting));
       },
-      { rootMargin: '320px 0px', threshold: 0.01 },
+      { threshold: 0.18 },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  // Keep layout metrics (tile width & viewport width) accurate on resize without per-frame DOM reads
+  // Clean up resume timeout on unmount
   useEffect(() => {
-    const viewportEl = viewportRef.current;
-    const trackEl = trackRef.current;
-    if (!viewportEl || !trackEl) return;
-
-    const measure = () => {
-      viewportWidthRef.current = viewportEl.clientWidth || window.innerWidth || 1280;
-      const firstTile = trackEl.firstElementChild as HTMLElement | null;
-      if (firstTile) {
-        const nextTileWidth = firstTile.getBoundingClientRect().width;
-        if (nextTileWidth > 0) {
-          tileWidthRef.current = nextTileWidth;
-          const cycleWidth = nextTileWidth * seqCount;
-          if (cycleWidth > 0 && offsetPxRef.current >= cycleWidth) {
-            offsetPxRef.current = offsetPxRef.current % cycleWidth;
-          }
-        }
-      }
-    };
-
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(viewportEl);
-    ro?.observe(trackEl);
-    window.addEventListener('orientationchange', measure);
-
     return () => {
-      ro?.disconnect();
-      window.removeEventListener('orientationchange', measure);
+      if (resumeTimerRef.current !== null) {
+        window.clearTimeout(resumeTimerRef.current);
+      }
     };
-  }, [seqCount]);
+  }, []);
 
-  // Draw a specific sequence frame (or nearest decoded frame) onto visible copy canvases
-  const drawSequenceCanvas = (seqIdx: number, copyMask: number, force = false) => {
-    const seq = sequences[seqIdx];
-    const frames = seq.frames;
-    const cache = cachesRef.current[seqIdx];
-    const targetIdx = Math.max(0, Math.min(frameIndicesRef.current[seqIdx], frames.length - 1));
-
-    let img = cache.get(frames[targetIdx]);
-    const isExactReady = Boolean(img && img.complete && img.naturalWidth > 0);
-    if (!isExactReady) {
-      img = undefined;
-      for (let offset = 1; offset < frames.length; offset++) {
-        const prev = targetIdx - offset;
-        const next = targetIdx + offset;
-        if (prev >= 0) {
-          const cand = cache.get(frames[prev]);
-          if (cand && cand.complete && cand.naturalWidth > 0) {
-            img = cand;
-            break;
-          }
-        }
-        if (next < frames.length) {
-          const cand = cache.get(frames[next]);
-          if (cand && cand.complete && cand.naturalWidth > 0) {
-            img = cand;
-            break;
-          }
-        }
-      }
+  const scheduleInteractionResume = useCallback(() => {
+    setIsInteractionPaused(true);
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
     }
+    resumeTimerRef.current = window.setTimeout(() => {
+      setIsInteractionPaused(false);
+      resumeTimerRef.current = null;
+    }, INTERACTION_RESUME_MS);
+  }, []);
 
-    if (!img || !img.complete || img.naturalWidth === 0) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    let drew = false;
-
-    for (const copyIdx of [0, 1] as const) {
-      if ((copyMask & (1 << copyIdx)) === 0) continue;
-      const canvas = canvasRefs.current[copyIdx][seqIdx];
-      if (!canvas) continue;
-      const displayW = canvas.clientWidth;
-      const displayH = canvas.clientHeight;
-      if (displayW === 0 || displayH === 0) continue;
-
-      const targetW = Math.round(displayW * dpr);
-      const targetH = Math.round(displayH * dpr);
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-      } else if (!force && lastDrawnFrameRef.current[seqIdx] === targetIdx && isExactReady) {
-        // Still redraw only if canvas hasn't rendered this frame yet
+  const goToIndex = useCallback(
+    (nextIndex: number, dir: 1 | -1, fromUser = true) => {
+      setDirection(dir);
+      setActiveIndex((nextIndex + total) % total);
+      if (fromUser) {
+        scheduleInteractionResume();
       }
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) continue;
-
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
-      const scale = Math.max(targetW / iw, targetH / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      const dx = (targetW - dw) / 2;
-      const dy = (targetH - dh) / 2;
-
-      ctx.drawImage(img, dx, dy, dw, dh);
-      drew = true;
-    }
-
-    if (drew && isExactReady) {
-      lastDrawnFrameRef.current[seqIdx] = targetIdx;
-    }
-  };
-
-  // Preload priority sparse keyframes on approach, then maintain a bounded rolling lookahead window
-  const ensureLookaheadLoaded = (seqIdx: number, startIdx: number) => {
-    const seq = sequences[seqIdx];
-    const frames = seq.frames;
-    const cache = cachesRef.current[seqIdx];
-    const inFlight = inFlightRef.current[seqIdx];
-
-    // Prune non-keyframe entries far behind playhead to keep mobile memory bounded
-    if (cache.size > MAX_CACHED_FRAMES_PER_SEQ) {
-      for (let i = 0; i < frames.length; i++) {
-        if (cache.size <= MAX_CACHED_FRAMES_PER_SEQ) break;
-        if (i === 0 || i === frames.length - 1 || i % KEYFRAME_STRIDE === 0) continue;
-        const distForward = (i - startIdx + frames.length) % frames.length;
-        if (distForward > LOOKAHEAD_FRAMES + 6) {
-          cache.delete(frames[i]);
-        }
-      }
-    }
-
-    const requestUrl = (url: string, frameIndex?: number) => {
-      if (cache.has(url) || inFlight.has(url)) return;
-      if (inFlight.size >= MAX_CONCURRENT_FETCHES) return;
-      inFlight.add(url);
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        inFlight.delete(url);
-        if (!isMountedRef.current) return;
-        cache.set(url, img);
-        if (frameIndex !== undefined && Math.abs(frameIndex - frameIndicesRef.current[seqIdx]) <= 2) {
-          drawSequenceCanvas(seqIdx, 0b11, true);
-        }
-      };
-      img.onerror = () => {
-        inFlight.delete(url);
-      };
-      img.src = url;
-    };
-
-    // Priority: frame 0 + upcoming rolling window
-    for (let step = 0; step <= LOOKAHEAD_FRAMES; step++) {
-      if (inFlight.size >= MAX_CONCURRENT_FETCHES) break;
-      const idx = (startIdx + step) % frames.length;
-      requestUrl(frames[idx], idx);
-    }
-  };
-
-  // Initial lightweight keyframe warm-up when approaching viewport
-  useEffect(() => {
-    if (!isInViewport) return;
-
-    sequences.forEach((seq, seqIdx) => {
-      const cache = cachesRef.current[seqIdx];
-      const frames = seq.frames;
-      const initialIndices = new Set<number>([0, frames.length - 1]);
-      for (let i = 0; i < frames.length; i += KEYFRAME_STRIDE) {
-        initialIndices.add(i);
-      }
-
-      initialIndices.forEach((idx) => {
-        const url = frames[idx];
-        if (cache.has(url)) return;
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          if (!isMountedRef.current) return;
-          cache.set(url, img);
-          if (idx === 0 || idx === frameIndicesRef.current[seqIdx]) {
-            drawSequenceCanvas(seqIdx, 0b11, true);
-          }
-        };
-        img.src = url;
-      });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isInViewport]);
-
-  // Unified right-to-left horizontal track + 24fps chronological frame playback loop
-  useEffect(() => {
-    if (!isInViewport || isTabHidden || reducedMotion) return;
-
-    let rafId = 0;
-    let lastTimestamp = performance.now();
-    let frameAccumulatorMs = 0;
-
-    const tick = (now: number) => {
-      const deltaMs = Math.min(now - lastTimestamp, 64);
-      lastTimestamp = now;
-      frameAccumulatorMs += deltaMs;
-
-      const trackEl = trackRef.current;
-      const tileW = tileWidthRef.current;
-      const viewW = viewportWidthRef.current;
-      const cycleW = tileW * seqCount;
-
-      if (trackEl && tileW > 0 && cycleW > 0) {
-        const speedPxPerSec = viewW < 640 ? 54 : 74;
-        offsetPxRef.current += (speedPxPerSec * deltaMs) / 1000;
-        if (offsetPxRef.current >= cycleW) {
-          offsetPxRef.current -= cycleW;
-        }
-        trackEl.style.transform = `translate3d(${(-offsetPxRef.current).toFixed(2)}px, 0, 0)`;
-
-        // Track which product sequence sits near center of viewport (throttled state updates)
-        const centerOffset = (offsetPxRef.current + viewW * 0.5) % cycleW;
-        const nextCentered = Math.floor(centerOffset / tileW) % seqCount;
-        if (nextCentered !== centeredIndexRef.current) {
-          centeredIndexRef.current = nextCentered;
-          setCenteredIndex(nextCentered);
-        }
-      }
-
-      if (frameAccumulatorMs >= FRAME_INTERVAL_MS) {
-        const steps = Math.min(3, Math.floor(frameAccumulatorMs / FRAME_INTERVAL_MS));
-        frameAccumulatorMs = frameAccumulatorMs % FRAME_INTERVAL_MS;
-
-        for (let seqIdx = 0; seqIdx < seqCount; seqIdx++) {
-          let copyMask = 0;
-          if (tileW > 0) {
-            for (const copyIdx of [0, 1] as const) {
-              const left = (copyIdx * seqCount + seqIdx) * tileW - offsetPxRef.current;
-              const right = left + tileW;
-              if (right > -220 && left < viewW + 220) {
-                copyMask |= 1 << copyIdx;
-              }
-            }
-          } else {
-            copyMask = 0b11;
-          }
-
-          if (copyMask !== 0) {
-            const totalFrames = sequences[seqIdx].frames.length;
-            const nextFrame = (frameIndicesRef.current[seqIdx] + steps) % totalFrames;
-            frameIndicesRef.current[seqIdx] = nextFrame;
-            ensureLookaheadLoaded(seqIdx, nextFrame);
-            drawSequenceCanvas(seqIdx, copyMask);
-          }
-        }
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isInViewport, isTabHidden, reducedMotion, seqCount]);
-
-  const activeSeq = sequences[centeredIndex] || sequences[0];
-  const activePalette =
-    SEQUENCE_PALETTES[activeSeq.id] || SEQUENCE_PALETTES['coco-royal-red-grape'];
-  const isShortlisted = shortlistedBrands.includes(activeSeq.brandName);
-
-  const renderTile = (seq: ScrollyProduct, seqIdx: number, copyIdx: 0 | 1) => (
-    <div
-      key={`${copyIdx}-${seq.id}`}
-      role="button"
-      tabIndex={copyIdx === 0 ? 0 : -1}
-      aria-hidden={copyIdx === 1}
-      aria-label={copyIdx === 0 ? `View ${seq.brandName} ${seq.name}` : undefined}
-      onClick={() => onNavigate(`/our-products/${seq.brandSlug}/${seq.productSlug}/`)}
-      onKeyDown={(e) => {
-        if (copyIdx === 0 && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          onNavigate(`/our-products/${seq.brandSlug}/${seq.productSlug}/`);
-        }
-      }}
-      className="group relative shrink-0 w-[82vw] sm:w-[64vw] md:w-[52vw] lg:w-[44vw] max-w-[760px] aspect-video overflow-hidden bg-[#F5EBDD] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9C7B42]"
-    >
-      {/* Zero-blank keyframe poster beneath active sequence canvas */}
-      <img
-        src={seq.keyframeSrc}
-        alt={`${seq.brandName} — ${seq.name}`}
-        loading="eager"
-        decoding="async"
-        draggable={false}
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover select-none"
-      />
-
-      <canvas
-        ref={setCanvasRef(copyIdx, seqIdx)}
-        className="relative z-10 w-full h-full block pointer-events-none"
-        aria-hidden="true"
-      />
-    </div>
+    },
+    [scheduleInteractionResume, total],
   );
+
+  const stepCarousel = useCallback(
+    (step: 1 | -1, fromUser = true) => {
+      setDirection(step);
+      setActiveIndex((prev) => (prev + step + total) % total);
+      if (fromUser) {
+        scheduleInteractionResume();
+      }
+    },
+    [scheduleInteractionResume, total],
+  );
+
+  const isAutoPlaying =
+    isInViewport &&
+    !isTabHidden &&
+    !isHoverPaused &&
+    !isInteractionPaused &&
+    !prefersReducedMotion;
+
+  // Continuous 5-second spotlight rotation
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    const id = window.setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % total);
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearInterval(id);
+  }, [isAutoPlaying, total]);
+
+  const handleStagePanStart = useCallback(() => {
+    wasSwipingRef.current = false;
+  }, []);
+
+  const handleStagePanEnd = useCallback(
+    (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+      const swipeThreshold = 36;
+      const velocityThreshold = 260;
+      if (info.offset.x < -swipeThreshold || info.velocity.x < -velocityThreshold) {
+        wasSwipingRef.current = true;
+        stepCarousel(1, true);
+        window.setTimeout(() => {
+          wasSwipingRef.current = false;
+        }, 160);
+      } else if (info.offset.x > swipeThreshold || info.velocity.x > velocityThreshold) {
+        wasSwipingRef.current = true;
+        stepCarousel(-1, true);
+        window.setTimeout(() => {
+          wasSwipingRef.current = false;
+        }, 160);
+      }
+    },
+    [stepCarousel],
+  );
+
+  const prevIndex = (activeIndex - 1 + total) % total;
+  const nextIndex = (activeIndex + 1) % total;
+
+  // The three visible physical slots — React keeps each item's DOM node by key={item.id}
+  // so Framer Motion smoothly glides and scales cards between Spotlight and Secondary slots.
+  const visibleSlots: { item: SpotlightCollection; index: number; role: CarouselRole }[] = [
+    { item: SPOTLIGHT_COLLECTIONS[prevIndex], index: prevIndex, role: 'previous' },
+    { item: SPOTLIGHT_COLLECTIONS[nextIndex], index: nextIndex, role: 'next' },
+    { item: SPOTLIGHT_COLLECTIONS[activeIndex], index: activeIndex, role: 'spotlight' },
+  ];
+
+  const activeCollection = SPOTLIGHT_COLLECTIONS[activeIndex];
 
   return (
     <section
       id="product-showcase"
       ref={sectionRef}
-      aria-label="Featured Ratan Impex product showcase"
-      className="relative w-full overflow-x-clip py-14 sm:py-20 lg:py-24 bg-[#FBF3E8] text-[#260B13]"
+      aria-label="Our Collection — Good Products. Worth Discovering."
+      className="relative w-full overflow-x-clip py-20 sm:py-24 lg:py-28 text-[#3C2522]"
+      style={{
+        background:
+          'linear-gradient(180deg, #E8D4B8 0%, #F3E5D2 18%, #F8EFE2 56%, #F3E5D2 100%)',
+      }}
     >
-      <div className="relative z-10 space-y-8 sm:space-y-10">
-        {/* Clean Editorial Section Intro */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="pb-6 border-b border-[#E5D8C7] space-y-2 max-w-2xl">
-            <p className="type-kicker text-[#8C6B35]">
-              Portfolio Showcase · Featured Selection
-            </p>
-            <h2 className="type-section-title text-[#260B13]">
+      {/* Subtle warm champagne-ivory studio lighting & burgundy edge depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-[6%] w-[44vw] max-w-[600px] h-[440px] rounded-full blur-3xl opacity-65"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, rgba(255, 249, 240, 0.85) 0%, rgba(196, 154, 82, 0.14) 55%, rgba(243, 229, 210, 0) 80%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-12 -left-24 w-[36vw] max-w-[460px] h-[420px] rounded-full blur-3xl opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle at 40% 50%, rgba(101, 18, 31, 0.08) 0%, rgba(196, 154, 82, 0.1) 52%, rgba(243, 229, 210, 0) 80%)',
+        }}
+      />
+      {/* Delicate cotton-paper background texture matching the hero studio */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.028] mix-blend-multiply"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='showroomPaper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23showroomPaper)'/%3E%3C/svg%3E")`,
+          backgroundSize: '220px 220px',
+        }}
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* 1. CLEAN EDITORIAL SECTION HEADER (Category Navigation Removed) */}
+        <motion.div
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.72, ease: EDITORIAL_EASE }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-[#C49A52]/40"
+        >
+          <div className="max-w-2xl space-y-3.5">
+            <div className="inline-flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="w-7 h-[1px] bg-gradient-to-r from-[#C49A52] to-[#991F2D]/60"
+              />
+              <span className="font-sans text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-[#991F2D]">
+                Our Collection
+              </span>
+            </div>
+
+            <h2 className="font-display font-semibold text-[clamp(2.15rem,4.4vw,3.45rem)] leading-[1.04] tracking-[-0.02em] text-[#65121F]">
               Good Products. Worth Discovering.
             </h2>
-            <p className="type-body-sm text-[#4A3F3A]">
+
+            <p className="font-sans text-[15px] sm:text-[16px] leading-[1.68] text-[#3C2522]/84 max-w-[54ch]">
               From everyday favourites to something a little different, explore the brands and
               products we bring to businesses across India.
             </p>
           </div>
-        </div>
 
-        {/* Continuous Right-to-Left Horizontal Video-Frame Playback Track */}
-        <div
-          ref={viewportRef}
-          className="relative w-full overflow-hidden touch-pan-y border-y border-[#E5D8C7] bg-[#F5EBDD]"
-        >
-          <div
-            ref={trackRef}
-            className="flex flex-nowrap w-max items-stretch gap-0 will-change-transform"
-          >
-            {sequences.map((seq, idx) => renderTile(seq, idx, 0))}
-            {sequences.map((seq, idx) => renderTile(seq, idx, 1))}
+          {/* Subtle Editorial Counter + Prev/Next Controls */}
+          <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
+            <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.16em] text-[#3C2522]/75 tabular-nums">
+              <span className="text-[#65121F] font-medium">
+                {String(activeIndex + 1).padStart(2, '0')}
+              </span>
+              <span aria-hidden="true" className="w-5 h-[1px] bg-[#C49A52]/70" />
+              <span>{String(total).padStart(2, '0')}</span>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => stepCarousel(-1, true)}
+                aria-label="Show previous product collection"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#FFF9F0]/75 hover:bg-[#FFF9F0] border border-[#C49A52]/45 hover:border-[#65121F]/45 text-[#65121F] shadow-[0_8px_20px_-12px_rgba(60,37,34,0.3)] transition-all duration-200 active:scale-95 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52]"
+              >
+                <ChevronLeft className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => stepCarousel(1, true)}
+                aria-label="Show next product collection"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#FFF9F0]/75 hover:bg-[#FFF9F0] border border-[#C49A52]/45 hover:border-[#65121F]/45 text-[#65121F] shadow-[0_8px_20px_-12px_rgba(60,37,34,0.3)] transition-all duration-200 active:scale-95 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52]"
+              >
+                <ChevronRight className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+              </button>
+            </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Synced Active Sequence Details & Direct Trade Actions */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-1">
-            <div className="space-y-2 max-w-2xl">
-              <p className="type-kicker text-[#8C6B35]">
-                {activePalette.categoryLabel} · {activeSeq.brandName}
-              </p>
-              <h3 className="type-subsection-title text-[#260B13]">
-                {activeSeq.name}
-              </h3>
-              <p className="type-body-sm text-[#4A3F3A]">
-                {activeSeq.description}
-              </p>
-            </div>
+        {/* 2. CONTINUOUSLY ROTATING ASYMMETRICAL PRODUCT SPOTLIGHT CAROUSEL */}
+        <motion.div
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Featured international product collections spotlight"
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') setIsHoverPaused(true);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse') {
+              setIsHoverPaused(false);
+              setHoveredCardId(null);
+            }
+          }}
+          onPanStart={handleStagePanStart}
+          onPanEnd={handleStagePanEnd}
+          className="relative mt-8 sm:mt-10 -mx-4 sm:-mx-6 md:mx-0 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] md:w-full h-[490px] sm:h-[520px] md:h-[520px] lg:h-[580px] overflow-hidden md:overflow-visible touch-pan-y select-none"
+        >
+          <AnimatePresence initial={false}>
+            {visibleSlots.map(({ item, index, role }) => {
+              const geom = getSlotGeometry(role, isDesktopStage);
+              const isSpotlight = role === 'spotlight';
+              const isHovered = hoveredCardId === item.id;
+              const isCinematicPhoto = item.presentationMode === 'cinematic';
+              const isShortlisted = shortlistedBrands.includes(item.brandName);
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  onNavigate(`/our-products/${activeSeq.brandSlug}/${activeSeq.productSlug}/`)
+              // Subtle entry/exit vector aligned with rotation direction so incoming & outgoing
+              // previews glide seamlessly into the 3-slot asymmetrical showcase.
+              const entryInitial = prefersReducedMotion
+                ? { opacity: 0 }
+                : isDesktopStage
+                  ? role === 'next'
+                    ? {
+                        left: '66%',
+                        top: '-10%',
+                        width: '34%',
+                        height: '46%',
+                        scale: 0.9,
+                        opacity: 0,
+                        zIndex: 12,
+                      }
+                    : {
+                        left: '66%',
+                        top: '68%',
+                        width: '34%',
+                        height: '44%',
+                        scale: 0.88,
+                        opacity: 0,
+                        zIndex: 10,
+                      }
+                  : {
+                      left: direction > 0 ? '115%' : '-78%',
+                      top: '6%',
+                      width: '58%',
+                      height: '86%',
+                      scale: 0.88,
+                      opacity: 0,
+                      zIndex: 10,
+                    };
+
+              const exitTarget = prefersReducedMotion
+                ? { opacity: 0 }
+                : isDesktopStage
+                  ? direction > 0
+                    ? {
+                        left: '66%',
+                        top: '68%',
+                        width: '34%',
+                        height: '42%',
+                        scale: 0.86,
+                        opacity: 0,
+                        zIndex: 5,
+                      }
+                    : {
+                        left: '66%',
+                        top: '-12%',
+                        width: '34%',
+                        height: '44%',
+                        scale: 0.86,
+                        opacity: 0,
+                        zIndex: 5,
+                      }
+                  : {
+                      left: direction > 0 ? '-78%' : '115%',
+                      top: '6%',
+                      width: '58%',
+                      height: '86%',
+                      scale: 0.86,
+                      opacity: 0,
+                      zIndex: 5,
+                    };
+
+              const handleCardClick = () => {
+                if (wasSwipingRef.current) return;
+                if (!isSpotlight) {
+                  // Clicking any secondary preview brings it smoothly into the main spotlight
+                  goToIndex(index, role === 'next' ? 1 : -1, true);
+                  return;
                 }
-                className="min-h-[42px] inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-sm bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
-              >
-                <span>See Pack Details</span>
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-              </button>
+                onNavigate(item.productPath);
+              };
 
-              <button
-                type="button"
-                onClick={() => onNavigate(`/our-products/${activeSeq.brandSlug}/`)}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-sm bg-transparent hover:bg-[#42121F]/6 border border-[#260B13]/22 hover:border-[#8C6B35] text-[#260B13] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
-              >
-                <span>More from {activeSeq.brandName}</span>
-              </button>
+              return (
+                <motion.article
+                  key={item.id}
+                  initial={entryInitial}
+                  animate={{
+                    left: geom.left,
+                    top: geom.top,
+                    width: geom.width,
+                    height: geom.height,
+                    scale: !isSpotlight && isHovered && !prefersReducedMotion ? geom.scale + 0.015 : geom.scale,
+                    opacity: !isSpotlight && isHovered ? 1 : geom.opacity,
+                    zIndex: geom.zIndex,
+                  }}
+                  exit={exitTarget}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.2 : 0.82,
+                    ease: EDITORIAL_EASE,
+                  }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setHoveredCardId(item.id);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === 'mouse') {
+                      setHoveredCardId((prev) => (prev === item.id ? null : prev));
+                    }
+                  }}
+                  onClick={handleCardClick}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={
+                    isSpotlight
+                      ? `${item.brandName} ${item.title} — ${item.ctaLabel}`
+                      : `Bring ${item.brandName} ${item.title} into the spotlight`
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleCardClick();
+                    }
+                  }}
+                  className={`group absolute overflow-hidden rounded-[22px] sm:rounded-[26px] cursor-pointer will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] ${
+                    isCinematicPhoto
+                      ? 'bg-[#2C1615] text-[#FFF9F0]'
+                      : 'bg-[#FFF9F0] text-[#3C2522]'
+                  }`}
+                  style={{
+                    boxShadow: isSpotlight
+                      ? '0 34px 72px -26px rgba(60, 37, 34, 0.36), 0 10px 26px -10px rgba(101, 18, 31, 0.2)'
+                      : '0 18px 40px -24px rgba(60, 37, 34, 0.22), 0 4px 12px -6px rgba(101, 18, 31, 0.08)',
+                  }}
+                >
+                  {/* Architectural antique-gold border */}
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 z-30 rounded-[22px] sm:rounded-[26px] border transition-colors duration-400 ${
+                      isSpotlight
+                        ? isCinematicPhoto
+                          ? 'border-[#C49A52]/55'
+                          : 'border-[#C49A52]/58'
+                        : isHovered
+                          ? 'border-[#C49A52]/65'
+                          : isCinematicPhoto
+                            ? 'border-[#FFF9F0]/18'
+                            : 'border-[#C49A52]/30'
+                    }`}
+                  />
 
-              <button
-                type="button"
-                onClick={() => {
-                  trackQuoteRequestClick('product_slider', [activeSeq.brandName]);
-                  if (!isShortlisted) onToggleShortlist(activeSeq.brandName);
-                  onNavigate(
-                    `/enquire?brand=${encodeURIComponent(activeSeq.brandName)}&product=${encodeURIComponent(activeSeq.name)}`,
-                  );
-                }}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-[#4A3F3A] hover:text-[#260B13] type-btn-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
-              >
-                {isShortlisted ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#8C6B35]" strokeWidth={1.6} />
-                    <span>Shortlisted · Enquire</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-3.5 h-3.5" strokeWidth={1.6} />
-                    <span>Ask About Stock</span>
-                  </>
-                )}
-              </button>
-            </div>
+                  {/* Top specular champagne highlight edge */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-10 top-0 z-30 h-[1px]"
+                    style={{
+                      background: isCinematicPhoto
+                        ? 'linear-gradient(90deg, rgba(255,249,240,0) 0%, rgba(255,249,240,0.48) 50%, rgba(255,249,240,0) 100%)'
+                        : 'linear-gradient(90deg, rgba(255,249,240,0) 0%, rgba(255,249,240,0.98) 50%, rgba(255,249,240,0) 100%)',
+                    }}
+                  />
+
+                  {/* VISUAL STAGE: Strictly ONE Primary Product Visual (Zero Duplicate Cutouts) */}
+                  {isCinematicPhoto ? (
+                    <>
+                      <img
+                        key={item.primaryImageSrc}
+                        src={item.primaryImageSrc}
+                        alt={item.primaryImageAlt}
+                        loading="eager"
+                        decoding="async"
+                        draggable={false}
+                        referrerPolicy="no-referrer"
+                        className={`absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out select-none ${
+                          isSpotlight && isHovered && !prefersReducedMotion
+                            ? 'scale-[1.06]'
+                            : isSpotlight
+                              ? 'scale-[1.015]'
+                              : 'scale-[1.04]'
+                        }`}
+                      />
+
+                      {/* Warm burgundy & espresso editorial scrim preserving central cinematic product clarity */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10"
+                        style={{
+                          background: isSpotlight
+                            ? 'linear-gradient(180deg, rgba(44, 18, 22, 0.24) 0%, rgba(44, 18, 22, 0.1) 36%, rgba(42, 14, 19, 0.68) 72%, rgba(34, 10, 15, 0.93) 100%)'
+                            : 'linear-gradient(180deg, rgba(44, 18, 22, 0.26) 0%, rgba(44, 18, 22, 0.3) 44%, rgba(38, 12, 17, 0.84) 82%, rgba(32, 10, 14, 0.94) 100%)',
+                        }}
+                      />
+
+                      {/* Ambient champagne-gold studio wash */}
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-500 ${
+                          isSpotlight ? 'opacity-80' : 'opacity-45'
+                        }`}
+                        style={{ background: item.studioTint }}
+                      />
+                    </>
+                  ) : (
+                    /* Pure Warm Champagne-Ivory Product Studio Stage (Single Primary Packshot) */
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{ background: item.studioTint }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full blur-3xl opacity-70"
+                        style={{
+                          background:
+                            'radial-gradient(circle, rgba(196, 154, 82, 0.26) 0%, rgba(101, 18, 31, 0.08) 55%, rgba(255, 249, 240, 0) 80%)',
+                        }}
+                      />
+
+                      {/* Single Primary Product Packaging on Warm Studio Surface */}
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute z-20 flex items-center justify-center ${
+                          isSpotlight
+                            ? 'inset-x-5 top-14 h-[38%] sm:inset-x-auto sm:right-6 lg:right-8 sm:top-1/2 sm:-translate-y-1/2 sm:w-[44%] sm:h-[76%]'
+                            : 'right-3 lg:right-4 top-1/2 -translate-y-1/2 w-[38%] h-[74%]'
+                        }`}
+                      >
+                        <div
+                          className="absolute bottom-0 sm:bottom-2 left-1/2 -translate-x-1/2 w-[72%] h-5 rounded-full blur-lg opacity-30"
+                          style={{
+                            background:
+                              'radial-gradient(ellipse at center, rgba(60, 37, 34, 0.48) 0%, rgba(101, 18, 31, 0.16) 55%, transparent 80%)',
+                          }}
+                        />
+
+                        <motion.img
+                          key={item.primaryImageSrc}
+                          src={item.primaryImageSrc}
+                          alt={item.primaryImageAlt}
+                          loading="eager"
+                          decoding="async"
+                          draggable={false}
+                          referrerPolicy="no-referrer"
+                          animate={
+                            isSpotlight && isHovered && !prefersReducedMotion
+                              ? { y: -8, scale: 1.05, rotate: 1 }
+                              : { y: 0, scale: 1, rotate: 2.5 }
+                          }
+                          transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
+                          style={{
+                            filter: isSpotlight
+                              ? 'drop-shadow(0 28px 32px rgba(60, 37, 34, 0.3)) drop-shadow(0 8px 16px rgba(101, 18, 31, 0.14))'
+                              : 'drop-shadow(0 18px 20px rgba(60, 37, 34, 0.22))',
+                          }}
+                          className={`relative z-10 w-auto object-contain select-none ${
+                            isSpotlight
+                              ? 'max-h-[164px] sm:max-h-[280px] lg:max-h-[320px] max-w-[190px] sm:max-w-[260px] lg:max-w-[300px]'
+                              : 'max-h-[116px] lg:max-h-[150px] max-w-[98px] lg:max-w-[132px]'
+                          }`}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {/* FOREGROUND EDITORIAL COPY — Smoothly Adapts Between Dominant Spotlight & Secondary Preview */}
+                  <div
+                    className={`relative z-20 flex flex-col justify-between h-full ${
+                      isSpotlight
+                        ? isCinematicPhoto
+                          ? 'p-5 sm:p-7 lg:p-9'
+                          : 'p-5 sm:p-7 lg:p-9 sm:pr-[47%]'
+                        : isCinematicPhoto
+                          ? 'p-4 lg:p-6'
+                          : 'p-4 lg:p-6 pr-[41%]'
+                    }`}
+                  >
+                    {/* Top Metadata Line */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <p
+                          className={`font-sans text-[9.5px] sm:text-[10px] font-medium uppercase tracking-[0.22em] truncate ${
+                            isCinematicPhoto ? 'text-[#DFC28D]' : 'text-[#991F2D]'
+                          }`}
+                        >
+                          {item.brandName} · {item.origin}
+                        </p>
+                        <p
+                          className={`font-sans text-[10px] sm:text-[10.5px] tracking-[0.08em] truncate ${
+                            isCinematicPhoto ? 'text-[#FFF9F0]/72' : 'text-[#3C2522]/68'
+                          }`}
+                        >
+                          {isSpotlight
+                            ? item.category
+                            : role === 'next'
+                              ? 'Up Next'
+                              : 'In Collection'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Lower Title, Description & Discovery CTA */}
+                    <div className="mt-auto pt-4 space-y-2.5 sm:space-y-3">
+                      <h3
+                        className={`font-display font-semibold tracking-[-0.015em] leading-[1.08] transition-all duration-500 ${
+                          isSpotlight
+                            ? 'text-[clamp(1.55rem,2.6vw,2.6rem)] max-w-[18ch]'
+                            : 'text-[clamp(1.12rem,1.5vw,1.48rem)] max-w-[16ch] line-clamp-2'
+                        } ${isCinematicPhoto ? 'text-[#FFF9F0]' : 'text-[#65121F]'}`}
+                      >
+                        {item.title}
+                      </h3>
+
+                      {isSpotlight ? (
+                        <motion.div
+                          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: prefersReducedMotion ? 0.14 : 0.45,
+                            delay: prefersReducedMotion ? 0 : 0.14,
+                            ease: EDITORIAL_EASE,
+                          }}
+                          className="space-y-3"
+                        >
+                          <p
+                            className={`font-sans text-[13px] sm:text-[14.5px] leading-[1.6] max-w-[44ch] line-clamp-2 sm:line-clamp-none ${
+                              isCinematicPhoto ? 'text-[#FFF9F0]/86' : 'text-[#3C2522]/84'
+                            }`}
+                          >
+                            {item.subtitle}
+                          </p>
+
+                          <p
+                            className={`hidden sm:block font-sans text-[10.5px] uppercase tracking-[0.16em] pt-2.5 border-t max-w-[44ch] ${
+                              isCinematicPhoto
+                                ? 'text-[#DFC28D] border-[#C49A52]/35'
+                                : 'text-[#991F2D] border-[#C49A52]/38'
+                            }`}
+                          >
+                            {item.packHighlight}
+                          </p>
+
+                          <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2.5">
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onNavigate(item.productPath);
+                              }}
+                              className={`inline-flex items-center gap-2 min-h-[36px] font-sans text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-200 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px] ${
+                                isCinematicPhoto
+                                  ? 'text-[#FFF9F0] hover:text-[#DFC28D]'
+                                  : 'text-[#65121F] hover:text-[#991F2D]'
+                              }`}
+                            >
+                              <span className="border-b border-[#C49A52]/80 pb-0.5">
+                                {item.ctaLabel}
+                              </span>
+                              <ArrowRight
+                                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ${
+                                  isHovered && !prefersReducedMotion ? 'translate-x-1' : ''
+                                }`}
+                                strokeWidth={1.7}
+                              />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onNavigate(item.brandPath);
+                              }}
+                              className={`inline-flex items-center gap-1 min-h-[36px] font-sans text-[10.5px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px] ${
+                                isCinematicPhoto
+                                  ? 'text-[#FFF9F0]/74 hover:text-[#DFC28D]'
+                                  : 'text-[#3C2522]/70 hover:text-[#65121F]'
+                              }`}
+                            >
+                              <span>All {item.brandName}</span>
+                              <ArrowUpRight className="w-3 h-3 shrink-0" strokeWidth={1.6} />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                trackQuoteRequestClick('spotlight_carousel_shortlist', [
+                                  item.brandName,
+                                ]);
+                                onToggleShortlist(item.brandName);
+                              }}
+                              aria-label={
+                                isShortlisted
+                                  ? `Remove ${item.brandName} from enquiry shortlist`
+                                  : `Shortlist ${item.brandName} for enquiry`
+                              }
+                              className={`inline-flex items-center gap-1.5 min-h-[34px] px-2.5 rounded-[8px] border font-sans text-[10px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] ${
+                                isShortlisted
+                                  ? 'bg-[#65121F] border-[#C49A52]/75 text-[#FFF9F0]'
+                                  : isCinematicPhoto
+                                    ? 'bg-[#FFF9F0]/12 border-[#FFF9F0]/28 text-[#FFF9F0]/90 hover:bg-[#FFF9F0]/22 hover:border-[#DFC28D]/60'
+                                    : 'bg-[#FFF9F0]/80 border-[#C49A52]/48 text-[#65121F] hover:bg-[#65121F] hover:text-[#FFF9F0]'
+                              }`}
+                            >
+                              {isShortlisted ? (
+                                <Check className="w-3 h-3 shrink-0" strokeWidth={1.9} />
+                              ) : (
+                                <Plus className="w-3 h-3 shrink-0" strokeWidth={1.9} />
+                              )}
+                              <span>{isShortlisted ? 'Shortlisted' : 'Shortlist'}</span>
+                            </button>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span
+                            className={`font-sans text-[10px] font-medium uppercase tracking-[0.18em] inline-flex items-center gap-1.5 ${
+                              isCinematicPhoto ? 'text-[#DFC28D]/90' : 'text-[#991F2D]'
+                            }`}
+                          >
+                            <span>Spotlight</span>
+                            <ArrowRight
+                              className={`w-3 h-3 shrink-0 transition-transform duration-300 ${
+                                isHovered && !prefersReducedMotion ? 'translate-x-1' : ''
+                              }`}
+                              strokeWidth={1.7}
+                            />
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
+
+        {/* 3. SUBTLE PROGRESS INDICATORS & FULL COLLECTION DISCOVERY FOOTER */}
+        <div className="mt-7 sm:mt-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          {/* Interactive Progress Indicators with Smooth 5s Spotlight Fill */}
+          <div
+            role="tablist"
+            aria-label="Select featured product collection"
+            className="flex items-center gap-2 sm:gap-2.5 flex-wrap"
+          >
+            {SPOTLIGHT_COLLECTIONS.map((col, idx) => {
+              const isCurrent = idx === activeIndex;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`Spotlight ${col.brandName} — ${col.title}`}
+                  onClick={() => goToIndex(idx, idx > activeIndex ? 1 : -1, true)}
+                  className="py-2 px-0.5 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[2px]"
+                >
+                  <span
+                    className={`relative block h-[2.5px] rounded-full overflow-hidden transition-all duration-400 ${
+                      isCurrent
+                        ? 'w-11 sm:w-14 bg-[#C49A52]/35'
+                        : 'w-4 sm:w-5 bg-[#C49A52]/40 hover:bg-[#65121F]/55'
+                    }`}
+                  >
+                    {isCurrent && (
+                      <motion.span
+                        key={`${activeIndex}-${isAutoPlaying ? 'play' : 'pause'}`}
+                        initial={{ scaleX: isAutoPlaying ? 0 : 1 }}
+                        animate={{ scaleX: 1 }}
+                        transition={
+                          isAutoPlaying
+                            ? { duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }
+                            : { duration: 0.25 }
+                        }
+                        style={{ transformOrigin: 'left center' }}
+                        className="absolute inset-0 bg-[#65121F] rounded-full"
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+
+            <span className="ml-2 font-sans text-[10px] uppercase tracking-[0.18em] text-[#3C2522]/62 hidden sm:inline">
+              {activeCollection.brandName} · {activeCollection.origin}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between sm:justify-end gap-4">
+            <span
+              aria-hidden="true"
+              className="md:hidden font-sans text-[10px] uppercase tracking-[0.18em] text-[#65121F]/65"
+            >
+              Swipe or tap preview
+            </span>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('/our-products/')}
+              className="inline-flex items-center gap-2 min-h-[40px] font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#65121F] hover:text-[#991F2D] transition-colors duration-200 cursor-pointer touch-manipulation whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
+            >
+              <span className="border-b border-[#C49A52]/75 pb-0.5">
+                Explore Full Collection
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
+            </button>
           </div>
         </div>
       </div>

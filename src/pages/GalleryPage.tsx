@@ -68,11 +68,20 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
 
   const items: GalleryItem[] = useMemo(() => {
     const productById = new Map(CATALOGUE_PRODUCTS.map((p) => [p.id, p]));
+    const showcasedProductIds = new Set(
+      SEQUENCE_SHOWCASES.map((seq) => `${seq.brandSlug}__${seq.productSlug}`),
+    );
+    const seenImages = new Set<string>(SEQUENCE_SHOWCASES.map((seq) => seq.keyframeSrc));
 
-    const packagingItems: GalleryItem[] = FEATURED_PRODUCT_GALLERY_IDS.map((id) =>
-      productById.get(id),
+    const packagingItems: GalleryItem[] = FEATURED_PRODUCT_GALLERY_IDS.filter(
+      (id) => !showcasedProductIds.has(id),
     )
-      .filter((p): p is NonNullable<typeof p> => Boolean(p && p.image))
+      .map((id) => productById.get(id))
+      .filter((p): p is NonNullable<typeof p> => {
+        if (!p || !p.image || seenImages.has(p.image)) return false;
+        seenImages.add(p.image);
+        return true;
+      })
       .map((p) => ({
         id: `pkg-${p.id}`,
         title: p.name,
@@ -214,7 +223,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#6B5B53]"
+            className="flex items-center gap-2 type-meta text-[#5C5149]"
           >
             <a
               href="/"
@@ -222,21 +231,21 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#42121F] transition-colors"
+              className="hover:text-[#8B4937] transition-colors"
             >
               Home
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#8C6B35] font-medium">Gallery</span>
+            <span className="text-[#8B4937] font-medium">Gallery</span>
           </nav>
 
-          <p className="type-kicker text-[#8C6B35]">
+          <p className="type-kicker text-[#8B4937]">
             Visual Portfolio · Brands &amp; Operations
           </p>
-          <h1 className="type-hero-page-title text-[#260B13] max-w-3xl">
+          <h1 className="type-hero-page-title text-[#54251F] max-w-3xl">
             Ratan Impex Portfolio Gallery.
           </h1>
-          <p className="type-lead text-[#4A3F3A] max-w-2xl">
+          <p className="type-lead text-[#25201C]/85 max-w-2xl">
             Explore packaging photography, featured brand campaigns, and distribution operations
             connecting international FMCG brands with businesses across India.
           </p>
@@ -244,9 +253,9 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
       </section>
 
       {/* Filter Bar & Visual Grid */}
-      <section className="py-16 sm:py-24 bg-[#FAF7F2]">
+      <section className="py-16 sm:py-24 bg-[#F5EBDD]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E5D8C7]">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#C5A36A]/45">
             <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter gallery by category">
               {CATEGORIES.map((category) => {
                 const isSelected = selectedCategory === category;
@@ -259,8 +268,8 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     onClick={() => setSelectedCategory(category)}
                     className={`min-h-[40px] px-4 py-2 rounded-[2px] type-btn-sm transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#42121F] text-[#FAF7F2]'
-                        : 'bg-[#FFFDF9] text-[#4A3F3A] border border-[#E5D8C7] hover:border-[#C6A46A] hover:text-[#260B13]'
+                        ? 'bg-[#8B4937] text-[#FFFFFF]'
+                        : 'bg-[#FFFFFF] text-[#25201C] border border-[#C5A36A]/45 hover:border-[#8B4937] hover:text-[#54251F]'
                     }`}
                   >
                     {category}
@@ -269,7 +278,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
               })}
             </div>
 
-            <p className="type-meta text-[#6B5B53] tabular-nums">
+            <p className="type-meta text-[#5C5149] tabular-nums">
               Showing {visibleItems.length} visual{visibleItems.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -278,7 +287,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             {visibleItems.map((item) => (
               <article
                 key={item.id}
-                className="group ri-panel hover:border-[#C6A46A] overflow-hidden flex flex-col transition-colors duration-200"
+                className="group ri-panel hover:border-[#C5A36A] overflow-hidden flex flex-col transition-colors duration-200"
               >
                 <button
                   type="button"
@@ -286,10 +295,10 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                   aria-label={`Inspect ${item.title}`}
                   className={`relative w-full aspect-[4/3] overflow-hidden cursor-pointer ${
                     item.surface === 'light'
-                      ? 'bg-white'
+                      ? 'bg-[#FFFFFF]'
                       : item.surface === 'cream'
-                        ? 'bg-[#F7ECDD]'
-                        : 'bg-[#F4ECE0]'
+                        ? 'bg-[#E8D4B8]'
+                        : 'bg-[#F5EBDD]'
                   }`}
                 >
                   {item.video ? (
@@ -323,28 +332,28 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                   )}
                   <span
                     aria-hidden="true"
-                    className="absolute top-3 right-3 w-8 h-8 rounded-[2px] bg-[#FFFDF9]/92 border border-[#E5D8C7] text-[#260B13] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                    className="absolute top-3 right-3 w-8 h-8 rounded-[2px] bg-[#FFFFFF]/92 border border-[#C5A36A]/55 text-[#54251F] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                   >
                     <Expand className="w-3.5 h-3.5" strokeWidth={1.6} />
                   </span>
                 </button>
 
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 border-t border-[#EFE6D8]">
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 border-t border-[#C5A36A]/30">
                   <div className="space-y-1.5">
-                    <p className="type-kicker-sm text-[#8C6B35]">
+                    <p className="type-kicker-sm text-[#8B4937]">
                       {item.category}
                     </p>
-                    <h2 className="type-card-title text-[#260B13]">
+                    <h2 className="type-card-title text-[#54251F]">
                       {item.title}
                     </h2>
-                    <p className="type-meta text-[#6B5B53]">{item.subtitle}</p>
+                    <p className="type-meta text-[#5C5149]">{item.subtitle}</p>
                   </div>
 
                   {item.linkPath && (
                     <button
                       type="button"
                       onClick={() => onNavigate(item.linkPath!)}
-                      className="inline-flex items-center gap-1.5 type-btn-sm text-[#42121F] hover:text-[#260B13] transition-colors cursor-pointer self-start"
+                      className="inline-flex items-center gap-1.5 type-btn-sm text-[#8B4937] hover:text-[#54251F] transition-colors cursor-pointer self-start"
                     >
                       <span>{item.linkLabel || 'Explore'}</span>
                       <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -364,17 +373,17 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={() => setActiveItem(null)}
-          className="fixed inset-0 z-50 bg-[#260B13]/72 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#25201C]/78 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl bg-[#FFFDF9] rounded-[2px] overflow-hidden border border-[#C6A46A]"
+            className="relative w-full max-w-4xl bg-[#FFFFFF] rounded-[2px] overflow-hidden border border-[#C5A36A]"
           >
             <button
               type="button"
               onClick={() => setActiveItem(null)}
               aria-label="Close image preview"
-              className="absolute top-3 right-3 z-10 w-10 h-10 rounded-[2px] bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-3 right-3 z-10 w-10 h-10 rounded-[2px] bg-[#8B4937] hover:bg-[#54251F] text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" strokeWidth={1.6} />
             </button>
@@ -382,10 +391,10 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             <div
               className={`w-full max-h-[70vh] aspect-[16/10] flex items-center justify-center ${
                 activeItem.surface === 'light'
-                  ? 'bg-white p-6 sm:p-10'
+                  ? 'bg-[#FFFFFF] p-6 sm:p-10'
                   : activeItem.surface === 'cream'
-                    ? 'bg-[#F7ECDD] p-4 sm:p-6'
-                    : 'bg-[#F4ECE0]'
+                    ? 'bg-[#E8D4B8] p-4 sm:p-6'
+                    : 'bg-[#F5EBDD]'
               }`}
             >
               {activeItem.video ? (
@@ -410,15 +419,15 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
               )}
             </div>
 
-            <div className="p-5 sm:p-6 bg-[#FBF3E8] border-t border-[#E5D8C7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-[#E8D4B8] border-t border-[#C5A36A]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="type-kicker-sm text-[#8C6B35]">
+                <p className="type-kicker-sm text-[#8B4937]">
                   {activeItem.category}
                 </p>
-                <h3 className="type-subsection-title text-[#260B13]">
+                <h3 className="type-subsection-title text-[#54251F]">
                   {activeItem.title}
                 </h3>
-                <p className="type-meta text-[#6B5B53]">{activeItem.subtitle}</p>
+                <p className="type-meta text-[#5C5149]">{activeItem.subtitle}</p>
               </div>
 
               {activeItem.linkPath && (

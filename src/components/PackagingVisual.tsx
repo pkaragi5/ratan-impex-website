@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { BrandItem } from '../data/brands';
 
 interface PackagingVisualProps {
@@ -19,12 +19,18 @@ export function PackagingVisual({
   const [failed, setFailed] = useState(false);
   const [atmoFailed, setAtmoFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+    setAtmoFailed(false);
+  }, [src, atmosphericSrc]);
+
   if (src && !failed) {
     return (
       <div
         className={`relative w-full ${aspectClass} overflow-hidden rounded-lg bg-white border border-[#E7DDD1]/60`}
       >
         <img
+          key={src}
           src={src}
           alt={alt}
           referrerPolicy="no-referrer"

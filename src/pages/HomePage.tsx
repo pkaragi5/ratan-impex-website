@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { RatanImpexHero } from '../components/RatanImpexHero';
-import { ProductRevealShowcase } from '../components/ProductRevealShowcase';
+import { VintageHangingGallery } from '../components/VintageHangingGallery';
 import { trackQuoteRequestClick } from '../utils/analytics';
 import {
   ALICAFE_LOGO_SRC,
@@ -113,47 +113,51 @@ const HERITAGE_METRICS = [
 export function HomePage({
   onNavigate,
   shortlistedBrands,
-  onToggleShortlist,
 }: HomePageProps) {
   return (
-    <div className="relative bg-[#FAF7F2] text-[#260B13]">
-      {/* SECTION 01 — IMMERSIVE OVERHEAD PHOTOGRAPHIC HERO */}
+    <div className="relative bg-[#F3E5D2] text-[#3C2522]">
+      {/* SECTION 01 — FLOATING PRODUCT SHOWCASE HERO */}
       <RatanImpexHero
         onExplorePortfolio={() => onNavigate('/our-products/')}
         onGetInTouch={() => {
           trackQuoteRequestClick('hero_get_in_touch', shortlistedBrands);
           onNavigate('/contact/');
         }}
+        onSelectProduct={(path) => onNavigate(path)}
       />
 
-      {/* SECTION 02 — AUTOMATIC PRODUCT REVEAL VIDEO SHOWCASE */}
-      <ProductRevealShowcase
-        onNavigate={onNavigate}
-        shortlistedBrands={shortlistedBrands}
-        onToggleShortlist={onToggleShortlist}
-      />
+      {/* SECTION 02 — VINTAGE GLASS HANGING PRODUCT GALLERY */}
+      <VintageHangingGallery onNavigate={onNavigate} />
 
       {/* SECTION 03 — EDITORIAL BRAND PORTFOLIO */}
       <section
         id="our-brands"
         aria-label="Our Brand Portfolio"
-        className="py-24 sm:py-32 bg-[#FAF7F2] border-t border-[#E7DDD1]"
+        className="py-20 sm:py-24 lg:py-28 bg-[#F3E5D2] border-t border-[#C49A52]/40"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 sm:mb-18">
-            <div className="space-y-3 max-w-xl">
-              <p className="type-kicker text-[#9C7B42]">Brand Portfolio</p>
-              <h2 className="type-section-title text-[#260B13]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 sm:pb-10 mb-10 sm:mb-12 border-b border-[#C49A52]/38">
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="w-7 h-[1px] bg-gradient-to-r from-[#C49A52] to-[#991F2D]/60"
+                />
+                <span className="font-sans text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-[#991F2D]">
+                  Brand Portfolio
+                </span>
+              </div>
+              <h2 className="font-display font-semibold text-[clamp(2.05rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.02em] text-[#65121F]">
                 Our International Brands
               </h2>
             </div>
-            <p className="type-body text-[#260B13]/72 max-w-md">
+            <p className="font-sans text-[15px] sm:text-[15.5px] leading-[1.68] text-[#3C2522]/84 max-w-[40ch]">
               Select any house below to explore its imported product range and
               pack specifications.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-10 sm:gap-x-10 sm:gap-y-12 lg:gap-x-12 lg:gap-y-14">
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-5 lg:gap-6">
             {BRAND_PORTFOLIO.map((brand) => (
               <a
                 key={brand.slug}
@@ -163,7 +167,7 @@ export function HomePage({
                   e.preventDefault();
                   onNavigate(`/our-products/${brand.slug}/`);
                 }}
-                className="group w-[calc(50%-0.75rem)] sm:w-[calc(33.333%-1.7rem)] lg:w-[calc(25%-2.25rem)] flex flex-col items-center justify-between pt-8 pb-6 px-4 bg-white/65 hover:bg-white border-b border-[#E7DDD1] hover:border-[#C6A46A] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A]"
+                className="group w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.84rem)] lg:w-[calc(25%-1.125rem)] flex flex-col items-center justify-between pt-7 pb-5 px-4 sm:px-5 bg-[#FFF9F0]/86 hover:bg-[#FFF9F0] border border-[#C49A52]/32 hover:border-[#C49A52]/75 rounded-[14px] shadow-[0_10px_26px_-20px_rgba(60,37,34,0.22)] hover:shadow-[0_18px_36px_-20px_rgba(101,18,31,0.22)] transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52]"
               >
                 <div className="h-24 sm:h-28 w-full flex items-center justify-center">
                   <BrandLogoImage
@@ -175,10 +179,10 @@ export function HomePage({
                   />
                 </div>
 
-                <div className="mt-5 flex items-center gap-2 text-[11px] font-sans uppercase tracking-[0.14em] text-[#260B13]/55 group-hover:text-[#42121F] transition-colors duration-200">
-                  <span>{brand.name}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{brand.origin}</span>
+                <div className="mt-5 pt-3.5 w-full border-t border-[#C49A52]/22 flex items-center justify-center gap-2 text-[10.5px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.15em] text-[#3C2522]/76 group-hover:text-[#65121F] transition-colors duration-200">
+                  <span className="truncate">{brand.name}</span>
+                  <span aria-hidden="true" className="text-[#C49A52]">·</span>
+                  <span className="truncate">{brand.origin}</span>
                 </div>
               </a>
             ))}
@@ -189,19 +193,25 @@ export function HomePage({
       {/* SECTION 04 — EDITORIAL HERITAGE & TRADE PARTNERSHIP */}
       <section
         aria-label="About Ratan Impex distribution"
-        className="py-24 sm:py-32 bg-white border-t border-[#E7DDD1]"
+        className="py-20 sm:py-24 lg:py-28 bg-[#FFF9F0] border-t border-[#C49A52]/40"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Editorial Story Lead */}
-            <div className="lg:col-span-7 space-y-6">
-              <p className="type-kicker text-[#9C7B42]">
-                Fine Food Import &amp; Distribution
-              </p>
-              <h2 className="type-section-title text-[#260B13] max-w-[22ch]">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+              <div className="inline-flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="w-7 h-[1px] bg-gradient-to-r from-[#C49A52] to-[#991F2D]/60"
+                />
+                <span className="font-sans text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-[#991F2D]">
+                  Fine Food Import &amp; Distribution
+                </span>
+              </div>
+              <h2 className="font-display font-semibold text-[clamp(2.05rem,3.9vw,3.2rem)] leading-[1.07] tracking-[-0.02em] text-[#65121F] max-w-[22ch]">
                 Two decades of bringing global food brands to Indian shelves.
               </h2>
-              <p className="type-lead text-[#260B13]/75 max-w-[54ch]">
+              <p className="font-sans text-[15.5px] sm:text-[16.5px] leading-[1.72] text-[#3C2522]/85 max-w-[54ch]">
                 Headquartered in Hyderabad since 2005, Ratan Impex Pvt. Ltd.
                 partners with established confectionery, biscuit, dessert and
                 beverage producers from Europe, the Middle East and Southeast
@@ -209,17 +219,17 @@ export function HomePage({
                 businesses nationwide.
               </p>
 
-              <div className="pt-3 flex flex-wrap items-center gap-6">
+              <div className="pt-2 flex flex-wrap items-center gap-4 sm:gap-6">
                 <button
                   type="button"
                   onClick={() => {
                     trackQuoteRequestClick('homepage_trade_enquiry', shortlistedBrands);
                     onNavigate('/contact/');
                   }}
-                  className="inline-flex items-center gap-2.5 min-h-[46px] px-7 py-3 rounded-[2px] bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] font-sans text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A]"
+                  className="ri-glass-btn-primary"
                 >
                   <span>Request Trade Price List</span>
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 </button>
 
                 <a
@@ -228,25 +238,27 @@ export function HomePage({
                     e.preventDefault();
                     onNavigate('/about-us/');
                   }}
-                  className="inline-flex items-center gap-2 font-sans text-xs font-medium uppercase tracking-[0.16em] text-[#260B13]/78 hover:text-[#42121F] border-b border-[#260B13]/25 hover:border-[#42121F] pb-1 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A46A]"
+                  className="inline-flex items-center gap-2 min-h-[44px] font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#65121F] hover:text-[#991F2D] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
                 >
-                  <span>About Ratan Impex</span>
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span className="border-b border-[#C49A52]/75 pb-0.5">
+                    About Ratan Impex
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 </a>
               </div>
             </div>
 
             {/* Quiet Hairline-Separated Distribution Figures */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-x-8 gap-y-8 lg:pt-2">
+            <div className="lg:col-span-5 grid grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-8 lg:pt-8">
               {HERITAGE_METRICS.map((item) => (
                 <div
                   key={item.label}
-                  className="border-t border-[#E7DDD1] pt-5 space-y-1.5"
+                  className="border-t border-[#C49A52]/55 pt-5 space-y-1.5"
                 >
-                  <p className="font-display text-3xl sm:text-4xl font-medium text-[#42121F] tabular-nums leading-none">
+                  <p className="font-display text-3xl sm:text-4xl font-semibold text-[#65121F] tabular-nums leading-none">
                     {item.value}
                   </p>
-                  <p className="font-sans text-xs uppercase tracking-[0.14em] text-[#260B13]/65">
+                  <p className="font-sans text-[11px] font-medium uppercase tracking-[0.15em] text-[#3C2522]/72 leading-snug">
                     {item.label}
                   </p>
                 </div>

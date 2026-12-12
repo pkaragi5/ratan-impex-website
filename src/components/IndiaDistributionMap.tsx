@@ -223,7 +223,7 @@ export function IndiaDistributionMap() {
 
   return (
     <div ref={sectionContainerRef} className="max-w-[780px] mx-auto">
-      <div className="relative bg-[#FFFDF9] border border-[#E5D8C7] rounded-[2px] p-4 sm:p-7 overflow-hidden">
+      <div className="relative bg-[#FFFFFF] border border-[#C5A36A]/50 rounded-[2px] p-4 sm:p-7 overflow-hidden">
         {/* Responsive Uncropped India Map Canvas */}
         <div
           className="relative w-full max-w-[660px] mx-auto aspect-[640/724] select-none transition-all duration-700 ease-out"
@@ -241,14 +241,14 @@ export function IndiaDistributionMap() {
           >
             <defs>
               <radialGradient id="about-india-hyd-aura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#8C6B35" stopOpacity="0.28" />
-                <stop offset="65%" stopColor="#C6A46A" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0" />
+                <stop offset="0%" stopColor="#8B4937" stopOpacity="0.28" />
+                <stop offset="65%" stopColor="#C5A36A" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
               </radialGradient>
             </defs>
 
             {/* Subtle Editorial Cartographic Coordinate Hairlines */}
-            <g stroke="rgba(140, 107, 53, 0.14)" strokeWidth="0.7" pointerEvents="none">
+            <g stroke="rgba(197, 163, 106, 0.24)" strokeWidth="0.7" pointerEvents="none">
               {[80, 180, 280, 380, 480, 580].map((x) => (
                 <line key={`vx-${x}`} x1={x} y1={-10} x2={x} y2={705} />
               ))}
@@ -267,20 +267,20 @@ export function IndiaDistributionMap() {
                 const stateName = meta?.name || loc.name || loc.id.toUpperCase();
 
                 const fill = isSelected
-                  ? '#42121F'
+                  ? '#54251F'
                   : isOriginState
-                    ? '#D9C2B6'
+                    ? '#D7B796'
                     : isHovered
-                      ? '#E5D6C0'
-                      : '#EFE5D6';
+                      ? '#E8D4B8'
+                      : '#F5EBDD';
 
                 const strokeColor = isSelected
-                  ? '#C6A46A'
+                  ? '#C5A36A'
                   : isOriginState
-                    ? '#42121F'
+                    ? '#54251F'
                     : isHovered
-                      ? '#8C6B35'
-                      : '#CBBBA6';
+                      ? '#8B4937'
+                      : '#C5A36A';
 
                 const strokeWidth = isSelected
                   ? 1.45
@@ -330,9 +330,9 @@ export function IndiaDistributionMap() {
                     key={`arc-${arc.id}`}
                     d={arc.d}
                     fill="none"
-                    stroke={isFocused ? '#42121F' : '#8C6B35'}
+                    stroke={isFocused ? '#54251F' : '#8B4937'}
                     strokeWidth={isFocused ? 1.85 : 1.15}
-                    strokeOpacity={dimOther ? 0.22 : isFocused ? 0.95 : 0.65}
+                    strokeOpacity={dimOther ? 0.22 : isFocused ? 0.95 : 0.68}
                     strokeLinecap="round"
                     pathLength={100}
                     strokeDasharray={100}
@@ -351,7 +351,7 @@ export function IndiaDistributionMap() {
                 <path
                   d={activeConnectionArc.d}
                   fill="none"
-                  stroke="#42121F"
+                  stroke="#54251F"
                   strokeWidth={1.9}
                   strokeOpacity={0.92}
                   strokeLinecap="round"
@@ -379,15 +379,15 @@ export function IndiaDistributionMap() {
                       cx={arc.target.anchor.x}
                       cy={arc.target.anchor.y}
                       r={isFocused ? 5.2 : 3.6}
-                      fill="#8C6B35"
-                      fillOpacity={isFocused ? 0.28 : 0.18}
+                      fill="#C5A36A"
+                      fillOpacity={isFocused ? 0.34 : 0.22}
                     />
                     <circle
                       cx={arc.target.anchor.x}
                       cy={arc.target.anchor.y}
                       r={isFocused ? 2.8 : 2.2}
-                      fill={isFocused ? '#42121F' : '#8C6B35'}
-                      stroke="#FFFDF9"
+                      fill={isFocused ? '#54251F' : '#8B4937'}
+                      stroke="#FFFFFF"
                       strokeWidth={1}
                     />
                   </g>
@@ -402,16 +402,16 @@ export function IndiaDistributionMap() {
                     cy={selectedRegion.anchor.y}
                     r={9}
                     fill="none"
-                    stroke="#C6A46A"
-                    strokeOpacity={0.8}
+                    stroke="#C5A36A"
+                    strokeOpacity={0.85}
                     strokeWidth={1.1}
                   />
                   <circle
                     cx={selectedRegion.anchor.x}
                     cy={selectedRegion.anchor.y}
                     r={3.8}
-                    fill="#FAF7F2"
-                    stroke="#42121F"
+                    fill="#F5EBDD"
+                    stroke="#54251F"
                     strokeWidth={1.5}
                   />
                 </g>
@@ -429,7 +429,7 @@ export function IndiaDistributionMap() {
                   cx={HYDERABAD_ORIGIN.x}
                   cy={HYDERABAD_ORIGIN.y}
                   r={2.15}
-                  fill="#42121F"
+                  fill="#54251F"
                   opacity={0}
                 />
               ))}
@@ -440,7 +440,7 @@ export function IndiaDistributionMap() {
                   cx={HYDERABAD_ORIGIN.x}
                   cy={HYDERABAD_ORIGIN.y}
                   r={2.6}
-                  fill="#42121F"
+                  fill="#8B4937"
                   opacity={0}
                 />
               )}
@@ -469,8 +469,8 @@ export function IndiaDistributionMap() {
                 cy={HYDERABAD_ORIGIN.y}
                 r={14}
                 fill="none"
-                stroke="#8C6B35"
-                strokeOpacity={0.5}
+                stroke="#C5A36A"
+                strokeOpacity={0.75}
                 strokeWidth={0.95}
               />
               <circle
@@ -478,16 +478,16 @@ export function IndiaDistributionMap() {
                 cy={HYDERABAD_ORIGIN.y}
                 r={8.5}
                 fill="none"
-                stroke="#42121F"
-                strokeOpacity={0.42}
+                stroke="#8B4937"
+                strokeOpacity={0.55}
                 strokeWidth={0.85}
               />
               <circle
                 cx={HYDERABAD_ORIGIN.x}
                 cy={HYDERABAD_ORIGIN.y}
                 r={4.8}
-                fill="#42121F"
-                stroke="#FAF7F2"
+                fill="#54251F"
+                stroke="#F5EBDD"
                 strokeWidth={1.8}
               />
 
@@ -499,16 +499,16 @@ export function IndiaDistributionMap() {
                   width={118}
                   height={32}
                   rx={2}
-                  fill="#FFFDF9"
+                  fill="#FFFFFF"
                   fillOpacity={0.96}
-                  stroke="#C6A46A"
+                  stroke="#C5A36A"
                   strokeOpacity={0.85}
                   strokeWidth={0.9}
                 />
                 <text
                   x={8}
                   y={12}
-                  fill="#8C6B35"
+                  fill="#8B4937"
                   fontSize="7.4"
                   fontFamily="Figtree, sans-serif"
                   fontWeight="600"
@@ -519,7 +519,7 @@ export function IndiaDistributionMap() {
                 <text
                   x={8}
                   y={25}
-                  fill="#260B13"
+                  fill="#54251F"
                   fontSize="10.4"
                   fontFamily="Cormorant Garamond, Georgia, serif"
                   fontWeight="600"
@@ -539,10 +539,10 @@ export function IndiaDistributionMap() {
                 top: `${hoverTooltipPosition.pctY}%`,
                 transform: 'translate(-50%, -135%)',
               }}
-              className="pointer-events-none absolute z-20 px-3 py-1.5 rounded-[2px] bg-[#FFFDF9]/96 border border-[#C6A46A] text-[#260B13] whitespace-nowrap"
+              className="pointer-events-none absolute z-20 px-3 py-1.5 rounded-[2px] bg-[#FFFFFF]/96 border border-[#C5A36A] text-[#25201C] whitespace-nowrap"
             >
-              <p className="type-btn-sm text-[#260B13]">{hoveredRegion.name}</p>
-              <p className="text-[10px] font-sans text-[#8C6B35] tracking-[0.06em]">
+              <p className="type-btn-sm text-[#54251F]">{hoveredRegion.name}</p>
+              <p className="text-[10px] font-sans text-[#8B4937] tracking-[0.06em]">
                 {hoveredRegion.territoryType} · {hoveredRegion.region}
               </p>
             </div>

@@ -339,7 +339,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#260B13] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F5EBDD] text-[#25201C] overflow-x-clip">
       <Navbar
         currentPath={path}
         onNavigate={navigate}

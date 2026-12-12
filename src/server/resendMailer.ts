@@ -64,23 +64,23 @@ export function buildAcknowledgementEmailContent(params: {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(ACKNOWLEDGEMENT_SUBJECT)}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#FAF7F2;font-family:Georgia,'Times New Roman',serif;color:#260B13;">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#FAF7F2;padding:32px 16px;">
+  <body style="margin:0;padding:0;background-color:#F5EBDD;font-family:Georgia,'Times New Roman',serif;color:#25201C;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F5EBDD;padding:32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E7DDD1;border-radius:6px;overflow:hidden;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #C5A36A;border-radius:4px;overflow:hidden;">
             <tr>
-              <td style="background-color:#260B13;padding:28px 32px;border-bottom:2px solid #C6A46A;">
+              <td style="background-color:#54251F;padding:28px 32px;border-bottom:2px solid #C5A36A;">
                 <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;letter-spacing:0.06em;color:#F5EBDD;text-transform:uppercase;">
                   Ratan Impex Pvt. Ltd.
                 </p>
-                <p style="margin:6px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#C6A46A;">
+                <p style="margin:6px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#C5A36A;">
                   Good Products. Good Partnerships.
                 </p>
               </td>
             </tr>
             <tr>
-              <td style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.65;color:#260B13;">
+              <td style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.65;color:#25201C;">
                 <p style="margin:0 0 18px;">Dear ${safeName},</p>
                 <p style="margin:0 0 16px;">Thank you for your interest in Ratan Impex.</p>
                 <p style="margin:0 0 16px;">
@@ -90,38 +90,38 @@ export function buildAcknowledgementEmailContent(params: {
                   Our team will review your requirements and get back to you as soon as possible with relevant product information, pricing and distribution details.
                 </p>
 
-                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#FAF7F2;border:1px solid #E7DDD1;border-left:3px solid #C6A46A;border-radius:4px;margin:0 0 24px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#E8D4B8;border:1px solid #C5A36A;border-left:3px solid #8B4937;border-radius:2px;margin:0 0 24px;">
                   <tr>
                     <td style="padding:16px 20px;">
-                      <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#9C7B42;">
+                      <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#8B4937;">
                         Your Enquiry Reference
                       </p>
-                      <p style="margin:0;font-family:'Courier New',Courier,monospace;font-size:16px;font-weight:bold;color:#42121F;">
+                      <p style="margin:0;font-family:'Courier New',Courier,monospace;font-size:16px;font-weight:bold;color:#54251F;">
                         ${safeRef}
                       </p>
                     </td>
                   </tr>
                 </table>
 
-                <p style="margin:0 0 6px;font-size:14px;color:#42121F;font-weight:bold;">
+                <p style="margin:0 0 6px;font-size:14px;color:#54251F;font-weight:bold;">
                   For immediate assistance:
                 </p>
-                <p style="margin:0 0 24px;font-size:15px;color:#260B13;">
-                  <a href="tel:+918074705165" style="color:#42121F;text-decoration:none;font-weight:bold;">+91 80747 05165</a>
+                <p style="margin:0 0 24px;font-size:15px;color:#25201C;">
+                  <a href="tel:+918074705165" style="color:#8B4937;text-decoration:none;font-weight:bold;">+91 80747 05165</a>
                 </p>
 
-                <div style="border-top:1px solid #E7DDD1;padding-top:20px;font-size:14px;line-height:1.6;color:#260B13;">
+                <div style="border-top:1px solid #E8D4B8;padding-top:20px;font-size:14px;line-height:1.6;color:#25201C;">
                   <p style="margin:0;">Warm regards,</p>
-                  <p style="margin:4px 0 0;font-weight:bold;color:#42121F;">Team Ratan Impex</p>
-                  <p style="margin:2px 0 0;color:#5E4B51;">Hyderabad, India</p>
+                  <p style="margin:4px 0 0;font-weight:bold;color:#54251F;">Team Ratan Impex</p>
+                  <p style="margin:2px 0 0;color:#5C5149;">Hyderabad, India</p>
                   <p style="margin:2px 0 0;">
-                    <a href="mailto:customercare@ratanimpex.com" style="color:#42121F;text-decoration:underline;">customercare@ratanimpex.com</a>
+                    <a href="mailto:customercare@ratanimpex.com" style="color:#8B4937;text-decoration:underline;">customercare@ratanimpex.com</a>
                   </p>
                 </div>
               </td>
             </tr>
             <tr>
-              <td style="background-color:#FAF7F2;padding:16px 32px;border-top:1px solid #E7DDD1;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6E5A60;">
+              <td style="background-color:#F5EBDD;padding:16px 32px;border-top:1px solid #C5A36A;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#5C5149;">
                 5-5-1045/1, Flat No.203, 2nd Floor, Goshamahal, Hyderabad 500012, India
               </td>
             </tr>

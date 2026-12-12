@@ -165,11 +165,11 @@ function buildEarthTextures(width: number, height: number, maxAnisotropy: number
   maskCanvas.height = height;
   const maskCtx = maskCanvas.getContext('2d')!;
 
-  // 1. Ocean base (warm parchment ivory matching Ratan Impex editorial palette)
+  // 1. Ocean base (Warm Ivory & Soft Sand editorial palette)
   const oceanGrad = albedoCtx.createLinearGradient(0, 0, 0, height);
-  oceanGrad.addColorStop(0, '#EEE3D3');
-  oceanGrad.addColorStop(0.5, '#F6EFE4');
-  oceanGrad.addColorStop(1, '#EEE3D3');
+  oceanGrad.addColorStop(0, '#E8D4B8');
+  oceanGrad.addColorStop(0.5, '#F5EBDD');
+  oceanGrad.addColorStop(1, '#E8D4B8');
   albedoCtx.fillStyle = oceanGrad;
   albedoCtx.fillRect(0, 0, width, height);
 
@@ -182,7 +182,7 @@ function buildEarthTextures(width: number, height: number, maxAnisotropy: number
   maskCtx.fillRect(0, 0, width, height);
 
   // Subtle editorial 15° latitude / longitude graticule on ocean
-  albedoCtx.strokeStyle = 'rgba(140, 107, 53, 0.16)';
+  albedoCtx.strokeStyle = 'rgba(197, 163, 106, 0.22)';
   albedoCtx.lineWidth = Math.max(1, width / 1800);
   for (let lng = -165; lng <= 180; lng += 15) {
     const x = ((lng + 180) / 360) * width;
@@ -199,7 +199,7 @@ function buildEarthTextures(width: number, height: number, maxAnisotropy: number
     albedoCtx.stroke();
   }
   // Slightly crisper equator hairline
-  albedoCtx.strokeStyle = 'rgba(140, 107, 53, 0.28)';
+  albedoCtx.strokeStyle = 'rgba(139, 73, 55, 0.24)';
   albedoCtx.beginPath();
   albedoCtx.moveTo(0, height / 2);
   albedoCtx.lineTo(width, height / 2);
@@ -235,16 +235,16 @@ function buildEarthTextures(width: number, height: number, maxAnisotropy: number
       }
 
       if (isOrigin) {
-        albedoCtx.fillStyle = '#C6A46A';
-        albedoCtx.strokeStyle = '#8C6B35';
+        albedoCtx.fillStyle = '#C5A36A';
+        albedoCtx.strokeStyle = '#8B4937';
         albedoCtx.lineWidth = Math.max(1.3, width / 920);
       } else if (isIndia) {
-        albedoCtx.fillStyle = '#42121F';
-        albedoCtx.strokeStyle = '#C6A46A';
+        albedoCtx.fillStyle = '#54251F';
+        albedoCtx.strokeStyle = '#C5A36A';
         albedoCtx.lineWidth = Math.max(1.5, width / 820);
       } else {
-        albedoCtx.fillStyle = '#DFD0BC';
-        albedoCtx.strokeStyle = 'rgba(138, 114, 92, 0.45)';
+        albedoCtx.fillStyle = '#DCC7AA';
+        albedoCtx.strokeStyle = 'rgba(139, 73, 55, 0.34)';
         albedoCtx.lineWidth = Math.max(0.85, width / 1500);
       }
       albedoCtx.fill();
@@ -388,20 +388,20 @@ function Fallback2DWorldMap({
   );
 
   return (
-    <div className="relative w-full h-full flex items-center justify-center bg-[#F4ECE0] p-4 sm:p-8">
+    <div className="relative w-full h-full flex items-center justify-center bg-[#E8D4B8] p-4 sm:p-8">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-full max-h-[520px] select-none"
         role="img"
         aria-label="Global origins map showing brand origin countries connected to Hyderabad, India"
       >
-        <rect width={width} height={height} fill="#FBF3E8" rx="2" stroke="#E5D8C7" />
+        <rect width={width} height={height} fill="#F5EBDD" rx="2" stroke="#C5A36A" />
         {countryPaths.map((c, index) => (
           <path
             key={`${c.id}-${index}`}
             d={c.d}
-            fill={c.isIndia ? '#42121F' : c.isOrigin ? '#C6A46A' : '#E2D4C0'}
-            stroke={c.isIndia || c.isOrigin ? '#8C6B35' : '#C8B69F'}
+            fill={c.isIndia ? '#54251F' : c.isOrigin ? '#C5A36A' : '#DEC9AC'}
+            stroke={c.isIndia || c.isOrigin ? '#8B4937' : '#C5A36A'}
             strokeWidth={c.isIndia || c.isOrigin ? 1 : 0.6}
           />
         ))}
@@ -416,7 +416,7 @@ function Fallback2DWorldMap({
               <path
                 d={`M ${start.x} ${start.y} Q ${midX} ${midY} ${hydPos.x} ${hydPos.y}`}
                 fill="none"
-                stroke={active ? '#42121F' : '#8C6B35'}
+                stroke={active ? '#54251F' : '#8B4937'}
                 strokeWidth={active ? 2 : 1.3}
                 strokeOpacity={active ? 0.95 : 0.7}
                 strokeDasharray="4 4"
@@ -425,8 +425,8 @@ function Fallback2DWorldMap({
                 cx={start.x}
                 cy={start.y}
                 r={active ? 6 : 4.5}
-                fill={active ? '#42121F' : '#8C6B35'}
-                stroke="#FFFDF9"
+                fill={active ? '#54251F' : '#8B4937'}
+                stroke="#FFFFFF"
                 strokeWidth="1.5"
                 className="cursor-pointer"
                 onClick={() => onSelectOrigin(active ? null : origin.id)}
@@ -435,7 +435,7 @@ function Fallback2DWorldMap({
                 x={start.x}
                 y={start.y - 10}
                 textAnchor="middle"
-                fill="#260B13"
+                fill="#25201C"
                 fontSize="10"
                 fontWeight="500"
                 fontFamily="Figtree, sans-serif"
@@ -446,12 +446,12 @@ function Fallback2DWorldMap({
           );
         })}
 
-        <circle cx={hydPos.x} cy={hydPos.y} r="13" fill="rgba(66,18,31,0.16)" />
-        <circle cx={hydPos.x} cy={hydPos.y} r="5.5" fill="#42121F" stroke="#FAF7F2" strokeWidth="2" />
+        <circle cx={hydPos.x} cy={hydPos.y} r="13" fill="rgba(84,37,31,0.16)" />
+        <circle cx={hydPos.x} cy={hydPos.y} r="5.5" fill="#54251F" stroke="#F5EBDD" strokeWidth="2" />
         <text
           x={hydPos.x + 12}
           y={hydPos.y + 4}
-          fill="#260B13"
+          fill="#54251F"
           fontSize="11"
           fontWeight="600"
           fontFamily="Figtree, sans-serif"
@@ -513,8 +513,8 @@ export function DistributionGlobe({
 
     // 1. Scene, Camera & Warm Editorial Studio Renderer
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#F4ECE0');
-    scene.fog = new THREE.FogExp2('#F4ECE0', 0.035);
+    scene.background = new THREE.Color('#E8D4B8');
+    scene.fog = new THREE.FogExp2('#E8D4B8', 0.035);
 
     const width = Math.max(1, wrapperEl.clientWidth);
     const height = Math.max(1, wrapperEl.clientHeight);
@@ -550,14 +550,14 @@ export function DistributionGlobe({
     pmremGenerator.dispose();
 
     // 3-Point Warm Editorial Studio Lighting for Archival Ivory Globe
-    const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xd9c7b2, 1.35);
+    const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xd8c3a5, 1.35);
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xfff6e9, 1.45);
     keyLight.position.set(4.5, 3.2, 4.2);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xc6a46a, 0.85);
+    const rimLight = new THREE.DirectionalLight(0xc5a36a, 0.85);
     rimLight.position.set(-4.2, -1.6, -3.5);
     scene.add(rimLight);
 
@@ -575,10 +575,10 @@ export function DistributionGlobe({
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
     const starMat = new THREE.PointsMaterial({
-      color: 0xb89b6a,
+      color: 0xc5a36a,
       size: 0.022,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.24,
       sizeAttenuation: true,
     });
     const stars = new THREE.Points(starGeo, starMat);
@@ -655,11 +655,11 @@ export function DistributionGlobe({
     const earthMesh = new THREE.Mesh(earthGeo, earthMaterial);
     globeGroup.add(earthMesh);
 
-    // Subtle Warm Antique-Gold Rim Halo
+    // Subtle Warm Muted-Gold Rim Halo
     const atmoGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.055, 48, 36);
     const atmoMat = new THREE.ShaderMaterial({
       uniforms: {
-        uGlowColor: { value: new THREE.Color('#C6A46A') },
+        uGlowColor: { value: new THREE.Color('#C5A36A') },
       },
       vertexShader: `
         varying vec3 vNormal;
@@ -721,7 +721,7 @@ export function DistributionGlobe({
       group.scale.setScalar(prefersReducedMotion ? 1 : 0.001);
 
       const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xc6a46a,
+        color: 0xc5a36a,
         side: THREE.DoubleSide,
         transparent: true,
         opacity: 0.78,
@@ -736,8 +736,8 @@ export function DistributionGlobe({
       group.add(stemMesh);
 
       const headMat = new THREE.MeshStandardMaterial({
-        color: 0xf5d68e,
-        emissive: 0xc6a46a,
+        color: 0xe8d4b8,
+        emissive: 0xc5a36a,
         emissiveIntensity: 0.55,
         roughness: 0.25,
         metalness: 0.75,
@@ -775,10 +775,10 @@ export function DistributionGlobe({
 
     const hydOuterRingGeo = new THREE.RingGeometry(0.036, 0.046, 36);
     const hydOuterRingMat = new THREE.MeshBasicMaterial({
-      color: 0xf5d68e,
+      color: 0xe8d4b8,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.75,
     });
     const hydOuterRing = new THREE.Mesh(hydOuterRingGeo, hydOuterRingMat);
     hydOuterRing.rotation.x = -Math.PI / 2;
@@ -787,7 +787,7 @@ export function DistributionGlobe({
 
     const hydInnerRingGeo = new THREE.RingGeometry(0.02, 0.028, 36);
     const hydInnerRingMat = new THREE.MeshBasicMaterial({
-      color: 0xc6a46a,
+      color: 0xc5a36a,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.9,
@@ -799,7 +799,7 @@ export function DistributionGlobe({
 
     const hydBaseGeo = new THREE.CylinderGeometry(0.015, 0.022, 0.014, 20);
     const hydBaseMat = new THREE.MeshStandardMaterial({
-      color: 0x42121f,
+      color: 0x54251f,
       roughness: 0.38,
       metalness: 0.55,
     });
@@ -809,8 +809,8 @@ export function DistributionGlobe({
 
     const hydSpireGeo = new THREE.CylinderGeometry(0.003, 0.007, 0.054, 12);
     const hydSpireMat = new THREE.MeshStandardMaterial({
-      color: 0xf5d68e,
-      emissive: 0xc6a46a,
+      color: 0xe8d4b8,
+      emissive: 0xc5a36a,
       emissiveIntensity: 0.65,
       roughness: 0.2,
       metalness: 0.85,
@@ -821,8 +821,8 @@ export function DistributionGlobe({
 
     const hydJewelGeo = new THREE.SphereGeometry(0.022, 18, 18);
     const hydJewelMat = new THREE.MeshStandardMaterial({
-      color: 0xfff0cc,
-      emissive: 0xe6b963,
+      color: 0xf5ebdd,
+      emissive: 0xc5a36a,
       emissiveIntensity: 0.95,
       roughness: 0.15,
       metalness: 0.85,
@@ -861,7 +861,7 @@ export function DistributionGlobe({
       tubeGeo.setDrawRange(0, prefersReducedMotion ? totalIndices : 0);
 
       const tubeMat = new THREE.MeshBasicMaterial({
-        color: 0x8c6b35,
+        color: 0x8b4937,
         transparent: true,
         opacity: 0.78,
       });
@@ -894,7 +894,7 @@ export function DistributionGlobe({
     for (let i = 0; i < totalParticles; i++) {
       _scratchMat.makeScale(0.0001, 0.0001, 0.0001);
       particlesMesh.setMatrixAt(i, _scratchMat);
-      _scratchColor.set('#42121F');
+      _scratchColor.set('#54251F');
       particlesMesh.setColorAt(i, _scratchColor);
     }
     particlesMesh.instanceMatrix.needsUpdate = true;
@@ -1109,7 +1109,7 @@ export function DistributionGlobe({
         const isSel = curSelected === arc.originId;
         const dimUnselected = curSelected !== null && !isSel;
         arc.material.opacity = dimUnselected ? 0.25 : isSel ? 0.95 : 0.75;
-        arc.material.color.setHex(isSel ? 0x42121f : 0x8c6b35);
+        arc.material.color.setHex(isSel ? 0x54251f : 0x8b4937);
       }
 
       // Stage 4 (3.3s+): Subtle luminous particles travel smoothly along each arc toward Hyderabad
@@ -1324,7 +1324,7 @@ export function DistributionGlobe({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[540px] sm:h-[640px] lg:h-[700px] overflow-hidden bg-[#F4ECE0] select-none"
+      className="relative w-full h-[540px] sm:h-[640px] lg:h-[700px] overflow-hidden bg-[#E8D4B8] select-none"
     >
       {/* Isolated WebGL Mount Container or Graceful 2D Map Fallback */}
       {showFallback ? (
@@ -1375,10 +1375,10 @@ export function DistributionGlobe({
                 }}
                 className={`pointer-events-auto absolute top-0 left-0 px-2.5 py-1 rounded-[2px] transition-colors duration-150 cursor-pointer whitespace-nowrap text-left border ${
                   item.isDestination
-                    ? 'bg-[#FFFDF9]/96 border-[#42121F] text-[#260B13]'
+                    ? 'bg-[#FFFFFF]/96 border-[#54251F] text-[#54251F]'
                     : isSelected
-                      ? 'bg-[#42121F] border-[#42121F] text-[#FAF7F2]'
-                      : 'bg-[#FFFDF9]/92 border-[#C6A46A]/85 text-[#260B13] hover:border-[#42121F]'
+                      ? 'bg-[#8B4937] border-[#8B4937] text-[#FFFFFF]'
+                      : 'bg-[#FFFFFF]/94 border-[#C5A36A] text-[#25201C] hover:border-[#8B4937]'
                 }`}
               >
                 <span className="block font-sans text-[11px] font-medium leading-tight tracking-[0.02em]">
@@ -1388,10 +1388,10 @@ export function DistributionGlobe({
                   <span
                     className={`block font-sans text-[9.5px] leading-tight mt-0.5 ${
                       isSelected
-                        ? 'text-[#FAF7F2]/80'
+                        ? 'text-[#F5EBDD]/85'
                         : item.isDestination
-                          ? 'text-[#8C6B35]'
-                          : 'text-[#6B5B53]'
+                          ? 'text-[#8B4937]'
+                          : 'text-[#5C5149]'
                     }`}
                   >
                     {item.sublabel}
@@ -1405,26 +1405,26 @@ export function DistributionGlobe({
 
       {/* Active Country Inspection Drawer (Appears cleanly bottom-left only when a country is selected) */}
       {activeOrigin && (
-        <div className="absolute bottom-20 left-4 right-4 sm:right-auto sm:w-[340px] z-20 bg-[#FFFDF9]/96 border border-[#C6A46A] rounded-[2px] p-4 text-[#260B13]">
-          <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-[#E5D8C7]">
+        <div className="absolute bottom-20 left-4 right-4 sm:right-auto sm:w-[340px] z-20 bg-[#FFFFFF]/96 border border-[#C5A36A] rounded-[2px] p-4 text-[#25201C]">
+          <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-[#C5A36A]/40">
             <div>
-              <p className="type-kicker-sm text-[#8C6B35]">
+              <p className="type-kicker-sm text-[#8B4937]">
                 {activeOrigin.regionLabel}
               </p>
-              <h3 className="type-card-title text-[#260B13] mt-0.5">
+              <h3 className="type-card-title text-[#54251F] mt-0.5">
                 {activeOrigin.countryLabel}
               </h3>
             </div>
             <button
               type="button"
               onClick={() => focusOriginOnGlobe(null)}
-              className="type-btn-sm text-[#6B5B53] hover:text-[#42121F] px-2 py-1 cursor-pointer"
+              className="type-btn-sm text-[#5C5149] hover:text-[#8B4937] px-2 py-1 cursor-pointer"
             >
               Close
             </button>
           </div>
           <div className="pt-3 space-y-2">
-            <p className="type-meta text-[#6B5B53]">
+            <p className="type-meta text-[#5C5149]">
               Represented brands connected to Hyderabad:
             </p>
             <div className="flex flex-wrap gap-2">
@@ -1433,7 +1433,7 @@ export function DistributionGlobe({
                   key={brand.slug}
                   type="button"
                   onClick={() => onSelectBrand(brand.slug)}
-                  className="min-h-[34px] px-3 py-1.5 rounded-[2px] bg-[#42121F] hover:bg-[#260B13] text-[#FAF7F2] type-btn-sm transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[34px] px-3 py-1.5 rounded-[2px] bg-[#8B4937] hover:bg-[#54251F] text-[#FFFFFF] type-btn-sm transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {brand.name}
                 </button>
@@ -1445,7 +1445,7 @@ export function DistributionGlobe({
 
       {/* Compact Bottom Control Dock (Zero Viewport Center Occlusion, No backdrop-filter over WebGL) */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-2rem)] max-w-4xl">
-        <div className="bg-[#FAF7F2]/96 border border-[#DFD1BE] rounded-[2px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[#260B13]">
+        <div className="bg-[#F5EBDD]/96 border border-[#C5A36A]/65 rounded-[2px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[#25201C]">
           {/* Origin Quick-Focus Selector */}
           <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
             <button
@@ -1453,8 +1453,8 @@ export function DistributionGlobe({
               onClick={() => focusOriginOnGlobe(null)}
               className={`min-h-[34px] px-2.5 py-1 rounded-[2px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedOriginId === null
-                  ? 'bg-[#42121F] text-[#FAF7F2]'
-                  : 'text-[#4A3F3A] hover:text-[#260B13] hover:bg-[#FBF3E8]'
+                  ? 'bg-[#8B4937] text-[#FFFFFF]'
+                  : 'text-[#25201C] hover:text-[#54251F] hover:bg-[#E8D4B8]'
               }`}
             >
               All Origins
@@ -1468,8 +1468,8 @@ export function DistributionGlobe({
                   onClick={() => focusOriginOnGlobe(active ? null : origin.id)}
                   className={`min-h-[34px] px-2.5 py-1 rounded-[2px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[#42121F] text-[#FAF7F2]'
-                      : 'text-[#4A3F3A] hover:text-[#260B13] hover:bg-[#FBF3E8]'
+                      ? 'bg-[#8B4937] text-[#FFFFFF]'
+                      : 'text-[#25201C] hover:text-[#54251F] hover:bg-[#E8D4B8]'
                   }`}
                 >
                   {origin.shortLabel}
@@ -1481,7 +1481,7 @@ export function DistributionGlobe({
           {/* Playback & Camera Controls */}
           {!showFallback && (
             <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-              <span className="hidden lg:inline type-meta text-[#6B5B53] mr-2">
+              <span className="hidden lg:inline type-meta text-[#5C5149] mr-2">
                 {stageCaption}
               </span>
               <button
@@ -1489,7 +1489,7 @@ export function DistributionGlobe({
                 onClick={() => setIsPaused((prev) => !prev)}
                 aria-label={isPaused ? 'Resume globe rotation' : 'Pause globe rotation'}
                 title={isPaused ? 'Resume rotation' : 'Pause rotation'}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFDF9] hover:bg-[#FBF3E8] border border-[#DFD1BE] text-[#260B13] transition-colors cursor-pointer"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFFFF] hover:bg-[#E8D4B8] border border-[#C5A36A]/60 text-[#54251F] transition-colors cursor-pointer"
               >
                 {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
               </button>
@@ -1498,7 +1498,7 @@ export function DistributionGlobe({
                 onClick={() => zoomActionRef.current(-0.35)}
                 aria-label="Zoom in globe"
                 title="Zoom in"
-                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFDF9] hover:bg-[#FBF3E8] border border-[#DFD1BE] text-[#260B13] transition-colors cursor-pointer"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFFFF] hover:bg-[#E8D4B8] border border-[#C5A36A]/60 text-[#54251F] transition-colors cursor-pointer"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
@@ -1507,7 +1507,7 @@ export function DistributionGlobe({
                 onClick={() => zoomActionRef.current(0.35)}
                 aria-label="Zoom out globe"
                 title="Zoom out"
-                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFDF9] hover:bg-[#FBF3E8] border border-[#DFD1BE] text-[#260B13] transition-colors cursor-pointer"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFFFF] hover:bg-[#E8D4B8] border border-[#C5A36A]/60 text-[#54251F] transition-colors cursor-pointer"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -1516,7 +1516,7 @@ export function DistributionGlobe({
                 onClick={() => replayRequestRef.current()}
                 aria-label="Replay animation sequence"
                 title="Replay sequence"
-                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFDF9] hover:bg-[#FBF3E8] border border-[#DFD1BE] text-[#260B13] transition-colors cursor-pointer"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFFFF] hover:bg-[#E8D4B8] border border-[#C5A36A]/60 text-[#54251F] transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
               </button>
@@ -1525,7 +1525,7 @@ export function DistributionGlobe({
                 onClick={() => resetViewRef.current()}
                 aria-label="Reset globe view"
                 title="Reset view"
-                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFDF9] hover:bg-[#FBF3E8] border border-[#DFD1BE] text-[#260B13] transition-colors cursor-pointer"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-[2px] bg-[#FFFFFF] hover:bg-[#E8D4B8] border border-[#C5A36A]/60 text-[#54251F] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>

@@ -334,37 +334,37 @@ export function TradeEnquiryForm({
 
   if (receipt) {
     return (
-      <div className="ri-panel border-[#C6A46A] p-7 sm:p-9 space-y-6">
+      <div className="ri-panel border-[#C5A36A] p-7 sm:p-9 space-y-6">
         <div className="flex items-start gap-3.5">
-          <CheckCircle2 className="w-7 h-7 text-[#2F5D46] shrink-0 mt-0.5" strokeWidth={1.5} />
+          <CheckCircle2 className="w-7 h-7 text-[#8B4937] shrink-0 mt-0.5" strokeWidth={1.5} />
           <div className="space-y-1.5">
-            <p className="type-mono-index text-[#8C6B35]">
+            <p className="type-mono-index text-[#8B4937]">
               Reference: {receipt.referenceId}
             </p>
-            <h3 className="type-subsection-title text-[#260B13]">
+            <h3 className="type-subsection-title text-[#54251F]">
               Thank you! Your enquiry has been recorded.
             </h3>
-            <p className="type-body-sm text-[#4A3F3A]">
+            <p className="type-body-sm text-[#25201C]/85">
               Thank you, {receipt.summary.contactName}. Your trade enquiry for{' '}
-              <span className="font-semibold text-[#260B13]">{receipt.summary.companyName}</span> has
+              <span className="font-semibold text-[#54251F]">{receipt.summary.companyName}</span> has
               been saved under reference{' '}
-              <span className="font-semibold text-[#260B13]">{receipt.referenceId}</span>.
+              <span className="font-semibold text-[#54251F]">{receipt.referenceId}</span>.
             </p>
           </div>
         </div>
 
         {/* WhatsApp Action & Clear Manual Send Explanation */}
-        <div className="bg-[#FBF3E8] border border-[#DFD1BE] rounded-[2px] p-5 space-y-4">
+        <div className="bg-[#E8D4B8] border border-[#C5A36A]/60 rounded-[2px] p-5 space-y-4">
           <div className="space-y-1.5">
-            <p className="type-kicker-sm text-[#8C6B35]">
+            <p className="type-kicker-sm text-[#8B4937]">
               Next Step — Send via WhatsApp
             </p>
-            <p className="type-body-sm text-[#260B13]">
+            <p className="type-body-sm text-[#25201C]">
               WhatsApp is ready with your enquiry details. Please press Send in WhatsApp to share
               your enquiry directly with our trade team.
             </p>
             {receipt.whatsappLaunchState === 'blocked' && (
-              <p className="type-meta text-[#42121F]">
+              <p className="type-meta text-[#54251F]">
                 If WhatsApp did not open automatically in a new tab, use the button below to launch
                 WhatsApp with your pre-filled enquiry message.
               </p>
@@ -380,7 +380,7 @@ export function TradeEnquiryForm({
             }
             className="ri-btn-primary"
           >
-            <MessageCircle className="w-4 h-4 text-[#C6A46A]" strokeWidth={1.6} />
+            <MessageCircle className="w-4 h-4 text-[#F5EBDD]" strokeWidth={1.6} />
             <span>
               {receipt.whatsappLaunchState === 'opened'
                 ? 'Reopen WhatsApp'
@@ -393,14 +393,14 @@ export function TradeEnquiryForm({
         <div
           className={`rounded-[2px] border px-4 py-3.5 flex items-start gap-3 type-body-sm ${
             receipt.emailStatus.sent
-              ? 'bg-[#FAF7F2] border-[#E5D8C7] text-[#4A3F3A]'
-              : 'bg-[#FBF3E8] border-[#C6A46A] text-[#42121F]'
+              ? 'bg-[#F5EBDD] border-[#C5A36A]/50 text-[#25201C]'
+              : 'bg-[#E8D4B8] border-[#C5A36A] text-[#54251F]'
           }`}
         >
           {receipt.emailStatus.sent ? (
-            <MailCheck className="w-4 h-4 text-[#2F5D46] shrink-0 mt-0.5" strokeWidth={1.6} />
+            <MailCheck className="w-4 h-4 text-[#8B4937] shrink-0 mt-0.5" strokeWidth={1.6} />
           ) : (
-            <AlertCircle className="w-4 h-4 text-[#8C6B35] shrink-0 mt-0.5" strokeWidth={1.6} />
+            <AlertCircle className="w-4 h-4 text-[#8B4937] shrink-0 mt-0.5" strokeWidth={1.6} />
           )}
           <p>
             {receipt.emailStatus.sent
@@ -410,47 +410,47 @@ export function TradeEnquiryForm({
         </div>
 
         {/* Recorded Enquiry Summary */}
-        <div className="bg-[#FAF7F2] border border-[#E5D8C7] rounded-[2px] p-5 space-y-2.5 type-body-sm">
+        <div className="bg-[#F5EBDD] border border-[#C5A36A]/45 rounded-[2px] p-5 space-y-2.5 type-body-sm">
           <div className="flex justify-between gap-4">
-            <span className="text-[#6B5B53]">Business Name</span>
-            <span className="font-medium text-[#260B13] text-right">
+            <span className="text-[#5C5149]">Business Name</span>
+            <span className="font-medium text-[#25201C] text-right">
               {receipt.summary.companyName}
             </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-[#6B5B53]">Business Type</span>
-            <span className="font-medium text-[#260B13] text-right">
+            <span className="text-[#5C5149]">Business Type</span>
+            <span className="font-medium text-[#25201C] text-right">
               {receipt.summary.buyerType}
             </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-[#6B5B53]">City</span>
-            <span className="font-medium text-[#260B13] text-right">
+            <span className="text-[#5C5149]">City</span>
+            <span className="font-medium text-[#25201C] text-right">
               {receipt.summary.cityState}
             </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-[#6B5B53]">Phone / Email</span>
-            <span className="font-medium text-[#260B13] text-right">
+            <span className="text-[#5C5149]">Phone / Email</span>
+            <span className="font-medium text-[#25201C] text-right">
               {receipt.summary.phone} · {receipt.summary.email}
             </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-[#6B5B53]">Interested Brands</span>
-            <span className="font-medium text-[#260B13] text-right">
+            <span className="text-[#5C5149]">Interested Brands</span>
+            <span className="font-medium text-[#25201C] text-right">
               {receipt.summary.brands.join(', ')}
             </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-[#6B5B53]">Monthly Volume</span>
-            <span className="font-medium text-[#260B13] text-right">
+            <span className="text-[#5C5149]">Monthly Volume</span>
+            <span className="font-medium text-[#25201C] text-right">
               {receipt.summary.monthlyVolume || 'Not specified'}
             </span>
           </div>
           {receipt.summary.products && receipt.summary.products.length > 0 && (
-            <div className="pt-2.5 border-t border-[#E5D8C7] space-y-1">
-              <span className="text-[#6B5B53] block">Selected Products &amp; Quantities</span>
-              <ul className="space-y-1 type-meta font-medium text-[#260B13]">
+            <div className="pt-2.5 border-t border-[#C5A36A]/40 space-y-1">
+              <span className="text-[#5C5149] block">Selected Products &amp; Quantities</span>
+              <ul className="space-y-1 type-meta font-medium text-[#25201C]">
                 {receipt.summary.products.map((prod) => (
                   <li key={prod}>{prod}</li>
                 ))}
@@ -458,9 +458,9 @@ export function TradeEnquiryForm({
             </div>
           )}
           {receipt.summary.notes && (
-            <div className="pt-2.5 border-t border-[#E5D8C7] space-y-1">
-              <span className="text-[#6B5B53] block">Product Requirements</span>
-              <p className="type-meta text-[#4A3F3A]">{receipt.summary.notes}</p>
+            <div className="pt-2.5 border-t border-[#C5A36A]/40 space-y-1">
+              <span className="text-[#5C5149] block">Product Requirements</span>
+              <p className="type-meta text-[#25201C]/85">{receipt.summary.notes}</p>
             </div>
           )}
         </div>
@@ -485,12 +485,12 @@ export function TradeEnquiryForm({
       onSubmit={handleSubmit}
       className="ri-panel p-6 sm:p-8 space-y-6"
     >
-      <div className="space-y-1.5 pb-4 border-b border-[#EFE6D8]">
-        <p className="type-kicker-sm text-[#8C6B35]">Trade &amp; Wholesale Request</p>
-        <h3 className="type-subsection-title text-[#260B13]">
+      <div className="space-y-1.5 pb-4 border-b border-[#C5A36A]/35">
+        <p className="type-kicker-sm text-[#8B4937]">Trade &amp; Wholesale Request</p>
+        <h3 className="type-subsection-title text-[#54251F]">
           Send a Trade Enquiry
         </h3>
-        <p className="type-body-sm text-[#4A3F3A]">
+        <p className="type-body-sm text-[#25201C]/85">
           Fields marked * help our Hyderabad desk share the right price list and dispatch options.
         </p>
       </div>
@@ -498,7 +498,7 @@ export function TradeEnquiryForm({
       {errorMsg && (
         <div
           role="alert"
-          className="bg-[#42121F]/6 border border-[#42121F]/25 text-[#42121F] rounded-[2px] px-4 py-3 type-body-sm font-medium"
+          className="bg-[#8B4937]/10 border border-[#8B4937]/35 text-[#54251F] rounded-[2px] px-4 py-3 type-body-sm font-medium"
         >
           {errorMsg}
         </div>
@@ -506,36 +506,36 @@ export function TradeEnquiryForm({
 
       {/* Selected Product Items with Quantity Controls */}
       {!compact && enquiryItems.length > 0 && (
-        <div className="border border-[#E5D8C7] rounded-[2px] bg-[#FBF3E8] p-4 sm:p-5 space-y-3">
+        <div className="border border-[#C5A36A]/55 rounded-[2px] bg-[#E8D4B8] p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="type-kicker-sm text-[#8C6B35]">
+            <span className="type-kicker-sm text-[#8B4937]">
               Products in Your Enquiry List ({enquiryItems.length})
             </span>
             <button
               type="button"
               onClick={onClearShortlist}
-              className="type-btn-sm text-[#42121F] hover:underline cursor-pointer"
+              className="type-btn-sm text-[#8B4937] hover:text-[#54251F] hover:underline cursor-pointer"
             >
               Clear list
             </button>
           </div>
 
-          <div className="divide-y divide-[#E5D8C7] bg-[#FFFDF9] border border-[#E5D8C7] rounded-[2px]">
+          <div className="divide-y divide-[#C5A36A]/35 bg-[#FFFFFF] border border-[#C5A36A]/45 rounded-[2px]">
             {enquiryItems.map((item) => (
               <div
                 key={item.productId}
                 className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 type-body-sm"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-[#260B13] truncate">{item.productName}</p>
-                  <p className="type-meta text-[#6B5B53]">
+                  <p className="font-medium text-[#54251F] truncate">{item.productName}</p>
+                  <p className="type-meta text-[#5C5149]">
                     {item.brandName} · {item.subcategory}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
                   {onUpdateEnquiryQty && (
-                    <div className="inline-flex items-center border border-[#DFD1BE] rounded-[2px] bg-[#FAF7F2]">
+                    <div className="inline-flex items-center border border-[#C5A36A]/60 rounded-[2px] bg-[#F5EBDD]">
                       <button
                         type="button"
                         aria-label={`Decrease quantity for ${item.productName}`}
@@ -546,7 +546,7 @@ export function TradeEnquiryForm({
                             onUpdateEnquiryQty(item.productId, Math.max(1, item.quantity - 1));
                           }
                         }}
-                        className="w-7 h-7 inline-flex items-center justify-center text-[#260B13] hover:bg-[#EFE6D8] cursor-pointer"
+                        className="w-7 h-7 inline-flex items-center justify-center text-[#25201C] hover:bg-[#E8D4B8] cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -562,13 +562,13 @@ export function TradeEnquiryForm({
                           }
                         }}
                         aria-label={`Quantity for ${item.productName}`}
-                        className="w-11 text-center bg-transparent type-mono-index text-[#260B13] focus:outline-none"
+                        className="w-11 text-center bg-transparent type-mono-index text-[#25201C] focus:outline-none"
                       />
                       <button
                         type="button"
                         aria-label={`Increase quantity for ${item.productName}`}
                         onClick={() => onUpdateEnquiryQty(item.productId, item.quantity + 1)}
-                        className="w-7 h-7 inline-flex items-center justify-center text-[#260B13] hover:bg-[#EFE6D8] cursor-pointer"
+                        className="w-7 h-7 inline-flex items-center justify-center text-[#25201C] hover:bg-[#E8D4B8] cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -580,7 +580,7 @@ export function TradeEnquiryForm({
                       type="button"
                       aria-label={`Remove ${item.productName}`}
                       onClick={() => onRemoveEnquiryItem(item.productId)}
-                      className="w-7 h-7 inline-flex items-center justify-center text-[#6B5B53] hover:text-[#42121F] cursor-pointer"
+                      className="w-7 h-7 inline-flex items-center justify-center text-[#5C5149] hover:text-[#8B4937] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -594,7 +594,7 @@ export function TradeEnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">Name *</span>
+          <span className="block type-label text-[#25201C]">Name *</span>
           <input
             type="text"
             required
@@ -606,7 +606,7 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">City *</span>
+          <span className="block type-label text-[#25201C]">City *</span>
           <input
             type="text"
             required
@@ -618,7 +618,7 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">Business Name *</span>
+          <span className="block type-label text-[#25201C]">Business Name *</span>
           <input
             type="text"
             required
@@ -630,7 +630,7 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">Business Type *</span>
+          <span className="block type-label text-[#25201C]">Business Type *</span>
           <select
             value={buyerType}
             onChange={(e) => setBuyerType(e.target.value)}
@@ -645,7 +645,7 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">Phone / WhatsApp *</span>
+          <span className="block type-label text-[#25201C]">Phone / WhatsApp *</span>
           <input
             type="tel"
             required
@@ -657,7 +657,7 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">Business Email *</span>
+          <span className="block type-label text-[#25201C]">Business Email *</span>
           <input
             type="email"
             required
@@ -671,7 +671,7 @@ export function TradeEnquiryForm({
 
       {/* Interested Brand Selector (All 9 Brands) */}
       <div className="space-y-2.5">
-        <span className="block type-label text-[#260B13]">Interested Brand(s) *</span>
+        <span className="block type-label text-[#25201C]">Interested Brand(s) *</span>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {CATALOGUE_BRANDS.map((brand) => {
             const active = selectedBrands.includes(brand.name);
@@ -681,10 +681,10 @@ export function TradeEnquiryForm({
                 type="button"
                 onClick={() => toggleBrand(brand.name)}
                 aria-pressed={active}
-                className={`px-3 py-2.5 rounded-[2px] type-btn-sm border text-left transition-colors cursor-pointer ${
+                className={`px-3 py-2.5 rounded-[2px] type-btn-sm border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A36A] ${
                   active
-                    ? 'bg-[#42121F] text-[#FAF7F2] border-[#42121F]'
-                    : 'bg-[#FAF7F2] text-[#260B13] border-[#DFD1BE] hover:border-[#C6A46A]'
+                    ? 'bg-[#8B4937] text-[#FFFFFF] border-[#8B4937]'
+                    : 'bg-[#F5EBDD] text-[#25201C] border-[#C5A36A]/55 hover:border-[#8B4937] hover:bg-[#E8D4B8]'
                 }`}
               >
                 {brand.name}
@@ -697,12 +697,12 @@ export function TradeEnquiryForm({
       {/* Quick-Add Individual Catalogue SKUs */}
       {!compact && onAddToEnquiry && (
         <div className="space-y-2.5">
-          <span className="block type-label text-[#260B13]">
+          <span className="block type-label text-[#25201C]">
             Add Specific Products to Enquiry (Optional)
           </span>
           <div className="relative">
             <Search
-              className="w-4 h-4 text-[#6B5B53] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#5C5149] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               strokeWidth={1.5}
             />
             <input
@@ -721,9 +721,9 @@ export function TradeEnquiryForm({
                   key={prod.id}
                   type="button"
                   onClick={() => onAddToEnquiry(prod, 1)}
-                  className="inline-flex items-center gap-1 max-w-full px-2.5 py-1.5 rounded-[2px] bg-[#FAF7F2] hover:bg-[#FBF3E8] border border-[#DFD1BE] hover:border-[#C6A46A] type-btn-sm text-[#260B13] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 max-w-full px-2.5 py-1.5 rounded-[2px] bg-[#F5EBDD] hover:bg-[#E8D4B8] border border-[#C5A36A]/55 hover:border-[#8B4937] type-btn-sm text-[#25201C] transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3 h-3 text-[#42121F] shrink-0" />
+                  <Plus className="w-3 h-3 text-[#8B4937] shrink-0" />
                   <span className="truncate">
                     {prod.brandName}: {prod.name}
                   </span>
@@ -736,7 +736,7 @@ export function TradeEnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">Monthly Volume (Optional)</span>
+          <span className="block type-label text-[#25201C]">Monthly Volume (Optional)</span>
           <input
             type="text"
             value={monthlyVolume}
@@ -747,7 +747,7 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#260B13]">
+          <span className="block type-label text-[#25201C]">
             Product Requirements (Optional)
           </span>
           <input
@@ -774,9 +774,9 @@ export function TradeEnquiryForm({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackWhatsAppClick(sourceLabel, combinedBrands.join(', '))}
-          className="ri-btn-secondary bg-[#FBF3E8]"
+          className="ri-btn-secondary bg-[#F5EBDD]"
         >
-          <MessageCircle className="w-4 h-4 text-[#42121F]" strokeWidth={1.6} />
+          <MessageCircle className="w-4 h-4 text-[#8B4937]" strokeWidth={1.6} />
           <span>WhatsApp Us</span>
         </a>
       </div>

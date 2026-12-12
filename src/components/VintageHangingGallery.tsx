@@ -1,0 +1,1237 @@
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type SyntheticEvent,
+} from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+} from 'lucide-react';
+import { CATALOGUE_PRODUCTS, type CatalogueProduct } from '../data/catalogue';
+import { getCleanProductCutout } from '../utils/transparentCutout';
+
+export interface VintageHangingGalleryProps {
+  onNavigate: (path: string) => void;
+  productIds?: readonly string[];
+  className?: string;
+}
+
+/**
+ * Curated representative selection spanning Ratan Impex's international portfolio.
+ * Every ID resolves directly against CATALOGUE_PRODUCTS using its authentic
+ * uploaded packaging asset (never generated or duplicated).
+ */
+export const DEFAULT_HANGING_GALLERY_IDS = [
+  'roshen__konafetto-hazelnut',
+  'julies__le-mond-cheddar-cheese-puff-sandwich',
+  'chiko__cream-fudge',
+  'coco-royal__red-grape-basil-seed-drink',
+  'captain-dolphin__konjac-jelly-cup-mango',
+  'milami__juicy-crush-mango',
+  'koko-kraft__choco-dunes-pistachio-kunafa-milk-chocolate',
+  'nabil__nutgestive-almond-and-cashew-biscuits',
+  'roshen__special-dark-chocolate-brut-56',
+  'bika__mix-n-shake-cheesy-cheese-balls',
+] as const;
+
+/**
+ * Where the project already includes an existing transparent studio PNG cutout
+ * of the exact same product, prefer it directly so zero canvas processing is needed.
+ */
+const TRANSPARENT_ASSET_OVERRIDES: Readonly<Record<string, string>> = {
+  'chiko__cream-fudge': '/assets/hero/milami_cream_fudge.png',
+};
+
+interface HangingMotionProfile {
+  restTiltDeg: number;
+  dropPx: number;
+  swayDurationSec: number;
+  swayDelaySec: number;
+  swayVariant: 'a' | 'b';
+}
+
+const HANGING_PROFILES: readonly HangingMotionProfile[] = [
+  { restTiltDeg: -1.1, dropPx: 3, swayDurationSec: 6.4, swayDelaySec: -1.1, swayVariant: 'a' },
+  { restTiltDeg: 0.9, dropPx: 9, swayDurationSec: 7.8, swayDelaySec: -3.5, swayVariant: 'b' },
+  { restTiltDeg: -0.7, dropPx: 1, swayDurationSec: 6.1, swayDelaySec: -2.0, swayVariant: 'a' },
+  { restTiltDeg: 1.2, dropPx: 8, swayDurationSec: 8.3, swayDelaySec: -4.9, swayVariant: 'b' },
+  { restTiltDeg: -1.0, dropPx: 5, swayDurationSec: 7.0, swayDelaySec: -0.7, swayVariant: 'a' },
+  { restTiltDeg: 0.8, dropPx: 2, swayDurationSec: 7.5, swayDelaySec: -4.1, swayVariant: 'b' },
+  { restTiltDeg: -0.9, dropPx: 10, swayDurationSec: 6.5, swayDelaySec: -2.8, swayVariant: 'a' },
+  { restTiltDeg: 1.05, dropPx: 4, swayDurationSec: 8.1, swayDelaySec: -1.6, swayVariant: 'b' },
+  { restTiltDeg: -0.8, dropPx: 7, swayDurationSec: 6.9, swayDelaySec: -4.6, swayVariant: 'a' },
+  { restTiltDeg: 0.95, dropPx: 3, swayDurationSec: 7.6, swayDelaySec: -2.3, swayVariant: 'b' },
+];
+
+const WIRE_AXIS_Y = 30;
+
+function isCleanMetadata(value?: string): value is string {
+  if (!value) return false;
+  const trimmed = value.trim();
+  return trimmed.length > 0 && !trimmed.includes('[ADD]');
+}
+
+function formatExhibitionIndex(index: number): string {
+  return String(index + 1).padStart(2, '0');
+}
+
+function wrapSigned(value: number, period: number): number {
+  const mod = ((value % period) + period) % period;
+  return mod > period / 2 ? mod - period : mod;
+}
+
+/**
+ * Delicate antique-brass exhibition clip & hanging eyelet ring.
+ * Proportionally scaled for lightweight glass frames, clamping directly onto
+ * the continuous horizontal wire above and gripping the top glass edge below.
+ */
+function VintageBrassClip({ dropPx }: { dropPx: number }) {
+  const uid = useId();
+  const vertId = `riClipVert-${uid}`;
+  const plateId = `riClipPlate-${uid}`;
+  const stemHeight = Math.max(8, 10 + dropPx);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative z-20 flex flex-col items-center pointer-events-none select-none"
+      style={{ marginTop: '-6px', marginBottom: '-9px' }}
+    >
+      <svg
+        width="36"
+        height={stemHeight + 30}
+        viewBox={`0 0 36 ${stemHeight + 30}`}
+        fill="none"
+        className="overflow-visible drop-shadow-[0_3px_4px_rgba(60,37,34,0.24)]"
+      >
+        <defs>
+          <linearGradient id={vertId} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#6D4D1D" />
+            <stop offset="28%" stopColor="#D8B36B" />
+            <stop offset="52%" stopColor="#F6E2AC" />
+            <stop offset="76%" stopColor="#B88E46" />
+            <stop offset="100%" stopColor="#624417" />
+          </linearGradient>
+          <linearGradient id={plateId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#E9CA86" />
+            <stop offset="46%" stopColor="#BE9248" />
+            <stop offset="100%" stopColor="#72511E" />
+          </linearGradient>
+        </defs>
+
+        {/* Brass ring looping directly around the continuous horizontal wire */}
+        <circle
+          cx="18"
+          cy="6.5"
+          r="4.8"
+          stroke={`url(#${vertId})`}
+          strokeWidth="2.2"
+          fill="#F5E9D6"
+          fillOpacity="0.14"
+        />
+
+        {/* Fine antique-brass drop wire */}
+        <rect
+          x="16.9"
+          y="10.5"
+          width="2.2"
+          height={stemHeight - 1}
+          rx="1.1"
+          fill={`url(#${vertId})`}
+        />
+
+        {/* Turned brass collar bead */}
+        <ellipse
+          cx="18"
+          cy={10 + stemHeight}
+          rx="3.5"
+          ry="1.8"
+          fill={`url(#${vertId})`}
+        />
+
+        {/* Vintage spring-clip shoulders */}
+        <path
+          d={`M12 ${11.5 + stemHeight} L24 ${11.5 + stemHeight} L26.8 ${21.8 + stemHeight} L9.2 ${21.8 + stemHeight} Z`}
+          fill={`url(#${plateId})`}
+          stroke="#5F4318"
+          strokeWidth="0.65"
+        />
+
+        {/* Riveted brass hinge pin */}
+        <circle cx="18" cy={17 + stemHeight} r="1.8" fill="#5F4318" />
+        <circle cx="17.5" cy={16.6 + stemHeight} r="0.75" fill="#F6E3AD" />
+
+        {/* Clamping jaw gripping the top edge of the frosted glass frame */}
+        <rect
+          x="8.2"
+          y={21 + stemHeight}
+          width="19.6"
+          height="5.8"
+          rx="1.3"
+          fill={`url(#${vertId})`}
+          stroke="#5F4318"
+          strokeWidth="0.65"
+        />
+        <line
+          x1="9.8"
+          y1={23.1 + stemHeight}
+          x2="26.2"
+          y2={23.1 + stemHeight}
+          stroke="#F8E7B5"
+          strokeOpacity="0.82"
+          strokeWidth="0.75"
+        />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Wall-mounted antique-brass wire tensioners fixed at left and right viewport edges.
+ */
+function BrassWallMount({ side }: { side: 'left' | 'right' }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`absolute top-1/2 -translate-y-1/2 z-30 pointer-events-none flex items-center ${
+        side === 'left' ? 'left-0' : 'right-0 flex-row-reverse'
+      }`}
+    >
+      <span className="w-2 h-7 rounded-[1px] bg-gradient-to-b from-[#EBD094] via-[#B48A42] to-[#5F4318] border border-[#5F4318]/65 shadow-[0_2px_6px_rgba(60,37,34,0.3)]" />
+      <span className="w-3.5 h-[4px] bg-gradient-to-b from-[#F2DBA1] via-[#C1964C] to-[#6B4D1E] shadow-[0_2px_4px_rgba(60,37,34,0.24)]" />
+      <span className="w-2.5 h-2.5 -ml-1 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_54%,#65471A_100%)] border border-[#5F4318]/75 shadow-[0_2px_4px_rgba(60,37,34,0.28)]" />
+    </div>
+  );
+}
+
+interface HangingSpecimenPlateProps {
+  product: CatalogueProduct;
+  displayImageSrc: string;
+  index: number;
+  profile: HangingMotionProfile;
+  frameWidth: number;
+  frameHeight: number;
+  isFlipped: boolean;
+  isSpotlight: boolean;
+  reducedMotion: boolean;
+  onHoverChange: (id: string | null) => void;
+  onSelectFrame: (id: string, index: number) => void;
+  onDiscover: (path: string) => void;
+  onStep: (delta: -1 | 1) => void;
+}
+
+/**
+ * Lightweight suspended beveled-glass specimen plate with true single-frame 3D flip.
+ * Automatically removes opaque white rectangular backgrounds on load so every
+ * authentic product silhouette floats cleanly inside its frosted-glass vitrine.
+ */
+function HangingSpecimenPlate({
+  product,
+  displayImageSrc,
+  index,
+  profile,
+  frameWidth,
+  frameHeight,
+  isFlipped,
+  isSpotlight,
+  reducedMotion,
+  onHoverChange,
+  onSelectFrame,
+  onDiscover,
+  onStep,
+}: HangingSpecimenPlateProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [cleanSrc, setCleanSrc] = useState<string | null>(null);
+  const [aspectShape, setAspectShape] = useState<'tall' | 'wide' | 'balanced'>('balanced');
+
+  useEffect(() => {
+    let active = true;
+    setImgFailed(false);
+    getCleanProductCutout(displayImageSrc).then((resolved) => {
+      if (active) setCleanSrc(resolved);
+    });
+    return () => {
+      active = false;
+    };
+  }, [displayImageSrc]);
+
+  const productPath = `/our-products/${product.brandSlug}/${product.slug}/`;
+  const hasCountry = isCleanMetadata(product.country);
+  const hasDescription = isCleanMetadata(product.description);
+  const indexLabel = formatExhibitionIndex(index);
+
+  const pausePendulum = reducedMotion || isFlipped || isHovered;
+  const compact = frameWidth < 175;
+
+  const pendulumStyle: CSSProperties = {
+    '--rest-tilt': `${reducedMotion ? 0 : profile.restTiltDeg}deg`,
+    animationDuration: `${profile.swayDurationSec}s`,
+    animationDelay: `${profile.swayDelaySec}s`,
+    transform: reducedMotion ? undefined : `rotate(${profile.restTiltDeg}deg)`,
+  } as CSSProperties;
+
+  const handleImageLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    const img = event.currentTarget;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    if (ratio < 0.65) setAspectShape('tall');
+    else if (ratio > 1.32) setAspectShape('wide');
+    else setAspectShape('balanced');
+  };
+
+  // Aspect-ratio-aware natural framing: preserves exact packaging proportions with zero clipping
+  const imageConstraintClass =
+    aspectShape === 'tall'
+      ? 'max-h-[90%] max-w-[78%]'
+      : aspectShape === 'wide'
+        ? 'max-w-[92%] max-h-[78%]'
+        : 'max-h-[86%] max-w-[86%]';
+
+  const shadowWidthClass =
+    aspectShape === 'tall'
+      ? 'w-[48%]'
+      : aspectShape === 'wide'
+        ? 'w-[76%]'
+        : 'w-[64%]';
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    onHoverChange(product.id);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    onHoverChange(null);
+  };
+
+  const handleClick = () => {
+    onSelectFrame(product.id, index);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onSelectFrame(product.id, index);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      onStep(1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      onStep(-1);
+    }
+  };
+
+  const handleDiscoverClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onDiscover(productPath);
+  };
+
+  const handleTurnBackClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onSelectFrame(product.id, index);
+  };
+
+  return (
+    <div
+      className={`ri-pendulum-hanger ${
+        profile.swayVariant === 'a' ? 'ri-pendulum-a' : 'ri-pendulum-b'
+      } ${pausePendulum ? 'ri-pendulum-paused' : ''} flex flex-col items-center`}
+      style={pendulumStyle}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Delicate antique-brass clip clasping the overhead brass wire */}
+      <VintageBrassClip
+        dropPx={compact ? Math.round(profile.dropPx * 0.6) : profile.dropPx}
+      />
+
+      {/* True 3D perspective container for this single physical glass frame */}
+      <div
+        className="relative ri-hanging-perspective"
+        style={{ width: `${frameWidth}px`, height: `${frameHeight}px` }}
+      >
+        {/* Soft showroom wall shadow cast behind the suspended glass frame */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-2.5 top-5 -bottom-2.5 rounded-[12px] bg-[#3C2522]/[0.14] blur-[16px] transition-all duration-300 ${
+            isHovered || isSpotlight || isFlipped
+              ? 'opacity-90 scale-[1.03]'
+              : 'opacity-50 scale-100'
+          }`}
+        />
+
+        <motion.div
+          role="button"
+          tabIndex={0}
+          aria-pressed={isFlipped}
+          aria-label={
+            isFlipped
+              ? `${product.brandName} ${product.name} — press to flip back to front`
+              : `${product.brandName} ${product.name} — press to pause and inspect reverse glass panel`
+          }
+          onClick={handleClick}
+          onKeyDown={handleKeyDown}
+          initial={false}
+          animate={{
+            rotateY: isFlipped ? 180 : 0,
+            scale: !reducedMotion && isHovered && !isFlipped ? 1.032 : 1,
+          }}
+          transition={
+            reducedMotion
+              ? { duration: 0.2 }
+              : {
+                  rotateY: {
+                    duration: 0.76,
+                    ease: [0.22, 1, 0.36, 1],
+                  },
+                  scale: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
+                }
+          }
+          className="ri-hanging-card-3d w-full h-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#C49A52] rounded-[10px]"
+        >
+          {/* ================= FRONT: REFINED SUSPENDED GLASS FRAME ================= */}
+          <div
+            aria-hidden={isFlipped}
+            className={`ri-hanging-face ri-vintage-glass-front absolute inset-0 rounded-[10px] overflow-hidden flex flex-col justify-between p-2.5 transition-colors duration-300 ${
+              isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
+          >
+            {/* Subtle contact shadow cast by the brass clip jaw onto the top glass edge */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-9 h-2.5 rounded-b-full bg-gradient-to-b from-[#3C2522]/22 to-transparent blur-[1.5px]"
+            />
+
+            {/* Delicate mineral-glass diagonal sheen */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-8 -top-8 h-32 -rotate-[18deg] bg-gradient-to-b from-[#FFFDF8]/42 via-[#FFFBF2]/8 to-transparent"
+            />
+
+            {/* Thin inner champagne-gold glass bevel hairline */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-[5px] rounded-[6px] border transition-colors duration-300 ${
+                isSpotlight || isHovered
+                  ? 'border-[#C49A52]/38'
+                  : 'border-[#C49A52]/20'
+              }`}
+            />
+
+            {/* Centered Authentic Product Cutout — tight framing, zero white rectangle */}
+            <div className="relative z-10 flex-1 flex items-center justify-center px-1.5 pt-2 pb-1 min-h-0">
+              {/* Soft warm halo behind the suspended packaging */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-3 rounded-full bg-[radial-gradient(circle,rgba(255,250,242,0.68)_0%,rgba(242,230,213,0)_72%)]"
+              />
+
+              {/* Subtle realistic ambient shadow resting gently beneath the packaging */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 h-2.5 rounded-full bg-[#3C2522]/18 blur-[6px] ${shadowWidthClass}`}
+              />
+
+              {cleanSrc && !imgFailed ? (
+                <img
+                  src={cleanSrc}
+                  alt={`${product.brandName} ${product.name}`}
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  draggable={false}
+                  onLoad={handleImageLoad}
+                  onError={() => setImgFailed(true)}
+                  className={`relative z-10 ${imageConstraintClass} w-auto h-auto object-contain select-none drop-shadow-[0_10px_14px_rgba(60,37,34,0.2)] transition-opacity duration-200`}
+                />
+              ) : !imgFailed ? (
+                <div
+                  aria-hidden="true"
+                  className="relative z-10 w-12 h-16 rounded-[6px] bg-[#FFF9F0]/35"
+                />
+              ) : (
+                <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 py-3">
+                  <span className="font-sans text-[9px] uppercase tracking-[0.2em] text-[#6D1825]/70">
+                    {product.brandName}
+                  </span>
+                  <span className="mt-1 font-display text-[15px] font-semibold text-[#6D1825] leading-snug">
+                    {product.name}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Quiet etched brand mark & micro-flip indicator inside the lower glass bevel */}
+            <div className="relative z-10 flex items-center justify-between gap-1.5 px-1 pt-1">
+              <span className="font-sans text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.2em] text-[#6D1825]/82 truncate">
+                {product.brandName}
+              </span>
+              <RotateCw
+                aria-hidden="true"
+                className={`w-2.5 h-2.5 shrink-0 transition-opacity duration-250 ${
+                  isHovered || isSpotlight
+                    ? 'opacity-80 text-[#6D1825]'
+                    : 'opacity-35 text-[#3C2522]'
+                }`}
+                strokeWidth={1.7}
+              />
+            </div>
+          </div>
+
+          {/* ================= REVERSE: FROSTED ARCHIVAL GLASS PANEL ================= */}
+          <div
+            aria-hidden={!isFlipped}
+            className={`ri-hanging-face ri-hanging-face-back ri-vintage-glass-back absolute inset-0 rounded-[10px] overflow-hidden flex flex-col justify-between p-3 sm:p-3.5 ${
+              isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
+          >
+            {/* Fine archival brass inner border */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[6px] rounded-[6px] border border-[#C49A52]/32"
+            />
+
+            {/* Top provenance line */}
+            <div className="relative z-10 flex items-center justify-between gap-1.5 pb-1.5 border-b border-[#C49A52]/28">
+              <span className="font-mono text-[8.5px] tracking-[0.16em] uppercase text-[#6D1825]/66 tabular-nums">
+                No. {indexLabel}
+              </span>
+              {hasCountry && (
+                <span className="font-sans text-[8.5px] font-medium uppercase tracking-[0.14em] text-[#3C2522]/78 truncate">
+                  {product.country}
+                </span>
+              )}
+            </div>
+
+            {/* Product identity & concise description */}
+            <div className="relative z-10 my-auto py-1.5 space-y-1.5 text-left">
+              <p className="font-sans text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#991F2D] truncate">
+                {product.brandName}
+              </p>
+
+              <h3 className="font-display font-semibold text-[15.5px] sm:text-[17px] leading-[1.12] tracking-[-0.015em] text-[#6D1825] line-clamp-2">
+                {product.name}
+              </h3>
+
+              <div
+                aria-hidden="true"
+                className="w-7 h-[1px] bg-gradient-to-r from-[#C49A52] to-transparent"
+              />
+
+              {hasDescription && (
+                <p className="font-sans text-[10.5px] sm:text-[11px] leading-[1.48] text-[#3C2522]/85 line-clamp-3">
+                  {product.description}
+                </p>
+              )}
+            </div>
+
+            {/* Bottom actions */}
+            <div className="relative z-10 pt-1.5 border-t border-[#C49A52]/28 flex items-center justify-between gap-1.5">
+              <a
+                href={productPath}
+                tabIndex={isFlipped ? 0 : -1}
+                onClick={handleDiscoverClick}
+                className="inline-flex items-center gap-1 min-h-[34px] whitespace-nowrap shrink-0 font-sans text-[9px] sm:text-[9.5px] font-medium uppercase tracking-[0.13em] text-[#6D1825] hover:text-[#991F2D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[2px]"
+              >
+                <span className="border-b border-[#C49A52]/80 pb-0.5">
+                  Discover
+                </span>
+                <ArrowRight className="w-2.5 h-2.5 shrink-0" strokeWidth={1.75} />
+              </a>
+
+              <button
+                type="button"
+                tabIndex={isFlipped ? 0 : -1}
+                onClick={handleTurnBackClick}
+                aria-label={`Flip ${product.name} back to front`}
+                className="inline-flex items-center gap-1 min-h-[30px] px-2 rounded-[6px] border border-[#C49A52]/38 bg-[#FFF9F0]/80 hover:bg-[#FFF9F0] hover:border-[#C49A52]/75 font-sans text-[8.5px] font-medium uppercase tracking-[0.13em] text-[#3C2522]/84 hover:text-[#6D1825] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52]"
+              >
+                <RotateCcw className="w-2.5 h-2.5 shrink-0" strokeWidth={1.7} />
+                <span>Front</span>
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+export function VintageHangingGallery({
+  onNavigate,
+  productIds = DEFAULT_HANGING_GALLERY_IDS,
+  className = '',
+}: VintageHangingGalleryProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = Boolean(prefersReducedMotion);
+
+  const products = useMemo(() => {
+    const byId = new Map(CATALOGUE_PRODUCTS.map((item) => [item.id, item]));
+    return productIds
+      .map((id) => byId.get(id))
+      .filter((item): item is CatalogueProduct => Boolean(item && item.image));
+  }, [productIds]);
+
+  const count = products.length;
+
+  const [flippedId, setFlippedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [userPaused, setUserPaused] = useState(false);
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const [stageWidth, setStageWidth] = useState(1280);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const inertiaRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Live conveyor animation refs (60fps GPU-only updates, zero React re-renders per frame)
+  const offsetRef = useRef(0);
+  const velocityRef = useRef(0);
+  const inertiaTiltRef = useRef(0);
+  const scrollBoostRef = useRef(0);
+  const targetOffsetRef = useRef<number | null>(null);
+  const isVisibleRef = useRef(true);
+  const lastSpotlightRef = useRef(0);
+
+  const flippedIdRef = useRef<string | null>(null);
+  const hoveredIdRef = useRef<string | null>(null);
+  const userPausedRef = useRef(false);
+  const reducedMotionRef = useRef(reducedMotion);
+
+  useEffect(() => {
+    flippedIdRef.current = flippedId;
+  }, [flippedId]);
+
+  useEffect(() => {
+    hoveredIdRef.current = hoveredId;
+  }, [hoveredId]);
+
+  useEffect(() => {
+    userPausedRef.current = userPaused;
+  }, [userPaused]);
+
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
+
+  const dragRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastTime: 0,
+    lockedHorizontal: false,
+    movedEnoughToCancelClick: false,
+  });
+
+  // Refined 20–25% smaller lightweight exhibition frames & restrained 10–15% depth scale
+  const layout = useMemo(() => {
+    if (stageWidth < 640) {
+      return {
+        slotStride: 202,
+        frameWidth: 164,
+        frameHeight: 216,
+        stageHeight: 334,
+        cruiseSpeed: 24,
+        baseScale: 0.93,
+        centerScaleBoost: 0.12, // 0.93 outer -> 1.05 center (~12.9% difference)
+      };
+    }
+    if (stageWidth < 1024) {
+      return {
+        slotStride: 230,
+        frameWidth: 180,
+        frameHeight: 234,
+        stageHeight: 360,
+        cruiseSpeed: 30,
+        baseScale: 0.93,
+        centerScaleBoost: 0.13, // 0.93 outer -> 1.06 center (~14% difference)
+      };
+    }
+    return {
+      slotStride: 254,
+      frameWidth: 196,
+      frameHeight: 254,
+      stageHeight: 390,
+      cruiseSpeed: 34,
+      baseScale: 0.93,
+      centerScaleBoost: 0.14, // 0.93 outer -> 1.07 center (~15% max, ~11% vs immediate neighbors)
+    };
+  }, [stageWidth]);
+
+  const layoutRef = useRef(layout);
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
+
+  // Observe stage width
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+
+    const updateWidth = () => {
+      if (node.clientWidth > 0) setStageWidth(node.clientWidth);
+    };
+    updateWidth();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
+
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Track section visibility for efficient animation & scroll influence
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { rootMargin: '140px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Passive scroll listener gently nudges the brass-wire exhibition (zero scroll hijacking)
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+    const onScroll = () => {
+      const nextY = window.scrollY;
+      const deltaY = nextY - lastScrollY;
+      lastScrollY = nextY;
+
+      if (
+        !isVisibleRef.current ||
+        reducedMotionRef.current ||
+        flippedIdRef.current ||
+        dragRef.current.active
+      ) {
+        return;
+      }
+
+      const clampedDelta = Math.max(-60, Math.min(60, deltaY));
+      scrollBoostRef.current = Math.max(
+        -180,
+        Math.min(180, scrollBoostRef.current + clampedDelta * 1.8)
+      );
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Escape key returns any flipped frame cleanly to its front view
+  useEffect(() => {
+    if (!flippedId) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setFlippedId(null);
+        targetOffsetRef.current = null;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [flippedId]);
+
+  const glideToIndex = useCallback(
+    (targetIdx: number) => {
+      if (count === 0) return;
+      const stride = layoutRef.current.slotStride;
+      const loopLength = count * stride;
+      const normalizedIdx = ((targetIdx % count) + count) % count;
+      const current = offsetRef.current;
+      const desiredMod = normalizedIdx * stride;
+      const delta = wrapSigned(desiredMod - current, loopLength);
+      targetOffsetRef.current = current + delta;
+    },
+    [count]
+  );
+
+  // Seamless 60fps continuous right-to-left loop with restrained depth emphasis
+  useEffect(() => {
+    if (count === 0) return;
+
+    let rafId = 0;
+    let lastTimestamp = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
+      lastTimestamp = now;
+
+      const { slotStride, cruiseSpeed, baseScale, centerScaleBoost } =
+        layoutRef.current;
+      const width = stageRef.current?.clientWidth || stageWidth;
+      const loopLength = count * slotStride;
+      const halfWidth = width / 2;
+
+      const isFlipped = Boolean(flippedIdRef.current);
+      const isHovered = Boolean(hoveredIdRef.current);
+      const isPaused = userPausedRef.current || reducedMotionRef.current;
+      const isDragging =
+        dragRef.current.active && dragRef.current.lockedHorizontal;
+
+      let frameVelocityPxSec = 0;
+
+      if (isDragging) {
+        frameVelocityPxSec = velocityRef.current;
+      } else if (targetOffsetRef.current !== null) {
+        const diff = targetOffsetRef.current - offsetRef.current;
+        if (Math.abs(diff) < 0.6) {
+          offsetRef.current = targetOffsetRef.current;
+          targetOffsetRef.current = null;
+          velocityRef.current = 0;
+        } else {
+          const step = diff * Math.min(1, dt * 8.5);
+          offsetRef.current += step;
+          frameVelocityPxSec = step / dt;
+          velocityRef.current = frameVelocityPxSec;
+        }
+      } else {
+        const baseTarget =
+          isFlipped || isHovered || isPaused || !isVisibleRef.current
+            ? 0
+            : cruiseSpeed;
+
+        const scrollContribution =
+          isFlipped || isHovered ? 0 : scrollBoostRef.current;
+        scrollBoostRef.current *= Math.pow(0.06, dt);
+        if (Math.abs(scrollBoostRef.current) < 0.4) scrollBoostRef.current = 0;
+
+        const targetVel = baseTarget + scrollContribution;
+        velocityRef.current +=
+          (targetVel - velocityRef.current) * Math.min(1, dt * 5.2);
+
+        offsetRef.current += velocityRef.current * dt;
+        frameVelocityPxSec = velocityRef.current;
+      }
+
+      // Subtle physically damped inertial sway responding to drag/motion velocity
+      const desiredInertia = reducedMotionRef.current
+        ? 0
+        : Math.max(-3.6, Math.min(3.6, -frameVelocityPxSec * 0.015));
+      inertiaTiltRef.current +=
+        (desiredInertia - inertiaTiltRef.current) * Math.min(1, dt * 7);
+
+      let closestIdx = 0;
+      let closestDist = Number.POSITIVE_INFINITY;
+      const focusRadius = Math.max(240, width * 0.44);
+      const cullBoundary = halfWidth + slotStride * 1.25;
+
+      for (let i = 0; i < count; i++) {
+        const slotEl = slotRefs.current[i];
+        if (!slotEl) continue;
+
+        const dx = wrapSigned(i * slotStride - offsetRef.current, loopLength);
+        const absDx = Math.abs(dx);
+
+        if (absDx < closestDist) {
+          closestDist = absDx;
+          closestIdx = i;
+        }
+
+        // Restrained museum depth: center is ~11-15% larger, flanking pieces stay crisp & visible
+        const norm = Math.min(1, absDx / focusRadius);
+        const focus = Math.pow(Math.cos(norm * Math.PI * 0.5), 1.45);
+        const scale = baseScale + focus * centerScaleBoost;
+        const opacity = absDx > cullBoundary ? 0 : 0.85 + focus * 0.15;
+
+        const isThisFlipped = flippedIdRef.current === products[i]?.id;
+        const isThisHovered = hoveredIdRef.current === products[i]?.id;
+        const zIndex = isThisFlipped
+          ? 70
+          : isThisHovered
+            ? 60
+            : Math.round(10 + focus * 24);
+
+        slotEl.style.transform = `translate3d(${(halfWidth + dx).toFixed(2)}px, 0, 0) translateX(-50%) scale(${scale.toFixed(4)})`;
+        slotEl.style.opacity = opacity.toFixed(3);
+        slotEl.style.zIndex = String(zIndex);
+        slotEl.style.visibility =
+          absDx > cullBoundary + 80 ? 'hidden' : 'visible';
+
+        const inertiaEl = inertiaRefs.current[i];
+        if (inertiaEl) {
+          inertiaEl.style.transform = isThisFlipped
+            ? 'rotate(0deg)'
+            : `rotate(${inertiaTiltRef.current.toFixed(3)}deg)`;
+        }
+      }
+
+      if (closestIdx !== lastSpotlightRef.current) {
+        lastSpotlightRef.current = closestIdx;
+        setSpotlightIndex(closestIdx);
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    // Synchronously place every specimen on the wire before the first painted frame
+    tick(lastTimestamp);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [count, products, stageWidth]);
+
+  // Pointer & touch horizontal drag (vertical scroll passes through untouched)
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('a, button')) return;
+
+    dragRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      lockedHorizontal: false,
+      movedEnoughToCancelClick: false,
+    };
+    targetOffsetRef.current = null;
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+
+    const totalDx = event.clientX - drag.startX;
+    const totalDy = event.clientY - drag.startY;
+
+    if (!drag.lockedHorizontal) {
+      if (Math.abs(totalDx) < 6 && Math.abs(totalDy) < 6) return;
+      if (Math.abs(totalDy) > Math.abs(totalDx)) {
+        drag.active = false;
+        return;
+      }
+      drag.lockedHorizontal = true;
+      drag.movedEnoughToCancelClick = true;
+      if (flippedIdRef.current) {
+        setFlippedId(null);
+      }
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore capture errors
+      }
+    }
+
+    const now = performance.now();
+    const stepDx = event.clientX - drag.lastX;
+    const dt = Math.max(0.008, (now - drag.lastTime) / 1000);
+
+    offsetRef.current -= stepDx;
+    velocityRef.current = Math.max(-680, Math.min(680, -stepDx / dt));
+
+    drag.lastX = event.clientX;
+    drag.lastTime = now;
+  };
+
+  const handlePointerUpOrCancel = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+
+    drag.active = false;
+    drag.lockedHorizontal = false;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore capture errors
+    }
+
+    window.setTimeout(() => {
+      dragRef.current.movedEnoughToCancelClick = false;
+    }, 60);
+  };
+
+  const handleSelectFrame = useCallback(
+    (id: string, index: number) => {
+      if (dragRef.current.movedEnoughToCancelClick) return;
+      setFlippedId((prev) => {
+        if (prev === id) {
+          targetOffsetRef.current = null;
+          return null;
+        }
+        glideToIndex(index);
+        return id;
+      });
+    },
+    [glideToIndex]
+  );
+
+  const handleStep = useCallback(
+    (delta: -1 | 1) => {
+      setFlippedId(null);
+      glideToIndex(lastSpotlightRef.current + delta);
+    },
+    [glideToIndex]
+  );
+
+  const handleTogglePlayPause = useCallback(() => {
+    if (flippedIdRef.current) {
+      setFlippedId(null);
+      targetOffsetRef.current = null;
+      setUserPaused(false);
+      return;
+    }
+    targetOffsetRef.current = null;
+    setUserPaused((prev) => !prev);
+  }, []);
+
+  const handleDiscover = useCallback(
+    (path: string) => {
+      onNavigate(path);
+    },
+    [onNavigate]
+  );
+
+  if (count === 0) return null;
+
+  const activeProduct = products[spotlightIndex] ?? products[0];
+  const isMotionPaused = userPaused || Boolean(flippedId) || reducedMotion;
+
+  return (
+    <section
+      ref={sectionRef}
+      id="vintage-hanging-gallery"
+      aria-label="Vintage Glass Hanging Product Gallery"
+      className={`relative overflow-x-clip pt-24 sm:pt-28 lg:pt-32 pb-20 sm:pb-24 lg:pb-28 bg-[linear-gradient(180deg,#F5EAD8_0%,#F2E6D5_48%,#ECE0CC_100%)] text-[#3C2522] border-t border-[#C49A52]/40 ${className}`}
+    >
+      {/* Subtle archival cotton-paper wall texture */}
+      <div
+        aria-hidden="true"
+        className="ri-vintage-paper-grain pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-multiply"
+      />
+
+      {/* Warm overhead showroom lighting centered on the hanging spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_52%_48%_at_50%_46%,rgba(255,250,242,0.8)_0%,rgba(242,230,213,0)_74%)]"
+      />
+
+      {/* Editorial Exhibition Header — generous top clearance away from navbar & wire */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 sm:mb-12 lg:mb-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#C49A52]/32">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="w-7 h-[1px] bg-gradient-to-r from-[#C49A52] to-[#991F2D]/65"
+              />
+              <span className="font-sans text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-[#991F2D]">
+                Confectionery Showroom
+              </span>
+            </div>
+
+            <h2 className="font-display font-semibold text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] tracking-[-0.02em] text-[#6D1825]">
+              The Hanging Tasting Gallery
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 sm:gap-6">
+            <p className="font-sans text-[14px] leading-[1.6] text-[#3C2522]/80 max-w-[33ch] md:text-right">
+              Our imported range suspended along one continuous exhibition wire.
+              Select any glass frame to pause and turn it over.
+            </p>
+
+            {/* Quiet antique-brass step & play/pause controls */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleStep(-1)}
+                aria-label="Previous product on wire"
+                className="w-11 h-11 rounded-full border border-[#C49A52]/48 bg-[#FFF9F0]/82 hover:bg-[#FFF9F0] hover:border-[#6D1825]/45 text-[#6D1825] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C49A52]"
+              >
+                <ArrowLeft className="w-4 h-4" strokeWidth={1.65} />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTogglePlayPause}
+                aria-label={
+                  isMotionPaused
+                    ? 'Resume exhibition movement'
+                    : 'Pause exhibition movement'
+                }
+                aria-pressed={userPaused}
+                className="w-11 h-11 rounded-full border border-[#C49A52]/48 bg-[#FFF9F0]/82 hover:bg-[#FFF9F0] hover:border-[#6D1825]/45 text-[#6D1825] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C49A52]"
+              >
+                {isMotionPaused ? (
+                  <Play
+                    className="w-3.5 h-3.5 translate-x-[0.5px]"
+                    strokeWidth={1.7}
+                  />
+                ) : (
+                  <Pause className="w-3.5 h-3.5" strokeWidth={1.7} />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleStep(1)}
+                aria-label="Next product on wire"
+                className="w-11 h-11 rounded-full border border-[#C49A52]/48 bg-[#FFF9F0]/82 hover:bg-[#FFF9F0] hover:border-[#6D1825]/45 text-[#6D1825] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C49A52]"
+              >
+                <ArrowRight className="w-4 h-4" strokeWidth={1.65} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ====================================================================
+          ONE CONTINUOUS EDGE-TO-EDGE ANTIQUE-BRASS WIRE & MOVING EXHIBITION
+          ==================================================================== */}
+      <div
+        ref={stageRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        className="relative z-10 w-full overflow-hidden select-none cursor-grab active:cursor-grabbing my-2 sm:my-4"
+        style={{
+          height: `${layout.stageHeight}px`,
+          touchAction: 'pan-y',
+        }}
+      >
+        {/* Subtle edge wall vignette so entering & exiting pieces emerge naturally */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 lg:w-24 z-40 bg-gradient-to-r from-[#F2E6D5] via-[#F2E6D5]/55 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 lg:w-24 z-40 bg-gradient-to-l from-[#F2E6D5] via-[#F2E6D5]/55 to-transparent"
+        />
+
+        {/* ONE Continuous Horizontal Antique-Brass Wire stretching edge-to-edge */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 z-10 pointer-events-none"
+          style={{ top: `${WIRE_AXIS_Y}px` }}
+        >
+          <div className="ri-brass-wire w-full" />
+          <div className="ri-brass-wire-shadow w-full mt-2" />
+          <BrassWallMount side="left" />
+          <BrassWallMount side="right" />
+        </div>
+
+        {/* Continuous Moving Ring of Suspended Glass Photographs */}
+        {products.map((product, index) => {
+          const resolvedSrc =
+            TRANSPARENT_ASSET_OVERRIDES[product.id] ?? product.image ?? '';
+
+          return (
+            <div
+              key={product.id}
+              ref={(el) => {
+                slotRefs.current[index] = el;
+              }}
+              className="absolute left-0 will-change-transform"
+              style={{
+                top: `${WIRE_AXIS_Y}px`,
+                transformOrigin: '50% 0%',
+              }}
+            >
+              <div
+                ref={(el) => {
+                  inertiaRefs.current[index] = el;
+                }}
+                style={{ transformOrigin: '50% 0%' }}
+                className="will-change-transform"
+              >
+                <HangingSpecimenPlate
+                  product={product}
+                  displayImageSrc={resolvedSrc}
+                  index={index}
+                  profile={HANGING_PROFILES[index % HANGING_PROFILES.length]}
+                  frameWidth={layout.frameWidth}
+                  frameHeight={layout.frameHeight}
+                  isFlipped={flippedId === product.id}
+                  isSpotlight={spotlightIndex === index}
+                  reducedMotion={reducedMotion}
+                  onHoverChange={setHoveredId}
+                  onSelectFrame={handleSelectFrame}
+                  onDiscover={handleDiscover}
+                  onStep={handleStep}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Refined Archival Exhibition Ledger Strip */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-7 sm:mt-9">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#C49A52]/32">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            <span className="font-mono text-[10.5px] tracking-[0.16em] text-[#6D1825]/76 tabular-nums shrink-0">
+              {formatExhibitionIndex(spotlightIndex)} /{' '}
+              {formatExhibitionIndex(count - 1)}
+            </span>
+
+            <span
+              aria-hidden="true"
+              className="w-[1px] h-3.5 bg-[#C49A52]/48 shrink-0"
+            />
+
+            <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#991F2D] shrink-0">
+              {activeProduct.brandName}
+            </span>
+
+            <span
+              aria-hidden="true"
+              className="w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
+            />
+
+            <span className="font-display text-[17px] sm:text-[18px] font-semibold text-[#6D1825] truncate">
+              {activeProduct.name}
+            </span>
+
+            {isCleanMetadata(activeProduct.country) && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:inline-block w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
+                />
+                <span className="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#3C2522]/70 shrink-0">
+                  {activeProduct.country}
+                </span>
+              </>
+            )}
+          </div>
+
+          <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-[#3C2522]/64 shrink-0">
+            {flippedId
+              ? 'Reverse view · Click frame or Esc to resume'
+              : 'Drag wire · Click any glass frame to flip'}
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}

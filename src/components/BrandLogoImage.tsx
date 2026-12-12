@@ -24,7 +24,7 @@ export function BrandLogoImage({
     src === MOMELTO_LOGO_SRC
       ? 'mix-blend-multiply'
       : src === ALICAFE_LOGO_SRC
-        ? 'rounded-[3px] shadow-[0_2px_10px_rgba(38,11,19,0.08)]'
+        ? 'rounded-[3px] shadow-[0_2px_10px_rgba(37,32,28,0.08)]'
         : '';
 
   return (

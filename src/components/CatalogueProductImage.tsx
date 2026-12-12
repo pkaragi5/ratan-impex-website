@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CatalogueBrand, CatalogueProduct, MainCatalogueCategory } from '../data/catalogue';
 import { BrandLogoImage } from './BrandLogoImage';
 
@@ -16,34 +16,34 @@ const CATEGORY_SURFACE: Record<
   { bg: string; border: string; monogramBg: string; monogramInk: string }
 > = {
   'Confectionery & Chocolates': {
-    bg: 'bg-[#F8F1E7]',
-    border: 'border-[#E5D8C7]',
-    monogramBg: 'bg-[#42121F]/8 text-[#42121F]',
-    monogramInk: 'text-[#42121F]',
+    bg: 'bg-[#F5EBDD]',
+    border: 'border-[#C5A36A]/45',
+    monogramBg: 'bg-[#54251F]/10 text-[#54251F]',
+    monogramInk: 'text-[#54251F]',
   },
   'Biscuits & Crackers': {
-    bg: 'bg-[#FBF3E8]',
-    border: 'border-[#E5D8C7]',
-    monogramBg: 'bg-[#8C6B35]/10 text-[#8C6B35]',
-    monogramInk: 'text-[#6B4907]',
+    bg: 'bg-[#E8D4B8]/65',
+    border: 'border-[#C5A36A]/45',
+    monogramBg: 'bg-[#8B4937]/12 text-[#8B4937]',
+    monogramInk: 'text-[#8B4937]',
   },
   Beverages: {
-    bg: 'bg-[#F6EFE5]',
-    border: 'border-[#E5D8C7]',
-    monogramBg: 'bg-[#42121F]/8 text-[#42121F]',
-    monogramInk: 'text-[#42121F]',
+    bg: 'bg-[#F5EBDD]',
+    border: 'border-[#C5A36A]/45',
+    monogramBg: 'bg-[#54251F]/10 text-[#54251F]',
+    monogramInk: 'text-[#54251F]',
   },
   'Jellies & Desserts': {
-    bg: 'bg-[#F8F2E8]',
-    border: 'border-[#E5D8C7]',
-    monogramBg: 'bg-[#8C6B35]/10 text-[#8C6B35]',
-    monogramInk: 'text-[#6B4907]',
+    bg: 'bg-[#E8D4B8]/65',
+    border: 'border-[#C5A36A]/45',
+    monogramBg: 'bg-[#8B4937]/12 text-[#8B4937]',
+    monogramInk: 'text-[#8B4937]',
   },
   'Savoury Snacks': {
-    bg: 'bg-[#F7EFE3]',
-    border: 'border-[#E5D8C7]',
-    monogramBg: 'bg-[#42121F]/8 text-[#42121F]',
-    monogramInk: 'text-[#42121F]',
+    bg: 'bg-[#F5EBDD]',
+    border: 'border-[#C5A36A]/45',
+    monogramBg: 'bg-[#54251F]/10 text-[#54251F]',
+    monogramInk: 'text-[#54251F]',
   },
 };
 
@@ -67,6 +67,11 @@ export function CatalogueProductImage({
   priority = false,
 }: CatalogueProductImageProps) {
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [product.image]);
+
   const palette = CATEGORY_SURFACE[product.category];
   const hasAuthenticImage = Boolean(product.image) && !imgFailed;
 
@@ -80,13 +85,14 @@ export function CatalogueProductImage({
       <div
         className={`relative w-full ${aspectClass} overflow-hidden ${
           isCatalogueCutout
-            ? 'bg-white'
+            ? 'bg-[#FFFFFF]'
             : isHeroCutout
-              ? 'bg-[#FBF3E8]'
-              : 'bg-[#F4ECE0]'
+              ? 'bg-[#E8D4B8]/55'
+              : 'bg-[#F5EBDD]'
         } ${className}`}
       >
         <img
+          key={product.image}
           src={product.image}
           alt={`${product.brandName} — ${product.name}`}
           loading={priority ? 'eager' : 'lazy'}
@@ -113,7 +119,7 @@ export function CatalogueProductImage({
       {/* Subtle architectural hairline frame */}
       <div
         aria-hidden="true"
-        className="absolute inset-3 border border-[#8C6B35]/18 rounded-[2px] pointer-events-none"
+        className="absolute inset-3 border border-[#C5A36A]/45 rounded-[2px] pointer-events-none"
       />
 
       <div className="relative z-10 flex flex-col items-center justify-center gap-3 max-w-[82%]">
@@ -127,7 +133,7 @@ export function CatalogueProductImage({
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <span
-              className={`inline-flex items-center justify-center w-12 h-12 rounded-[2px] font-display text-xl font-medium tracking-[0.04em] border border-[#E5D8C7] ${palette.monogramBg}`}
+              className={`inline-flex items-center justify-center w-12 h-12 rounded-[2px] font-display text-xl font-medium tracking-[0.04em] border border-[#C5A36A]/50 ${palette.monogramBg}`}
             >
               {getInitials(product.brandName)}
             </span>
@@ -138,7 +144,7 @@ export function CatalogueProductImage({
         )}
 
         {showPendingCaption && (
-          <p className="type-kicker-sm text-[#6B5B53]">
+          <p className="type-kicker-sm text-[#5C5149]">
             {product.subcategory} · Photo to be updated
           </p>
         )}

@@ -21,7 +21,7 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#6B5B53]"
+            className="flex items-center gap-2 type-meta text-[#5C5149]"
           >
             <a
               href="/"
@@ -29,33 +29,33 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#42121F] transition-colors"
+              className="hover:text-[#8B4937] transition-colors"
             >
               Home
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#8C6B35] font-medium">Our Network</span>
+            <span className="text-[#8B4937] font-medium">Our Network</span>
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div className="space-y-3 max-w-3xl">
-              <p className="type-kicker text-[#8C6B35]">
+              <p className="type-kicker text-[#8B4937]">
                 Brand Origins · {HYDERABAD_DESTINATION.fullLabel}
               </p>
-              <h1 className="type-hero-page-title text-[#260B13]">
+              <h1 className="type-hero-page-title text-[#54251F]">
                 Connecting Global Confectionery, Biscuits &amp; Beverages to India.
               </h1>
             </div>
 
-            <div className="flex items-center gap-2.5 type-meta text-[#4A3F3A] pb-1">
-              <MapPin className="w-4 h-4 text-[#8C6B35] shrink-0" strokeWidth={1.5} />
+            <div className="flex items-center gap-2.5 type-meta text-[#25201C]/85 pb-1">
+              <MapPin className="w-4 h-4 text-[#8B4937] shrink-0" strokeWidth={1.5} />
               <span>Central Hub: {HYDERABAD_DESTINATION.fullLabel}</span>
             </div>
           </div>
         </div>
 
         {/* Full-Width Interactive 3D Globe */}
-        <div className="border-t border-b border-[#E5D8C7]">
+        <div className="border-t border-b border-[#C5A36A]/50">
           <DistributionGlobe
             selectedOriginId={selectedOriginId}
             onSelectOrigin={setSelectedOriginId}
@@ -64,12 +64,12 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
         </div>
 
         {/* Quiet Geographic Visual Accuracy Disclosure */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 type-meta text-[#6B5B53]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 type-meta text-[#5C5149]">
           <p>
             Visual representation of our nine represented brands&apos; countries of origin and
             their association with Ratan Impex Pvt. Ltd. in Hyderabad, Telangana, India.
           </p>
-          <span className="tabular-nums text-[#8C6B35] font-medium shrink-0">
+          <span className="tabular-nums text-[#8B4937] font-medium shrink-0">
             6 Origin Markets · 9 Brands · 1 Destination
           </span>
         </div>
@@ -79,17 +79,17 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
       <section
         id="nationwide-distribution"
         aria-label="Reaching Businesses Across India"
-        className="py-20 sm:py-28 bg-[#FAF7F2] text-[#260B13]"
+        className="py-20 sm:py-28 bg-[#F5EBDD] text-[#25201C]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
           <div className="max-w-2xl mx-auto text-center space-y-4">
-            <p className="type-kicker text-[#8C6B35]">
+            <p className="type-kicker text-[#8B4937]">
               Reaching Businesses Across India
             </p>
-            <h2 className="type-section-title text-[#260B13]">
+            <h2 className="type-section-title text-[#54251F]">
               One Origin. Nationwide Reach.
             </h2>
-            <p className="type-lead text-[#4A3F3A]">
+            <p className="type-lead text-[#25201C]/85">
               From our headquarters in Hyderabad, Ratan Impex connects international FMCG brands
               with businesses across India through its distribution network.
             </p>
@@ -100,16 +100,16 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
       </section>
 
       {/* SECTION 03 — TRADE ENQUIRY & PORTFOLIO BRIDGE */}
-      <section className="py-18 sm:py-24 bg-[#FFFDF9] border-t border-[#E5D8C7]">
+      <section className="py-18 sm:py-24 bg-[#FFFFFF] border-t border-[#C5A36A]/45">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="space-y-2.5 max-w-2xl">
-            <p className="type-kicker text-[#8C6B35]">
+            <p className="type-kicker text-[#8B4937]">
               Hyderabad Headquarters · Established 2005
             </p>
-            <h2 className="type-subsection-title text-[#260B13]">
+            <h2 className="type-subsection-title text-[#54251F]">
               Partner With Ratan Impex Across India
             </h2>
-            <p className="type-body-sm text-[#4A3F3A]">
+            <p className="type-body-sm text-[#25201C]/85">
               Explore individual brand product lines or speak directly with our Goshamahal,
               Hyderabad trade desk regarding wholesale stock availability and pricing.
             </p>

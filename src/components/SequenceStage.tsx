@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SequenceShowcaseItem } from '../data/brands';
 
 interface SequenceStageProps {
@@ -16,6 +16,7 @@ export function SequenceStage({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
   const frameIndexRef = useRef<number>(0);
+  const [hasCanvasPainted, setHasCanvasPainted] = useState(false);
 
   function renderCover(
     ctx: CanvasRenderingContext2D,
@@ -70,16 +71,26 @@ export function SequenceStage({
       const keyImg = cacheRef.current.get(activeSeq.keyframeSrc);
       if (keyImg && keyImg.complete && keyImg.naturalWidth > 0) {
         renderCover(ctx, canvas, keyImg);
+        setHasCanvasPainted(true);
       }
       return;
     }
 
     renderCover(ctx, canvas, img);
+    setHasCanvasPainted(true);
   };
 
   useEffect(() => {
     let cancelled = false;
     frameIndexRef.current = 0;
+    setHasCanvasPainted(false);
+
+    // Immediately clear previous product frame from canvas so zero remnants remain
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    }
 
     const loadUrl = (url: string, priorityDraw?: boolean) => {
       const existing = cacheRef.current.get(url);
@@ -153,12 +164,15 @@ export function SequenceStage({
         className="relative w-full aspect-video rounded-lg overflow-hidden border border-[#C6A46A]/25 shadow-2xl"
         style={{ backgroundColor: activeSeq.surfaceTint }}
       >
-        <img
-          src={activeSeq.keyframeSrc}
-          alt={`${activeSeq.brandName} ${activeSeq.productTitle}`}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+        {!hasCanvasPainted && (
+          <img
+            key={activeSeq.keyframeSrc}
+            src={activeSeq.keyframeSrc}
+            alt={`${activeSeq.brandName} ${activeSeq.productTitle}`}
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
         <canvas
           ref={canvasRef}
           width={1280}

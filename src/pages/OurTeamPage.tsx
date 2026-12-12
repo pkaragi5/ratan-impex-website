@@ -94,7 +94,7 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#6B5B53]"
+            className="flex items-center gap-2 type-meta text-[#5C5149]"
           >
             <a
               href="/"
@@ -102,21 +102,21 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#42121F] transition-colors"
+              className="hover:text-[#8B4937] transition-colors"
             >
               Home
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#8C6B35] font-medium">Our Team</span>
+            <span className="text-[#8B4937] font-medium">Our Team</span>
           </nav>
 
-          <p className="type-kicker text-[#8C6B35]">
+          <p className="type-kicker text-[#8B4937]">
             Our People · Founded in {COMPANY_INFO.foundedYear} · {COMPANY_INFO.city}, India
           </p>
-          <h1 className="type-hero-page-title text-[#260B13] max-w-3xl">
+          <h1 className="type-hero-page-title text-[#54251F] max-w-3xl">
             The Team Powering Ratan Impex Across India.
           </h1>
-          <p className="type-lead text-[#4A3F3A] max-w-2xl">
+          <p className="type-lead text-[#25201C]/85 max-w-2xl">
             Behind our operations is an experienced team working across sales, marketing, supply
             chain and logistics—ensuring international brands reach businesses across India
             dependably.
@@ -125,16 +125,16 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
       </section>
 
       {/* Functional Teams Grid */}
-      <section className="py-20 sm:py-28 bg-[#FAF7F2]">
+      <section className="py-20 sm:py-28 bg-[#F5EBDD]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
           <div className="max-w-2xl space-y-4">
-            <p className="type-kicker text-[#8C6B35]">
+            <p className="type-kicker text-[#8B4937]">
               Hyderabad Headquarters · Specialized Divisions
             </p>
-            <h2 className="type-section-title text-[#260B13]">
+            <h2 className="type-section-title text-[#54251F]">
               Coordinated Expertise From Origin to Shelf.
             </h2>
-            <p className="type-body text-[#4A3F3A] max-w-[62ch]">
+            <p className="type-body text-[#25201C]/88 max-w-[62ch]">
               Operating out of Goshamahal, Hyderabad since {COMPANY_INFO.foundedYear}, our team
               brings together commercial planning, trade partner support, and nationwide logistics
               execution under one roof.
@@ -147,34 +147,34 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
               return (
                 <article
                   key={division.index}
-                  className="ri-panel p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors duration-200 hover:border-[#C6A46A]"
+                  className="ri-panel p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors duration-200 hover:border-[#C5A36A]"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-4">
-                      <span className="inline-flex items-center gap-2 type-mono-index text-[#8C6B35]">
+                      <span className="inline-flex items-center gap-2 type-mono-index text-[#8B4937]">
                         <span>{division.index}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-sans uppercase tracking-[0.12em] text-[11px] font-medium text-[#42121F]">
+                        <span className="font-sans uppercase tracking-[0.12em] text-[11px] font-medium text-[#54251F]">
                           {division.subtitle}
                         </span>
                       </span>
-                      <span className="w-10 h-10 rounded-[2px] bg-[#FBF3E8] border border-[#E5D8C7] flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-[#42121F]" strokeWidth={1.5} />
+                      <span className="w-10 h-10 rounded-[2px] bg-[#E8D4B8] border border-[#C5A36A]/55 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4 text-[#8B4937]" strokeWidth={1.5} />
                       </span>
                     </div>
 
-                    <h3 className="type-subsection-title text-[#260B13]">
+                    <h3 className="type-subsection-title text-[#54251F]">
                       {division.title}
                     </h3>
 
-                    <p className="type-body text-[#4A3F3A]">
+                    <p className="type-body text-[#25201C]/85">
                       {division.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#EFE6D8]">
-                    <p className="type-meta text-[#6B5B53]">
-                      <span className="font-medium text-[#42121F]">Core Focus: </span>
+                  <div className="pt-4 border-t border-[#C5A36A]/35">
+                    <p className="type-meta text-[#5C5149]">
+                      <span className="font-medium text-[#54251F]">Core Focus: </span>
                       {division.focus}
                     </p>
                   </div>
@@ -186,16 +186,16 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
       </section>
 
       {/* Operating Culture & How Our Team Works */}
-      <section className="py-20 sm:py-28 bg-[#FFFDF9] border-t border-[#E5D8C7]">
+      <section className="py-20 sm:py-28 bg-[#FFFFFF] border-t border-[#C5A36A]/45">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <div className="lg:col-span-5 space-y-5">
-            <p className="type-kicker text-[#8C6B35]">
+            <p className="type-kicker text-[#8B4937]">
               How We Work Together
             </p>
-            <h2 className="type-section-title text-[#260B13]">
+            <h2 className="type-section-title text-[#54251F]">
               Built for Reliable B2B Partnerships.
             </h2>
-            <p className="type-body text-[#4A3F3A] max-w-[52ch]">
+            <p className="type-body text-[#25201C]/85 max-w-[52ch]">
               Whether you are a supermarket buyer exploring international stock, a regional
               distributor adding new brands, or a brand principal entering India, our team keeps
               communication straightforward and responsive.
@@ -219,20 +219,20 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-7 divide-y divide-[#E5D8C7] border-t border-b border-[#E5D8C7]">
+          <div className="lg:col-span-7 divide-y divide-[#C5A36A]/35 border-t border-b border-[#C5A36A]/45">
             {OPERATING_PRINCIPLES.map((item) => {
               const Icon = item.icon;
               return (
                 <div key={item.index} className="py-6 sm:py-7 flex items-start gap-4 sm:gap-6">
-                  <div className="w-10 h-10 rounded-[2px] bg-[#FBF3E8] border border-[#E5D8C7] flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon className="w-4 h-4 text-[#42121F]" strokeWidth={1.5} />
+                  <div className="w-10 h-10 rounded-[2px] bg-[#E8D4B8] border border-[#C5A36A]/55 flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-4 h-4 text-[#8B4937]" strokeWidth={1.5} />
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-baseline gap-3">
-                      <span className="type-mono-index text-[#8C6B35]">{item.index}</span>
-                      <h3 className="type-card-title text-[#260B13]">{item.title}</h3>
+                      <span className="type-mono-index text-[#8B4937]">{item.index}</span>
+                      <h3 className="type-card-title text-[#54251F]">{item.title}</h3>
                     </div>
-                    <p className="type-body-sm text-[#4A3F3A] max-w-[60ch]">
+                    <p className="type-body-sm text-[#25201C]/85 max-w-[60ch]">
                       {item.detail}
                     </p>
                   </div>
@@ -244,16 +244,16 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
       </section>
 
       {/* Direct Hyderabad Trade Desk Contact */}
-      <section className="py-20 sm:py-28 bg-[#FBF3E8] text-[#260B13] border-t border-[#E5D8C7]">
+      <section className="py-20 sm:py-28 bg-[#E8D4B8] text-[#25201C] border-t border-[#C5A36A]/55">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <p className="type-kicker text-[#8C6B35]">
+            <p className="type-kicker text-[#8B4937]">
               Hyderabad Trade Desk
             </p>
-            <h2 className="type-section-title text-[#260B13]">
+            <h2 className="type-section-title text-[#54251F]">
               Reach Our Sales &amp; Distribution Team Directly.
             </h2>
-            <p className="type-lead text-[#4A3F3A] max-w-2xl">
+            <p className="type-lead text-[#25201C]/85 max-w-2xl">
               Speak with our team in Goshamahal, Hyderabad for wholesale enquiries, catalogue
               guidance, and regional supply coordination across India.
             </p>
@@ -262,13 +262,13 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
           <div className="lg:col-span-5 ri-panel p-6 sm:p-8 space-y-6">
             <div className="space-y-4 type-body-sm">
               <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#8C6B35] mt-0.5 shrink-0" strokeWidth={1.5} />
+                <Phone className="w-4 h-4 text-[#8B4937] mt-0.5 shrink-0" strokeWidth={1.5} />
                 <div>
-                  <p className="type-meta text-[#6B5B53]">Telephone</p>
+                  <p className="type-meta text-[#5C5149]">Telephone</p>
                   <a
                     href={COMPANY_INFO.phoneHref}
                     onClick={() => trackPhoneClick('our_team_page')}
-                    className="font-medium text-[#260B13] hover:text-[#42121F] tabular-nums transition-colors"
+                    className="font-medium text-[#54251F] hover:text-[#8B4937] tabular-nums transition-colors"
                   >
                     {COMPANY_INFO.phoneDisplay}
                   </a>
@@ -276,13 +276,13 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
               </div>
 
               <div className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-[#8C6B35] mt-0.5 shrink-0" strokeWidth={1.5} />
+                <Mail className="w-4 h-4 text-[#8B4937] mt-0.5 shrink-0" strokeWidth={1.5} />
                 <div>
-                  <p className="type-meta text-[#6B5B53]">Email</p>
+                  <p className="type-meta text-[#5C5149]">Email</p>
                   <a
                     href={COMPANY_INFO.emailHref}
                     onClick={() => trackEmailClick('our_team_page')}
-                    className="font-medium text-[#260B13] hover:text-[#42121F] break-all transition-colors"
+                    className="font-medium text-[#54251F] hover:text-[#8B4937] break-all transition-colors"
                   >
                     {COMPANY_INFO.email}
                   </a>
@@ -290,19 +290,19 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
               </div>
 
               <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#8C6B35] mt-0.5 shrink-0" strokeWidth={1.5} />
+                <MapPin className="w-4 h-4 text-[#8B4937] mt-0.5 shrink-0" strokeWidth={1.5} />
                 <div>
-                  <p className="type-meta text-[#6B5B53]">Office Address</p>
-                  <p className="text-[#4A3F3A]">{COMPANY_INFO.addressLines[0]}</p>
-                  <p className="text-[#4A3F3A]">{COMPANY_INFO.addressLines[1]}</p>
+                  <p className="type-meta text-[#5C5149]">Office Address</p>
+                  <p className="text-[#25201C]/85">{COMPANY_INFO.addressLines[0]}</p>
+                  <p className="text-[#25201C]/85">{COMPANY_INFO.addressLines[1]}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Clock className="w-4 h-4 text-[#8C6B35] mt-0.5 shrink-0" strokeWidth={1.5} />
+                <Clock className="w-4 h-4 text-[#8B4937] mt-0.5 shrink-0" strokeWidth={1.5} />
                 <div>
-                  <p className="type-meta text-[#6B5B53]">Business Hours</p>
-                  <p className="text-[#4A3F3A]">{COMPANY_INFO.businessHours}</p>
+                  <p className="type-meta text-[#5C5149]">Business Hours</p>
+                  <p className="text-[#25201C]/85">{COMPANY_INFO.businessHours}</p>
                 </div>
               </div>
             </div>
@@ -314,7 +314,7 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
               onClick={() => trackWhatsAppClick('our_team_page', 'team_enquiry')}
               className="ri-btn-primary w-full"
             >
-              <MessageCircle className="w-4 h-4 text-[#C6A46A]" strokeWidth={1.6} />
+              <MessageCircle className="w-4 h-4 text-[#F5EBDD]" strokeWidth={1.6} />
               <span>Message Us on WhatsApp</span>
             </a>
           </div>
