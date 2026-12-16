@@ -40,7 +40,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             Bringing Global Brands Closer to India.
           </h1>
           <p className="type-lead text-[#25201C]/85 max-w-2xl">
-            Founded in 2005, Ratan Impex Private Limited (RI) has built its business around
+            Founded in {COMPANY_INFO.foundedYear}, Ratan Impex Private Limited (RI) has built its business around
             bringing recognised international FMCG brands to the Indian market.
           </p>
         </div>

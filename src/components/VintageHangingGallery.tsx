@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { CATALOGUE_PRODUCTS, type CatalogueProduct } from '../data/catalogue';
 import { getCleanProductCutout } from '../utils/transparentCutout';
+import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
 export interface VintageHangingGalleryProps {
   onNavigate: (path: string) => void;
@@ -403,31 +404,32 @@ function HangingSpecimenPlate({
                   scale: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
                 }
           }
-          className="ri-hanging-card-3d w-full h-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#C49A52] rounded-[10px]"
+          className="ri-hanging-card-3d w-full h-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#C49A52] rounded-[14px]"
         >
-          {/* ================= FRONT: REFINED SUSPENDED GLASS FRAME ================= */}
+          {/* ================= FRONT: REFINED SUSPENDED LIQUID GLASS FRAME ================= */}
           <div
             aria-hidden={isFlipped}
-            className={`ri-hanging-face ri-vintage-glass-front absolute inset-0 rounded-[10px] overflow-hidden flex flex-col justify-between p-2.5 transition-colors duration-300 ${
+            {...liquidGlassPointerProps}
+            className={`ri-hanging-face ri-vintage-glass-front absolute inset-0 rounded-[14px] overflow-hidden flex flex-col justify-between p-2.5 transition-colors duration-300 ${
               isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
             }`}
           >
             {/* Subtle contact shadow cast by the brass clip jaw onto the top glass edge */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-9 h-2.5 rounded-b-full bg-gradient-to-b from-[#3C2522]/22 to-transparent blur-[1.5px]"
+              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-9 h-2 rounded-b-full bg-gradient-to-b from-[#261913]/20 to-transparent blur-[1.5px]"
             />
 
-            {/* Delicate mineral-glass diagonal sheen */}
+            {/* Restrained antique glass edge catchlight */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-8 -top-8 h-32 -rotate-[18deg] bg-gradient-to-b from-[#FFFDF8]/42 via-[#FFFBF2]/8 to-transparent"
+              className="pointer-events-none absolute -inset-x-8 -top-10 h-24 -rotate-[16deg] bg-gradient-to-b from-[#FFFDF8]/22 via-[#FFFBF2]/5 to-transparent"
             />
 
             {/* Thin inner champagne-gold glass bevel hairline */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-[5px] rounded-[6px] border transition-colors duration-300 ${
+              className={`pointer-events-none absolute inset-[5px] rounded-[9px] border transition-colors duration-300 ${
                 isSpotlight || isHovered
                   ? 'border-[#C49A52]/38'
                   : 'border-[#C49A52]/20'
@@ -436,16 +438,10 @@ function HangingSpecimenPlate({
 
             {/* Centered Authentic Product Cutout — tight framing, zero white rectangle */}
             <div className="relative z-10 flex-1 flex items-center justify-center px-1.5 pt-2 pb-1 min-h-0">
-              {/* Soft warm halo behind the suspended packaging */}
+              {/* Subtle realistic directional contact shadow resting beneath the packaging */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-3 rounded-full bg-[radial-gradient(circle,rgba(255,250,242,0.68)_0%,rgba(242,230,213,0)_72%)]"
-              />
-
-              {/* Subtle realistic ambient shadow resting gently beneath the packaging */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 h-2.5 rounded-full bg-[#3C2522]/18 blur-[6px] ${shadowWidthClass}`}
+                className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-[46%] h-2 rounded-full bg-[#261913]/15 blur-[5px] ${shadowWidthClass}`}
               />
 
               {cleanSrc && !imgFailed ? (
@@ -458,7 +454,7 @@ function HangingSpecimenPlate({
                   draggable={false}
                   onLoad={handleImageLoad}
                   onError={() => setImgFailed(true)}
-                  className={`relative z-10 ${imageConstraintClass} w-auto h-auto object-contain select-none drop-shadow-[0_10px_14px_rgba(60,37,34,0.2)] transition-opacity duration-200`}
+                  className={`relative z-10 ${imageConstraintClass} w-auto h-auto object-contain select-none [image-rendering:-webkit-optimize-contrast] drop-shadow-[2px_7px_10px_rgba(38,25,19,0.2)] transition-opacity duration-200`}
                 />
               ) : !imgFailed ? (
                 <div
@@ -467,7 +463,7 @@ function HangingSpecimenPlate({
                 />
               ) : (
                 <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 py-3">
-                  <span className="font-sans text-[9px] uppercase tracking-[0.2em] text-[#6D1825]/70">
+                  <span className="font-sans text-[10px] tracking-[0.06em] text-[#6D1825]/72">
                     {product.brandName}
                   </span>
                   <span className="mt-1 font-display text-[15px] font-semibold text-[#6D1825] leading-snug">
@@ -479,14 +475,14 @@ function HangingSpecimenPlate({
 
             {/* Quiet etched brand mark & micro-flip indicator inside the lower glass bevel */}
             <div className="relative z-10 flex items-center justify-between gap-1.5 px-1 pt-1">
-              <span className="font-sans text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.2em] text-[#6D1825]/82 truncate">
+              <span className="font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#65121F]/82 truncate">
                 {product.brandName}
               </span>
               <RotateCw
                 aria-hidden="true"
                 className={`w-2.5 h-2.5 shrink-0 transition-opacity duration-250 ${
                   isHovered || isSpotlight
-                    ? 'opacity-80 text-[#6D1825]'
+                    ? 'opacity-80 text-[#65121F]'
                     : 'opacity-35 text-[#3C2522]'
                 }`}
                 strokeWidth={1.7}
@@ -494,26 +490,27 @@ function HangingSpecimenPlate({
             </div>
           </div>
 
-          {/* ================= REVERSE: FROSTED ARCHIVAL GLASS PANEL ================= */}
+          {/* ================= REVERSE: CHAMPAGNE LIQUID GLASS PANEL ================= */}
           <div
             aria-hidden={!isFlipped}
-            className={`ri-hanging-face ri-hanging-face-back ri-vintage-glass-back absolute inset-0 rounded-[10px] overflow-hidden flex flex-col justify-between p-3 sm:p-3.5 ${
+            {...liquidGlassPointerProps}
+            className={`ri-hanging-face ri-hanging-face-back ri-vintage-glass-back absolute inset-0 rounded-[14px] overflow-hidden flex flex-col justify-between p-3 sm:p-3.5 ${
               isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
             {/* Fine archival brass inner border */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[6px] rounded-[6px] border border-[#C49A52]/32"
+              className="pointer-events-none absolute inset-[6px] rounded-[9px] border border-[#C49A52]/32"
             />
 
             {/* Top provenance line */}
             <div className="relative z-10 flex items-center justify-between gap-1.5 pb-1.5 border-b border-[#C49A52]/28">
-              <span className="font-mono text-[8.5px] tracking-[0.16em] uppercase text-[#6D1825]/66 tabular-nums">
+              <span className="font-mono text-[9px] tracking-[0.1em] text-[#65121F]/66 tabular-nums">
                 No. {indexLabel}
               </span>
               {hasCountry && (
-                <span className="font-sans text-[8.5px] font-medium uppercase tracking-[0.14em] text-[#3C2522]/78 truncate">
+                <span className="font-sans text-[10px] font-medium tracking-[0.02em] text-[#3C2522]/78 truncate">
                   {product.country}
                 </span>
               )}
@@ -521,17 +518,17 @@ function HangingSpecimenPlate({
 
             {/* Product identity & concise description */}
             <div className="relative z-10 my-auto py-1.5 space-y-1.5 text-left">
-              <p className="font-sans text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#991F2D] truncate">
+              <p className="font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#8E1E2B] truncate">
                 {product.brandName}
               </p>
 
-              <h3 className="font-display font-semibold text-[15.5px] sm:text-[17px] leading-[1.12] tracking-[-0.015em] text-[#6D1825] line-clamp-2">
+              <h3 className="font-display font-semibold text-[16px] sm:text-[17px] leading-[1.14] tracking-[-0.015em] text-[#5F111E] line-clamp-2">
                 {product.name}
               </h3>
 
               <div
                 aria-hidden="true"
-                className="w-7 h-[1px] bg-gradient-to-r from-[#C49A52] to-transparent"
+                className="w-7 h-[1px] bg-[#C49A52]/65"
               />
 
               {hasDescription && (
@@ -547,7 +544,7 @@ function HangingSpecimenPlate({
                 href={productPath}
                 tabIndex={isFlipped ? 0 : -1}
                 onClick={handleDiscoverClick}
-                className="inline-flex items-center gap-1 min-h-[34px] whitespace-nowrap shrink-0 font-sans text-[9px] sm:text-[9.5px] font-medium uppercase tracking-[0.13em] text-[#6D1825] hover:text-[#991F2D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[2px]"
+                className="inline-flex items-center gap-1 min-h-[34px] whitespace-nowrap shrink-0 font-sans text-[10.5px] font-medium tracking-[0.02em] text-[#5F111E] hover:text-[#8E1E2B] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[2px]"
               >
                 <span className="border-b border-[#C49A52]/80 pb-0.5">
                   Discover
@@ -559,8 +556,9 @@ function HangingSpecimenPlate({
                 type="button"
                 tabIndex={isFlipped ? 0 : -1}
                 onClick={handleTurnBackClick}
+                {...liquidGlassPointerProps}
                 aria-label={`Flip ${product.name} back to front`}
-                className="inline-flex items-center gap-1 min-h-[30px] px-2 rounded-[6px] border border-[#C49A52]/38 bg-[#FFF9F0]/80 hover:bg-[#FFF9F0] hover:border-[#C49A52]/75 font-sans text-[8.5px] font-medium uppercase tracking-[0.13em] text-[#3C2522]/84 hover:text-[#6D1825] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52]"
+                className="ri-glass-control inline-flex items-center gap-1 min-h-[30px] px-2.5 rounded-full font-sans text-[10px] font-medium tracking-[0.02em] text-[#3C2522]/88 hover:text-[#6D1825] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-2.5 h-2.5 shrink-0" strokeWidth={1.7} />
                 <span>Front</span>
@@ -1027,44 +1025,39 @@ export function VintageHangingGallery({
         className="ri-vintage-paper-grain pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-multiply"
       />
 
-      {/* Warm overhead showroom lighting centered on the hanging spotlight */}
+      {/* Subtle natural directional showroom daylight falloff */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_52%_48%_at_50%_46%,rgba(255,250,242,0.8)_0%,rgba(242,230,213,0)_74%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,rgba(255,251,245,0.34)_0%,rgba(242,230,213,0)_64%)]"
       />
 
       {/* Editorial Exhibition Header — generous top clearance away from navbar & wire */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 sm:mb-12 lg:mb-14">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#C49A52]/32">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="w-7 h-[1px] bg-gradient-to-r from-[#C49A52] to-[#991F2D]/65"
-              />
-              <span className="font-sans text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-[#991F2D]">
-                Confectionery Showroom
-              </span>
-            </div>
+            <p className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]">
+              Confectionery Showroom
+            </p>
 
-            <h2 className="font-display font-semibold text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] tracking-[-0.02em] text-[#6D1825]">
+            <h2 className="font-display font-semibold text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] tracking-[-0.02em] text-[#5F111E]">
               The Hanging Tasting Gallery
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 sm:gap-6">
-            <p className="font-sans text-[14px] leading-[1.6] text-[#3C2522]/80 max-w-[33ch] md:text-right">
+            <p className="font-sans text-[14.5px] leading-[1.6] text-[#3C2522]/82 max-w-[34ch] md:text-right">
               Our imported range suspended along one continuous exhibition wire.
               Select any glass frame to pause and turn it over.
             </p>
 
-            {/* Quiet antique-brass step & play/pause controls */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Champagne Liquid Glass step & play/pause controls */}
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => handleStep(-1)}
+                {...liquidGlassPointerProps}
                 aria-label="Previous product on wire"
-                className="w-11 h-11 rounded-full border border-[#C49A52]/48 bg-[#FFF9F0]/82 hover:bg-[#FFF9F0] hover:border-[#6D1825]/45 text-[#6D1825] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C49A52]"
+                className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.65} />
               </button>
@@ -1072,13 +1065,14 @@ export function VintageHangingGallery({
               <button
                 type="button"
                 onClick={handleTogglePlayPause}
+                {...liquidGlassPointerProps}
                 aria-label={
                   isMotionPaused
                     ? 'Resume exhibition movement'
                     : 'Pause exhibition movement'
                 }
                 aria-pressed={userPaused}
-                className="w-11 h-11 rounded-full border border-[#C49A52]/48 bg-[#FFF9F0]/82 hover:bg-[#FFF9F0] hover:border-[#6D1825]/45 text-[#6D1825] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C49A52]"
+                className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
               >
                 {isMotionPaused ? (
                   <Play
@@ -1093,8 +1087,9 @@ export function VintageHangingGallery({
               <button
                 type="button"
                 onClick={() => handleStep(1)}
+                {...liquidGlassPointerProps}
                 aria-label="Next product on wire"
-                className="w-11 h-11 rounded-full border border-[#C49A52]/48 bg-[#FFF9F0]/82 hover:bg-[#FFF9F0] hover:border-[#6D1825]/45 text-[#6D1825] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C49A52]"
+                className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" strokeWidth={1.65} />
               </button>
@@ -1189,7 +1184,7 @@ export function VintageHangingGallery({
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-7 sm:mt-9">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#C49A52]/32">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-            <span className="font-mono text-[10.5px] tracking-[0.16em] text-[#6D1825]/76 tabular-nums shrink-0">
+            <span className="font-mono text-[11px] tracking-[0.12em] text-[#5F111E]/74 tabular-nums shrink-0">
               {formatExhibitionIndex(spotlightIndex)} /{' '}
               {formatExhibitionIndex(count - 1)}
             </span>
@@ -1199,7 +1194,7 @@ export function VintageHangingGallery({
               className="w-[1px] h-3.5 bg-[#C49A52]/48 shrink-0"
             />
 
-            <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#991F2D] shrink-0">
+            <span className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#8E1E2B] shrink-0">
               {activeProduct.brandName}
             </span>
 
@@ -1208,7 +1203,7 @@ export function VintageHangingGallery({
               className="w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
             />
 
-            <span className="font-display text-[17px] sm:text-[18px] font-semibold text-[#6D1825] truncate">
+            <span className="font-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#5F111E] truncate">
               {activeProduct.name}
             </span>
 
@@ -1218,17 +1213,17 @@ export function VintageHangingGallery({
                   aria-hidden="true"
                   className="hidden sm:inline-block w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
                 />
-                <span className="font-sans text-[10.5px] uppercase tracking-[0.18em] text-[#3C2522]/70 shrink-0">
+                <span className="font-sans text-[12px] text-[#3C2522]/72 shrink-0">
                   {activeProduct.country}
                 </span>
               </>
             )}
           </div>
 
-          <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-[#3C2522]/64 shrink-0">
+          <span className="font-sans text-[12px] text-[#3C2522]/66 shrink-0">
             {flippedId
-              ? 'Reverse view · Click frame or Esc to resume'
-              : 'Drag wire · Click any glass frame to flip'}
+              ? 'Reverse view · Select frame or press Esc to resume'
+              : 'Drag wire · Select any glass frame to inspect'}
           </span>
         </div>
       </div>

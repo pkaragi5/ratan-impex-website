@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
 interface NavbarProps {
   currentPath: string;
@@ -20,8 +21,6 @@ const NAV_LINKS = [
 export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const barRef = useRef<HTMLDivElement | null>(null);
-  const sheenRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -52,25 +51,6 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
       window.removeEventListener('resize', onResize);
     };
   }, [mobileOpen]);
-
-  const handleBarMouseMove = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
-    if (!barRef.current || !sheenRef.current) return;
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    const rect = barRef.current.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    sheenRef.current.style.transform = `translate3d(${x - 160}px, 0, 0)`;
-    sheenRef.current.style.opacity = '1';
-  }, []);
-
-  const handleBarMouseLeave = useCallback(() => {
-    if (!sheenRef.current) return;
-    sheenRef.current.style.opacity = '0';
-  }, []);
 
   const handleLinkClick = (path: string) => {
     setMobileOpen(false);
@@ -109,35 +89,13 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
       }`}
     >
       <div
-        ref={barRef}
-        onMouseMove={handleBarMouseMove}
-        onMouseLeave={handleBarMouseLeave}
-        className={`pointer-events-auto relative max-w-7xl mx-auto rounded-[16px] overflow-hidden ri-glass-nav ${
+        {...liquidGlassPointerProps}
+        className={`pointer-events-auto relative max-w-7xl mx-auto rounded-[24px] sm:rounded-full overflow-hidden ri-glass-nav ${
           isHomeTop ? '' : 'ri-glass-nav-scrolled'
         }`}
       >
-        {/* Subtle optical specular top-edge champagne-gold & ivory refraction line */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 top-0 h-[1px]"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(196,154,82,0) 0%, rgba(255,249,240,0.92) 32%, rgba(196,154,82,0.5) 50%, rgba(255,249,240,0.92) 68%, rgba(196,154,82,0) 100%)',
-          }}
-        />
 
-        {/* Cursor-responsive warm specular caustic sheen along the floating glass */}
-        <div
-          ref={sheenRef}
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute top-0 left-0 w-[320px] h-full opacity-0 transition-opacity duration-300 will-change-transform"
-          style={{
-            background:
-              'radial-gradient(ellipse 65% 110% at 50% 0%, rgba(255, 249, 240, 0.48) 0%, rgba(196, 154, 82, 0.14) 46%, rgba(255, 249, 240, 0) 76%)',
-          }}
-        />
-
-        <div className="relative px-4 sm:px-6 lg:px-7 h-14 sm:h-[62px] lg:h-[66px] flex items-center justify-between gap-4 lg:gap-6">
+        <div className="relative px-4 sm:px-6 lg:px-8 h-14 sm:h-[62px] lg:h-[66px] flex items-center justify-between gap-4 lg:gap-6">
           {/* Official Ratan Impex Logo */}
           <a
             href="/"
@@ -205,7 +163,7 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-[10px] text-[#3C2522] hover:bg-[#FFF9F0]/60 hover:text-[#65121F] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52]"
+            className="md:hidden ri-glass-control inline-flex items-center justify-center w-11 h-11 rounded-full text-[#3C2522] hover:text-[#6D1825] cursor-pointer"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" strokeWidth={1.5} />
@@ -222,17 +180,8 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           id="mobile-navigation-drawer"
           role="dialog"
           aria-label="Mobile navigation"
-          className="pointer-events-auto md:hidden relative max-w-7xl mx-auto mt-2 rounded-[16px] overflow-hidden ri-glass-nav ri-glass-nav-scrolled px-3.5 py-3.5 space-y-1 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
+          className="pointer-events-auto md:hidden relative max-w-7xl mx-auto mt-2.5 rounded-[22px] overflow-hidden ri-glass-nav ri-glass-nav-scrolled px-3.5 py-3.5 space-y-1 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
         >
-          {/* Matching optical specular top-edge champagne-gold & ivory refraction line */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-[1px]"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(196,154,82,0) 0%, rgba(255,249,240,0.92) 32%, rgba(196,154,82,0.5) 50%, rgba(255,249,240,0.92) 68%, rgba(196,154,82,0) 100%)',
-            }}
-          />
           {NAV_LINKS.map((link) => {
             const isActive = isLinkActive(link.path);
             const showCount = link.path.startsWith('/contact') && shortlistCount > 0;
@@ -245,10 +194,10 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                   e.preventDefault();
                   handleLinkClick(link.path);
                 }}
-                className={`flex items-center justify-between min-h-[44px] px-3.5 py-2.5 rounded-[10px] type-btn transition-colors ${
+                className={`flex items-center justify-between min-h-[44px] px-4 py-2.5 rounded-[14px] type-btn transition-colors ${
                   isActive
-                    ? 'bg-[#F3E5D2]/85 border border-[#C49A52]/50 text-[#65121F] font-medium'
-                    : 'text-[#3C2522] font-normal hover:bg-[#FFF9F0]/60 hover:text-[#65121F]'
+                    ? 'ri-glass-control text-[#6D1825] font-medium'
+                    : 'text-[#3C2522] font-normal hover:bg-[#FFF9F0]/45 hover:text-[#6D1825]'
                 }`}
               >
                 <span>{link.label}</span>

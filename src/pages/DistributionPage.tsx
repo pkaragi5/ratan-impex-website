@@ -104,7 +104,7 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="space-y-2.5 max-w-2xl">
             <p className="type-kicker text-[#8B4937]">
-              Hyderabad Headquarters · Established 2005
+              Hyderabad Headquarters · Established 2009
             </p>
             <h2 className="type-subsection-title text-[#54251F]">
               Partner With Ratan Impex Across India

@@ -48,9 +48,9 @@ const WHY_CHOOSE_FEATURES: WhyChooseFeature[] = [
   },
   {
     index: '05',
-    title: 'Established in 2005',
+    title: 'Established in 2009',
     description:
-      'Our journey began in 2005. Since then, our focus has been bringing international food and beverage brands to businesses in India.',
+      'Our journey began in 2009. Since then, our focus has been bringing international food and beverage brands to businesses in India.',
     Icon: Calendar,
   },
   {

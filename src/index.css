@@ -342,184 +342,335 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Luxury Champagne Liquid Glass Optical System (Hero & Floating Navbar)
-   * Physical mineral-glass refraction tailored to Ratan Impex's rich palette:
-   * Champagne #F3E5D2 · Warm Ivory #FFF9F0 · Royal Burgundy #65121F
-   * Deep Cherry #991F2D · Antique Gold #C49A52 · Espresso #3C2522
+   * Ratan Impex — Champagne Liquid Glass Material System
+   * Authentic multi-layer optical glass: translucent refraction body,
+   * variable-opacity masked specular bevel rims, curved inner meniscus,
+   * and lightweight pointer-reactive warm caustics.
+   * Brand Palette Strictly Enforced:
+   *   Champagne Ivory #F2E6D5 · Deep Burgundy #6D1825
+   *   Antique Gold #C49A52    · Warm White #FFF9F0
    * -------------------------------------------------------------------------- */
+
+  /* Floating Rounded Champagne Liquid Glass Navigation Bar */
   .ri-glass-nav {
+    --lg-x: 50%;
+    --lg-y: 0%;
+    --lg-active: 0;
     position: relative;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 249, 240, 0.84) 0%,
-      rgba(243, 229, 210, 0.72) 100%
-    );
-    backdrop-filter: blur(16px) saturate(126%);
-    -webkit-backdrop-filter: blur(16px) saturate(126%);
-    border: 1px solid rgba(196, 154, 82, 0.42);
+    isolation: isolate;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.56) 0%,
+        rgba(242, 230, 213, 0.28) 46%,
+        rgba(242, 230, 213, 0.22) 72%,
+        rgba(255, 249, 240, 0.36) 100%
+      ),
+      linear-gradient(
+        118deg,
+        rgba(255, 249, 240, 0.24) 0%,
+        rgba(196, 154, 82, 0.08) 48%,
+        rgba(255, 249, 240, 0.16) 100%
+      );
+    backdrop-filter: blur(11px) saturate(155%) contrast(1.04) brightness(1.03);
+    -webkit-backdrop-filter: blur(11px) saturate(155%) contrast(1.04) brightness(1.03);
     box-shadow:
-      inset 0 1px 0 rgba(255, 252, 246, 0.94),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.24),
-      0 10px 26px -16px rgba(44, 30, 24, 0.2),
-      0 1px 4px rgba(44, 30, 24, 0.06);
+      inset 0 1.5px 1px rgba(255, 249, 240, 0.94),
+      inset 0 -1.5px 2px rgba(196, 154, 82, 0.26),
+      inset 1px 0 1.5px rgba(255, 249, 240, 0.52),
+      inset -1px 0 1.5px rgba(196, 154, 82, 0.18),
+      0 14px 34px -16px rgba(56, 24, 20, 0.22),
+      0 3px 10px -4px rgba(56, 24, 20, 0.09);
     transition:
-      background 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      background 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .ri-glass-nav:hover {
-    border-color: rgba(196, 154, 82, 0.56);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 253, 248, 0.96),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.32),
-      0 12px 30px -16px rgba(44, 30, 24, 0.24),
-      0 2px 6px rgba(44, 30, 24, 0.08);
+  /* Variable-opacity physical specular glass rim border */
+  .ri-glass-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.25px;
+    pointer-events: none;
+    background: linear-gradient(
+      148deg,
+      rgba(255, 249, 240, 0.96) 0%,
+      rgba(255, 249, 240, 0.72) 18%,
+      rgba(196, 154, 82, 0.52) 44%,
+      rgba(109, 24, 37, 0.12) 68%,
+      rgba(196, 154, 82, 0.38) 86%,
+      rgba(255, 249, 240, 0.72) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  /* Upper glass meniscus reflection + pointer-reactive champagne caustic */
+  .ri-glass-nav::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        260px circle at var(--lg-x) var(--lg-y),
+        rgba(255, 249, 240, calc(0.46 * var(--lg-active))) 0%,
+        rgba(196, 154, 82, calc(0.14 * var(--lg-active))) 38%,
+        transparent 72%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.42) 0%,
+        rgba(255, 249, 240, 0.08) 34%,
+        transparent 56%,
+        rgba(196, 154, 82, 0.06) 100%
+      );
+    transition: opacity 220ms ease;
+  }
+
+  .ri-glass-nav > * {
+    position: relative;
+    z-index: 2;
   }
 
   .ri-glass-nav-scrolled {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 249, 240, 0.93) 0%,
-      rgba(243, 229, 210, 0.86) 100%
-    );
-    backdrop-filter: blur(18px) saturate(130%);
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    border-color: rgba(196, 154, 82, 0.48);
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.72) 0%,
+        rgba(242, 230, 213, 0.54) 52%,
+        rgba(255, 249, 240, 0.62) 100%
+      ),
+      linear-gradient(
+        118deg,
+        rgba(255, 249, 240, 0.28) 0%,
+        rgba(196, 154, 82, 0.1) 52%,
+        rgba(255, 249, 240, 0.22) 100%
+      );
+    backdrop-filter: blur(15px) saturate(148%) contrast(1.03) brightness(1.02);
+    -webkit-backdrop-filter: blur(15px) saturate(148%) contrast(1.03) brightness(1.02);
     box-shadow:
-      inset 0 1px 0 rgba(255, 252, 246, 0.96),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.3),
-      0 14px 32px -18px rgba(44, 30, 24, 0.24),
-      0 2px 8px -2px rgba(44, 30, 24, 0.08);
+      inset 0 1.5px 1px rgba(255, 249, 240, 0.96),
+      inset 0 -1.5px 2px rgba(196, 154, 82, 0.3),
+      inset 1px 0 1.5px rgba(255, 249, 240, 0.55),
+      0 16px 36px -16px rgba(56, 24, 20, 0.26),
+      0 4px 12px -4px rgba(56, 24, 20, 0.11);
   }
 
-  .ri-glass-panel {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(
-      148deg,
-      rgba(255, 250, 243, 0.46) 0%,
-      rgba(244, 232, 215, 0.22) 54%,
-      rgba(232, 212, 186, 0.16) 100%
-    );
-    backdrop-filter: blur(12px) saturate(118%);
-    -webkit-backdrop-filter: blur(12px) saturate(118%);
-    border: 1px solid rgba(196, 154, 82, 0.34);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 252, 246, 0.86),
-      inset 1px 0 0 rgba(255, 250, 243, 0.44),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.26),
-      0 18px 36px -22px rgba(44, 30, 24, 0.18),
-      0 2px 8px -4px rgba(44, 30, 24, 0.06);
-    transition:
-      border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
-      background 280ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .ri-glass-panel[data-lit="true"] {
-    background: linear-gradient(
-      148deg,
-      rgba(255, 250, 243, 0.58) 0%,
-      rgba(244, 232, 215, 0.28) 54%,
-      rgba(232, 212, 186, 0.2) 100%
-    );
-    border-color: rgba(196, 154, 82, 0.48);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 253, 248, 0.94),
-      inset 1px 0 0 rgba(255, 250, 243, 0.54),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.34),
-      0 22px 44px -22px rgba(44, 30, 24, 0.22),
-      0 4px 12px -6px rgba(44, 30, 24, 0.08);
-  }
-
+  /* Floating Product Specimen Panel & Crisp Liquid Glass Label */
   .ri-glass-plaque {
-    background: linear-gradient(
-      160deg,
-      rgba(255, 250, 243, 0.93) 0%,
-      rgba(245, 234, 218, 0.86) 100%
-    );
-    backdrop-filter: blur(14px) saturate(124%);
-    -webkit-backdrop-filter: blur(14px) saturate(124%);
-    border: 1px solid rgba(196, 154, 82, 0.48);
+    --lg-x: 50%;
+    --lg-y: 0%;
+    --lg-active: 0;
+    position: relative;
+    isolation: isolate;
+    background:
+      linear-gradient(
+        162deg,
+        rgba(255, 249, 240, 0.76) 0%,
+        rgba(242, 230, 213, 0.52) 52%,
+        rgba(255, 249, 240, 0.64) 100%
+      ),
+      linear-gradient(
+        120deg,
+        rgba(255, 249, 240, 0.28) 0%,
+        rgba(196, 154, 82, 0.1) 60%,
+        rgba(255, 249, 240, 0.18) 100%
+      );
+    backdrop-filter: blur(14px) saturate(155%) contrast(1.04) brightness(1.03);
+    -webkit-backdrop-filter: blur(14px) saturate(155%) contrast(1.04) brightness(1.03);
     box-shadow:
-      inset 0 1px 0 rgba(255, 253, 248, 0.96),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.34),
-      0 12px 26px -14px rgba(44, 30, 24, 0.24),
-      0 2px 6px -2px rgba(44, 30, 24, 0.08);
+      inset 0 1.5px 1px rgba(255, 249, 240, 0.96),
+      inset 0 -1.5px 2px rgba(196, 154, 82, 0.3),
+      inset 1px 0 1px rgba(255, 249, 240, 0.55),
+      0 18px 34px -14px rgba(56, 24, 20, 0.26),
+      0 4px 12px -4px rgba(56, 24, 20, 0.11);
   }
 
-  .ri-glass-btn-primary {
+  .ri-glass-plaque::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.25px;
+    pointer-events: none;
+    background: linear-gradient(
+      142deg,
+      rgba(255, 249, 240, 0.98) 0%,
+      rgba(255, 249, 240, 0.72) 22%,
+      rgba(196, 154, 82, 0.58) 52%,
+      rgba(109, 24, 37, 0.14) 76%,
+      rgba(255, 249, 240, 0.78) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .ri-glass-plaque::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        180px circle at var(--lg-x) var(--lg-y),
+        rgba(255, 249, 240, calc(0.45 * var(--lg-active))) 0%,
+        rgba(196, 154, 82, calc(0.14 * var(--lg-active))) 42%,
+        transparent 74%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.44) 0%,
+        rgba(255, 249, 240, 0.08) 38%,
+        transparent 62%
+      );
+  }
+
+  .ri-glass-plaque > * {
     position: relative;
+    z-index: 2;
+  }
+
+  /* Primary Deep Burgundy Liquid Glass CTA Button */
+  .ri-glass-btn-primary {
+    --lg-x: 50%;
+    --lg-y: 0%;
+    --lg-active: 0;
+    position: relative;
+    isolation: isolate;
     overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
     min-height: 48px;
-    padding: 0.75rem 1.85rem;
-    border-radius: 10px;
-    background: linear-gradient(
-      172deg,
-      #8D1B29 0%,
-      #65121F 58%,
-      #4E0D17 100%
-    );
-    border: 1px solid rgba(196, 154, 82, 0.5);
+    padding: 0.78rem 1.95rem;
+    border-radius: 9999px;
+    border: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(138, 36, 53, 0.9) 0%,
+        rgba(109, 24, 37, 0.93) 48%,
+        rgba(84, 16, 28, 0.97) 100%
+      );
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
     color: #FFF9F0;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0.035em;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
     box-shadow:
-      inset 0 1px 0 rgba(255, 249, 240, 0.28),
-      inset 0 -1px 0 rgba(36, 7, 12, 0.5),
-      0 10px 22px -12px rgba(44, 24, 20, 0.42),
-      0 2px 6px -2px rgba(44, 24, 20, 0.18);
+      inset 0 1.5px 1px rgba(255, 249, 240, 0.42),
+      inset 0 -2px 4px rgba(42, 6, 13, 0.46),
+      inset 0 -1px 0 rgba(196, 154, 82, 0.36),
+      0 12px 26px -12px rgba(72, 16, 25, 0.56),
+      0 2px 6px -1px rgba(56, 16, 22, 0.22);
     transition:
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .ri-glass-btn-primary::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      115deg,
-      rgba(255, 249, 240, 0) 24%,
-      rgba(255, 249, 240, 0.18) 48%,
-      rgba(255, 249, 240, 0) 70%
-    );
-    transform: translateX(-115%);
-    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.25px;
     pointer-events: none;
+    background: linear-gradient(
+      146deg,
+      rgba(255, 249, 240, 0.78) 0%,
+      rgba(196, 154, 82, 0.74) 28%,
+      rgba(196, 154, 82, 0.24) 58%,
+      rgba(255, 249, 240, 0.46) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
   }
 
-  .ri-glass-btn-primary:hover {
-    transform: translateY(-1.5px);
-    border-color: rgba(196, 154, 82, 0.72);
-    filter: brightness(1.06);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 249, 240, 0.38),
-      inset 0 -1px 0 rgba(36, 7, 12, 0.48),
-      0 14px 28px -12px rgba(44, 24, 20, 0.48),
-      0 4px 10px -3px rgba(44, 24, 20, 0.22);
+  .ri-glass-btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        130px circle at var(--lg-x) var(--lg-y),
+        rgba(255, 249, 240, calc(0.32 * var(--lg-active))) 0%,
+        rgba(196, 154, 82, calc(0.18 * var(--lg-active))) 42%,
+        transparent 74%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.26) 0%,
+        rgba(255, 249, 240, 0.06) 40%,
+        transparent 56%,
+        rgba(196, 154, 82, 0.1) 100%
+      );
   }
 
-  .ri-glass-btn-primary:hover::before {
-    transform: translateX(115%);
+  .ri-glass-btn-primary > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ri-glass-btn-primary:hover {
+      transform: translateY(-1.5px);
+      filter: brightness(1.05);
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 249, 240, 0.52),
+        inset 0 -2px 4px rgba(42, 6, 13, 0.42),
+        inset 0 -1px 0 rgba(196, 154, 82, 0.52),
+        0 16px 32px -12px rgba(72, 16, 25, 0.62),
+        0 4px 10px -2px rgba(56, 16, 22, 0.26);
+    }
   }
 
   .ri-glass-btn-primary:active {
-    transform: translateY(0);
+    transform: translateY(0.5px) scale(0.978);
+    filter: brightness(0.96);
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 249, 240, 0.34),
+      inset 0 -1px 3px rgba(42, 6, 13, 0.52),
+      0 6px 14px -8px rgba(72, 16, 25, 0.5);
   }
 
   .ri-glass-btn-primary:focus-visible {
@@ -527,44 +678,50 @@
     outline-offset: 4px;
   }
 
+  /* Secondary Champagne-Ivory Liquid Glass CTA Button */
   .ri-glass-btn-secondary {
+    --lg-x: 50%;
+    --lg-y: 0%;
+    --lg-active: 0;
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 48px;
-    padding: 0.75rem 1.65rem;
-    border-radius: 10px;
-    background: linear-gradient(
-      172deg,
-      rgba(255, 250, 243, 0.92) 0%,
-      rgba(244, 232, 215, 0.76) 100%
-    );
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
-    border: 1px solid rgba(196, 154, 82, 0.58);
-    color: #65121F;
+    padding: 0.78rem 1.8rem;
+    border-radius: 9999px;
+    border: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.62) 0%,
+        rgba(242, 230, 213, 0.34) 52%,
+        rgba(255, 249, 240, 0.46) 100%
+      );
+    backdrop-filter: blur(12px) saturate(152%) contrast(1.03) brightness(1.02);
+    -webkit-backdrop-filter: blur(12px) saturate(152%) contrast(1.03) brightness(1.02);
+    color: #6D1825;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0.035em;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
     box-shadow:
-      inset 0 1px 0 rgba(255, 253, 248, 0.96),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.28),
-      0 8px 18px -12px rgba(44, 30, 24, 0.2),
-      0 1px 4px rgba(44, 30, 24, 0.06);
+      inset 0 1.5px 1px rgba(255, 249, 240, 0.95),
+      inset 0 -1.5px 2px rgba(196, 154, 82, 0.3),
+      inset 1px 0 1px rgba(255, 249, 240, 0.5),
+      0 10px 24px -14px rgba(56, 24, 20, 0.22),
+      0 2px 6px -2px rgba(56, 24, 20, 0.08);
     transition:
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      background 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      background 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
       color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -572,39 +729,81 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      115deg,
-      rgba(255, 249, 240, 0) 20%,
-      rgba(255, 252, 246, 0.54) 48%,
-      rgba(255, 249, 240, 0) 74%
-    );
-    transform: translateX(-115%);
-    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.25px;
     pointer-events: none;
-  }
-
-  .ri-glass-btn-secondary:hover {
-    transform: translateY(-1.5px);
     background: linear-gradient(
-      172deg,
-      rgba(255, 252, 247, 0.98) 0%,
-      rgba(246, 236, 222, 0.86) 100%
+      146deg,
+      rgba(255, 249, 240, 0.98) 0%,
+      rgba(196, 154, 82, 0.62) 34%,
+      rgba(109, 24, 37, 0.28) 66%,
+      rgba(255, 249, 240, 0.78) 100%
     );
-    border-color: rgba(101, 18, 31, 0.44);
-    color: #65121F;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.98),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.38),
-      0 12px 24px -12px rgba(44, 30, 24, 0.24),
-      0 2px 8px -2px rgba(44, 30, 24, 0.08);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
   }
 
-  .ri-glass-btn-secondary:hover::before {
-    transform: translateX(115%);
+  .ri-glass-btn-secondary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        130px circle at var(--lg-x) var(--lg-y),
+        rgba(255, 249, 240, calc(0.56 * var(--lg-active))) 0%,
+        rgba(196, 154, 82, calc(0.18 * var(--lg-active))) 42%,
+        transparent 74%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.44) 0%,
+        rgba(255, 249, 240, 0.08) 40%,
+        transparent 58%
+      );
+  }
+
+  .ri-glass-btn-secondary > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ri-glass-btn-secondary:hover {
+      transform: translateY(-1.5px);
+      color: #530F1A;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 249, 240, 0.78) 0%,
+          rgba(242, 230, 213, 0.48) 52%,
+          rgba(255, 249, 240, 0.62) 100%
+        );
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 249, 240, 0.98),
+        inset 0 -1.5px 2px rgba(196, 154, 82, 0.42),
+        0 14px 28px -14px rgba(56, 24, 20, 0.26),
+        0 4px 10px -3px rgba(56, 24, 20, 0.11);
+    }
   }
 
   .ri-glass-btn-secondary:active {
-    transform: translateY(0);
+    transform: translateY(0.5px) scale(0.978);
+    background:
+      linear-gradient(
+        180deg,
+        rgba(242, 230, 213, 0.74) 0%,
+        rgba(255, 249, 240, 0.58) 100%
+      );
   }
 
   .ri-glass-btn-secondary:focus-visible {
@@ -612,14 +811,153 @@
     outline-offset: 4px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ri-glass-btn-primary::before,
-    .ri-glass-btn-secondary::before {
-      display: none;
+  /* Compact Circular & Capsule Liquid Glass Interactive Controls */
+  .ri-glass-control {
+    --lg-x: 50%;
+    --lg-y: 0%;
+    --lg-active: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 0;
+    background:
+      linear-gradient(
+        172deg,
+        rgba(255, 249, 240, 0.64) 0%,
+        rgba(242, 230, 213, 0.34) 54%,
+        rgba(255, 249, 240, 0.48) 100%
+      );
+    backdrop-filter: blur(11px) saturate(150%) brightness(1.02);
+    -webkit-backdrop-filter: blur(11px) saturate(150%) brightness(1.02);
+    box-shadow:
+      inset 0 1.25px 1px rgba(255, 249, 240, 0.94),
+      inset 0 -1.25px 1.5px rgba(196, 154, 82, 0.3),
+      0 8px 20px -12px rgba(56, 24, 20, 0.24),
+      0 2px 5px -2px rgba(56, 24, 20, 0.09);
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms ease;
+  }
+
+  .ri-glass-control::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.15px;
+    pointer-events: none;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 249, 240, 0.96) 0%,
+      rgba(196, 154, 82, 0.6) 42%,
+      rgba(109, 24, 37, 0.18) 72%,
+      rgba(255, 249, 240, 0.72) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .ri-glass-control::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        64px circle at var(--lg-x) var(--lg-y),
+        rgba(255, 249, 240, calc(0.62 * var(--lg-active))) 0%,
+        rgba(196, 154, 82, calc(0.2 * var(--lg-active))) 45%,
+        transparent 75%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.44) 0%,
+        transparent 52%
+      );
+  }
+
+  .ri-glass-control > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ri-glass-control:hover {
+      transform: translateY(-1px);
+      background:
+        linear-gradient(
+          172deg,
+          rgba(255, 249, 240, 0.82) 0%,
+          rgba(242, 230, 213, 0.5) 54%,
+          rgba(255, 249, 240, 0.66) 100%
+        );
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 249, 240, 0.98),
+        inset 0 -1.5px 2px rgba(196, 154, 82, 0.42),
+        0 12px 24px -12px rgba(56, 24, 20, 0.28),
+        0 3px 8px -3px rgba(56, 24, 20, 0.12);
     }
+  }
+
+  .ri-glass-control:active {
+    transform: scale(0.95);
+    background:
+      linear-gradient(
+        172deg,
+        rgba(242, 230, 213, 0.76) 0%,
+        rgba(255, 249, 240, 0.6) 100%
+      );
+  }
+
+  .ri-glass-control:focus-visible {
+    outline: 2px solid #C49A52;
+    outline-offset: 3px;
+  }
+
+  /* Graceful cross-browser fallback when backdrop-filter is unavailable */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ri-glass-nav {
+      background: linear-gradient(180deg, rgba(255, 249, 240, 0.94) 0%, rgba(242, 230, 213, 0.92) 100%);
+    }
+    .ri-glass-nav-scrolled {
+      background: linear-gradient(180deg, rgba(255, 249, 240, 0.97) 0%, rgba(242, 230, 213, 0.96) 100%);
+    }
+    .ri-glass-plaque {
+      background: linear-gradient(162deg, rgba(255, 249, 240, 0.97) 0%, rgba(242, 230, 213, 0.95) 100%);
+    }
+    .ri-glass-btn-secondary,
+    .ri-glass-control {
+      background: linear-gradient(180deg, rgba(255, 249, 240, 0.95) 0%, rgba(242, 230, 213, 0.92) 100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
     .ri-glass-btn-primary:hover,
-    .ri-glass-btn-secondary:hover {
+    .ri-glass-btn-primary:active,
+    .ri-glass-btn-secondary:hover,
+    .ri-glass-btn-secondary:active,
+    .ri-glass-control:hover,
+    .ri-glass-control:active {
       transform: none;
+    }
+
+    .ri-glass-nav::after,
+    .ri-glass-plaque::after,
+    .ri-glass-btn-primary::after,
+    .ri-glass-btn-secondary::after,
+    .ri-glass-control::after {
+      --lg-active: 0;
     }
   }
 }
@@ -657,268 +995,98 @@
 }
 
 /* ==========================================================================
-   HERO AMBIENT STUDIO BACKGROUND MOTION (Compositor-only: transform & opacity)
+   HERO FLOATING PRODUCT CHOREOGRAPHY (Slow, weighty, compositor-only motion)
    ========================================================================== */
 
-@keyframes ri-atmosphere-breathe {
-  0% {
-    transform: translate3d(-2.5%, -1.5%, 0) scale(1.02);
-    opacity: 0.44;
-  }
-  50% {
-    transform: translate3d(2%, 1.8%, 0) scale(1.06);
-    opacity: 0.78;
-  }
-  100% {
-    transform: translate3d(-1%, 2.4%, 0) scale(1.03);
-    opacity: 0.52;
-  }
-}
-
-@keyframes ri-light-sweep {
-  0% {
-    transform: translate3d(-58%, -12%, 0) rotate(-16deg) scaleY(1.05);
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.62;
-  }
-  50% {
-    transform: translate3d(4%, 2%, 0) rotate(-14deg) scaleY(1.1);
-    opacity: 0.82;
-  }
-  82% {
-    opacity: 0.48;
-  }
-  100% {
-    transform: translate3d(62%, 14%, 0) rotate(-12deg) scaleY(1.04);
-    opacity: 0;
-  }
-}
-
-@keyframes ri-ribbon-drift-a {
-  0% {
-    transform: translate3d(-4%, -2%, 0) rotate(-10deg) scale(1);
-    opacity: 0.52;
-  }
-  33% {
-    transform: translate3d(5%, 4%, 0) rotate(-3deg) scale(1.07);
-    opacity: 0.74;
-  }
-  66% {
-    transform: translate3d(2%, -5%, 0) rotate(4deg) scale(0.97);
-    opacity: 0.6;
-  }
-  100% {
-    transform: translate3d(-4%, -2%, 0) rotate(-10deg) scale(1);
-    opacity: 0.52;
-  }
-}
-
-@keyframes ri-ribbon-drift-b {
-  0% {
-    transform: translate3d(4%, 3%, 0) rotate(12deg) scale(1.02);
-    opacity: 0.46;
-  }
-  38% {
-    transform: translate3d(-5%, -3%, 0) rotate(4deg) scale(0.96);
-    opacity: 0.68;
-  }
-  72% {
-    transform: translate3d(-2%, 5%, 0) rotate(16deg) scale(1.08);
-    opacity: 0.54;
-  }
-  100% {
-    transform: translate3d(4%, 3%, 0) rotate(12deg) scale(1.02);
-    opacity: 0.46;
-  }
-}
-
-@keyframes ri-mote-drift-a {
-  0% {
-    transform: translate3d(0, 14px, 0) scale(0.85);
-    opacity: 0;
-  }
-  20% {
-    opacity: var(--mote-peak, 0.3);
-  }
-  78% {
-    opacity: var(--mote-peak, 0.3);
-  }
-  100% {
-    transform: translate3d(26px, -38px, 0) scale(1.05);
-    opacity: 0;
-  }
-}
-
-@keyframes ri-mote-drift-b {
-  0% {
-    transform: translate3d(8px, 10px, 0) scale(0.9);
-    opacity: 0;
-  }
-  22% {
-    opacity: var(--mote-peak, 0.28);
-  }
-  76% {
-    opacity: var(--mote-peak, 0.28);
-  }
-  100% {
-    transform: translate3d(-30px, -28px, 0) scale(1);
-    opacity: 0;
-  }
-}
-
-@keyframes ri-mote-drift-c {
-  0% {
-    transform: translate3d(-10px, -8px, 0) scale(0.88);
-    opacity: 0;
-  }
-  24% {
-    opacity: var(--mote-peak, 0.26);
-  }
-  75% {
-    opacity: var(--mote-peak, 0.26);
-  }
-  100% {
-    transform: translate3d(22px, 24px, 0) scale(1.04);
-    opacity: 0;
-  }
-}
-
-.ri-ambient-atmosphere {
-  will-change: transform, opacity;
-  animation: ri-atmosphere-breathe 28s ease-in-out infinite alternate;
-}
-
-.ri-ambient-sweep {
-  will-change: transform, opacity;
-  animation: ri-light-sweep 22s ease-in-out infinite;
-}
-
-.ri-ambient-ribbon-a {
-  will-change: transform, opacity;
-  animation: ri-ribbon-drift-a 34s ease-in-out infinite;
-}
-
-.ri-ambient-ribbon-b {
-  will-change: transform, opacity;
-  animation: ri-ribbon-drift-b 41s ease-in-out infinite;
-}
-
-.ri-gold-mote-a {
-  will-change: transform, opacity;
-  animation-name: ri-mote-drift-a;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-.ri-gold-mote-b {
-  will-change: transform, opacity;
-  animation-name: ri-mote-drift-b;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-.ri-gold-mote-c {
-  will-change: transform, opacity;
-  animation-name: ri-mote-drift-c;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-/* ==========================================================================
-   HERO FLOATING PRODUCT CHOREOGRAPHY (Individual seamless GPU transforms)
-   ========================================================================== */
-
-/* 1. Roshen Dark Chocolate: gentle vertical float + subtle rotational sway */
+/* 1. Roshen Dark Chocolate: slow vertical suspension + subtle natural tilt */
 @keyframes ri-float-roshen {
   0%, 100% {
-    transform: translate3d(0, 4px, 0) rotate(-1.3deg);
+    transform: translate3d(0, 3px, 0) rotate(-0.7deg);
   }
   50% {
-    transform: translate3d(1.5px, -9px, 0) rotate(1.4deg);
+    transform: translate3d(1px, -5.5px, 0) rotate(0.75deg);
   }
 }
 
-/* 2. Julie's OAT25: slow diagonal floating glide */
+/* 2. Julie's OAT25: calm diagonal studio drift */
 @keyframes ri-float-julies {
   0%, 100% {
-    transform: translate3d(-5px, 5px, 0) rotate(-1.2deg);
+    transform: translate3d(-3px, 3px, 0) rotate(-0.65deg);
   }
   50% {
-    transform: translate3d(6px, -8px, 0) rotate(1.4deg);
+    transform: translate3d(3.5px, -5px, 0) rotate(0.7deg);
   }
 }
 
-/* 3. Nutgestive Biscuits: subtle horizontal drift + gentle depth breathing */
+/* 3. Nutgestive Biscuits: quiet horizontal breathing */
 @keyframes ri-float-nutgestive {
   0%, 100% {
-    transform: translate3d(-7px, 2px, 0) rotate(-1.1deg) scale(0.986);
+    transform: translate3d(-4px, 2px, 0) rotate(-0.6deg);
   }
   50% {
-    transform: translate3d(7px, -4px, 0) rotate(1.3deg) scale(1.028);
+    transform: translate3d(4px, -3.5px, 0) rotate(0.65deg);
   }
 }
 
-/* 4. Coco Royal Bottle: gentle vertical float + tiny graceful tilt */
+/* 4. Coco Royal Bottle: poised vertical float */
 @keyframes ri-float-cocoroyal {
   0%, 100% {
-    transform: translate3d(0, 5px, 0) rotate(-1.1deg);
+    transform: translate3d(0, 3.5px, 0) rotate(-0.6deg);
   }
   50% {
-    transform: translate3d(-1px, -10px, 0) rotate(1.3deg);
+    transform: translate3d(-0.5px, -6px, 0) rotate(0.7deg);
   }
 }
 
-/* 5. Captain Dolphin Jelly: light multi-axis buoyant float */
+/* 5. Captain Dolphin Jelly: calm buoyant poise */
 @keyframes ri-float-dolphin {
   0%, 100% {
-    transform: translate3d(-3px, 4px, 0) rotate(-1.4deg);
+    transform: translate3d(-2px, 3px, 0) rotate(-0.75deg);
   }
   50% {
-    transform: translate3d(4px, -8px, 0) rotate(1.2deg);
+    transform: translate3d(2.5px, -5px, 0) rotate(0.65deg);
   }
 }
 
-/* 6. Milami Drink: slow, calm vertical buoyancy */
+/* 6. Milami Drink: steady vertical buoyancy */
 @keyframes ri-float-milami {
   0%, 100% {
-    transform: translate3d(0, 5px, 0) rotate(-1deg);
+    transform: translate3d(0, 3.5px, 0) rotate(-0.55deg);
   }
   50% {
-    transform: translate3d(0, -9px, 0) rotate(1.1deg);
+    transform: translate3d(0, -5.5px, 0) rotate(0.6deg);
   }
 }
 
-/* 7. Chiko Cream Fudge: gentle up-and-down movement */
+/* 7. Chiko Cream Fudge: slow composed float */
 @keyframes ri-float-chiko {
   0%, 100% {
-    transform: translate3d(0, 5px, 0) rotate(-1.1deg);
+    transform: translate3d(0, 3px, 0) rotate(-0.6deg);
   }
   50% {
-    transform: translate3d(0, -8px, 0) rotate(1.2deg);
+    transform: translate3d(0, -5px, 0) rotate(0.65deg);
   }
 }
 
-/* 8. Konafetto Wafers: subtle float + foreground depth movement */
+/* 8. Konafetto Wafers: grounded foreground drift */
 @keyframes ri-float-konafetto {
   0%, 100% {
-    transform: translate3d(-3px, 4px, 0) rotate(-1.3deg) scale(0.988);
+    transform: translate3d(-2px, 3px, 0) rotate(-0.65deg);
   }
   50% {
-    transform: translate3d(3px, -9px, 0) rotate(1.2deg) scale(1.03);
+    transform: translate3d(2px, -5.5px, 0) rotate(0.65deg);
   }
 }
 
-/* Synchronized ambient studio shadow response as packages lift & settle */
+/* Synchronized contact shadow softening subtly as packages rise */
 @keyframes ri-float-shadow {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(0.97, 0.96);
-    opacity: var(--shadow-low, 0.34);
+    transform: translate3d(0, 0, 0) scale(0.98, 0.97);
+    opacity: var(--shadow-low, 0.26);
   }
   50% {
-    transform: translate3d(0, 9px, 0) scale(1.12, 1.04);
-    opacity: var(--shadow-high, 0.18);
+    transform: translate3d(2px, 5px, 0) scale(1.07, 1.02);
+    opacity: var(--shadow-high, 0.14);
   }
 }
 
@@ -1026,67 +1194,193 @@
   transform: rotateY(180deg);
 }
 
-/* Physical beveled translucent glass specimen plate (front) */
+/* Physical Liquid Glass beveled specimen plate (front) */
 .ri-vintage-glass-front {
-  background: linear-gradient(
-    148deg,
-    rgba(255, 251, 245, 0.5) 0%,
-    rgba(247, 238, 224, 0.22) 50%,
-    rgba(238, 224, 203, 0.18) 100%
-  );
-  backdrop-filter: blur(8px) saturate(118%) brightness(1.015);
-  -webkit-backdrop-filter: blur(8px) saturate(118%) brightness(1.015);
-  border: 1px solid rgba(196, 154, 82, 0.44);
+  --lg-x: 50%;
+  --lg-y: 0%;
+  --lg-active: 0;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      154deg,
+      rgba(255, 249, 240, 0.54) 0%,
+      rgba(242, 230, 213, 0.22) 48%,
+      rgba(242, 230, 213, 0.16) 76%,
+      rgba(255, 249, 240, 0.34) 100%
+    ),
+    linear-gradient(
+      112deg,
+      rgba(255, 249, 240, 0.18) 0%,
+      rgba(196, 154, 82, 0.08) 54%,
+      rgba(255, 249, 240, 0.14) 100%
+    );
+  backdrop-filter: blur(9px) saturate(142%) contrast(1.03) brightness(1.02);
+  -webkit-backdrop-filter: blur(9px) saturate(142%) contrast(1.03) brightness(1.02);
+  border: 0;
   box-shadow:
-    inset 0 1px 0 rgba(255, 254, 250, 0.9),
-    inset 1px 0 0 rgba(255, 251, 245, 0.5),
-    inset -1px -1px 0 rgba(196, 154, 82, 0.28),
-    0 20px 34px -16px rgba(60, 37, 34, 0.26),
-    0 6px 14px -8px rgba(109, 24, 37, 0.1);
+    inset 0 1.5px 1px rgba(255, 249, 240, 0.94),
+    inset 1.5px 0 1px rgba(255, 249, 240, 0.52),
+    inset -1px -1.5px 2px rgba(196, 154, 82, 0.34),
+    0 18px 32px -15px rgba(56, 24, 20, 0.24),
+    0 4px 10px -5px rgba(56, 24, 20, 0.11);
+  transition:
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ri-vintage-glass-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: linear-gradient(
+    144deg,
+    rgba(255, 249, 240, 0.96) 0%,
+    rgba(255, 249, 240, 0.68) 20%,
+    rgba(196, 154, 82, 0.62) 48%,
+    rgba(109, 24, 37, 0.16) 74%,
+    rgba(196, 154, 82, 0.48) 90%,
+    rgba(255, 249, 240, 0.78) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.ri-vintage-glass-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      170px circle at var(--lg-x) var(--lg-y),
+      rgba(255, 249, 240, calc(0.34 * var(--lg-active))) 0%,
+      rgba(196, 154, 82, calc(0.1 * var(--lg-active))) 42%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 249, 240, 0.36) 0%,
+      rgba(255, 249, 240, 0.05) 30%,
+      transparent 55%,
+      rgba(196, 154, 82, 0.07) 100%
+    );
 }
 
 .ri-vintage-glass-front:hover {
-  border-color: rgba(196, 154, 82, 0.72);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 252, 0.96),
-    inset 1px 0 0 rgba(255, 251, 245, 0.65),
-    inset -1px -1px 0 rgba(196, 154, 82, 0.42),
-    0 26px 44px -16px rgba(60, 37, 34, 0.32),
-    0 10px 20px -10px rgba(109, 24, 37, 0.14);
+    inset 0 1.5px 1.5px rgba(255, 249, 240, 0.98),
+    inset 1.5px 0 1.5px rgba(255, 249, 240, 0.62),
+    inset -1px -1.5px 2px rgba(196, 154, 82, 0.46),
+    0 22px 40px -15px rgba(56, 24, 20, 0.3),
+    0 6px 14px -7px rgba(56, 24, 20, 0.14);
 }
 
-/* Frosted archival porcelain glass panel (reverse) */
+/* Archival Champagne Liquid Glass Panel (reverse) */
 .ri-vintage-glass-back {
-  background: linear-gradient(
-    158deg,
-    rgba(255, 249, 240, 0.92) 0%,
-    rgba(246, 235, 219, 0.86) 100%
-  );
-  backdrop-filter: blur(13px) saturate(126%) brightness(1.01);
-  -webkit-backdrop-filter: blur(13px) saturate(126%) brightness(1.01);
-  border: 1px solid rgba(196, 154, 82, 0.54);
+  --lg-x: 50%;
+  --lg-y: 0%;
+  --lg-active: 0;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      158deg,
+      rgba(255, 249, 240, 0.88) 0%,
+      rgba(242, 230, 213, 0.74) 56%,
+      rgba(255, 249, 240, 0.84) 100%
+    );
+  backdrop-filter: blur(14px) saturate(148%) contrast(1.03);
+  -webkit-backdrop-filter: blur(14px) saturate(148%) contrast(1.03);
+  border: 0;
   box-shadow:
-    inset 0 1px 0 rgba(255, 254, 250, 0.95),
-    inset 0 -1px 0 rgba(196, 154, 82, 0.34),
-    0 22px 38px -16px rgba(60, 37, 34, 0.28),
-    0 8px 18px -8px rgba(109, 24, 37, 0.13);
+    inset 0 1.5px 1px rgba(255, 249, 240, 0.98),
+    inset 0 -1.5px 2px rgba(196, 154, 82, 0.36),
+    inset 1px 0 1px rgba(255, 249, 240, 0.56),
+    0 20px 36px -15px rgba(56, 24, 20, 0.28),
+    0 6px 14px -7px rgba(56, 24, 20, 0.13);
+}
+
+.ri-vintage-glass-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: linear-gradient(
+    144deg,
+    rgba(255, 249, 240, 0.98) 0%,
+    rgba(196, 154, 82, 0.68) 42%,
+    rgba(109, 24, 37, 0.2) 72%,
+    rgba(255, 249, 240, 0.82) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.ri-vintage-glass-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      170px circle at var(--lg-x) var(--lg-y),
+      rgba(255, 249, 240, calc(0.38 * var(--lg-active))) 0%,
+      rgba(196, 154, 82, calc(0.12 * var(--lg-active))) 42%,
+      transparent 74%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 249, 240, 0.38) 0%,
+      transparent 44%
+    );
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ri-vintage-glass-front {
+    background: linear-gradient(154deg, rgba(255, 249, 240, 0.84) 0%, rgba(242, 230, 213, 0.78) 100%);
+  }
+  .ri-vintage-glass-back {
+    background: linear-gradient(158deg, rgba(255, 249, 240, 0.96) 0%, rgba(242, 230, 213, 0.95) 100%);
+  }
 }
 
 @keyframes ri-pendulum-sway-a {
   0%, 100% {
-    transform: rotate(calc(var(--rest-tilt, 0deg) - 1.15deg));
+    transform: rotate(calc(var(--rest-tilt, 0deg) - 0.9deg));
   }
   50% {
-    transform: rotate(calc(var(--rest-tilt, 0deg) + 1.25deg));
+    transform: rotate(calc(var(--rest-tilt, 0deg) + 0.95deg));
   }
 }
 
 @keyframes ri-pendulum-sway-b {
   0%, 100% {
-    transform: rotate(calc(var(--rest-tilt, 0deg) + 1.2deg));
+    transform: rotate(calc(var(--rest-tilt, 0deg) + 0.9deg));
   }
   50% {
-    transform: rotate(calc(var(--rest-tilt, 0deg) - 1.1deg));
+    transform: rotate(calc(var(--rest-tilt, 0deg) - 0.85deg));
   }
 }
 
@@ -1114,21 +1408,10 @@
     scroll-behavior: auto;
   }
 
-  .ri-ambient-atmosphere,
-  .ri-ambient-ribbon-a,
-  .ri-ambient-ribbon-b,
   .ri-product-float,
   .ri-float-shadow,
   .ri-pendulum-hanger {
     animation: none !important;
-  }
-
-  .ri-ambient-sweep,
-  .ri-gold-mote-a,
-  .ri-gold-mote-b,
-  .ri-gold-mote-c {
-    animation: none !important;
-    opacity: 0 !important;
   }
 }
 

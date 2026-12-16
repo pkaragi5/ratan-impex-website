@@ -83,7 +83,7 @@ export const COMPANY_INFO = {
   city: 'Hyderabad',
   state: 'Telangana',
   country: 'India',
-  foundedYear: 2005,
+  foundedYear: 2009,
   distributionReach: 'Delivering across India',
   phoneDisplay: '+91 80747 05165',
   phoneHref: 'tel:+918074705165',

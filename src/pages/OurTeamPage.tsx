@@ -29,7 +29,7 @@ const TEAM_DIVISIONS = [
     title: 'Leadership & Brand Strategy',
     subtitle: 'Long-Term International Stewardship',
     description:
-      'Guides Ratan Impex’s growth strategy since 2005, selecting recognised global confectionery, biscuit, and beverage brands suited to Indian retail and consumer preferences.',
+      'Guides Ratan Impex’s growth strategy since 2009, selecting recognised global confectionery, biscuit, and beverage brands suited to Indian retail and consumer preferences.',
     focus: 'Portfolio curation, principal brand relationships & market expansion',
     icon: Briefcase,
   },

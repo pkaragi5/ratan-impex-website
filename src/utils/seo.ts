@@ -101,9 +101,9 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
 
   if (pathname === '/about' || pathname === '/about-us') {
     return {
-      title: 'About Us | Ratan Impex Pvt. Ltd. — Est. 2005',
+      title: 'About Us | Ratan Impex Pvt. Ltd. — Est. 2009',
       description:
-        'Founded in Hyderabad in 2005, Ratan Impex Pvt. Ltd. imports and distributes international confectionery, biscuits and beverages to businesses across India.',
+        'Founded in Hyderabad in 2009, Ratan Impex Pvt. Ltd. imports and distributes international confectionery, biscuits and beverages to businesses across India.',
       canonicalPath: '/about-us',
     };
   }
@@ -165,7 +165,7 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
   return {
     title: 'Ratan Impex Pvt. Ltd. — International Confectionery, Biscuits & Beverages',
     description:
-      'Importer and distributor of international confectionery, biscuits and beverages based in Hyderabad, delivering across India since 2005.',
+      'Importer and distributor of international confectionery, biscuits and beverages based in Hyderabad, delivering across India since 2009.',
     canonicalPath: '/',
   };
 }

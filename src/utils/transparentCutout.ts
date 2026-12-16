@@ -92,10 +92,12 @@ function processImageToCleanCutout(src: string): Promise<string> {
           else if (isNearWhite(r, g, b, a)) opaqueWhiteSamples++;
         }
 
-        // Already a transparent cutout: keep original asset directly
+        // Already a transparent cutout: run perimeter defringing so no white matte halos remain
         if (transparentSamples >= 4 && opaqueWhiteSamples < 2) {
-          cutoutCache.set(src, src);
-          resolve(src);
+          refineCutoutEdges(src).then((refined) => {
+            cutoutCache.set(src, refined);
+            resolve(refined);
+          });
           return;
         }
 
@@ -146,7 +148,8 @@ function processImageToCleanCutout(src: string): Promise<string> {
           if (y < h - 1) trySeed(x, y + 1);
         }
 
-        // Soft 1px anti-aliased edge feathering on boundary pixels touching removed white
+        // Clean 1px anti-aliased edge feathering + color decontamination on pixels touching removed white
+        const preFeather = new Uint8ClampedArray(data);
         for (let y = 1; y < h - 1; y++) {
           for (let x = 1; x < w - 1; x++) {
             const pos = y * w + x;
@@ -160,14 +163,45 @@ function processImageToCleanCutout(src: string): Promise<string> {
             if (!touchesRemoved) continue;
 
             const idx = pos * 4;
-            const r = data[idx];
-            const g = data[idx + 1];
-            const b = data[idx + 2];
+            const r = preFeather[idx];
+            const g = preFeather[idx + 1];
+            const b = preFeather[idx + 2];
             const dist = whiteDistance(r, g, b);
 
-            if (dist < 48) {
-              const factor = Math.max(0, Math.min(1, (dist - 12) / 36));
-              data[idx + 3] = Math.round(data[idx + 3] * factor);
+            if (dist < 62) {
+              const factor = Math.max(0, Math.min(1, (dist - 16) / 46));
+              data[idx + 3] = Math.round(preFeather[idx + 3] * factor);
+
+              // Pull true interior packaging hue into lightened edge pixels to eliminate white halo
+              let sumR = 0;
+              let sumG = 0;
+              let sumB = 0;
+              let count = 0;
+              for (let dy = -2; dy <= 2; dy++) {
+                const ny = y + dy;
+                if (ny < 0 || ny >= h) continue;
+                for (let dx = -2; dx <= 2; dx++) {
+                  const nx = x + dx;
+                  if (nx < 0 || nx >= w) continue;
+                  const nPos = ny * w + nx;
+                  if (removed[nPos]) continue;
+                  const nIdx = nPos * 4;
+                  const nr = preFeather[nIdx];
+                  const ng = preFeather[nIdx + 1];
+                  const nb = preFeather[nIdx + 2];
+                  if (preFeather[nIdx + 3] >= 245 && whiteDistance(nr, ng, nb) >= 58) {
+                    sumR += nr;
+                    sumG += ng;
+                    sumB += nb;
+                    count++;
+                  }
+                }
+              }
+              if (count > 0 && data[idx + 3] > 0) {
+                data[idx] = Math.round(sumR / count);
+                data[idx + 1] = Math.round(sumG / count);
+                data[idx + 2] = Math.round(sumB / count);
+              }
             }
           }
         }
@@ -183,7 +217,7 @@ function processImageToCleanCutout(src: string): Promise<string> {
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
             const a = data[(y * w + x) * 4 + 3];
-            if (a > 20) {
+            if (a > 24) {
               if (x < minX) minX = x;
               if (y < minY) minY = y;
               if (x > maxX) maxX = x;
@@ -245,11 +279,13 @@ const edgeRefinedCache = new Map<string, string>();
 const edgeRefinedInFlight = new Map<string, Promise<string>>();
 
 /**
- * Refines cutout edges on already-transparent product PNGs by:
- * 1. Trimming stray low-alpha fringe pixels (`a < 28`) that create fuzzy halos.
- * 2. Decontaminating bright white matte bleed on semi-transparent boundary pixels
- *    by borrowing true packaging color from the nearest opaque neighbor pixel
- *    (standard commercial retouching defringe — opaque interior artwork is never modified).
+ * Commercial pack-shot edge refinement for already-transparent product PNGs:
+ * 1. Strips faint stray low-alpha fringe dust (`a < 40`) that creates fuzzy outlines.
+ * 2. Smoothly tightens soft outer alpha skirts (`40..244`) for crisp, studio-grade silhouettes
+ *    without jagged stair-stepping.
+ * 3. Decontaminates white / pale-gray matte bleed on semi-transparent boundary pixels via
+ *    nearest-opaque-neighbor color recovery (3px radius) + white-matte un-premultiplication.
+ * 4. Leaves 100% of opaque interior packaging artwork (`a >= 245`) completely untouched.
  */
 function processCutoutEdgeRefinement(src: string): Promise<string> {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -291,68 +327,79 @@ function processCutoutEdgeRefinement(src: string): Promise<string> {
             const idx = (y * w + x) * 4;
             const a = original[idx + 3];
 
-            // Leave fully transparent and fully opaque packaging pixels untouched
-            if (a === 0 || a >= 242) continue;
+            // Leave fully transparent and fully opaque interior packaging pixels untouched
+            if (a === 0 || a >= 245) continue;
 
-            // Remove very faint stray alpha dust around cutout contour
-            if (a < 32) {
+            // Strip faint stray alpha dust around cutout silhouettes
+            if (a < 40) {
               data[idx + 3] = 0;
               modifiedPixels++;
               continue;
             }
 
-            // Tighten soft alpha ramp slightly for crisp commercial edge definition
-            const t = (a - 32) / (242 - 32);
-            const sharpenedAlpha = Math.round(Math.min(1, Math.pow(t, 0.84)) * 255);
+            // Smooth S-curve tightening on the semi-transparent perimeter ramp for sharp silhouettes
+            const t = (a - 40) / (245 - 40);
+            const smoothT = t * t * (3 - 2 * t);
+            const sharpenedAlpha = Math.round(Math.min(1, Math.max(0, smoothT)) * 255);
             data[idx + 3] = sharpenedAlpha;
+            modifiedPixels++;
 
-            // Decontaminate white matte halo on semi-transparent perimeter pixels
+            // Detect bright white or pale neutral-gray matte halo contamination on edge pixels
             const r = original[idx];
             const g = original[idx + 1];
             const b = original[idx + 2];
-            const isBrightHalo =
-              r > 195 && g > 195 && b > 195 && Math.max(r, g, b) - Math.min(r, g, b) < 34;
+            const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+            const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+            const isMatteHalo = luma > 168 && chroma < 46;
 
-            if (isBrightHalo) {
-              // Sample nearest solid packaging pixel within a tight 2px neighborhood
+            if (isMatteHalo) {
+              // Sample closest solid interior packaging pixels within a 3px neighborhood (inverse-distance weighted)
               let sumR = 0;
               let sumG = 0;
               let sumB = 0;
-              let count = 0;
+              let weightSum = 0;
 
-              for (let dy = -2; dy <= 2; dy++) {
+              for (let dy = -3; dy <= 3; dy++) {
                 const ny = y + dy;
                 if (ny < 0 || ny >= h) continue;
-                for (let dx = -2; dx <= 2; dx++) {
+                for (let dx = -3; dx <= 3; dx++) {
                   const nx = x + dx;
                   if (nx < 0 || nx >= w) continue;
                   const nIdx = (ny * w + nx) * 4;
-                  if (original[nIdx + 3] >= 242) {
-                    sumR += original[nIdx];
-                    sumG += original[nIdx + 1];
-                    sumB += original[nIdx + 2];
-                    count++;
+                  if (original[nIdx + 3] >= 245) {
+                    const distSq = dx * dx + dy * dy;
+                    const weight = 1 / Math.max(1, distSq);
+                    sumR += original[nIdx] * weight;
+                    sumG += original[nIdx + 1] * weight;
+                    sumB += original[nIdx + 2] * weight;
+                    weightSum += weight;
                   }
                 }
               }
 
-              if (count > 0) {
-                const avgR = sumR / count;
-                const avgG = sumG / count;
-                const avgB = sumB / count;
-                // Only decontaminate if the adjacent true packaging edge is darker than the white fringe
+              if (weightSum > 0) {
+                const avgR = sumR / weightSum;
+                const avgG = sumG / weightSum;
+                const avgB = sumB / weightSum;
                 const neighborLuma = 0.299 * avgR + 0.587 * avgG + 0.114 * avgB;
-                if (neighborLuma < 215) {
+
+                // Only decontaminate if the true adjacent packaging surface is darker than the matte fringe
+                if (neighborLuma < luma - 14) {
                   data[idx] = Math.round(avgR);
                   data[idx + 1] = Math.round(avgG);
                   data[idx + 2] = Math.round(avgB);
-                  data[idx + 3] = Math.round(sharpenedAlpha * 0.88);
-                  modifiedPixels++;
+                  data[idx + 3] = Math.round(sharpenedAlpha * 0.86);
                 }
               } else {
-                // Isolated bright translucent halo pixel not touching solid packaging
-                data[idx + 3] = 0;
-                modifiedPixels++;
+                // Un-premultiply isolated bright edge pixel off white matte or clear if too faint
+                if (a < 110) {
+                  data[idx + 3] = 0;
+                } else {
+                  const alphaNorm = a / 255;
+                  data[idx] = Math.max(0, Math.min(255, Math.round((r - (1 - alphaNorm) * 255) / alphaNorm)));
+                  data[idx + 1] = Math.max(0, Math.min(255, Math.round((g - (1 - alphaNorm) * 255) / alphaNorm)));
+                  data[idx + 2] = Math.max(0, Math.min(255, Math.round((b - (1 - alphaNorm) * 255) / alphaNorm)));
+                }
               }
             }
           }
