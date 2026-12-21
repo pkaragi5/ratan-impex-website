@@ -361,16 +361,16 @@
     background:
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.56) 0%,
-        rgba(242, 230, 213, 0.28) 46%,
-        rgba(242, 230, 213, 0.22) 72%,
-        rgba(255, 249, 240, 0.36) 100%
+        rgba(255, 249, 240, 0.72) 0%,
+        rgba(242, 230, 213, 0.5) 48%,
+        rgba(242, 230, 213, 0.44) 74%,
+        rgba(255, 249, 240, 0.58) 100%
       ),
       linear-gradient(
         118deg,
-        rgba(255, 249, 240, 0.24) 0%,
-        rgba(196, 154, 82, 0.08) 48%,
-        rgba(255, 249, 240, 0.16) 100%
+        rgba(255, 249, 240, 0.28) 0%,
+        rgba(196, 154, 82, 0.1) 48%,
+        rgba(255, 249, 240, 0.2) 100%
       );
     backdrop-filter: blur(11px) saturate(155%) contrast(1.04) brightness(1.03);
     -webkit-backdrop-filter: blur(11px) saturate(155%) contrast(1.04) brightness(1.03);
@@ -811,6 +811,130 @@
     outline-offset: 4px;
   }
 
+  /* Secondary Champagne-Gold Liquid Glass CTA tailored for dark chocolate atelier stage */
+  .ri-glass-btn-secondary-atelier {
+    --lg-x: 50%;
+    --lg-y: 0%;
+    --lg-active: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.78rem 1.85rem;
+    border-radius: 9999px;
+    border: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.22) 0%,
+        rgba(242, 230, 213, 0.11) 52%,
+        rgba(255, 249, 240, 0.16) 100%
+      );
+    backdrop-filter: blur(12px) saturate(145%) brightness(1.04);
+    -webkit-backdrop-filter: blur(12px) saturate(145%) brightness(1.04);
+    color: #FFF9F0;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.035em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 249, 240, 0.54),
+      inset 0 -1.5px 2px rgba(196, 154, 82, 0.32),
+      0 12px 26px -12px rgba(10, 4, 2, 0.65),
+      0 2px 6px -2px rgba(10, 4, 2, 0.35);
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      background 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ri-glass-btn-secondary-atelier::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.25px;
+    pointer-events: none;
+    background: linear-gradient(
+      146deg,
+      rgba(255, 249, 240, 0.85) 0%,
+      rgba(226, 184, 110, 0.72) 34%,
+      rgba(196, 154, 82, 0.28) 66%,
+      rgba(255, 249, 240, 0.6) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .ri-glass-btn-secondary-atelier::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        130px circle at var(--lg-x) var(--lg-y),
+        rgba(255, 249, 240, calc(0.36 * var(--lg-active))) 0%,
+        rgba(226, 184, 110, calc(0.18 * var(--lg-active))) 44%,
+        transparent 74%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.26) 0%,
+        rgba(255, 249, 240, 0.05) 42%,
+        transparent 60%
+      );
+  }
+
+  .ri-glass-btn-secondary-atelier > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ri-glass-btn-secondary-atelier:hover {
+      transform: translateY(-1.5px);
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 249, 240, 0.32) 0%,
+          rgba(242, 230, 213, 0.18) 52%,
+          rgba(255, 249, 240, 0.24) 100%
+        );
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 249, 240, 0.68),
+        inset 0 -1.5px 2px rgba(226, 184, 110, 0.45),
+        0 16px 32px -12px rgba(10, 4, 2, 0.72),
+        0 4px 10px -2px rgba(10, 4, 2, 0.4);
+    }
+  }
+
+  .ri-glass-btn-secondary-atelier:active {
+    transform: translateY(0.5px) scale(0.978);
+  }
+
+  .ri-glass-btn-secondary-atelier:focus-visible {
+    outline: 2px solid #C49A52;
+    outline-offset: 4px;
+  }
+
   /* Compact Circular & Capsule Liquid Glass Interactive Controls */
   .ri-glass-control {
     --lg-x: 50%;
@@ -940,6 +1064,9 @@
     .ri-glass-control {
       background: linear-gradient(180deg, rgba(255, 249, 240, 0.95) 0%, rgba(242, 230, 213, 0.92) 100%);
     }
+    .ri-glass-btn-secondary-atelier {
+      background: linear-gradient(180deg, rgba(64, 29, 17, 0.92) 0%, rgba(44, 18, 10, 0.9) 100%);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -947,6 +1074,8 @@
     .ri-glass-btn-primary:active,
     .ri-glass-btn-secondary:hover,
     .ri-glass-btn-secondary:active,
+    .ri-glass-btn-secondary-atelier:hover,
+    .ri-glass-btn-secondary-atelier:active,
     .ri-glass-control:hover,
     .ri-glass-control:active {
       transform: none;
@@ -956,6 +1085,7 @@
     .ri-glass-plaque::after,
     .ri-glass-btn-primary::after,
     .ri-glass-btn-secondary::after,
+    .ri-glass-btn-secondary-atelier::after,
     .ri-glass-control::after {
       --lg-active: 0;
     }
@@ -1403,6 +1533,21 @@
   animation-play-state: paused !important;
 }
 
+/* Restrained architectural showroom overhead spotlight ambient breath */
+@keyframes ri-showroom-light-breath {
+  0%, 100% {
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ri-showroom-light-breath {
+  animation: ri-showroom-light-breath 9.5s ease-in-out infinite;
+  will-change: opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1410,7 +1555,8 @@
 
   .ri-product-float,
   .ri-float-shadow,
-  .ri-pendulum-hanger {
+  .ri-pendulum-hanger,
+  .ri-showroom-light-breath {
     animation: none !important;
   }
 }

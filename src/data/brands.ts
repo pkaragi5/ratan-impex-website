@@ -1,4 +1,3 @@
-import sequenceManifest from './sequenceManifest.json';
 import {
   CATALOGUE_BRANDS,
   CATALOGUE_PRODUCTS,
@@ -6,6 +5,14 @@ import {
   type CatalogueBrand,
   type CatalogueProduct,
 } from './catalogue';
+
+export type SequenceId =
+  | 'cocoRoyalRedGrape'
+  | 'chikoCreamFudge'
+  | 'juliesLemondCheddar'
+  | 'captainDolphinAssortedJelly'
+  | 'roshenKonafettoHazelnut'
+  | 'nabilRelishChocolateChipsOats';
 
 export type BrandCategory = 'confectionery' | 'beverages' | 'snacks' | 'pending';
 
@@ -26,7 +33,7 @@ export interface BrandVariant {
   flavour?: string;
   note: string;
   description: string;
-  sequenceKey?: keyof typeof sequenceManifest;
+  sequenceKey?: SequenceId;
   keyframeSrc?: string;
   atmosphericSrc?: string;
   specs: ProductSpecs;
@@ -56,7 +63,7 @@ export interface BrandItem {
   accentHighlight: string;
   hasSuppliedVisuals: boolean;
   heroKeyframeSrc?: string;
-  sequenceKey?: keyof typeof sequenceManifest;
+  sequenceKey?: SequenceId;
   world: BrandWorldTheme;
   variants: BrandVariant[];
   channels: string[];
@@ -64,7 +71,7 @@ export interface BrandItem {
 }
 
 export interface SequenceShowcaseItem {
-  id: keyof typeof sequenceManifest;
+  id: SequenceId;
   brandName: string;
   brandSlug: string;
   productSlug: string;
@@ -72,7 +79,6 @@ export interface SequenceShowcaseItem {
   subtitle: string;
   accentColor: string;
   surfaceTint: string;
-  frames: string[];
   keyframeSrc: string;
 }
 
@@ -110,16 +116,12 @@ export const EDITORIAL_IMAGES = {
   warehouseHero: '/src/assets/images/hero_hyderabad_logistics_1796034299210.jpg',
   retailAisle: '/src/assets/images/distribution_retail_aisle_1796034301030.jpg',
   horecaTable: '/src/assets/images/horeca_hospitality_table_1796034300921.jpg',
-  coldChainFleet: '/src/assets/images/cold_chain_fleet_1796034302056.jpg',
 } as const;
 
 // Generated decorative atmospheric & ingredient environments (strictly separate from supplied product packaging)
 export const ATMOSPHERIC_IMAGES = {
-  heroBackdrop: '/src/assets/images/hero_ratan_impex_flavours_1796095466451.jpg',
   roshenWorld: '/src/assets/images/world_roshen_chocolate_1796095467530.jpg',
   juliesWorld: '/src/assets/images/world_julies_biscuits_1796095467654.jpg',
-  milamiWorld: '/src/assets/images/world_milami_tropical_1796095468392.jpg',
-  captainDolphinWorld: '/src/assets/images/world_captain_dolphin_jellies_1796095468373.jpg',
 } as const;
 
 const PENDING_SPECS: ProductSpecs = {
@@ -141,7 +143,6 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 198-frame product reveal',
     accentColor: '#E5254B',
     surfaceTint: '#2A0B16',
-    frames: sequenceManifest.cocoRoyalRedGrape,
     keyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
   },
   {
@@ -153,7 +154,6 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 149-frame product reveal',
     accentColor: '#FFD84A',
     surfaceTint: '#4A2408',
-    frames: sequenceManifest.chikoCreamFudge,
     keyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
   },
   {
@@ -165,7 +165,6 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 198-frame product reveal',
     accentColor: '#FFD84A',
     surfaceTint: '#3D2705',
-    frames: sequenceManifest.juliesLemondCheddar,
     keyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
   },
   {
@@ -177,7 +176,6 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 149-frame product reveal',
     accentColor: '#7FE0C4',
     surfaceTint: '#112E38',
-    frames: sequenceManifest.captainDolphinAssortedJelly,
     keyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
   },
   {
@@ -189,7 +187,6 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 250-frame product reveal',
     accentColor: '#C6E36A',
     surfaceTint: '#102819',
-    frames: sequenceManifest.roshenKonafettoHazelnut,
     keyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
   },
   {
@@ -201,7 +198,6 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 250-frame product reveal',
     accentColor: '#E8C688',
     surfaceTint: '#2E190D',
-    frames: sequenceManifest.nabilRelishChocolateChipsOats,
     keyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
   },
 ];
@@ -380,7 +376,6 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
           accentColor: '#7FE0C4',
           secondaryColor: '#FFD84A',
           ingredients: ['Nata de Coco Jellies', 'Konjac Jelly Cups & Pouches', 'Crystal Bubble', 'Magic Balls & Yogurt Jelly'],
-          atmosphericSrc: ATMOSPHERIC_IMAGES.captainDolphinWorld,
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };
@@ -434,7 +429,6 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
           accentColor: '#7FE0C4',
           secondaryColor: '#FFD84A',
           ingredients: ['Basil Seed Drinks', 'Coconut Milk with Nata de Coco', 'Water Pulp'],
-          atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };
@@ -487,7 +481,6 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
           accentColor: '#FFD84A',
           secondaryColor: '#FFF5E9',
           ingredients: ['Strawberry', 'Grape', 'Orange', 'Melon', 'Mango', 'Lychee'],
-          atmosphericSrc: ATMOSPHERIC_IMAGES.milamiWorld,
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };
@@ -556,41 +549,6 @@ const VIDA_FALLBACK_BRAND: BrandItem = {
   channels: ['Trade Enquiries Open'],
 };
 
-export const BUYER_CHANNELS = [
-  {
-    id: 'retailers',
-    number: '01',
-    title: 'Retailers & Supermarkets',
-    description:
-      'Reliable stock replenishment for neighbourhood supermarkets, independent grocers and retail chains looking for popular imported snacks and drinks.',
-    image: EDITORIAL_IMAGES.retailAisle,
-  },
-  {
-    id: 'distributors',
-    number: '02',
-    title: 'Distributors & Wholesalers',
-    description:
-      'Clear trade pricing and steady carton dispatches from our Hyderabad hub for regional distributors and wholesalers across India.',
-    image: EDITORIAL_IMAGES.warehouseHero,
-  },
-  {
-    id: 'horeca',
-    number: '03',
-    title: 'HORECA Buyers',
-    description:
-      'Confectionery, biscuits and chilled bottled beverages suited for hotels, cafés, restaurants and hospitality counters.',
-    image: EDITORIAL_IMAGES.horecaTable,
-  },
-  {
-    id: 'institutions',
-    number: '04',
-    title: 'Institutions (Confirmed on Enquiry)',
-    description:
-      'Institutional supply requests are reviewed individually so we can confirm the right brands, pack sizes and delivery timing upfront.',
-    image: EDITORIAL_IMAGES.coldChainFleet,
-  },
-] as const;
-
 export function getBrandBySlug(slug: string): BrandItem | undefined {
   if (slug === 'vida') return VIDA_FALLBACK_BRAND;
   return BRANDS.find((b) => b.slug === slug);
@@ -630,6 +588,6 @@ export function getProductBySlugs(
   return { brand, variant: directVariant };
 }
 
-export function getSequenceById(id: keyof typeof sequenceManifest): SequenceShowcaseItem {
+export function getSequenceById(id: SequenceId): SequenceShowcaseItem {
   return SEQUENCE_SHOWCASES.find((s) => s.id === id) || SEQUENCE_SHOWCASES[0];
 }

@@ -1,5 +1,11 @@
+import { useCallback, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { RatanImpexHero } from '../components/RatanImpexHero';
+import { RatanImpexHero, SHOWROOM_HERO_PRODUCT_SRCS } from '../components/RatanImpexHero';
+import {
+  hasSeenShowroomEntrance,
+  ShowroomEntrance,
+} from '../components/ShowroomEntrance';
+import type { ShowroomPhase } from '../components/ShowroomStage';
 import { VintageHangingGallery } from '../components/VintageHangingGallery';
 import { trackQuoteRequestClick } from '../utils/analytics';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
@@ -115,10 +121,45 @@ export function HomePage({
   onNavigate,
   shortlistedBrands,
 }: HomePageProps) {
+  const [alreadySeen] = useState<boolean>(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return reduced || hasSeenShowroomEntrance();
+  });
+  const [showEntrance, setShowEntrance] = useState<boolean>(() => !alreadySeen);
+  const [entrancePhase, setEntrancePhase] = useState<ShowroomPhase>(() =>
+    alreadySeen ? 'settled' : 'closed',
+  );
+  const [introSkipped, setIntroSkipped] = useState<boolean>(() => alreadySeen);
+
+  const handleEntrancePhaseChange = useCallback((phase: ShowroomPhase) => {
+    setEntrancePhase(phase);
+  }, []);
+
+  const handleEntranceComplete = useCallback(({ skipped }: { skipped: boolean }) => {
+    if (skipped) {
+      setIntroSkipped(true);
+    }
+    setEntrancePhase('settled');
+    setShowEntrance(false);
+  }, []);
+
   return (
     <div className="relative bg-[#F3E5D2] text-[#3C2522]">
-      {/* SECTION 01 — FLOATING PRODUCT SHOWCASE HERO */}
+      {/* FULL-VIEWPORT 3D SHOWROOM ENTRANCE LAYER (Renders once per browser session) */}
+      {showEntrance && (
+        <ShowroomEntrance
+          productImageSrcs={SHOWROOM_HERO_PRODUCT_SRCS}
+          onPhaseChange={handleEntrancePhaseChange}
+          onComplete={handleEntranceComplete}
+        />
+      )}
+
+      {/* SECTION 01 — EXISTING APPROVED DARK WALNUT & MARBLE SHOWROOM HERO (Revealed underneath) */}
       <RatanImpexHero
+        entrancePhase={entrancePhase}
+        isIntroSkipped={introSkipped}
         onExplorePortfolio={() => onNavigate('/our-products/')}
         onGetInTouch={() => {
           trackQuoteRequestClick('hero_get_in_touch', shortlistedBrands);

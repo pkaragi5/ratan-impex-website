@@ -11,7 +11,7 @@ import {
   type PointerEvent,
   type SyntheticEvent,
 } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -599,6 +599,22 @@ export function VintageHangingGallery({
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const inertiaRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Scroll-linked arrival connecting the hero floating products seamlessly to the continuous brass wire
+  const { scrollYProgress: sectionEnterProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'start 0.42'],
+  });
+  const wireEntranceY = useTransform(
+    sectionEnterProgress,
+    [0, 1],
+    [reducedMotion ? 0 : 22, 0],
+  );
+  const wireEntranceOpacity = useTransform(
+    sectionEnterProgress,
+    [0, 0.85, 1],
+    [reducedMotion ? 1 : 0.82, 0.96, 1],
+  );
+
   // Live conveyor animation refs (60fps GPU-only updates, zero React re-renders per frame)
   const offsetRef = useRef(0);
   const velocityRef = useRef(0);
@@ -648,7 +664,7 @@ export function VintageHangingGallery({
         frameWidth: 164,
         frameHeight: 216,
         stageHeight: 334,
-        cruiseSpeed: 24,
+        cruiseSpeed: 34,
         baseScale: 0.93,
         centerScaleBoost: 0.12, // 0.93 outer -> 1.05 center (~12.9% difference)
       };
@@ -659,7 +675,7 @@ export function VintageHangingGallery({
         frameWidth: 180,
         frameHeight: 234,
         stageHeight: 360,
-        cruiseSpeed: 30,
+        cruiseSpeed: 42,
         baseScale: 0.93,
         centerScaleBoost: 0.13, // 0.93 outer -> 1.06 center (~14% difference)
       };
@@ -669,7 +685,7 @@ export function VintageHangingGallery({
       frameWidth: 196,
       frameHeight: 254,
       stageHeight: 390,
-      cruiseSpeed: 34,
+      cruiseSpeed: 48,
       baseScale: 0.93,
       centerScaleBoost: 0.14, // 0.93 outer -> 1.07 center (~15% max, ~11% vs immediate neighbors)
     };
@@ -1017,15 +1033,28 @@ export function VintageHangingGallery({
       ref={sectionRef}
       id="vintage-hanging-gallery"
       aria-label="Vintage Glass Hanging Product Gallery"
-      className={`relative overflow-x-clip pt-24 sm:pt-28 lg:pt-32 pb-20 sm:pb-24 lg:pb-28 bg-[linear-gradient(180deg,#F5EAD8_0%,#F2E6D5_48%,#ECE0CC_100%)] text-[#3C2522] border-t border-[#C49A52]/40 ${className}`}
+      className={`relative overflow-x-clip pt-20 sm:pt-24 lg:pt-28 pb-20 sm:pb-24 lg:pb-28 bg-[linear-gradient(180deg,#F5EAD8_0%,#F2E6D5_48%,#ECE0CC_100%)] text-[#3C2522] ${className}`}
     >
+      {/* Continuous antique-brass vertical filament connecting the Hero directly into the Showroom */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center"
+      >
+        <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#C49A52]/85 via-[#B48A42]/65 to-[#C49A52]/25" />
+        <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_58%,#6B4D1E_100%)] border border-[#5F4318]/45 shadow-[0_2px_4px_rgba(60,37,34,0.22)]" />
+      </div>
+
       {/* Subtle archival cotton-paper wall texture */}
       <div
         aria-hidden="true"
         className="ri-vintage-paper-grain pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-multiply"
       />
 
-      {/* Subtle natural directional showroom daylight falloff */}
+      {/* Warm amber-champagne atelier daylight continuation flowing down from the Hero */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_28%_at_50%_0%,rgba(208,154,82,0.12)_0%,rgba(245,234,216,0)_78%)]"
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,rgba(255,251,245,0.34)_0%,rgba(242,230,213,0)_64%)]"
@@ -1101,16 +1130,18 @@ export function VintageHangingGallery({
       {/* ====================================================================
           ONE CONTINUOUS EDGE-TO-EDGE ANTIQUE-BRASS WIRE & MOVING EXHIBITION
           ==================================================================== */}
-      <div
+      <motion.div
         ref={stageRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrCancel}
         onPointerCancel={handlePointerUpOrCancel}
-        className="relative z-10 w-full overflow-hidden select-none cursor-grab active:cursor-grabbing my-2 sm:my-4"
+        className="relative z-10 w-full overflow-hidden select-none cursor-grab active:cursor-grabbing my-2 sm:my-4 will-change-transform"
         style={{
           height: `${layout.stageHeight}px`,
           touchAction: 'pan-y',
+          y: wireEntranceY,
+          opacity: wireEntranceOpacity,
         }}
       >
         {/* Subtle edge wall vignette so entering & exiting pieces emerge naturally */}
@@ -1178,7 +1209,7 @@ export function VintageHangingGallery({
             </div>
           );
         })}
-      </div>
+      </motion.div>
 
       {/* Refined Archival Exhibition Ledger Strip */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-7 sm:mt-9">

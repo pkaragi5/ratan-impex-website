@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -10,16 +10,25 @@ import {
   type PanInfo,
 } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { refineCutoutEdges } from '../utils/transparentCutout';
+import { getCleanProductCutout } from '../utils/transparentCutout';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
+import {
+  ShowroomStage,
+  type ShowroomPhase,
+  type ShowroomPlinthMetrics,
+} from './ShowroomStage';
 
 interface RatanImpexHeroProps {
   onExplorePortfolio?: () => void;
   onGetInTouch?: () => void;
   onSelectProduct?: (productPath: string) => void;
+  /** Coordinated entrance phase driven by ShowroomEntrance (0–6.5s). Defaults to 'settled'. */
+  entrancePhase?: ShowroomPhase;
+  /** True when the intro is bypassed (returning session, Skip Intro, or reduced motion). */
+  isIntroSkipped?: boolean;
 }
 
-interface StudioProductCutout {
+interface ShowroomProductItem {
   id: string;
   brand: string;
   name: string;
@@ -27,38 +36,35 @@ interface StudioProductCutout {
   alt: string;
   src: string;
   productPath: string;
-  /** Normalized approximate anchor center (0..1) for radial sibling repulsion */
-  anchorX: number;
-  anchorY: number;
-  /** Unified responsive positioning & sizing across 360px mobile, 768px tablet, and 1024px–1920px desktop */
-  positionClass: string;
-  /** Resting organic studio rotation in degrees */
-  rotate: number;
-  /** Visual depth plane: 0.5 = background layer, 0.85 = mid layer, 1.12 = foreground */
-  depth: number;
-  /** Stacking order (background behind subtle accents, never obstructing headline z-30) */
+  /** Horizontal center slot along the marble display plinth (0..100%) on desktop */
+  desktopSlotPct: number;
+  /** Horizontal center slot along the marble display plinth (0..100%) on mobile */
+  mobileSlotPct?: number;
+  /** Curated subset for vertical mobile plinth (4 hero items) vs desktop (all 6) */
+  showOnMobile: boolean;
+  /** Physical packaging display height across breakpoints (base sits flush on marble surface) */
+  heightClass: string;
+  /** Subtle z-depth plane along the marble plinth */
   zIndex: number;
-  /** Entrance slide vector */
+  /** Stagger order during product entrance (inner -> mid -> outer wings from left & right) */
+  revealOrder: number;
+  /** Controlled horizontal entrance glide from left or right side on desktop (px) */
   enterX: number;
   enterY: number;
-  /** Individual GPU-accelerated CSS floating choreography class */
-  floatClass: string;
-  /** Unique float cycle duration in seconds (4–8s range) */
-  floatDuration: number;
-  /** Negative starting phase offset in seconds so products float organically out of sync */
-  floatDelay: number;
-  /** Scroll parallax drift (px) as visitor scrolls into the next section */
+  /** Tailored mobile entrance glide from side / lower edges so products never cross company name */
+  mobileEnterX?: number;
+  mobileEnterY?: number;
+  /** Subtle parallax multiplier (foreground items move very subtly for architectural depth) */
+  depth: number;
+  /** Gentle scroll drift (px) when leaving the showroom */
   scrollShiftY: number;
-  /** Keep compact lg (1024px) desktop airy while displaying on mobile/tablet & xl+ desktop */
-  hideOnCompactDesktop?: boolean;
 }
 
 /**
- * 8 verified, 100% transparent PNG product cutouts from Ratan Impex's existing catalogue.
- * Floating freely around the central RATAN IMPEX editorial headline on desktop, tablet, and mobile.
+ * Curated 6-brand international exhibition arrangement physically placed on the
+ * warm ivory-champagne marble display plinth using verified existing transparent PNG assets.
  */
-const STUDIO_PRODUCTS: readonly StudioProductCutout[] = [
-  // LEFT STUDIO ARC
+const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
   {
     id: 'roshen-dark-56',
     brand: 'Roshen',
@@ -67,19 +73,19 @@ const STUDIO_PRODUCTS: readonly StudioProductCutout[] = [
     alt: 'Roshen Special 56% True Dark Chocolate Bar',
     src: '/products/roshen/special-dark-chocolate-brut-56.png',
     productPath: '/our-products/roshen/special-dark-chocolate-brut-56/',
-    anchorX: 0.08,
-    anchorY: 0.2,
-    positionClass:
-      'top-[3.5%] left-[3%] w-[58px] min-[390px]:w-[64px] min-[430px]:w-[70px] sm:top-[4%] sm:left-[5%] sm:w-[86px] md:top-[5.5%] md:left-[3%] md:w-[88px] lg:top-[7%] lg:left-[3%] xl:left-[4.2%] lg:w-[108px] xl:w-[132px] 2xl:w-[148px]',
-    rotate: -11,
-    depth: 1.04,
+    desktopSlotPct: 11,
+    mobileSlotPct: 14,
+    showOnMobile: true,
+    heightClass:
+      'h-[108px] min-[390px]:h-[118px] sm:h-[132px] md:h-[138px] lg:h-[168px] xl:h-[192px]',
     zIndex: 22,
-    enterX: -36,
-    enterY: -24,
-    floatClass: 'ri-float-roshen',
-    floatDuration: 7.4,
-    floatDelay: -1.4,
-    scrollShiftY: -84,
+    revealOrder: 4,
+    enterX: -140,
+    enterY: 10,
+    mobileEnterX: -84,
+    mobileEnterY: 16,
+    depth: 1.0,
+    scrollShiftY: -34,
   },
   {
     id: 'julies-oat-25',
@@ -89,20 +95,15 @@ const STUDIO_PRODUCTS: readonly StudioProductCutout[] = [
     alt: "Julie's Oat 25 Chocolate Hazelnut Biscuits",
     src: '/products/julies/oat-25-chocolate-hazelnut.png',
     productPath: '/our-products/julies/oat-25-chocolate-hazelnut/',
-    anchorX: 0.22,
-    anchorY: 0.16,
-    positionClass:
-      'top-[2%] left-[23.5%] w-[90px] min-[390px]:w-[98px] min-[430px]:w-[108px] sm:top-[2.5%] sm:left-[24%] sm:w-[126px] md:top-[3.5%] md:left-[22%] md:w-[122px] xl:top-[9%] xl:left-[15.5%] 2xl:left-[17%] xl:w-[166px] 2xl:w-[194px]',
-    rotate: 7,
-    depth: 0.56,
-    zIndex: 14,
-    enterX: -24,
-    enterY: -30,
-    floatClass: 'ri-float-julies',
-    floatDuration: 9.2,
-    floatDelay: -3.4,
-    scrollShiftY: -42,
-    hideOnCompactDesktop: true,
+    desktopSlotPct: 27,
+    showOnMobile: false,
+    heightClass: 'md:h-[106px] lg:h-[126px] xl:h-[144px]',
+    zIndex: 20,
+    revealOrder: 2,
+    enterX: -150,
+    enterY: 12,
+    depth: 0.85,
+    scrollShiftY: -26,
   },
   {
     id: 'chiko-cream-fudge',
@@ -112,88 +113,41 @@ const STUDIO_PRODUCTS: readonly StudioProductCutout[] = [
     alt: 'Chiko Cream Fudge Made in Poland',
     src: '/assets/hero/milami_cream_fudge.png',
     productPath: '/our-products/chiko/cream-fudge/',
-    anchorX: 0.08,
-    anchorY: 0.53,
-    positionClass:
-      'bottom-[15%] left-[2.5%] w-[72px] min-[390px]:w-[78px] min-[430px]:w-[86px] sm:bottom-[15%] sm:left-[4%] sm:w-[106px] md:bottom-auto md:top-[42%] md:left-[2%] md:w-[104px] lg:top-[41%] lg:left-[1.8%] xl:left-[3%] lg:w-[132px] xl:w-[162px] 2xl:w-[182px]',
-    rotate: -7,
-    depth: 0.88,
-    zIndex: 19,
-    enterX: -40,
-    enterY: 12,
-    floatClass: 'ri-float-chiko',
-    floatDuration: 6.8,
-    floatDelay: -2.9,
-    scrollShiftY: -62,
-  },
-  {
-    id: 'roshen-konafetto',
-    brand: 'Roshen',
-    name: 'Konafetto Hazelnut Wafers',
-    origin: 'Ukraine',
-    alt: 'Roshen Konafetto Hazelnut Rolled Wafers',
-    src: '/products/roshen/konafetto-hazelnut.png',
-    productPath: '/our-products/roshen/konafetto-hazelnut/',
-    anchorX: 0.19,
-    anchorY: 0.82,
-    positionClass:
-      'bottom-[2.5%] left-[21%] w-[108px] min-[390px]:w-[118px] min-[430px]:w-[130px] sm:bottom-[3%] sm:left-[23%] sm:w-[152px] md:bottom-[4%] md:left-[5%] md:w-[148px] lg:bottom-[4.5%] lg:left-[6.5%] xl:left-[10.5%] lg:w-[176px] xl:w-[224px] 2xl:w-[252px]',
-    rotate: -5,
-    depth: 1.12,
+    desktopSlotPct: 43,
+    mobileSlotPct: 38,
+    showOnMobile: true,
+    heightClass:
+      'h-[94px] min-[390px]:h-[100px] sm:h-[112px] md:h-[106px] lg:h-[120px] xl:h-[138px]',
     zIndex: 24,
-    enterX: -32,
-    enterY: 30,
-    floatClass: 'ri-float-konafetto',
-    floatDuration: 8.4,
-    floatDelay: -4.1,
-    scrollShiftY: -106,
-  },
-
-  // RIGHT STUDIO ARC
-  {
-    id: 'coco-royal-red-grape',
-    brand: 'Coco Royal',
-    name: 'Red Grape Basil Seed Drink',
-    origin: 'Thailand',
-    alt: 'Coco Royal Red Grape Basil Seed Drink Glass Bottle',
-    src: '/products/coco-royal/red-grape-basil-seed-drink.png',
-    productPath: '/our-products/coco-royal/red-grape-basil-seed-drink/',
-    anchorX: 0.92,
-    anchorY: 0.2,
-    positionClass:
-      'top-[2.5%] right-[3.5%] w-[50px] min-[390px]:w-[55px] min-[430px]:w-[60px] sm:top-[3.5%] sm:right-[5.5%] sm:w-[74px] md:top-[5%] md:right-[3.5%] md:w-[76px] lg:top-[5.5%] lg:right-[4%] xl:right-[5%] lg:w-[94px] xl:w-[114px] 2xl:w-[128px]',
-    rotate: 10,
-    depth: 1.02,
-    zIndex: 22,
-    enterX: 36,
-    enterY: -24,
-    floatClass: 'ri-float-cocoroyal',
-    floatDuration: 7.9,
-    floatDelay: -2.6,
-    scrollShiftY: -82,
-  },
-  {
-    id: 'nabil-nutgestive',
-    brand: 'Nabil',
-    name: 'Nutgestive Almond & Cashew',
-    origin: 'Oman',
-    alt: 'Nabil Nutgestive Almond and Cashew Biscuits',
-    src: '/products/nahil/nutgestive-almond-and-cashew-biscuits.png',
-    productPath: '/our-products/nabil/nutgestive-almond-and-cashew-biscuits/',
-    anchorX: 0.78,
-    anchorY: 0.16,
-    positionClass:
-      'top-[2.5%] right-[21%] w-[90px] min-[390px]:w-[98px] min-[430px]:w-[108px] sm:top-[3%] sm:right-[22%] sm:w-[126px] md:top-[4%] md:right-[21%] md:w-[124px] xl:top-[10%] xl:right-[15%] 2xl:right-[16.5%] xl:w-[174px] 2xl:w-[206px]',
-    rotate: -6,
-    depth: 0.54,
-    zIndex: 14,
-    enterX: 24,
-    enterY: -30,
-    floatClass: 'ri-float-nutgestive',
-    floatDuration: 8.8,
-    floatDelay: -4.8,
+    revealOrder: 0,
+    enterX: -125,
+    enterY: 16,
+    mobileEnterX: -54,
+    mobileEnterY: 36,
+    depth: 1.1,
     scrollShiftY: -40,
-    hideOnCompactDesktop: true,
+  },
+  {
+    id: 'koko-kraft-choco-dunes',
+    brand: 'Koko Kraft',
+    name: 'Choco Dunes Pistachio Kunafa',
+    origin: 'Dubai (UAE)',
+    alt: 'Koko Kraft Choco Dunes Pistachio Kunafa Milk Chocolate',
+    src: '/products/koko-kraft/choco-dunes-pistachio-kunafa-milk-chocolate.png',
+    productPath: '/our-products/koko-kraft/choco-dunes-pistachio-kunafa-milk-chocolate/',
+    desktopSlotPct: 58,
+    mobileSlotPct: 63,
+    showOnMobile: true,
+    heightClass:
+      'h-[80px] min-[390px]:h-[86px] sm:h-[96px] md:h-[92px] lg:h-[102px] xl:h-[118px]',
+    zIndex: 24,
+    revealOrder: 1,
+    enterX: 125,
+    enterY: 16,
+    mobileEnterX: 54,
+    mobileEnterY: 36,
+    depth: 1.1,
+    scrollShiftY: -40,
   },
   {
     id: 'captain-dolphin-konjac',
@@ -203,67 +157,69 @@ const STUDIO_PRODUCTS: readonly StudioProductCutout[] = [
     alt: 'Captain Dolphin Konjac Jelly Mango Pack',
     src: '/products/captain-dolphin/konjac-jelly-cup-mango.png',
     productPath: '/our-products/captain-dolphin/konjac-jelly-cup-mango/',
-    anchorX: 0.91,
-    anchorY: 0.54,
-    positionClass:
-      'bottom-[14.5%] right-[2.5%] w-[74px] min-[390px]:w-[82px] min-[430px]:w-[90px] sm:bottom-[15%] sm:right-[4%] sm:w-[110px] md:bottom-auto md:top-[42%] md:right-[2%] md:w-[108px] lg:top-[41%] lg:right-[1.8%] xl:right-[3%] lg:w-[138px] xl:w-[168px] 2xl:w-[188px]',
-    rotate: 8,
-    depth: 0.9,
-    zIndex: 19,
-    enterX: 40,
+    desktopSlotPct: 74,
+    showOnMobile: false,
+    heightClass: 'md:h-[116px] lg:h-[140px] xl:h-[156px]',
+    zIndex: 20,
+    revealOrder: 3,
+    enterX: 150,
     enterY: 12,
-    floatClass: 'ri-float-dolphin',
-    floatDuration: 7.2,
-    floatDelay: -1.0,
-    scrollShiftY: -64,
+    depth: 0.85,
+    scrollShiftY: -26,
   },
   {
-    id: 'milami-juicy-crush',
-    brand: 'Milami',
-    name: 'Juicy Crush Mango',
+    id: 'coco-royal-red-grape',
+    brand: 'Coco Royal',
+    name: 'Red Grape Basil Seed Drink',
     origin: 'Thailand',
-    alt: 'Milami Juicy Crush Mango Fruit Drink Bottle',
-    src: '/products/milami/juicy-crush-mango.png',
-    productPath: '/our-products/milami/juicy-crush-mango/',
-    anchorX: 0.82,
-    anchorY: 0.82,
-    positionClass:
-      'bottom-[2.5%] right-[24%] w-[54px] min-[390px]:w-[59px] min-[430px]:w-[65px] sm:bottom-[3%] sm:right-[26%] sm:w-[76px] md:bottom-[4%] md:right-[7%] md:w-[78px] lg:bottom-[4.5%] lg:right-[9.5%] xl:right-[13.5%] lg:w-[94px] xl:w-[112px] 2xl:w-[126px]',
-    rotate: -9,
-    depth: 1.08,
-    zIndex: 24,
-    enterX: 32,
-    enterY: 30,
-    floatClass: 'ri-float-milami',
-    floatDuration: 9.6,
-    floatDelay: -5.4,
-    scrollShiftY: -98,
+    alt: 'Coco Royal Red Grape Basil Seed Drink Glass Bottle',
+    src: '/products/coco-royal/red-grape-basil-seed-drink.png',
+    productPath: '/our-products/coco-royal/red-grape-basil-seed-drink/',
+    desktopSlotPct: 89,
+    mobileSlotPct: 86,
+    showOnMobile: true,
+    heightClass:
+      'h-[118px] min-[390px]:h-[126px] sm:h-[142px] md:h-[152px] lg:h-[182px] xl:h-[208px]',
+    zIndex: 22,
+    revealOrder: 5,
+    enterX: 140,
+    enterY: 10,
+    mobileEnterX: 84,
+    mobileEnterY: 16,
+    depth: 1.0,
+    scrollShiftY: -34,
   },
 ] as const;
 
+const MOBILE_SHOWROOM_PRODUCTS = SHOWROOM_PRODUCTS.filter((p) => p.showOnMobile);
+export const SHOWROOM_HERO_PRODUCT_SRCS: readonly string[] = SHOWROOM_PRODUCTS.map((p) => p.src);
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-interface StudioFloatingProductProps {
-  item: StudioProductCutout;
-  index: number;
+interface ShowroomPlinthProductProps {
+  item: ShowroomProductItem;
+  isMobileLayout: boolean;
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
   scrollProgress: MotionValue<number>;
-  highlightedItem: StudioProductCutout | null;
+  productsRevealed: boolean;
+  skipIntro: boolean;
+  highlightedItem: ShowroomProductItem | null;
   isTouchActive: boolean;
-  onHoverStart: (item: StudioProductCutout) => void;
+  onHoverStart: (item: ShowroomProductItem) => void;
   onHoverEnd: (id: string) => void;
-  onToggleTouch: (item: StudioProductCutout) => void;
+  onToggleTouch: (item: ShowroomProductItem) => void;
   onNavigateProduct: (path: string) => void;
   prefersReducedMotion: boolean;
 }
 
-function StudioFloatingProduct({
+function ShowroomPlinthProduct({
   item,
-  index,
+  isMobileLayout,
   mouseX,
   mouseY,
   scrollProgress,
+  productsRevealed,
+  skipIntro,
   highlightedItem,
   isTouchActive,
   onHoverStart,
@@ -271,7 +227,7 @@ function StudioFloatingProduct({
   onToggleTouch,
   onNavigateProduct,
   prefersReducedMotion,
-}: StudioFloatingProductProps) {
+}: ShowroomPlinthProductProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const [refinedSrc, setRefinedSrc] = useState<string>(item.src);
   const lastPointerTypeRef = useRef<string>('mouse');
@@ -279,7 +235,7 @@ function StudioFloatingProduct({
   useEffect(() => {
     let cancelled = false;
     setRefinedSrc(item.src);
-    refineCutoutEdges(item.src).then((cleanUrl) => {
+    getCleanProductCutout(item.src).then((cleanUrl) => {
       if (!cancelled) {
         setRefinedSrc(cleanUrl);
       }
@@ -291,27 +247,21 @@ function StudioFloatingProduct({
 
   const isActive = highlightedItem?.id === item.id;
   const isOtherActive = highlightedItem !== null && !isActive;
+  const instantReveal = prefersReducedMotion || skipIntro;
 
-  // Compute quiet radial yield away from whichever product is highlighted
-  let repelX = 0;
-  let repelY = 0;
-  if (isOtherActive && highlightedItem && !prefersReducedMotion) {
-    const dx = item.anchorX - highlightedItem.anchorX;
-    const dy = item.anchorY - highlightedItem.anchorY;
-    const dist = Math.hypot(dx, dy) || 1;
-    const strength = Math.max(3, Math.min(9, 4.2 / dist));
-    repelX = (dx / dist) * strength;
-    repelY = (dy / dist) * strength;
-  }
+  // Scene 5 — Restrained architectural foreground parallax (keeps products physically grounded on the marble ledge)
+  const parallaxX = useTransform(
+    mouseX,
+    [-0.5, 0.5],
+    prefersReducedMotion || isMobileLayout ? [0, 0] : [-6 * item.depth, 6 * item.depth],
+  );
+  const parallaxY = useTransform(
+    mouseY,
+    [-0.5, 0.5],
+    prefersReducedMotion || isMobileLayout ? [0, 0] : [-2.5 * item.depth, 2.5 * item.depth],
+  );
 
-  // Restrained depth-differentiated parallax: subtle spatial poise without distraction
-  const depthFactor = Math.pow(item.depth, 1.3);
-  const parallaxRangeX = prefersReducedMotion ? 0 : 18 * depthFactor;
-  const parallaxRangeY = prefersReducedMotion ? 0 : 12 * depthFactor;
-  const parallaxX = useTransform(mouseX, [-0.5, 0.5], [-parallaxRangeX, parallaxRangeX]);
-  const parallaxY = useTransform(mouseY, [-0.5, 0.5], [-parallaxRangeY, parallaxRangeY]);
-
-  // Smooth scroll handoff into the next section
+  // Subtle upward departure on scroll into the Vintage Hanging Gallery
   const scrollY = useTransform(
     scrollProgress,
     [0, 1],
@@ -319,39 +269,28 @@ function StudioFloatingProduct({
   );
   const scrollOpacity = useTransform(
     scrollProgress,
-    [0, 0.65, 1],
-    [1, 0.88, prefersReducedMotion ? 1 : 0.28],
+    [0, 0.68, 1],
+    [1, 0.9, prefersReducedMotion ? 1 : 0.35],
   );
 
-  // Calibrated directional studio photography lighting (upper-left key light -> lower-right cast shadow)
-  // Foreground items sit further off the backdrop (broader cast), background items sit closer (tighter shadow).
-  const restingDropShadow =
-    item.depth >= 0.95
-      ? 'contrast(1.025) drop-shadow(2px 4px 3px rgba(38, 25, 19, 0.22)) drop-shadow(11px 22px 20px rgba(38, 25, 19, 0.14))'
-      : item.depth >= 0.75
-        ? 'contrast(1.015) drop-shadow(2px 3.5px 2.5px rgba(38, 25, 19, 0.2)) drop-shadow(8px 16px 14px rgba(38, 25, 19, 0.13))'
-        : 'contrast(1.005) drop-shadow(1.5px 3px 2.5px rgba(38, 25, 19, 0.16)) drop-shadow(5px 11px 10px rgba(38, 25, 19, 0.1))';
+  // Overhead warm showroom spotlight directional shadow (clean cutout, zero halo)
+  const restingFilter =
+    'contrast(1.035) brightness(1.01) drop-shadow(0 3px 5px rgba(18, 8, 4, 0.42)) drop-shadow(0 12px 18px rgba(18, 8, 4, 0.32))';
+  const hoveredFilter =
+    'contrast(1.05) brightness(1.04) drop-shadow(0 8px 12px rgba(18, 8, 4, 0.45)) drop-shadow(0 20px 28px rgba(18, 8, 4, 0.38))';
 
-  const hoveredDropShadow =
-    'contrast(1.03) drop-shadow(3px 7px 5px rgba(38, 25, 19, 0.22)) drop-shadow(15px 30px 26px rgba(38, 25, 19, 0.18))';
+  const slotPct = isMobileLayout ? (item.mobileSlotPct ?? item.desktopSlotPct) : item.desktopSlotPct;
 
-  // Grounded neutral-umber contact shadow opacity calibrated by depth plane
-  const ambientShadowLow = item.depth >= 0.95 ? 0.24 : item.depth >= 0.75 ? 0.19 : 0.14;
-  const ambientShadowHigh = item.depth >= 0.95 ? 0.12 : item.depth >= 0.75 ? 0.1 : 0.07;
-
-  // Position tooltip neatly inward on extreme left/right items so it never clips viewport edge
-  const labelAlignClass =
-    item.anchorX < 0.14
+  // Keep desktop hover plaque comfortably inside the viewport edges on outer items
+  const plaqueAlignClass =
+    slotPct <= 18
       ? 'left-0 translate-x-0 text-left'
-      : item.anchorX > 0.86
+      : slotPct >= 82
         ? 'right-0 translate-x-0 text-right'
         : 'left-1/2 -translate-x-1/2 text-center';
 
-  const pauseAutonomousFloat = isActive || isOtherActive;
-
   const handleProductClick = () => {
     if (lastPointerTypeRef.current === 'touch' || lastPointerTypeRef.current === 'pen') {
-      // Touchscreens toggle tactile preview first so users never trigger accidental navigation
       onToggleTouch(item);
       return;
     }
@@ -361,25 +300,15 @@ function StudioFloatingProduct({
   return (
     <motion.div
       data-studio-product-card="true"
-      initial={
-        prefersReducedMotion
-          ? { opacity: 1 }
-          : { opacity: 0, x: item.enterX, y: item.enterY, scale: 0.9 }
-      }
-      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      transition={{
-        duration: prefersReducedMotion ? 0 : 0.9,
-        delay: prefersReducedMotion ? 0 : 0.26 + index * 0.07,
-        ease: EDITORIAL_EASE,
-      }}
       style={{
+        left: `${slotPct}%`,
         zIndex: isActive ? 48 : item.zIndex,
         y: scrollY,
         opacity: scrollOpacity,
       }}
-      className={`absolute ${item.positionClass} ${
-        item.hideOnCompactDesktop ? 'block lg:hidden xl:block' : 'block'
-      } pointer-events-auto will-change-transform`}
+      className={`absolute bottom-0 -translate-x-1/2 ${
+        productsRevealed || instantReveal ? 'pointer-events-auto' : 'pointer-events-none'
+      } will-change-transform`}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') {
           onHoverStart(item);
@@ -402,159 +331,194 @@ function StudioFloatingProduct({
         }
       }}
     >
+      {/* Product Entrance from Left & Right Sides with Natural Deceleration onto the Ivory Marble Slab */}
       <motion.div
-        style={{ x: parallaxX, y: parallaxY }}
-        className="relative w-full will-change-transform"
-      >
-        {/* Directional studio contact shadow aligned with upper-left key lighting */}
-        <motion.div
-          aria-hidden="true"
-          animate={{
-            scale: isActive && !prefersReducedMotion ? 1.06 : isOtherActive ? 0.94 : 1,
-            opacity: isActive ? 0.32 : isOtherActive ? 0.45 : 1,
-          }}
-          transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-          className="pointer-events-none absolute -bottom-2 inset-x-[18%] translate-x-[5%] h-3.5"
-        >
-          <div
-            className={`w-full h-full rounded-full blur-[8px] ${
-              !prefersReducedMotion ? 'ri-float-shadow' : ''
-            } ${pauseAutonomousFloat ? 'ri-float-paused' : ''}`}
-            style={
-              {
-                background:
-                  'radial-gradient(ellipse at center, rgba(38, 25, 19, 0.28) 0%, rgba(38, 25, 19, 0.1) 52%, rgba(243, 229, 210, 0) 78%)',
-                opacity: prefersReducedMotion ? ambientShadowLow : undefined,
-                animationDuration: `${item.floatDuration}s`,
-                animationDelay: `${item.floatDelay}s`,
-                '--shadow-low': ambientShadowLow,
-                '--shadow-high': ambientShadowHigh,
-              } as CSSProperties
-            }
-          />
-        </motion.div>
-
-        <motion.button
-          type="button"
-          onPointerDown={(event) => {
-            lastPointerTypeRef.current = event.pointerType;
-          }}
-          onClick={handleProductClick}
-          aria-pressed={isTouchActive ? true : undefined}
-          aria-label={`Explore ${item.brand} ${item.name}`}
-          animate={
-            isActive
-              ? {
-                  x: 0,
-                  y: prefersReducedMotion ? 0 : -7,
-                  scale: prefersReducedMotion ? 1 : isTouchActive ? 1.05 : 1.055,
-                  rotate: prefersReducedMotion ? item.rotate : item.rotate * 0.35,
-                  opacity: 1,
-                }
-              : isOtherActive
-                ? {
-                    x: repelX,
-                    y: repelY,
-                    scale: prefersReducedMotion ? 1 : 0.985,
-                    rotate: item.rotate,
-                    opacity: 0.84,
-                  }
-                : {
-                    x: 0,
-                    y: 0,
-                    scale: 1,
-                    rotate: item.rotate,
-                    opacity: item.depth < 0.65 ? 0.96 : 1,
-                  }
-          }
-          transition={{ duration: prefersReducedMotion ? 0.15 : 0.34, ease: EDITORIAL_EASE }}
-          className="group relative block w-full bg-transparent border-0 p-1 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-[#C49A52] rounded-[4px] select-none"
-        >
-          {imgFailed ? (
-            <div className="w-full py-8 px-4 bg-[#E8D4B8]/80 border border-[#C49A52]/45 text-center rounded-[4px]">
-              <span className="font-display text-lg text-[#65121F]">{item.brand}</span>
-            </div>
-          ) : (
-            <div
-              className={`w-full ${
-                !prefersReducedMotion ? `ri-product-float ${item.floatClass}` : ''
-              } ${pauseAutonomousFloat ? 'ri-float-paused' : ''}`}
-              style={
-                !prefersReducedMotion
-                  ? {
-                      animationDuration: `${item.floatDuration}s`,
-                      animationDelay: `${item.floatDelay}s`,
-                    }
-                  : undefined
+        initial={
+          instantReveal
+            ? { opacity: 1, x: 0, y: 0, scale: 1 }
+            : {
+                opacity: 0,
+                x: isMobileLayout ? (item.mobileEnterX ?? item.enterX * 0.55) : item.enterX,
+                y: isMobileLayout ? (item.mobileEnterY ?? item.enterY) : item.enterY,
+                scale: 0.94,
               }
+        }
+        animate={
+          productsRevealed || instantReveal
+            ? { opacity: 1, x: 0, y: 0, scale: 1 }
+            : {
+                opacity: 0,
+                x: isMobileLayout ? (item.mobileEnterX ?? item.enterX * 0.55) : item.enterX,
+                y: isMobileLayout ? (item.mobileEnterY ?? item.enterY) : item.enterY,
+                scale: 0.94,
+              }
+        }
+        transition={{
+          duration: instantReveal ? 0 : 0.94,
+          delay: instantReveal || !productsRevealed ? 0 : item.revealOrder * 0.11,
+          ease: EDITORIAL_EASE,
+        }}
+        className="will-change-transform"
+      >
+        <motion.div
+          style={{ x: parallaxX, y: parallaxY }}
+          className="relative flex flex-col items-center will-change-transform"
+        >
+          {/* Subtle Inverted Honed Ivory-Marble Surface Reflection directly beneath the product base */}
+          {!imgFailed && (
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                opacity: isActive ? 0.08 : isOtherActive ? 0.1 : 0.17,
+                y: isActive && !prefersReducedMotion ? 5 : 0,
+              }}
+              transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+              className={`pointer-events-none absolute top-full -mt-[2px] ${item.heightClass} flex items-start justify-center overflow-hidden select-none`}
+              style={{
+                maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 34%)',
+                WebkitMaskImage:
+                  'linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 34%)',
+              }}
             >
               <img
                 src={refinedSrc}
-                alt={item.alt}
-                loading="eager"
-                decoding="async"
+                alt=""
+                aria-hidden="true"
                 draggable={false}
                 referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                style={{
-                  filter: isActive ? hoveredDropShadow : restingDropShadow,
-                  transition: 'filter 360ms cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-                className="w-full h-auto block object-contain pointer-events-none select-none [image-rendering:-webkit-optimize-contrast]"
+                className="h-full w-auto max-w-none object-contain object-bottom scale-y-[-1] blur-[1.4px]"
               />
-            </div>
-          )}
-        </motion.button>
-
-        {/* Desktop Restrained Liquid Glass Editorial Hover / Touch Specimen Plaque (lg+) */}
-        <AnimatePresence>
-          {isActive && (
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
-              transition={{ duration: prefersReducedMotion ? 0.14 : 0.22, ease: EDITORIAL_EASE }}
-              className={`hidden lg:block ${
-                isTouchActive ? 'pointer-events-auto' : 'pointer-events-none'
-              } absolute ${
-                item.anchorY > 0.72
-                  ? isTouchActive
-                    ? '-top-[4.8rem]'
-                    : '-top-12'
-                  : isTouchActive
-                    ? '-bottom-[4.8rem]'
-                    : '-bottom-12'
-              } ${labelAlignClass} z-50 whitespace-nowrap`}
-            >
-              <div
-                {...liquidGlassPointerProps}
-                className="ri-glass-plaque relative inline-flex flex-col px-4 py-2.5 rounded-[14px] overflow-hidden"
-              >
-                <span className="font-sans text-[11px] font-medium tracking-[0.04em] text-[#8E1E2B] leading-tight">
-                  {item.brand} · {item.origin}
-                </span>
-                <span className="font-display text-[15.5px] font-semibold text-[#6D1825] leading-snug">
-                  {item.name}
-                </span>
-
-                {/* Separate intentional navigation link when activated via touch/pen */}
-                {isTouchActive && (
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onNavigateProduct(item.productPath);
-                    }}
-                    className="mt-1.5 pt-1.5 border-t border-[#C49A52]/38 inline-flex items-center justify-center gap-1.5 font-sans text-[11px] font-medium tracking-[0.04em] text-[#6D1825] hover:text-[#8E1E2B] transition-colors cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[4px]"
-                  >
-                    <span>View Product</span>
-                    <ArrowRight className="w-3 h-3" strokeWidth={1.7} />
-                  </button>
-                )}
-              </div>
             </motion.div>
           )}
-        </AnimatePresence>
+
+          {/* Dual-Layer Physical Contact & Gallery Spotlight Shadow glued to the Marble Top Surface */}
+          <motion.div
+            aria-hidden="true"
+            animate={{
+              scaleX: isActive && !prefersReducedMotion ? 1.1 : 1,
+              opacity: isActive ? 0.62 : isOtherActive ? 0.72 : 1,
+            }}
+            transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+            className="pointer-events-none absolute -bottom-[5px] inset-x-[6%] h-[13px] flex items-center justify-center"
+          >
+            {/* Broad overhead architectural downlight cast shadow */}
+            <div
+              className="absolute inset-0 rounded-full blur-[5px]"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(22, 10, 5, 0.56) 0%, rgba(28, 13, 7, 0.24) 55%, rgba(28, 13, 7, 0) 80%)',
+              }}
+            />
+            {/* Razor-tight ambient occlusion line directly where package meets honed ivory marble */}
+            <div
+              className="absolute inset-x-[10%] top-[3px] h-[5px] rounded-full blur-[1.5px]"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(14, 6, 3, 0.82) 0%, rgba(18, 8, 4, 0.35) 64%, rgba(18, 8, 4, 0) 90%)',
+              }}
+            />
+          </motion.div>
+
+          {/* Interactive Authentic Product Packaging Cutout */}
+          <motion.button
+            type="button"
+            onPointerDown={(event) => {
+              lastPointerTypeRef.current = event.pointerType;
+            }}
+            onClick={handleProductClick}
+            aria-pressed={isTouchActive ? true : undefined}
+            aria-label={`Explore ${item.brand} ${item.name}`}
+            animate={
+              isActive
+                ? {
+                    y: prefersReducedMotion ? 0 : -6,
+                    scale: prefersReducedMotion ? 1 : 1.045,
+                    opacity: 1,
+                  }
+                : isOtherActive
+                  ? {
+                      y: 0,
+                      scale: prefersReducedMotion ? 1 : 0.99,
+                      opacity: 0.86,
+                    }
+                  : {
+                      y: 0,
+                      scale: 1,
+                      opacity: 1,
+                    }
+            }
+            transition={{ duration: prefersReducedMotion ? 0.14 : 0.32, ease: EDITORIAL_EASE }}
+            className="group relative block bg-transparent border-0 p-0 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[4px] select-none"
+          >
+            {imgFailed ? (
+              <div className="py-5 px-3 bg-[#EFE4D4]/92 border border-[#C49A52]/55 text-center rounded-[4px] shadow-md">
+                <span className="font-display text-sm text-[#65121F] whitespace-nowrap">
+                  {item.brand}
+                </span>
+              </div>
+            ) : (
+              <div className={`${item.heightClass} flex items-end justify-center`}>
+                <img
+                  src={refinedSrc}
+                  alt={item.alt}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgFailed(true)}
+                  style={{
+                    filter: isActive ? hoveredFilter : restingFilter,
+                    transition: 'filter 320ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                  className="h-full w-auto max-w-none block object-contain object-bottom pointer-events-none select-none [image-rendering:-webkit-optimize-contrast]"
+                />
+              </div>
+            )}
+          </motion.button>
+
+          {/* Desktop Restrained Liquid Glass Specimen Plaque (Positioned cleanly above the hovered product) */}
+          <AnimatePresence>
+            {isActive && (
+              <motion.div
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
+                transition={{ duration: prefersReducedMotion ? 0.14 : 0.22, ease: EDITORIAL_EASE }}
+                className={`hidden lg:block ${
+                  isTouchActive ? 'pointer-events-auto' : 'pointer-events-none'
+                } absolute ${
+                  isTouchActive ? '-top-[5.4rem]' : '-top-14'
+                } ${plaqueAlignClass} z-50 whitespace-nowrap`}
+              >
+                <div
+                  {...liquidGlassPointerProps}
+                  className="ri-glass-plaque relative inline-flex flex-col px-4 py-2 rounded-[14px] overflow-hidden"
+                >
+                  <span className="font-sans text-[11px] font-medium tracking-[0.04em] text-[#8E1E2B] leading-tight">
+                    {item.brand} · {item.origin}
+                  </span>
+                  <span className="font-display text-[15px] font-semibold text-[#6D1825] leading-snug">
+                    {item.name}
+                  </span>
+
+                  {isTouchActive && (
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onNavigateProduct(item.productPath);
+                      }}
+                      className="mt-1.5 pt-1.5 border-t border-[#C49A52]/38 inline-flex items-center justify-center gap-1.5 font-sans text-[11px] font-medium tracking-[0.04em] text-[#6D1825] hover:text-[#8E1E2B] transition-colors cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[4px]"
+                    >
+                      <span>View Product</span>
+                      <ArrowRight className="w-3 h-3" strokeWidth={1.7} />
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
       </motion.div>
     </motion.div>
   );
@@ -564,10 +528,13 @@ export function RatanImpexHero({
   onExplorePortfolio,
   onGetInTouch,
   onSelectProduct,
+  entrancePhase = 'settled',
+  isIntroSkipped = true,
 }: RatanImpexHeroProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [hoveredItem, setHoveredItem] = useState<StudioProductCutout | null>(null);
-  const [activeTouchItem, setActiveTouchItem] = useState<StudioProductCutout | null>(null);
+  const [hoveredItem, setHoveredItem] = useState<ShowroomProductItem | null>(null);
+  const [activeTouchItem, setActiveTouchItem] = useState<ShowroomProductItem | null>(null);
+  const [plinthMetrics, setPlinthMetrics] = useState<ShowroomPlinthMetrics | null>(null);
 
   const highlightedItem = activeTouchItem ?? hoveredItem;
 
@@ -587,7 +554,7 @@ export function RatanImpexHero({
     return () => mql.removeEventListener('change', onChange);
   }, []);
 
-  // Dismiss active touch card on outside tap or Escape key
+  // Dismiss active touch inspection plaque on outside tap or Escape key
   useEffect(() => {
     if (!activeTouchItem) return;
 
@@ -613,7 +580,7 @@ export function RatanImpexHero({
     };
   }, [activeTouchItem]);
 
-  // Prevent sticky active states when user scrolls or navigates away from the hero section
+  // Prevent sticky active states when scrolling away from the hero
   useEffect(() => {
     if (typeof window === 'undefined' || !sectionRef.current) return;
 
@@ -651,7 +618,7 @@ export function RatanImpexHero({
     };
   }, []);
 
-  // Scroll-linked transition into the next homepage section
+  // Scroll-linked transition into Section 02 Vintage Hanging Gallery
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
@@ -660,7 +627,7 @@ export function RatanImpexHero({
   const centerScrollY = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, prefersReducedMotion ? 0 : -40],
+    [0, prefersReducedMotion ? 0 : -36],
   );
   const centerScrollOpacity = useTransform(
     scrollYProgress,
@@ -669,11 +636,11 @@ export function RatanImpexHero({
   );
   const scrollCueOpacity = useTransform(scrollYProgress, [0, 0.16], [1, 0]);
 
-  // Smooth spring mouse parallax across depth layers (zero React re-renders)
+  // Smooth spring mouse parallax across showroom depth planes (zero React re-renders)
   const rawMouseX = useMotionValue(0);
   const rawMouseY = useMotionValue(0);
-  const smoothMouseX = useSpring(rawMouseX, { stiffness: 48, damping: 24, mass: 0.9 });
-  const smoothMouseY = useSpring(rawMouseY, { stiffness: 48, damping: 24, mass: 0.9 });
+  const smoothMouseX = useSpring(rawMouseX, { stiffness: 46, damping: 24, mass: 0.95 });
+  const smoothMouseY = useSpring(rawMouseY, { stiffness: 46, damping: 24, mass: 0.95 });
 
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
@@ -698,7 +665,7 @@ export function RatanImpexHero({
     [rawMouseX, rawMouseY],
   );
 
-  const handleHoverStart = useCallback((item: StudioProductCutout) => {
+  const handleHoverStart = useCallback((item: ShowroomProductItem) => {
     setHoveredItem(item);
   }, []);
 
@@ -706,20 +673,30 @@ export function RatanImpexHero({
     setHoveredItem((prev) => (prev?.id === id ? null : prev));
   }, []);
 
-  const handleToggleTouch = useCallback((item: StudioProductCutout) => {
+  const handleToggleTouch = useCallback((item: ShowroomProductItem) => {
     setHoveredItem(null);
     setActiveTouchItem((prev) => (prev?.id === item.id ? null : item));
   }, []);
 
-  const handleStepTouchItem = useCallback((direction: -1 | 1) => {
-    setHoveredItem(null);
-    setActiveTouchItem((prev) => {
-      if (!prev) return STUDIO_PRODUCTS[0];
-      const currentIdx = STUDIO_PRODUCTS.findIndex((p) => p.id === prev.id);
-      const nextIdx = (currentIdx + direction + STUDIO_PRODUCTS.length) % STUDIO_PRODUCTS.length;
-      return STUDIO_PRODUCTS[nextIdx];
-    });
-  }, []);
+  const isMobileLayout =
+    plinthMetrics?.isMobile ??
+    (typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+  const visibleProducts = isMobileLayout ? MOBILE_SHOWROOM_PRODUCTS : SHOWROOM_PRODUCTS;
+
+  const handleStepTouchItem = useCallback(
+    (direction: -1 | 1) => {
+      setHoveredItem(null);
+      setActiveTouchItem((prev) => {
+        const list = isMobileLayout ? MOBILE_SHOWROOM_PRODUCTS : SHOWROOM_PRODUCTS;
+        if (!prev) return list[0];
+        const currentIdx = list.findIndex((p) => p.id === prev.id);
+        const safeIdx = currentIdx < 0 ? 0 : currentIdx;
+        const nextIdx = (safeIdx + direction + list.length) % list.length;
+        return list[nextIdx];
+      });
+    },
+    [isMobileLayout],
+  );
 
   const handleMobilePlaquePanEnd = useCallback(
     (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -741,80 +718,184 @@ export function RatanImpexHero({
     [onSelectProduct],
   );
 
+  const skipIntro = isIntroSkipped;
+  const stagePhase: ShowroomPhase = skipIntro ? 'settled' : entrancePhase;
+  const productsRevealed =
+    stagePhase === 'products' || stagePhase === 'brand' || stagePhase === 'settled' || skipIntro;
+  const brandRevealed = stagePhase === 'brand' || stagePhase === 'settled' || skipIntro;
+  const introSettled = stagePhase === 'settled' || skipIntro;
+
+  // Place products flush onto the honed ivory-champagne marble top plane (with safe fallback before ResizeObserver)
+  const plinthBottomStyle = plinthMetrics
+    ? `${Math.max(44, plinthMetrics.plinthBottomPx - 4)}px`
+    : '34%';
+  const plinthWidthStyle = plinthMetrics ? `${plinthMetrics.plinthWidthPx}px` : undefined;
+
   return (
     <section
       ref={sectionRef}
-      aria-label="Ratan Impex Pvt. Ltd. — Bringing the world's finest food brands to Indian shelves and homes"
+      data-showroom-phase={stagePhase}
+      aria-label="Ratan Impex Pvt. Ltd. — International Gourmet Showroom"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative w-full overflow-hidden bg-[#F3E5D2] text-[#3C2522] pt-[68px] sm:pt-[76px] lg:pt-[82px]"
+      className="relative w-full overflow-hidden bg-[#0E0705] text-[#3C2522] pt-[68px] sm:pt-[76px] lg:pt-[82px]"
     >
-      {/* LAYER 1 — Authentic Matte Champagne-Ivory Commercial Studio Cyclorama & Fine Archival Paper Grain */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(154deg, #F8EFE2 0%, #F3E6D3 46%, #ECE0CE 80%, #E7D6BE 100%)',
-        }}
-      />
-      {/* Natural, broad upper-left studio window-light falloff (no bullseye gradients or fog) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(128deg, rgba(255, 251, 245, 0.52) 0%, rgba(255, 250, 243, 0.16) 38%, rgba(236, 220, 198, 0) 70%, rgba(62, 41, 32, 0.035) 100%)',
-        }}
-      />
-      {/* Gentle studio perimeter shadow framing the central composition */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 88% 84% at 50% 45%, rgba(255, 250, 243, 0) 62%, rgba(38, 25, 19, 0.04) 88%, rgba(38, 25, 19, 0.075) 100%)',
-        }}
-      />
-      {/* Tactile fine archival cotton-paper studio backdrop texture */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.048] mix-blend-multiply"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='studioPaper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.94' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23studioPaper)'/%3E%3C/svg%3E")`,
-          backgroundSize: '190px 190px',
-        }}
-      />
-      {/* Subtle low-frequency warm paper-stock tonal tooth */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.022] mix-blend-multiply"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperTooth'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.18' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperTooth)'/%3E%3C/svg%3E")`,
-          backgroundSize: '360px 360px',
-        }}
-      />
-      {/* Seamless quiet tonal handoff into Section 02 (#F5EAD8) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#F5EAD8]/85"
+      {/* LAYER 1 — APPROVED EXISTING DARK WALNUT & IVORY MARBLE ARCHITECTURAL SHOWROOM STAGE */}
+      <ShowroomStage
+        phase={stagePhase}
+        skipIntro={skipIntro}
+        mouseX={smoothMouseX}
+        mouseY={smoothMouseY}
+        scrollProgress={scrollYProgress}
+        prefersReducedMotion={prefersReducedMotion}
+        onPlinthMetrics={setPlinthMetrics}
       />
 
-      {/* STAGE CONTAINER — Unified Editorial Floating Studio Across Mobile, Tablet & Desktop */}
-      <div className="relative mx-auto w-full max-w-[1620px] min-h-[670px] min-[390px]:min-h-[700px] min-[430px]:min-h-[725px] sm:min-h-[730px] md:min-h-[720px] lg:min-h-[680px] xl:min-h-[750px] h-[calc(100svh-68px)] sm:h-[calc(100svh-76px)] lg:h-[calc(100svh-82px)] max-h-[840px] lg:max-h-[880px] flex flex-col justify-center">
-        {/* LAYER 2 — UNIFIED FLOATING STUDIO CUTOUTS (Surrounding the Headline on Mobile, Tablet & Desktop) */}
-        <div
-          aria-label="Featured international product showcase"
-          className="absolute inset-0 pointer-events-none"
+      {/* STAGE CONTAINER — Upper Walnut Gallery Brand Wall + Lower Ivory Marble Product Display Plinth */}
+      <div className="relative mx-auto w-full max-w-[1620px] min-h-[670px] min-[390px]:min-h-[700px] min-[430px]:min-h-[725px] sm:min-h-[740px] md:min-h-[720px] lg:min-h-[710px] xl:min-h-[760px] h-[calc(100svh-68px)] sm:h-[calc(100svh-76px)] lg:h-[calc(100svh-82px)] max-h-[850px] lg:max-h-[890px] flex flex-col justify-start">
+        {/* BRAND REVEAL ON THE UPPER DARK WALNUT ARCHITECTURAL GALLERY WALL (5.5–6.5s) */}
+        <motion.div
+          style={{ y: centerScrollY, opacity: centerScrollOpacity }}
+          className="relative z-30 mx-auto w-full max-w-[356px] min-[390px]:max-w-[392px] sm:max-w-[560px] md:max-w-[660px] lg:max-w-[780px] xl:max-w-[860px] px-4 sm:px-6 lg:px-8 pt-4 min-[390px]:pt-5 sm:pt-7 md:pt-5 lg:pt-6 xl:pt-8 text-center pointer-events-none will-change-transform"
         >
-          {STUDIO_PRODUCTS.map((item, index) => (
-            <StudioFloatingProduct
+          <div
+            className={`${
+              brandRevealed ? 'pointer-events-auto' : 'pointer-events-none'
+            } flex flex-col items-center`}
+          >
+            {/* Quiet Architectural Provenance */}
+            <motion.div
+              initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+              animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+              transition={{
+                duration: skipIntro ? 0 : 0.56,
+                delay: brandRevealed && !skipIntro ? 0.02 : 0,
+                ease: EDITORIAL_EASE,
+              }}
+              className="flex items-center justify-center gap-2.5 font-sans text-[11px] sm:text-[12px] lg:text-[12.5px] font-medium tracking-[0.14em] uppercase text-[#E6C584] antialiased"
+              style={{
+                textShadow: '0 1px 10px rgba(12, 5, 3, 0.85)',
+              }}
+            >
+              <span>Hyderabad</span>
+              <span aria-hidden="true" className="text-[#C49A52]">
+                ·
+              </span>
+              <span>Established 2009</span>
+            </motion.div>
+
+            {/* Monumental Serif Company Lockup: RATAN IMPEX / PVT. LTD. */}
+            <motion.h1
+              initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{
+                duration: skipIntro ? 0 : 0.66,
+                delay: brandRevealed && !skipIntro ? 0.1 : 0,
+                ease: EDITORIAL_EASE,
+              }}
+              className="mt-2 sm:mt-2.5 lg:mt-3 flex flex-col items-center text-center"
+            >
+              <span
+                className="block font-display font-bold text-[clamp(2.25rem,9.8vw,3.7rem)] md:text-[clamp(3.05rem,5.8vw,4.35rem)] lg:text-[clamp(3.1rem,5.4vw,5.25rem)] leading-[0.92] tracking-[0.05em] whitespace-nowrap text-[#FFF8EE] select-text antialiased"
+                style={{
+                  textRendering: 'geometricPrecision',
+                  textShadow:
+                    '0 4px 28px rgba(12, 5, 3, 0.82), 0 1px 2px rgba(12, 5, 3, 0.92)',
+                }}
+              >
+                RATAN IMPEX
+              </span>
+
+              <span className="mt-1.5 sm:mt-2 lg:mt-2.5 inline-flex items-center justify-center gap-3 sm:gap-4 lg:gap-5">
+                <span
+                  aria-hidden="true"
+                  className="w-7 sm:w-10 lg:w-14 h-[1px] bg-gradient-to-r from-transparent via-[#C49A52]/85 to-[#C49A52]"
+                />
+                <span
+                  className="font-display font-semibold text-[clamp(0.84rem,3vw,1.16rem)] md:text-[1.12rem] lg:text-[clamp(1.02rem,1.6vw,1.42rem)] leading-none tracking-[0.35em] pl-[0.35em] text-[#E6C584] antialiased"
+                  style={{
+                    textRendering: 'geometricPrecision',
+                    textShadow: '0 2px 12px rgba(12, 5, 3, 0.88)',
+                  }}
+                >
+                  PVT. LTD.
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="w-7 sm:w-10 lg:w-14 h-[1px] bg-gradient-to-l from-transparent via-[#C49A52]/85 to-[#C49A52]"
+                />
+              </span>
+            </motion.h1>
+
+            {/* Brand Tagline */}
+            <motion.p
+              initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              transition={{
+                duration: skipIntro ? 0 : 0.6,
+                delay: brandRevealed && !skipIntro ? 0.24 : 0,
+                ease: EDITORIAL_EASE,
+              }}
+              className="mt-2.5 sm:mt-3.5 lg:mt-4 font-sans text-[13px] min-[390px]:text-[13.5px] sm:text-[14.5px] lg:text-[15.5px] font-normal tracking-[0.01em] leading-[1.54] sm:leading-[1.58] text-[#F5E9D9]/92 max-w-[30ch] sm:max-w-[40ch] lg:max-w-[46ch] mx-auto text-balance antialiased"
+              style={{
+                textShadow: '0 1px 12px rgba(12, 5, 3, 0.85)',
+              }}
+            >
+              Bringing the world&apos;s finest food brands to Indian shelves and homes.
+            </motion.p>
+
+            {/* Primary (Deep Burgundy Liquid Glass) & Secondary (Champagne Showroom Liquid Glass) Actions */}
+            <motion.div
+              initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              transition={{
+                duration: skipIntro ? 0 : 0.58,
+                delay: brandRevealed && !skipIntro ? 0.38 : 0,
+                ease: EDITORIAL_EASE,
+              }}
+              className="mt-4 sm:mt-5 lg:mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4"
+            >
+              <button
+                type="button"
+                onClick={onExplorePortfolio}
+                {...liquidGlassPointerProps}
+                className="ri-glass-btn-primary max-sm:!min-h-[42px] max-sm:!px-5 max-sm:!py-2 max-sm:!text-[12.5px]"
+              >
+                <span>Explore Our Products</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+              </button>
+
+              <button
+                type="button"
+                onClick={onGetInTouch}
+                {...liquidGlassPointerProps}
+                className="ri-glass-btn-secondary-atelier max-sm:!min-h-[42px] max-sm:!px-5 max-sm:!py-2 max-sm:!text-[12.5px]"
+              >
+                <span>Partner With Us</span>
+              </button>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* SCENE 3 — CURATED INTERNATIONAL PRODUCTS PHYSICALLY PLACED ON THE IVORY MARBLE DISPLAY PLINTH */}
+        <div
+          aria-label="Curated international product showroom display"
+          style={{
+            bottom: plinthBottomStyle,
+            width: plinthWidthStyle ?? '88%',
+          }}
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 h-0 z-20"
+        >
+          {visibleProducts.map((item) => (
+            <ShowroomPlinthProduct
               key={item.id}
               item={item}
-              index={index}
+              isMobileLayout={isMobileLayout}
               mouseX={smoothMouseX}
               mouseY={smoothMouseY}
               scrollProgress={scrollYProgress}
+              productsRevealed={productsRevealed}
+              skipIntro={skipIntro}
               highlightedItem={highlightedItem}
               isTouchActive={activeTouchItem?.id === item.id}
               onHoverStart={handleHoverStart}
@@ -826,127 +907,27 @@ export function RatanImpexHero({
           ))}
         </div>
 
-        {/* LAYER 3 — CENTRAL RATAN IMPEX EDITORIAL ANCHOR (Identical Monument Across All Viewports) */}
-        <motion.div
-          style={{ y: centerScrollY, opacity: centerScrollOpacity }}
-          className="relative z-30 mx-auto w-full max-w-[348px] min-[390px]:max-w-[380px] sm:max-w-[530px] md:max-w-[460px] lg:max-w-[820px] xl:max-w-[900px] px-3 sm:px-6 lg:px-8 -mt-5 sm:-mt-4 md:mt-0 py-4 md:py-10 lg:py-14 text-center pointer-events-none will-change-transform"
-        >
-          <div className="pointer-events-auto flex flex-col items-center">
-            {/* Quiet Editorial Provenance Line */}
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.6,
-                delay: 0.04,
-                ease: EDITORIAL_EASE,
-              }}
-              className="flex items-center justify-center gap-2.5 font-sans text-[11.5px] sm:text-[12px] lg:text-[12.5px] font-normal tracking-[0.11em] text-[#65121F]/76 antialiased"
-            >
-              <span>Hyderabad</span>
-              <span aria-hidden="true" className="text-[#C49A52]">
-                ·
-              </span>
-              <span>Established 2009</span>
-            </motion.div>
-
-            {/* Monumental Dominant Company Name: RATAN IMPEX / PVT. LTD. */}
-            <motion.h1
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.78,
-                delay: 0.1,
-                ease: EDITORIAL_EASE,
-              }}
-              className="mt-2.5 sm:mt-3.5 lg:mt-4 flex flex-col items-center text-center"
-            >
-              <span
-                className="block font-display font-bold text-[clamp(2.35rem,10.4vw,3.95rem)] md:text-[clamp(3.15rem,6.6vw,4.35rem)] lg:text-[clamp(2.9rem,6.8vw,6.45rem)] leading-[0.9] lg:leading-[0.92] tracking-[0.045em] lg:tracking-[0.05em] whitespace-nowrap text-[#5F111E] select-text antialiased"
-                style={{
-                  textRendering: 'geometricPrecision',
-                }}
-              >
-                RATAN IMPEX
-              </span>
-
-              <span className="mt-2 sm:mt-2.5 lg:mt-3.5 inline-flex items-center justify-center gap-3 sm:gap-4 lg:gap-5">
-                <span
-                  aria-hidden="true"
-                  className="w-7 sm:w-10 lg:w-14 h-[1px] bg-[#C49A52]/75"
-                />
-                <span
-                  className="font-display font-semibold text-[clamp(0.88rem,3.2vw,1.25rem)] md:text-[1.2rem] lg:text-[clamp(1.08rem,1.9vw,1.68rem)] leading-none tracking-[0.34em] lg:tracking-[0.36em] pl-[0.34em] lg:pl-[0.36em] text-[#65121F] antialiased"
-                  style={{
-                    textRendering: 'geometricPrecision',
-                  }}
-                >
-                  PVT. LTD.
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="w-7 sm:w-10 lg:w-14 h-[1px] bg-[#C49A52]/75"
-                />
-              </span>
-            </motion.h1>
-
-            {/* Brand Tagline — Refined Sentence Case for Clear Typographic Hierarchy */}
-            <motion.p
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.68,
-                delay: 0.2,
-                ease: EDITORIAL_EASE,
-              }}
-              className="mt-3.5 sm:mt-5 lg:mt-6 font-sans text-[13px] min-[390px]:text-[13.5px] sm:text-[15px] lg:text-[16px] font-normal tracking-[0.01em] leading-[1.58] sm:leading-[1.64] text-[#3C2522]/86 max-w-[30ch] sm:max-w-[39ch] lg:max-w-[44ch] mx-auto text-balance antialiased"
-            >
-              Bringing the world&apos;s finest food brands to Indian shelves and homes.
-            </motion.p>
-
-            {/* Tailored Primary & Secondary Actions */}
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.66,
-                delay: 0.28,
-                ease: EDITORIAL_EASE,
-              }}
-              className="mt-5 sm:mt-6 lg:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4"
-            >
-              <button
-                type="button"
-                onClick={onExplorePortfolio}
-                {...liquidGlassPointerProps}
-                className="ri-glass-btn-primary max-sm:!min-h-[44px] max-sm:!px-5 max-sm:!py-2.5 max-sm:!text-[12.5px]"
-              >
-                <span>Explore Our Products</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
-              </button>
-
-              <button
-                type="button"
-                onClick={onGetInTouch}
-                {...liquidGlassPointerProps}
-                className="ri-glass-btn-secondary max-sm:!min-h-[44px] max-sm:!px-5 max-sm:!py-2.5 max-sm:!text-[12.5px]"
-              >
-                <span>Partner With Us</span>
-              </button>
-            </motion.div>
-          </div>
-        </motion.div>
-
-        {/* Quiet Scroll Handoff Cue (Tablet & Desktop) */}
+        {/* Connected Antique-Brass Scroll Bridge descending into the Vintage Hanging Gallery */}
         <motion.div
           aria-hidden="true"
           style={{ opacity: scrollCueOpacity }}
-          className="hidden md:flex flex-col items-center gap-2 absolute bottom-4 lg:bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
         >
-          <span className="font-sans text-[11px] tracking-[0.08em] text-[#3C2522]/64">
-            Scroll to explore
-          </span>
-          <span className="w-[1px] h-5 lg:h-6 bg-gradient-to-b from-[#C49A52]/80 to-transparent" />
+          <motion.div
+            initial={skipIntro ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: introSettled ? 1 : 0 }}
+            transition={{ duration: skipIntro ? 0 : 0.7, ease: EDITORIAL_EASE }}
+            className="flex flex-col items-center gap-1"
+          >
+            <span
+              className="hidden md:inline font-sans text-[11px] tracking-[0.08em] text-[#3C2522]/78"
+              style={{ textShadow: '0 1px 6px rgba(245, 234, 216, 0.75)' }}
+            >
+              Scroll to gallery
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_58%,#6B4D1E_100%)] shadow-[0_1px_3px_rgba(32,16,8,0.45)]" />
+            <span className="w-[1.5px] h-5 sm:h-6 lg:h-7 bg-gradient-to-b from-[#C49A52] via-[#B48A42]/80 to-[#C49A52]/90" />
+          </motion.div>
         </motion.div>
 
         {/* Mobile & Tablet Floating Liquid Glass Specimen Plaque (Zero-Clip Tap, Hover & Swipe Inspection) */}
@@ -974,7 +955,7 @@ export function RatanImpexHero({
                       <button
                         type="button"
                         onClick={() => handleStepTouchItem(-1)}
-                        aria-label="Inspect previous floating product"
+                        aria-label="Inspect previous showroom product"
                         className="ri-glass-control inline-flex items-center justify-center w-8 h-8 rounded-full text-[#6D1825] cursor-pointer touch-manipulation"
                       >
                         <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
@@ -982,7 +963,7 @@ export function RatanImpexHero({
                       <button
                         type="button"
                         onClick={() => handleStepTouchItem(1)}
-                        aria-label="Inspect next floating product"
+                        aria-label="Inspect next showroom product"
                         className="ri-glass-control inline-flex items-center justify-center w-8 h-8 rounded-full text-[#6D1825] cursor-pointer touch-manipulation"
                       >
                         <ChevronRight className="w-4 h-4" strokeWidth={1.7} />

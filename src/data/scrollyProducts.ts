@@ -1,6 +1,3 @@
-import sequenceManifest from './sequenceManifest.json';
-import { EDITORIAL_IMAGES } from './brands';
-
 export interface ScrollyProduct {
   id: string;
   brandSlug: string;
@@ -10,9 +7,7 @@ export interface ScrollyProduct {
   shortLabel: string;
   subName: string;
   description: string;
-  frames: string[];
   keyframeSrc: string;
-  detailImageSrc: string;
   themeColor: string;
   accentTextColor: string;
   gradient: string;
@@ -43,9 +38,7 @@ export const scrollyProducts: ScrollyProduct[] = [
     shortLabel: 'Red Grape',
     subName: 'Basil seed refreshment.',
     description: 'Basil Seed Drink · Red Grape Flavour · Glass Bottle',
-    frames: sequenceManifest.cocoRoyalRedGrape,
     keyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
-    detailImageSrc: EDITORIAL_IMAGES.horecaTable,
     themeColor: '#E5254B',
     accentTextColor: '#FFD84A',
     gradient: 'linear-gradient(135deg, #3A0A19 0%, #6F142F 50%, #1F060E 100%)',
@@ -101,9 +94,7 @@ export const scrollyProducts: ScrollyProduct[] = [
     shortLabel: 'Cream Fudge',
     subName: "Poland's traditional recipe.",
     description: "Cream Fudge · Poland's Traditional Recipe · Clear-Window Pouch",
-    frames: sequenceManifest.chikoCreamFudge,
     keyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
-    detailImageSrc: EDITORIAL_IMAGES.coldChainFleet,
     themeColor: '#B45309',
     accentTextColor: '#FFD84A',
     gradient: 'linear-gradient(135deg, #5C2E09 0%, #9A4E10 50%, #361804 100%)',
@@ -159,9 +150,7 @@ export const scrollyProducts: ScrollyProduct[] = [
     shortLabel: 'Le-mond Cheddar',
     subName: 'Flaky puff biscuits with cheddar cheese cream.',
     description: 'Cheddar Cheese Puff Sandwich · 180g (10 Convenience Packs)',
-    frames: sequenceManifest.juliesLemondCheddar,
     keyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
-    detailImageSrc: EDITORIAL_IMAGES.retailAisle,
     themeColor: '#D97706',
     accentTextColor: '#FFD84A',
     gradient: 'linear-gradient(135deg, #4B3308 0%, #8A610C 58%, #3B2705 100%)',
@@ -217,9 +206,7 @@ export const scrollyProducts: ScrollyProduct[] = [
     shortLabel: 'Fruit Jelly',
     subName: 'Assorted fruit cups with chewy nata de coco.',
     description: 'Assorted Fruit Jellies · Nata de Coco · Retail Display Tray',
-    frames: sequenceManifest.captainDolphinAssortedJelly,
     keyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
-    detailImageSrc: EDITORIAL_IMAGES.horecaTable,
     themeColor: '#0E7490',
     accentTextColor: '#7FE0C4',
     gradient: 'linear-gradient(135deg, #0E2B36 0%, #1F545E 55%, #4A1C40 100%)',
@@ -275,9 +262,7 @@ export const scrollyProducts: ScrollyProduct[] = [
     shortLabel: 'Konafetto Hazelnut',
     subName: 'Crisp wafer rolls filled with rich hazelnut cream.',
     description: 'Crispy Wafer Rolls With Hazelnut Cream Filling · 156g e',
-    frames: sequenceManifest.roshenKonafettoHazelnut,
     keyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
-    detailImageSrc: EDITORIAL_IMAGES.retailAisle,
     themeColor: '#1E5B32',
     accentTextColor: '#E2BD6B',
     gradient: 'linear-gradient(135deg, #0D2415 0%, #1A4228 55%, #2D1810 100%)',
@@ -333,9 +318,7 @@ export const scrollyProducts: ScrollyProduct[] = [
     shortLabel: 'Relish Oat Cookies',
     subName: 'Hearty rolled oats baked with rich chocolate chips.',
     description: 'Relish Oat Cookies · Chocolate Chips & Oats · Omani Bakery Pack',
-    frames: sequenceManifest.nabilRelishChocolateChipsOats,
     keyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
-    detailImageSrc: EDITORIAL_IMAGES.retailAisle,
     themeColor: '#6B3A1E',
     accentTextColor: '#E8C688',
     gradient: 'linear-gradient(135deg, #2E190D 0%, #4A2B18 55%, #6D4126 100%)',
