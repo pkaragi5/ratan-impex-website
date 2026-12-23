@@ -95,6 +95,8 @@ export function CatalogueProductImage({
           key={product.image}
           src={product.image}
           alt={`${product.brandName} — ${product.name}`}
+          width={400}
+          height={300}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding="async"

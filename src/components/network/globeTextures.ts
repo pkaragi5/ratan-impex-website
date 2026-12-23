@@ -6,10 +6,10 @@ import {
   HYDERABAD_DESTINATION,
   type GeoPoint,
 } from '../../data/distributionOrigins';
-import earthAtmosUrl from '../../assets/textures/earth/earth_atmos_2048.jpg';
-import earthNormalUrl from '../../assets/textures/earth/earth_normal_2048.jpg';
-import earthSpecularUrl from '../../assets/textures/earth/earth_specular_2048.jpg';
-import earthCloudsUrl from '../../assets/textures/earth/earth_clouds_1024.png';
+import earthAtmosUrl from '../../assets/textures/earth/earth_atmos_2048.webp';
+import earthNormalUrl from '../../assets/textures/earth/earth_normal_2048.webp';
+import earthSpecularUrl from '../../assets/textures/earth/earth_specular_2048.webp';
+import earthCloudsUrl from '../../assets/textures/earth/earth_clouds_1024.webp';
 
 export type RingCoords = number[][];
 
@@ -121,6 +121,27 @@ function tracePolygonRings(
   }
 }
 
+export interface CountryHitLookup {
+  width: number;
+  height: number;
+  /** 0 = none, 1..6 = BRAND_ORIGIN_GROUPS index + 1 */
+  data: Uint8Array;
+}
+
+export function lookupOriginIndexAtUv(
+  lookup: CountryHitLookup,
+  u: number,
+  v: number,
+): number | null {
+  const wrappedU = ((u % 1) + 1) % 1;
+  const clampedV = Math.max(0, Math.min(1, v));
+  const x = Math.min(lookup.width - 1, Math.floor(wrappedU * lookup.width));
+  // CanvasTexture uses flipY = true, so v=1 is top (row 0) and v=0 is bottom
+  const y = Math.min(lookup.height - 1, Math.floor((1 - clampedV) * lookup.height));
+  const id = lookup.data[y * lookup.width + x];
+  return id > 0 ? id - 1 : null;
+}
+
 export interface GlobeHighlightAndFallbackBundle {
   fallbackAlbedoTexture: THREE.CanvasTexture;
   fallbackRoughnessTexture: THREE.CanvasTexture;
@@ -128,16 +149,20 @@ export interface GlobeHighlightAndFallbackBundle {
   maskTextureA: THREE.CanvasTexture;
   /** R = origin 3 (oman), G = origin 4 (ukraine), B = origin 5 (poland) */
   maskTextureB: THREE.CanvasTexture;
+  /** Per-origin crisp geographical borders: R = 0, G = 1, B = 2 */
+  borderMaskTextureA: THREE.CanvasTexture;
+  /** Per-origin crisp geographical borders: R = 3, G = 4, B = 5 */
+  borderMaskTextureB: THREE.CanvasTexture;
   /** R = India fill, G = India engraved border rim */
   indiaMaskTexture: THREE.CanvasTexture;
-  /** Subtle origin country borders encoded in R for active origin outlines */
-  borderMaskTexture: THREE.CanvasTexture;
+  /** Exact equirectangular UV country hit lookup (0 = none, 1..6 = origin index + 1) */
+  countryHitLookup: CountryHitLookup;
 }
 
 /**
- * Generates geographically accurate Natural Earth boundary highlight masks for the 6 sourcing
- * origins + India, plus an immediate satellite-palette base texture so the globe never flashes blank
- * while the 2048px NASA Blue Marble maps finish decoding.
+ * Generates geographically accurate Natural Earth boundary highlight masks, per-country
+ * outline masks, and a fast equirectangular UV hit-detection lookup table for all 6 sourcing
+ * countries + India, alongside an immediate satellite-palette fallback surface.
  */
 export function buildCountryMasksAndFallback(
   width: number,
@@ -151,7 +176,7 @@ export function buildCountryMasksAndFallback(
     return c;
   };
 
-  // Lightweight 1024x512 immediate fallback planet surface while satellite JPGs load (~10-20ms)
+  // Immediate fallback planet surface while 2048px NASA Blue Marble maps decode (~10-20ms)
   const fbW = Math.min(1024, width);
   const fbH = Math.min(512, height);
   const fbAlbedoCanvas = createCanvas(fbW, fbH);
@@ -160,9 +185,9 @@ export function buildCountryMasksAndFallback(
   const fbRoughCtx = fbRoughCanvas.getContext('2d')!;
 
   const oceanGrad = fbAlbedoCtx.createLinearGradient(0, 0, 0, fbH);
-  oceanGrad.addColorStop(0, '#091E3A');
-  oceanGrad.addColorStop(0.5, '#0C284E');
-  oceanGrad.addColorStop(1, '#091E3A');
+  oceanGrad.addColorStop(0, '#0E294D');
+  oceanGrad.addColorStop(0.5, '#133768');
+  oceanGrad.addColorStop(1, '#0E294D');
   fbAlbedoCtx.fillStyle = oceanGrad;
   fbAlbedoCtx.fillRect(0, 0, fbW, fbH);
 
@@ -174,19 +199,32 @@ export function buildCountryMasksAndFallback(
   const maskACtx = maskACanvas.getContext('2d')!;
   const maskBCanvas = createCanvas();
   const maskBCtx = maskBCanvas.getContext('2d')!;
+  const borderACanvas = createCanvas();
+  const borderACtx = borderACanvas.getContext('2d')!;
+  const borderBCanvas = createCanvas();
+  const borderBCtx = borderBCanvas.getContext('2d')!;
   const indiaCanvas = createCanvas();
   const indiaCtx = indiaCanvas.getContext('2d')!;
-  const borderCanvas = createCanvas();
-  const borderCtx = borderCanvas.getContext('2d')!;
+
+  // Exact equirectangular UV country-ID lookup canvas (1024x512)
+  const hitW = 1024;
+  const hitH = 512;
+  const hitCanvas = createCanvas(hitW, hitH);
+  const hitCtx = hitCanvas.getContext('2d', { willReadFrequently: true })!;
+  hitCtx.imageSmoothingEnabled = false;
 
   maskACtx.fillStyle = '#000000';
   maskACtx.fillRect(0, 0, width, height);
   maskBCtx.fillStyle = '#000000';
   maskBCtx.fillRect(0, 0, width, height);
+  borderACtx.fillStyle = '#000000';
+  borderACtx.fillRect(0, 0, width, height);
+  borderBCtx.fillStyle = '#000000';
+  borderBCtx.fillRect(0, 0, width, height);
   indiaCtx.fillStyle = '#000000';
   indiaCtx.fillRect(0, 0, width, height);
-  borderCtx.fillStyle = '#000000';
-  borderCtx.fillRect(0, 0, width, height);
+  hitCtx.fillStyle = '#000000';
+  hitCtx.fillRect(0, 0, hitW, hitH);
 
   const originIndexByIso = new Map<string, number>();
   BRAND_ORIGIN_GROUPS.forEach((origin, idx) => {
@@ -197,6 +235,9 @@ export function buildCountryMasksAndFallback(
   const countriesObj = (countriesAtlas as { objects: { countries: Parameters<typeof feature>[1] } })
     .objects.countries;
   const geo = feature(topo, countriesObj);
+
+  const originPolygons: Array<{ originIdx: number; polygons: RingCoords[][]; isAntarctica: boolean }> =
+    [];
 
   if (geo.type === 'FeatureCollection') {
     for (const feat of geo.features) {
@@ -220,7 +261,7 @@ export function buildCountryMasksAndFallback(
       for (const poly of polygons) {
         tracePolygonRings(fbAlbedoCtx, poly, fbW, fbH, isAntarctica);
       }
-      fbAlbedoCtx.fillStyle = isAntarctica ? '#DDE5EE' : '#3E573B';
+      fbAlbedoCtx.fillStyle = isAntarctica ? '#E4ECF4' : '#4C6947';
       fbAlbedoCtx.fill();
 
       fbRoughCtx.beginPath();
@@ -230,9 +271,12 @@ export function buildCountryMasksAndFallback(
       fbRoughCtx.fillStyle = 'rgb(218, 218, 218)';
       fbRoughCtx.fill();
 
-      // Per-origin masks (exact country polygons)
+      // Per-origin masks & dedicated per-origin champagne-gold borders
       if (originIdx !== undefined) {
-        const targetCtx = originIdx < 3 ? maskACtx : maskBCtx;
+        originPolygons.push({ originIdx, polygons, isAntarctica });
+
+        const targetMaskCtx = originIdx < 3 ? maskACtx : maskBCtx;
+        const targetBorderCtx = originIdx < 3 ? borderACtx : borderBCtx;
         const localChannel = originIdx % 3;
         const color =
           localChannel === 0
@@ -241,34 +285,75 @@ export function buildCountryMasksAndFallback(
               ? 'rgb(0, 255, 0)'
               : 'rgb(0, 0, 255)';
 
-        targetCtx.save();
-        targetCtx.globalCompositeOperation = 'lighter';
-        targetCtx.beginPath();
+        targetMaskCtx.save();
+        targetMaskCtx.globalCompositeOperation = 'lighter';
+        targetMaskCtx.beginPath();
         for (const poly of polygons) {
-          tracePolygonRings(targetCtx, poly, width, height, isAntarctica);
+          tracePolygonRings(targetMaskCtx, poly, width, height, isAntarctica);
         }
-        targetCtx.fillStyle = color;
-        targetCtx.fill();
-        targetCtx.restore();
+        targetMaskCtx.fillStyle = color;
+        targetMaskCtx.fill();
+        targetMaskCtx.restore();
 
-        // Crisp country boundary rim for hover/focus illumination
-        borderCtx.beginPath();
+        targetBorderCtx.save();
+        targetBorderCtx.globalCompositeOperation = 'lighter';
+        targetBorderCtx.lineJoin = 'round';
+        targetBorderCtx.lineCap = 'round';
+        targetBorderCtx.beginPath();
         for (const poly of polygons) {
-          tracePolygonRings(borderCtx, poly, width, height, isAntarctica);
+          tracePolygonRings(targetBorderCtx, poly, width, height, isAntarctica);
         }
-        borderCtx.strokeStyle = 'rgb(255, 0, 0)';
-        borderCtx.lineWidth = Math.max(2.2, width / 620);
-        borderCtx.stroke();
+        targetBorderCtx.strokeStyle = color;
+        targetBorderCtx.lineWidth = Math.max(2.6, width / 520);
+        targetBorderCtx.stroke();
+        targetBorderCtx.restore();
       } else if (isIndia) {
+        indiaCtx.lineJoin = 'round';
         indiaCtx.beginPath();
         for (const poly of polygons) {
           tracePolygonRings(indiaCtx, poly, width, height, isAntarctica);
         }
         indiaCtx.fillStyle = 'rgb(255, 0, 0)';
         indiaCtx.strokeStyle = 'rgb(255, 255, 0)';
-        indiaCtx.lineWidth = Math.max(2.6, width / 540);
+        indiaCtx.lineWidth = Math.max(2.8, width / 500);
         indiaCtx.fill();
         indiaCtx.stroke();
+      }
+    }
+  }
+
+  // Build exact equirectangular country hit lookup:
+  // Pass 1: subtle 5px perimeter cushion so compact countries (Dubai UAE, Malaysia) are effortless to hover/tap
+  // Pass 2: exact interior fills overwrite cleanly so adjacent borders (UAE/Oman, Poland/Ukraine) stay exact
+  for (const item of originPolygons) {
+    const code = (item.originIdx + 1) * 32;
+    hitCtx.beginPath();
+    for (const poly of item.polygons) {
+      tracePolygonRings(hitCtx, poly, hitW, hitH, item.isAntarctica);
+    }
+    hitCtx.strokeStyle = `rgb(${code}, 0, 0)`;
+    hitCtx.lineWidth = 5;
+    hitCtx.lineJoin = 'round';
+    hitCtx.stroke();
+  }
+  for (const item of originPolygons) {
+    const code = (item.originIdx + 1) * 32;
+    hitCtx.beginPath();
+    for (const poly of item.polygons) {
+      tracePolygonRings(hitCtx, poly, hitW, hitH, item.isAntarctica);
+    }
+    hitCtx.fillStyle = `rgb(${code}, 0, 0)`;
+    hitCtx.fill();
+  }
+
+  const hitImg = hitCtx.getImageData(0, 0, hitW, hitH).data;
+  const hitLookupData = new Uint8Array(hitW * hitH);
+  for (let p = 0; p < hitW * hitH; p++) {
+    const r = hitImg[p * 4];
+    if (r >= 16) {
+      const idx = Math.round(r / 32);
+      if (idx >= 1 && idx <= BRAND_ORIGIN_GROUPS.length) {
+        hitLookupData[p] = idx;
       }
     }
   }
@@ -288,8 +373,14 @@ export function buildCountryMasksAndFallback(
     fallbackRoughnessTexture: configureTex(fbRoughCanvas, false),
     maskTextureA: configureTex(maskACanvas, false),
     maskTextureB: configureTex(maskBCanvas, false),
+    borderMaskTextureA: configureTex(borderACanvas, false),
+    borderMaskTextureB: configureTex(borderBCanvas, false),
     indiaMaskTexture: configureTex(indiaCanvas, false),
-    borderMaskTexture: configureTex(borderCanvas, false),
+    countryHitLookup: {
+      width: hitW,
+      height: hitH,
+      data: hitLookupData,
+    },
   };
 }
 
@@ -312,9 +403,9 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Loads the locally bundled NASA Blue Marble satellite maps, converts ocean specular mask
- * into a physically calibrated roughness map (ocean satin ~0.32, natural terrain ~0.85),
- * and scales smoothly for mobile texture memory budgets.
+ * Loads the locally bundled NASA Blue Marble satellite maps, calibrates them for vivid
+ * legibility against the deep burgundy backdrop, converts ocean specular mask into a PBR
+ * roughness map, and extracts smooth wispy cloud alpha without clear-sky block noise.
  */
 export async function loadPhotorealisticEarthTextures(
   maxAnisotropy: number,
@@ -330,12 +421,12 @@ export async function loadPhotorealisticEarthTextures(
   const targetW = isMobile ? 1024 : 2048;
   const targetH = isMobile ? 512 : 1024;
 
-  // 1. Satellite Albedo Map (crisp natural ocean depth & continent terrain relief)
+  // 1. Satellite Albedo Map (luminous natural oceans & detailed terrain against dark wine burgundy)
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = targetW;
   albedoCanvas.height = targetH;
   const aCtx = albedoCanvas.getContext('2d')!;
-  aCtx.filter = 'contrast(1.06) saturate(1.18) brightness(1.12)';
+  aCtx.filter = 'contrast(1.07) saturate(1.22) brightness(1.19)';
   aCtx.drawImage(atmosImg, 0, 0, targetW, targetH);
   aCtx.filter = 'none';
 
@@ -401,10 +492,10 @@ export async function loadPhotorealisticEarthTextures(
     const effLum = cData[i] * (cData[i + 3] / 255);
     const t = Math.max(0, Math.min(1, (effLum - 26) / 180));
     const smooth = t * t * (3 - 2 * t);
-    cData[i] = 250;
-    cData[i + 1] = 253;
+    cData[i] = 252;
+    cData[i + 1] = 254;
     cData[i + 2] = 255;
-    cData[i + 3] = Math.round(smooth * 190);
+    cData[i + 3] = Math.round(smooth * 195);
   }
   cCtx.putImageData(cloudImgData, 0, 0);
 

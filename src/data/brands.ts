@@ -82,46 +82,18 @@ export interface SequenceShowcaseItem {
   keyframeSrc: string;
 }
 
-export const COMPANY_INFO = {
-  legalName: 'Ratan Impex Pvt. Ltd.',
-  shortName: 'Ratan Impex',
-  businessLine: 'Importer and distributor of international confectionery, biscuits and beverages',
-  city: 'Hyderabad',
-  state: 'Telangana',
-  country: 'India',
-  foundedYear: 2009,
-  distributionReach: 'Delivering across India',
-  phoneDisplay: '+91 80747 05165',
-  phoneHref: 'tel:+918074705165',
-  whatsappHref: 'https://wa.me/918074705165',
-  email: 'customercare@ratanimpex.com',
-  emailHref: 'mailto:customercare@ratanimpex.com',
-  instagramHandle: '@ratanimpexpvtltd',
-  instagramHref: 'https://instagram.com/ratanimpexpvtltd',
-  addressLines: [
-    '5-5-1045/1, Flat No.203, 2nd Floor',
-    'Goshamahal, Hyderabad 500012, India',
-  ],
-  businessHours: 'Monday to Saturday, 10 AM to 6 PM',
-  fssaiNumber: '10017047000778',
-} as const;
-
-export const MANDATORY_PLACEHOLDERS = [
-  { label: 'FSSAI Number', value: '10017047000778', scope: 'Regulatory & Food Safety' },
-  { label: 'Distributor Count', value: '150+', scope: 'Distribution Network Scale' },
-  { label: 'States Served', value: '25+', scope: 'Geographic Coverage Metrics' },
-] as const;
+export { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from './company';
 
 export const EDITORIAL_IMAGES = {
-  warehouseHero: '/src/assets/images/hero_hyderabad_logistics_1796034299210.jpg',
-  retailAisle: '/src/assets/images/distribution_retail_aisle_1796034301030.jpg',
-  horecaTable: '/src/assets/images/horeca_hospitality_table_1796034300921.jpg',
+  warehouseHero: '/src/assets/images/hero_hyderabad_logistics_1796034299210.webp',
+  retailAisle: '/src/assets/images/distribution_retail_aisle_1796034301030.webp',
+  horecaTable: '/src/assets/images/horeca_hospitality_table_1796034300921.webp',
 } as const;
 
 // Generated decorative atmospheric & ingredient environments (strictly separate from supplied product packaging)
 export const ATMOSPHERIC_IMAGES = {
-  roshenWorld: '/src/assets/images/world_roshen_chocolate_1796095467530.jpg',
-  juliesWorld: '/src/assets/images/world_julies_biscuits_1796095467654.jpg',
+  roshenWorld: '/src/assets/images/world_roshen_chocolate_1796095467530.webp',
+  juliesWorld: '/src/assets/images/world_julies_biscuits_1796095467654.webp',
 } as const;
 
 const PENDING_SPECS: ProductSpecs = {
@@ -143,7 +115,7 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 198-frame product reveal',
     accentColor: '#E5254B',
     surfaceTint: '#2A0B16',
-    keyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
+    keyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.webp',
   },
   {
     id: 'chikoCreamFudge',
@@ -154,7 +126,7 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 149-frame product reveal',
     accentColor: '#FFD84A',
     surfaceTint: '#4A2408',
-    keyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
+    keyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.webp',
   },
   {
     id: 'juliesLemondCheddar',
@@ -165,7 +137,7 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 198-frame product reveal',
     accentColor: '#FFD84A',
     surfaceTint: '#3D2705',
-    keyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
+    keyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.webp',
   },
   {
     id: 'captainDolphinAssortedJelly',
@@ -176,7 +148,7 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 149-frame product reveal',
     accentColor: '#7FE0C4',
     surfaceTint: '#112E38',
-    keyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
+    keyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.webp',
   },
   {
     id: 'roshenKonafettoHazelnut',
@@ -187,7 +159,7 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 250-frame product reveal',
     accentColor: '#C6E36A',
     surfaceTint: '#102819',
-    keyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
+    keyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.webp',
   },
   {
     id: 'nabilRelishChocolateChipsOats',
@@ -198,7 +170,7 @@ export const SEQUENCE_SHOWCASES: SequenceShowcaseItem[] = [
     subtitle: 'Supplied 250-frame product reveal',
     accentColor: '#E8C688',
     surfaceTint: '#2E190D',
-    keyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
+    keyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.webp',
   },
 ];
 
@@ -289,7 +261,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentInk: '#FFFFFF',
         accentHighlight: '#FFD84A',
         hasSuppliedVisuals: true,
-        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.jpg',
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_46b3fc0d.webp',
         sequenceKey: 'chikoCreamFudge',
         world: {
           worldName: 'Confectionery & Chocolates',
@@ -308,7 +280,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentInk: '#FFFFFF',
         accentHighlight: '#C6E36A',
         hasSuppliedVisuals: true,
-        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.jpg',
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-250_e96e860b.webp',
         sequenceKey: 'roshenKonafettoHazelnut',
         world: {
           worldName: 'Candies, Chocolate Bars & Wafers',
@@ -328,7 +300,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentInk: '#FFFFFF',
         accentHighlight: '#FFD84A',
         hasSuppliedVisuals: true,
-        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.jpg',
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_798efe88.webp',
         sequenceKey: 'juliesLemondCheddar',
         world: {
           worldName: 'Biscuits & Crackers',
@@ -348,7 +320,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentInk: '#FFFFFF',
         accentHighlight: '#C6A46A',
         hasSuppliedVisuals: true,
-        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.jpg',
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-250_a21feebc.webp',
         sequenceKey: 'nabilRelishChocolateChipsOats',
         world: {
           worldName: 'Digestives, Oat & Nut Cookies',
@@ -367,7 +339,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentInk: '#FFFFFF',
         accentHighlight: '#7FE0C4',
         hasSuppliedVisuals: true,
-        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.jpg',
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-149_7bdaa5b1.webp',
         sequenceKey: 'captainDolphinAssortedJelly',
         world: {
           worldName: 'Jellies & Desserts',
@@ -420,7 +392,7 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentInk: '#FFFFFF',
         accentHighlight: '#7FE0C4',
         hasSuppliedVisuals: true,
-        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.jpg',
+        heroKeyframeSrc: '/assets/aistudio/ezgif-frame-198_b0377d01.webp',
         sequenceKey: 'cocoRoyalRedGrape',
         world: {
           worldName: 'Tropical Beverages',

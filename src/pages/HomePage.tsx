@@ -1,12 +1,8 @@
-import { useCallback, useState } from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { RatanImpexHero, SHOWROOM_HERO_PRODUCT_SRCS } from '../components/RatanImpexHero';
-import {
-  hasSeenShowroomEntrance,
-  ShowroomEntrance,
-} from '../components/ShowroomEntrance';
+import { hasSeenShowroomEntrance } from '../utils/showroomEntranceSession';
 import type { ShowroomPhase } from '../components/ShowroomStage';
-import { VintageHangingGallery } from '../components/VintageHangingGallery';
 import { trackQuoteRequestClick } from '../utils/analytics';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 import {
@@ -18,6 +14,18 @@ import {
   NABIL_LOGO_SRC,
 } from '../components/BrandLogoImage';
 import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
+
+const LazyShowroomEntrance = lazy(() =>
+  import('../components/ShowroomEntrance').then((m) => ({
+    default: m.ShowroomEntrance,
+  })),
+);
+
+const LazyVintageHangingGallery = lazy(() =>
+  import('../components/VintageHangingGallery').then((m) => ({
+    default: m.VintageHangingGallery,
+  })),
+);
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -35,14 +43,14 @@ const BRAND_PORTFOLIO = [
     name: 'Roshen',
     slug: 'roshen',
     origin: 'Ukraine',
-    logoSrc: '/assets/brands/roshen.png',
+    logoSrc: '/assets/brands/roshen.webp',
     sizeClass: 'max-h-[40px] sm:max-h-[48px] max-w-[82%]',
   },
   {
     name: "Julie's",
     slug: 'julies',
     origin: 'Malaysia',
-    logoSrc: '/assets/brands/julies.png',
+    logoSrc: '/assets/brands/julies.webp',
     sizeClass: 'max-h-[52px] sm:max-h-[64px] max-w-[84%]',
   },
   {
@@ -56,14 +64,14 @@ const BRAND_PORTFOLIO = [
     name: 'Coco Royal',
     slug: 'coco-royal',
     origin: 'Thailand',
-    logoSrc: '/assets/brands/coco-royal.png',
+    logoSrc: '/assets/brands/coco-royal.webp',
     sizeClass: 'max-h-[72px] sm:max-h-[84px] max-w-[80%]',
   },
   {
     name: 'Captain Dolphin',
     slug: 'captain-dolphin',
     origin: 'Malaysia',
-    logoSrc: '/assets/brands/captain-dolphin.png',
+    logoSrc: '/assets/brands/captain-dolphin.webp',
     sizeClass: 'max-h-[76px] sm:max-h-[90px] max-w-[80%]',
   },
   {
@@ -77,14 +85,14 @@ const BRAND_PORTFOLIO = [
     name: 'Chiko',
     slug: 'chiko',
     origin: 'Poland',
-    logoSrc: '/assets/aistudio/image_eb966933.png',
+    logoSrc: '/assets/aistudio/image_eb966933.webp',
     sizeClass: 'max-h-[82px] sm:max-h-[98px] max-w-[80%]',
   },
   {
     name: 'Milami',
     slug: 'milami',
     origin: 'Thailand',
-    logoSrc: '/assets/brands/milami.png',
+    logoSrc: '/assets/brands/milami.webp',
     sizeClass: 'max-h-[72px] sm:max-h-[86px] max-w-[80%]',
   },
   {
@@ -145,31 +153,52 @@ export function HomePage({
     setShowEntrance(false);
   }, []);
 
+  const handleExplorePortfolio = useCallback(() => {
+    onNavigate('/our-products/');
+  }, [onNavigate]);
+
+  const handleGetInTouch = useCallback(() => {
+    trackQuoteRequestClick('hero_get_in_touch', shortlistedBrands);
+    onNavigate('/contact/');
+  }, [onNavigate, shortlistedBrands]);
+
+  const handleSelectProduct = useCallback(
+    (path: string) => {
+      onNavigate(path);
+    },
+    [onNavigate],
+  );
+
   return (
     <div className="relative bg-[#F3E5D2] text-[#3C2522]">
-      {/* FULL-VIEWPORT 3D SHOWROOM ENTRANCE LAYER (Renders once per browser session) */}
+      {/* FULL-VIEWPORT 3D SHOWROOM ENTRANCE LAYER (Lazy-loaded only on first visit per session) */}
       {showEntrance && (
-        <ShowroomEntrance
-          productImageSrcs={SHOWROOM_HERO_PRODUCT_SRCS}
-          onPhaseChange={handleEntrancePhaseChange}
-          onComplete={handleEntranceComplete}
-        />
+        <Suspense
+          fallback={<div aria-hidden="true" className="fixed inset-0 z-[100] bg-[#140A06]" />}
+        >
+          <LazyShowroomEntrance
+            productImageSrcs={SHOWROOM_HERO_PRODUCT_SRCS}
+            onPhaseChange={handleEntrancePhaseChange}
+            onComplete={handleEntranceComplete}
+          />
+        </Suspense>
       )}
 
       {/* SECTION 01 — EXISTING APPROVED DARK WALNUT & MARBLE SHOWROOM HERO (Revealed underneath) */}
       <RatanImpexHero
         entrancePhase={entrancePhase}
         isIntroSkipped={introSkipped}
-        onExplorePortfolio={() => onNavigate('/our-products/')}
-        onGetInTouch={() => {
-          trackQuoteRequestClick('hero_get_in_touch', shortlistedBrands);
-          onNavigate('/contact/');
-        }}
-        onSelectProduct={(path) => onNavigate(path)}
+        onExplorePortfolio={handleExplorePortfolio}
+        onGetInTouch={handleGetInTouch}
+        onSelectProduct={handleSelectProduct}
       />
 
       {/* SECTION 02 — VINTAGE GLASS HANGING PRODUCT GALLERY */}
-      <VintageHangingGallery onNavigate={onNavigate} />
+      <Suspense
+        fallback={<section aria-hidden="true" className="min-h-[580px] sm:min-h-[640px] bg-[#F2E6D5]" />}
+      >
+        <LazyVintageHangingGallery onNavigate={onNavigate} />
+      </Suspense>
 
       {/* SECTION 03 — EDITORIAL BRAND PORTFOLIO */}
       <section

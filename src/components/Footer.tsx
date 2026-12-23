@@ -1,4 +1,4 @@
-import { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from '../data/brands';
+import { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from '../data/company';
 import {
   trackEmailClick,
   trackPhoneClick,

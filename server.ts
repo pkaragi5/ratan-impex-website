@@ -95,10 +95,30 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        setHeaders(res, filePath) {
+          const rel = path.relative(distDir, filePath).split(path.sep).join('/');
+          if (rel.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else if (
+            /^assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(js|css|webp|woff2?)$/.test(rel)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (
+            rel.startsWith('products/') ||
+            rel.startsWith('assets/') ||
+            rel.startsWith('src/assets/')
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
+          }
+        },
+      }),
+    );
     app.get('*', (_req: Request, res: Response) => {
       const indexPath = path.join(distDir, 'index.html');
       if (fs.existsSync(indexPath)) {
+        res.setHeader('Cache-Control', 'no-cache');
         res.sendFile(indexPath);
       } else {
         res.status(404).send('Build output not found. Run npm run build first.');

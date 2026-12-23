@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useTransform, type MotionValue } from 'motion/react';
-import showroomWideImg from '../assets/images/luxury_showroom_wide_1797654517220.jpg';
-import showroomVerticalImg from '../assets/images/luxury_showroom_vertical_1797654518913.jpg';
+import showroomWideImg from '../assets/images/luxury_showroom_wide_1797654517220.webp';
+import showroomVerticalImg from '../assets/images/luxury_showroom_vertical_1797654518913.webp';
 
 export type ShowroomPhase =
   | 'closed'
@@ -32,6 +32,7 @@ interface ShowroomStageProps {
   mouseY: MotionValue<number>;
   scrollProgress: MotionValue<number>;
   prefersReducedMotion: boolean;
+  isHeroVisible?: boolean;
   onPlinthMetrics?: (metrics: ShowroomPlinthMetrics) => void;
 }
 
@@ -43,7 +44,7 @@ const ARCHITECTURAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
  */
 const DESKTOP_IMG_ASPECT = 16 / 9;
 const DESKTOP_POS_Y = 0.62;
-const DESKTOP_PLINTH_TOP_IMG_Y = 0.656;
+const DESKTOP_PLINTH_TOP_IMG_Y = 0.667;
 const DESKTOP_PLINTH_WIDTH_RATIO = 0.66;
 
 const MOBILE_IMG_ASPECT = 9 / 16;
@@ -87,6 +88,7 @@ export function ShowroomStage({
   mouseY,
   scrollProgress,
   prefersReducedMotion,
+  isHeroVisible: _isHeroVisible = true,
   onPlinthMetrics,
 }: ShowroomStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -164,26 +166,13 @@ export function ShowroomStage({
           className="relative w-full h-full will-change-transform"
         >
           {!imgFailed ? (
-            <>
-              {/* Desktop 16:9 Architectural Luxury Showroom */}
-              <img
-                src={showroomWideImg}
-                alt=""
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                draggable={false}
-                referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                style={{
-                  filter: 'contrast(1.05) saturate(1.04) brightness(0.98)',
-                }}
-                className="hidden md:block w-full h-full object-cover object-[50%_62%] select-none"
-              />
-              {/* Mobile 9:16 Vertical Architectural Luxury Showroom */}
+            <picture className="block w-full h-full">
+              <source media="(min-width: 768px)" srcSet={showroomWideImg} />
               <img
                 src={showroomVerticalImg}
                 alt=""
+                width={1376}
+                height={768}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
@@ -191,11 +180,11 @@ export function ShowroomStage({
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
                 style={{
-                  filter: 'contrast(1.05) saturate(1.04) brightness(0.98)',
+                  filter: 'contrast(1.07) saturate(0.95) brightness(0.95)',
                 }}
-                className="block md:hidden w-full h-full object-cover object-[50%_56%] select-none"
+                className="w-full h-full object-cover object-[50%_56%] md:object-[50%_62%] select-none"
               />
-            </>
+            </picture>
           ) : (
             /* Graceful Architectural Fallback (fluted dark walnut & warm ivory stone plinth) */
             <div className="relative w-full h-full bg-[#190D08]">
@@ -218,11 +207,11 @@ export function ShowroomStage({
         </motion.div>
       </motion.div>
 
-      {/* LAYER 2 — Subtle Atmospheric Depth Veil (Lifts as doors swing open, clears fully when spotlights ignite) */}
+      {/* LAYER 2 — Subtle Entrance Depth Veil (Clears cleanly so natural American walnut grain stays razor-sharp) */}
       <motion.div
-        initial={instant ? { opacity: 0.06 } : { opacity: 0.46 }}
+        initial={instant ? { opacity: 0.04 } : { opacity: 0.44 }}
         animate={{
-          opacity: spotlightsLit ? 0.06 : doorsOpeningOrBeyond ? 0.18 : 0.46,
+          opacity: spotlightsLit ? 0.04 : doorsOpeningOrBeyond ? 0.16 : 0.44,
         }}
         transition={{
           duration: instant ? 0 : 1.15,
@@ -231,116 +220,72 @@ export function ShowroomStage({
         className="absolute inset-0 bg-[#0D0604]"
       />
 
-      {/* LAYER 3 — Warm Architectural Gallery Spotlights Illuminating at 4.0–5.5s as Products Enter */}
-      <div
-        className={`absolute inset-0 ${
-          isSettled && !prefersReducedMotion ? 'ri-showroom-light-breath' : ''
-        }`}
-      >
-        {/* Spotlight Bank 1 — Left Architectural Walnut Wing & Left Plinth */}
+      {/* LAYER 3 — Restrained 3000K Directional Architectural Ceiling Spotlights (Zero Artificial Bloom) */}
+      <div className="absolute inset-0">
+        {/* Directional Warm 3000K Key Wash aligned cleanly to the central architectural downlights */}
         <motion.div
-          initial={instant ? { opacity: 0.78 } : { opacity: 0.24 }}
+          initial={instant ? { opacity: 0.56 } : { opacity: 0.16 }}
           animate={{
-            opacity: spotlightsLit ? 0.78 : doorsOpeningOrBeyond ? 0.42 : 0.24,
-          }}
-          transition={{
-            duration: instant ? 0 : 1.05,
-            delay: instant ? 0 : spotlightsLit ? 0.08 : 0,
-            ease: ARCHITECTURAL_EASE,
-          }}
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 30% 62% at 26% 18%, rgba(255, 224, 174, 0.28) 0%, rgba(226, 176, 108, 0.1) 42%, rgba(18, 9, 5, 0) 76%)',
-            mixBlendMode: 'screen',
-          }}
-        />
-
-        {/* Spotlight Bank 2 — Right Architectural Walnut Wing & Right Plinth */}
-        <motion.div
-          initial={instant ? { opacity: 0.78 } : { opacity: 0.24 }}
-          animate={{
-            opacity: spotlightsLit ? 0.78 : doorsOpeningOrBeyond ? 0.42 : 0.24,
-          }}
-          transition={{
-            duration: instant ? 0 : 1.05,
-            delay: instant ? 0 : spotlightsLit ? 0.18 : 0,
-            ease: ARCHITECTURAL_EASE,
-          }}
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 30% 62% at 74% 18%, rgba(255, 224, 174, 0.28) 0%, rgba(226, 176, 108, 0.1) 42%, rgba(18, 9, 5, 0) 76%)',
-            mixBlendMode: 'screen',
-          }}
-        />
-
-        {/* Spotlight Bank 3 — Central Gallery Key Light focusing onto Center Walnut Wall & Ivory Marble Platform */}
-        <motion.div
-          initial={instant ? { opacity: 0.96 } : { opacity: 0.36 }}
-          animate={{
-            opacity: spotlightsLit ? 0.96 : doorsOpeningOrBeyond ? 0.58 : 0.36,
+            opacity: spotlightsLit ? 0.56 : doorsOpeningOrBeyond ? 0.3 : 0.16,
           }}
           transition={{
             duration: instant ? 0 : 1.1,
-            delay: instant ? 0 : 0.02,
             ease: ARCHITECTURAL_EASE,
           }}
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 42% 68% at 50% 24%, rgba(255, 232, 192, 0.32) 0%, rgba(232, 184, 114, 0.12) 45%, rgba(18, 9, 5, 0) 78%)',
-            mixBlendMode: 'screen',
+              'radial-gradient(ellipse 36% 48% at 50% 22%, rgba(255, 222, 172, 0.18) 0%, rgba(218, 174, 114, 0.06) 50%, rgba(16, 8, 5, 0) 80%)',
+            mixBlendMode: 'soft-light',
           }}
         />
 
-        {/* Focused Warm Stone Reflection Bloom across the Honed Ivory-Champagne Marble Plinth Top */}
+        {/* Subtle Secondary Flanking 3000K Downlight Cones over Left & Right Walnut Slats */}
         <motion.div
-          initial={instant ? { opacity: 0.9 } : { opacity: 0.2 }}
+          initial={instant ? { opacity: 0.46 } : { opacity: 0.14 }}
           animate={{
-            opacity: spotlightsLit ? 0.9 : doorsOpeningOrBeyond ? 0.45 : 0.2,
+            opacity: spotlightsLit ? 0.46 : doorsOpeningOrBeyond ? 0.24 : 0.14,
           }}
           transition={{
             duration: instant ? 0 : 1.15,
-            delay: instant ? 0 : spotlightsLit ? 0.14 : 0,
             ease: ARCHITECTURAL_EASE,
           }}
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 44% 12% at 50% 66%, rgba(255, 242, 218, 0.34) 0%, rgba(226, 184, 120, 0.12) 52%, rgba(226, 184, 120, 0) 80%)',
-            mixBlendMode: 'screen',
+              'radial-gradient(ellipse 22% 44% at 28% 20%, rgba(255, 220, 168, 0.14) 0%, transparent 72%), radial-gradient(ellipse 22% 44% at 72% 20%, rgba(255, 220, 168, 0.14) 0%, transparent 72%)',
+            mixBlendMode: 'soft-light',
           }}
         />
       </div>
 
-      {/* LAYER 4 — Architectural Framing: Deep Espresso Top Soffit Blend, Subtle Burgundy Recess & Corner Vignette */}
+      {/* LAYER 4 — Full-Frame Architectural Camera Framing: Top Soffit Depth & Natural Optical Vignette */}
       <div
-        className="absolute inset-x-0 top-0 h-[140px] sm:h-[160px]"
+        className="absolute inset-x-0 top-0 h-[124px] sm:h-[144px]"
         style={{
           background:
-            'linear-gradient(180deg, rgba(16, 8, 5, 0.84) 0%, rgba(18, 9, 6, 0.42) 52%, rgba(18, 9, 6, 0) 100%)',
+            'linear-gradient(180deg, rgba(14, 7, 4, 0.72) 0%, rgba(16, 8, 5, 0.32) 52%, rgba(16, 8, 5, 0) 100%)',
         }}
       />
 
-      {/* Discreet Ratan Impex Deep Burgundy Architectural Accent Glow tucked into outer left/right wall pilasters */}
+      {/* Natural 35mm Full-Frame Lens Edge Falloff (No colored glows or artificial flares) */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 26% 52% at 4% 48%, rgba(109, 24, 37, 0.24) 0%, transparent 72%), radial-gradient(ellipse 26% 52% at 96% 48%, rgba(109, 24, 37, 0.24) 0%, transparent 72%), radial-gradient(ellipse 76% 70% at 50% 46%, rgba(18, 9, 5, 0) 54%, rgba(12, 6, 4, 0.62) 100%)',
+            'radial-gradient(ellipse 84% 78% at 50% 48%, rgba(16, 8, 5, 0) 58%, rgba(10, 5, 3, 0.52) 100%)',
         }}
       />
 
-      {/* Soft Upper-Center Walnut Contrast Bed ensuring crisp WCAG AA+ readability for RATAN IMPEX serif typography */}
+      {/* Gentle Upper-Center Shadow Balance preserving walnut slat depth behind the engraved inscription */}
       <motion.div
         initial={instant ? { opacity: 1 } : { opacity: 0.35 }}
         animate={{ opacity: phase === 'brand' || isSettled ? 1 : 0.4 }}
-        transition={{ duration: instant ? 0 : 0.9, ease: ARCHITECTURAL_EASE }}
-        className="absolute inset-x-0 top-[68px] sm:top-[76px] lg:top-[82px] h-[44%] sm:h-[46%]"
+        transition={{ duration: instant ? 0 : 1.05, ease: ARCHITECTURAL_EASE }}
+        className="absolute inset-x-0 top-[76px] sm:top-[84px] lg:top-[92px] h-[38%] sm:h-[40%]"
         style={{
           background:
-            'radial-gradient(ellipse 56% 74% at 50% 42%, rgba(18, 9, 6, 0.52) 0%, rgba(18, 9, 6, 0.22) 58%, rgba(18, 9, 6, 0) 100%)',
+            'radial-gradient(ellipse 48% 66% at 50% 44%, rgba(14, 7, 4, 0.34) 0%, rgba(14, 7, 4, 0.12) 58%, rgba(14, 7, 4, 0) 100%)',
         }}
       />
 

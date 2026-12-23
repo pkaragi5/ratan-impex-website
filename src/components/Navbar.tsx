@@ -24,12 +24,13 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+      const next = window.scrollY > 24;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [currentPath]);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -107,8 +108,10 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
             className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[4px]"
           >
             <img
-              src="/assets/ratan-impex-logo.png"
+              src="/assets/ratan-impex-logo.webp"
               alt="Ratan Impex Pvt. Ltd."
+              width={720}
+              height={191}
               decoding="async"
               draggable={false}
               className="w-[128px] sm:w-[148px] lg:w-[158px] h-auto object-contain block select-none"

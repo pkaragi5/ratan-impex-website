@@ -20,7 +20,10 @@ import {
   RotateCcw,
   RotateCw,
 } from 'lucide-react';
-import { CATALOGUE_PRODUCTS, type CatalogueProduct } from '../data/catalogue';
+import {
+  HANGING_GALLERY_PRODUCTS,
+  type HangingGalleryProduct,
+} from '../data/hangingGalleryProducts';
 import { getCleanProductCutout } from '../utils/transparentCutout';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
@@ -30,11 +33,6 @@ export interface VintageHangingGalleryProps {
   className?: string;
 }
 
-/**
- * Curated representative selection spanning Ratan Impex's international portfolio.
- * Every ID resolves directly against CATALOGUE_PRODUCTS using its authentic
- * uploaded packaging asset (never generated or duplicated).
- */
 export const DEFAULT_HANGING_GALLERY_IDS = [
   'roshen__konafetto-hazelnut',
   'julies__le-mond-cheddar-cheese-puff-sandwich',
@@ -48,12 +46,8 @@ export const DEFAULT_HANGING_GALLERY_IDS = [
   'bika__mix-n-shake-cheesy-cheese-balls',
 ] as const;
 
-/**
- * Where the project already includes an existing transparent studio PNG cutout
- * of the exact same product, prefer it directly so zero canvas processing is needed.
- */
 const TRANSPARENT_ASSET_OVERRIDES: Readonly<Record<string, string>> = {
-  'chiko__cream-fudge': '/assets/hero/milami_cream_fudge.png',
+  'chiko__cream-fudge': '/assets/hero/milami_cream_fudge.webp',
 };
 
 interface HangingMotionProfile {
@@ -219,7 +213,7 @@ function BrassWallMount({ side }: { side: 'left' | 'right' }) {
 }
 
 interface HangingSpecimenPlateProps {
-  product: CatalogueProduct;
+  product: HangingGalleryProduct;
   displayImageSrc: string;
   index: number;
   profile: HangingMotionProfile;
@@ -227,6 +221,8 @@ interface HangingSpecimenPlateProps {
   frameHeight: number;
   isFlipped: boolean;
   isSpotlight: boolean;
+  shouldLoadImage: boolean;
+  isSectionVisible: boolean;
   reducedMotion: boolean;
   onHoverChange: (id: string | null) => void;
   onSelectFrame: (id: string, index: number) => void;
@@ -248,6 +244,8 @@ function HangingSpecimenPlate({
   frameHeight,
   isFlipped,
   isSpotlight,
+  shouldLoadImage,
+  isSectionVisible,
   reducedMotion,
   onHoverChange,
   onSelectFrame,
@@ -260,6 +258,7 @@ function HangingSpecimenPlate({
   const [aspectShape, setAspectShape] = useState<'tall' | 'wide' | 'balanced'>('balanced');
 
   useEffect(() => {
+    if (!shouldLoadImage) return;
     let active = true;
     setImgFailed(false);
     getCleanProductCutout(displayImageSrc).then((resolved) => {
@@ -268,14 +267,14 @@ function HangingSpecimenPlate({
     return () => {
       active = false;
     };
-  }, [displayImageSrc]);
+  }, [displayImageSrc, shouldLoadImage]);
 
   const productPath = `/our-products/${product.brandSlug}/${product.slug}/`;
   const hasCountry = isCleanMetadata(product.country);
   const hasDescription = isCleanMetadata(product.description);
   const indexLabel = formatExhibitionIndex(index);
 
-  const pausePendulum = reducedMotion || isFlipped || isHovered;
+  const pausePendulum = reducedMotion || isFlipped || isHovered || !isSectionVisible;
   const compact = frameWidth < 175;
 
   const pendulumStyle: CSSProperties = {
@@ -448,7 +447,9 @@ function HangingSpecimenPlate({
                 <img
                   src={cleanSrc}
                   alt={`${product.brandName} ${product.name}`}
-                  loading="eager"
+                  width={260}
+                  height={260}
+                  loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
                   draggable={false}
@@ -495,7 +496,7 @@ function HangingSpecimenPlate({
             aria-hidden={!isFlipped}
             {...liquidGlassPointerProps}
             className={`ri-hanging-face ri-hanging-face-back ri-vintage-glass-back absolute inset-0 rounded-[14px] overflow-hidden flex flex-col justify-between p-3 sm:p-3.5 ${
-              isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
+              isFlipped ? 'ri-vintage-glass-back-active pointer-events-auto' : 'pointer-events-none'
             }`}
           >
             {/* Fine archival brass inner border */}
@@ -580,10 +581,10 @@ export function VintageHangingGallery({
   const reducedMotion = Boolean(prefersReducedMotion);
 
   const products = useMemo(() => {
-    const byId = new Map(CATALOGUE_PRODUCTS.map((item) => [item.id, item]));
+    const byId = new Map(HANGING_GALLERY_PRODUCTS.map((item) => [item.id, item]));
     return productIds
       .map((id) => byId.get(id))
-      .filter((item): item is CatalogueProduct => Boolean(item && item.image));
+      .filter((item): item is HangingGalleryProduct => Boolean(item && item.image));
   }, [productIds]);
 
   const count = products.length;
@@ -593,6 +594,8 @@ export function VintageHangingGallery({
   const [userPaused, setUserPaused] = useState(false);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [stageWidth, setStageWidth] = useState(1280);
+  const [nearViewport, setNearViewport] = useState(false);
+  const [sectionVisible, setSectionVisible] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -621,7 +624,7 @@ export function VintageHangingGallery({
   const inertiaTiltRef = useRef(0);
   const scrollBoostRef = useRef(0);
   const targetOffsetRef = useRef<number | null>(null);
-  const isVisibleRef = useRef(true);
+  const isVisibleRef = useRef(false);
   const lastSpotlightRef = useRef(0);
 
   const flippedIdRef = useRef<string | null>(null);
@@ -716,18 +719,41 @@ export function VintageHangingGallery({
     return () => observer.disconnect();
   }, []);
 
-  // Track section visibility for efficient animation & scroll influence
+  // Defer below-the-fold cutout decoding until approaching viewport, and pause animation when off-screen
   useEffect(() => {
     const node = sectionRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setNearViewport(true);
+      isVisibleRef.current = true;
+      setSectionVisible(true);
+      return;
+    }
+
+    const preloadObserver = new IntersectionObserver(
       (entries) => {
-        isVisibleRef.current = Boolean(entries[0]?.isIntersecting);
+        if (entries[0]?.isIntersecting) {
+          setNearViewport(true);
+          preloadObserver.disconnect();
+        }
       },
-      { rootMargin: '140px 0px' }
+      { rootMargin: '420px 0px' },
     );
-    observer.observe(node);
-    return () => observer.disconnect();
+    preloadObserver.observe(node);
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = Boolean(entries[0]?.isIntersecting);
+        isVisibleRef.current = visible;
+        setSectionVisible(visible);
+      },
+      { rootMargin: '120px 0px' },
+    );
+    visibilityObserver.observe(node);
+
+    return () => {
+      preloadObserver.disconnect();
+      visibilityObserver.disconnect();
+    };
   }, []);
 
   // Passive scroll listener gently nudges the brass-wire exhibition (zero scroll hijacking)
@@ -785,14 +811,15 @@ export function VintageHangingGallery({
     [count]
   );
 
-  // Seamless 60fps continuous right-to-left loop with restrained depth emphasis
+  // Seamless 60fps continuous right-to-left loop — completely suspends rAF when off-screen or tab hidden
   useEffect(() => {
     if (count === 0) return;
 
     let rafId = 0;
+    let running = false;
     let lastTimestamp = performance.now();
 
-    const tick = (now: number) => {
+    const applyPositions = (now: number, advanceMotion: boolean) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
       lastTimestamp = now;
 
@@ -810,40 +837,41 @@ export function VintageHangingGallery({
 
       let frameVelocityPxSec = 0;
 
-      if (isDragging) {
-        frameVelocityPxSec = velocityRef.current;
-      } else if (targetOffsetRef.current !== null) {
-        const diff = targetOffsetRef.current - offsetRef.current;
-        if (Math.abs(diff) < 0.6) {
-          offsetRef.current = targetOffsetRef.current;
-          targetOffsetRef.current = null;
-          velocityRef.current = 0;
+      if (advanceMotion) {
+        if (isDragging) {
+          frameVelocityPxSec = velocityRef.current;
+        } else if (targetOffsetRef.current !== null) {
+          const diff = targetOffsetRef.current - offsetRef.current;
+          if (Math.abs(diff) < 0.6) {
+            offsetRef.current = targetOffsetRef.current;
+            targetOffsetRef.current = null;
+            velocityRef.current = 0;
+          } else {
+            const step = diff * Math.min(1, dt * 8.5);
+            offsetRef.current += step;
+            frameVelocityPxSec = step / dt;
+            velocityRef.current = frameVelocityPxSec;
+          }
         } else {
-          const step = diff * Math.min(1, dt * 8.5);
-          offsetRef.current += step;
-          frameVelocityPxSec = step / dt;
-          velocityRef.current = frameVelocityPxSec;
+          const baseTarget =
+            isFlipped || isHovered || isPaused || !isVisibleRef.current
+              ? 0
+              : cruiseSpeed;
+
+          const scrollContribution =
+            isFlipped || isHovered ? 0 : scrollBoostRef.current;
+          scrollBoostRef.current *= Math.pow(0.06, dt);
+          if (Math.abs(scrollBoostRef.current) < 0.4) scrollBoostRef.current = 0;
+
+          const targetVel = baseTarget + scrollContribution;
+          velocityRef.current +=
+            (targetVel - velocityRef.current) * Math.min(1, dt * 5.2);
+
+          offsetRef.current += velocityRef.current * dt;
+          frameVelocityPxSec = velocityRef.current;
         }
-      } else {
-        const baseTarget =
-          isFlipped || isHovered || isPaused || !isVisibleRef.current
-            ? 0
-            : cruiseSpeed;
-
-        const scrollContribution =
-          isFlipped || isHovered ? 0 : scrollBoostRef.current;
-        scrollBoostRef.current *= Math.pow(0.06, dt);
-        if (Math.abs(scrollBoostRef.current) < 0.4) scrollBoostRef.current = 0;
-
-        const targetVel = baseTarget + scrollContribution;
-        velocityRef.current +=
-          (targetVel - velocityRef.current) * Math.min(1, dt * 5.2);
-
-        offsetRef.current += velocityRef.current * dt;
-        frameVelocityPxSec = velocityRef.current;
       }
 
-      // Subtle physically damped inertial sway responding to drag/motion velocity
       const desiredInertia = reducedMotionRef.current
         ? 0
         : Math.max(-3.6, Math.min(3.6, -frameVelocityPxSec * 0.015));
@@ -867,7 +895,6 @@ export function VintageHangingGallery({
           closestIdx = i;
         }
 
-        // Restrained museum depth: center is ~11-15% larger, flanking pieces stay crisp & visible
         const norm = Math.min(1, absDx / focusRadius);
         const focus = Math.pow(Math.cos(norm * Math.PI * 0.5), 1.45);
         const scale = baseScale + focus * centerScaleBoost;
@@ -899,14 +926,55 @@ export function VintageHangingGallery({
         lastSpotlightRef.current = closestIdx;
         setSpotlightIndex(closestIdx);
       }
+    };
 
+    const tick = (now: number) => {
+      if (!running) return;
+      if (!isVisibleRef.current || document.hidden) {
+        running = false;
+        rafId = 0;
+        return;
+      }
+      applyPositions(now, true);
       rafId = window.requestAnimationFrame(tick);
     };
 
-    // Synchronously place every specimen on the wire before the first painted frame
-    tick(lastTimestamp);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [count, products, stageWidth]);
+    const startLoop = () => {
+      if (running || !isVisibleRef.current || document.hidden) return;
+      running = true;
+      lastTimestamp = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      running = false;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (isVisibleRef.current) {
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Synchronously place every specimen on the wire once before first paint
+    applyPositions(lastTimestamp, false);
+    if (sectionVisible && !document.hidden) {
+      startLoop();
+    }
+
+    return () => {
+      stopLoop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [count, products, stageWidth, sectionVisible]);
 
   // Pointer & touch horizontal drag (vertical scroll passes through untouched)
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -1199,6 +1267,8 @@ export function VintageHangingGallery({
                   frameHeight={layout.frameHeight}
                   isFlipped={flippedId === product.id}
                   isSpotlight={spotlightIndex === index}
+                  shouldLoadImage={nearViewport}
+                  isSectionVisible={sectionVisible}
                   reducedMotion={reducedMotion}
                   onHoverChange={setHoveredId}
                   onSelectFrame={handleSelectFrame}

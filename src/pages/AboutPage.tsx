@@ -2,7 +2,7 @@ import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import {
   COMPANY_INFO,
   MANDATORY_PLACEHOLDERS,
-} from '../data/brands';
+} from '../data/company';
 import { trackEmailClick, trackPhoneClick } from '../utils/analytics';
 
 interface AboutPageProps {
@@ -145,8 +145,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           <div className="lg:col-span-6 space-y-8">
             <div className="overflow-hidden rounded-[2px] border border-[#C5A36A]/50 bg-[#E8D4B8]">
               <img
-                src="/assets/aistudio/image_83756e52.png"
+                src="/assets/aistudio/image_83756e52.webp"
                 alt="Ratan Impex international product portfolio showcase"
+                width={1500}
+                height={501}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-auto object-contain block"

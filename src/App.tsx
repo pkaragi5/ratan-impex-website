@@ -1,15 +1,7 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { ProductsPage } from './pages/ProductsPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { AboutPage } from './pages/AboutPage';
-import { OurTeamPage } from './pages/OurTeamPage';
-import { DistributionPage } from './pages/DistributionPage';
-import { GalleryPage } from './pages/GalleryPage';
-import { EnquirePage } from './pages/EnquirePage';
-import { LegalPage } from './pages/LegalPage';
 import type { CatalogueProduct, EnquiryCartItem } from './data/catalogue';
 import {
   initGA4,
@@ -17,6 +9,35 @@ import {
   trackPageView,
 } from './utils/analytics';
 import { applyRouteSeo } from './utils/seo';
+
+const ProductsPage = lazy(() =>
+  import('./pages/ProductsPage').then((m) => ({ default: m.ProductsPage })),
+);
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({
+    default: m.ProductDetailPage,
+  })),
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
+);
+const OurTeamPage = lazy(() =>
+  import('./pages/OurTeamPage').then((m) => ({ default: m.OurTeamPage })),
+);
+const DistributionPage = lazy(() =>
+  import('./pages/DistributionPage').then((m) => ({
+    default: m.DistributionPage,
+  })),
+);
+const GalleryPage = lazy(() =>
+  import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage })),
+);
+const EnquirePage = lazy(() =>
+  import('./pages/EnquirePage').then((m) => ({ default: m.EnquirePage })),
+);
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })),
+);
 
 interface LocationState {
   pathname: string;
@@ -90,13 +111,19 @@ export default function App() {
     applyRouteSeo(location.pathname);
   }, [location.pathname, location.search]);
 
-  const navigate = (targetUrl: string) => {
+  const locationRef = useRef(location);
+  locationRef.current = location;
+
+  const navigate = useCallback((targetUrl: string) => {
     const [rawPath, rawQuery = ''] = targetUrl.split('?');
     const nextPath = normalizePath(rawPath || '/');
     const nextSearch = rawQuery ? `?${rawQuery}` : '';
     const fullUrl = `${nextPath}${nextSearch}`;
 
-    if (nextPath === location.pathname && nextSearch === location.search) {
+    if (
+      nextPath === locationRef.current.pathname &&
+      nextSearch === locationRef.current.search
+    ) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -104,9 +131,9 @@ export default function App() {
     window.history.pushState({}, '', fullUrl);
     setLocation({ pathname: nextPath, search: nextSearch });
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  }, []);
 
-  const toggleShortlist = (brandName: string) => {
+  const toggleShortlist = useCallback((brandName: string) => {
     setShortlistedBrands((prev) => {
       const exists = prev.includes(brandName);
       const next = exists
@@ -119,9 +146,9 @@ export default function App() {
       );
       return next;
     });
-  };
+  }, []);
 
-  const addToEnquiry = (product: CatalogueProduct, quantity = 1) => {
+  const addToEnquiry = useCallback((product: CatalogueProduct, quantity = 1) => {
     const safeQty = Math.max(1, Math.floor(quantity));
     setEnquiryItems((prev) => {
       const existingIndex = prev.findIndex((i) => i.productId === product.id);
@@ -149,25 +176,25 @@ export default function App() {
     setShortlistedBrands((prev) =>
       prev.includes(product.brandName) ? prev : [...prev, product.brandName],
     );
-  };
+  }, []);
 
-  const updateEnquiryQty = (productId: string, quantity: number) => {
+  const updateEnquiryQty = useCallback((productId: string, quantity: number) => {
     const safeQty = Math.max(1, Math.floor(quantity));
     setEnquiryItems((prev) =>
       prev.map((item) =>
         item.productId === productId ? { ...item, quantity: safeQty } : item,
       ),
     );
-  };
+  }, []);
 
-  const removeEnquiryItem = (productId: string) => {
+  const removeEnquiryItem = useCallback((productId: string) => {
     setEnquiryItems((prev) => prev.filter((item) => item.productId !== productId));
-  };
+  }, []);
 
-  const clearAllEnquiry = () => {
+  const clearAllEnquiry = useCallback(() => {
     setShortlistedBrands([]);
     setEnquiryItems([]);
-  };
+  }, []);
 
   const totalEnquiryBadgeCount =
     enquiryItems.length > 0 ? enquiryItems.length : shortlistedBrands.length;
@@ -346,7 +373,11 @@ export default function App() {
         shortlistCount={totalEnquiryBadgeCount}
       />
       <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[74px] lg:pt-[82px]'}>
-        {renderPage()}
+        <Suspense
+          fallback={<div className="min-h-screen bg-[#F5EBDD]" aria-busy="true" />}
+        >
+          {renderPage()}
+        </Suspense>
       </main>
       <Footer onNavigate={navigate} />
     </div>

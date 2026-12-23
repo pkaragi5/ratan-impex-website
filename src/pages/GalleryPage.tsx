@@ -111,7 +111,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         title: 'Roshen Confectionery Assortment',
         subtitle: 'Roshen · Ukraine',
         category: 'Brand Showcases',
-        image: '/assets/hero/roshen_confectionery.png',
+        image: '/assets/hero/roshen_confectionery.webp',
         aspect: 'landscape',
         surface: 'dark',
         linkPath: '/our-products/roshen/',
@@ -122,7 +122,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         title: 'Milami Juicy Crush Range',
         subtitle: 'Milami · Thailand',
         category: 'Brand Showcases',
-        image: '/assets/hero/milami_juicy_crush.png',
+        image: '/assets/hero/milami_juicy_crush.webp',
         aspect: 'landscape',
         surface: 'dark',
         linkPath: '/our-products/milami/',
@@ -169,7 +169,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         title: 'International FMCG Portfolio Showcase',
         subtitle: 'Confectionery, Biscuits, Beverages & Snacks',
         category: 'Brand Showcases',
-        image: '/assets/aistudio/image_83756e52.png',
+        image: '/assets/aistudio/image_83756e52.webp',
         aspect: 'landscape',
         surface: 'cream',
         linkPath: '/our-products/',
@@ -318,6 +318,8 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     <img
                       src={item.image}
                       alt={item.title}
+                      width={400}
+                      height={300}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"

@@ -1,4 +1,4 @@
-import { COMPANY_INFO, getBrandBySlug, getProductBySlugs } from '../data/brands';
+import { COMPANY_INFO } from '../data/company';
 
 interface SeoConfig {
   title: string;
@@ -48,7 +48,7 @@ function upsertJsonLd(data: unknown): void {
   script.textContent = JSON.stringify(data);
 }
 
-export function resolveRouteSeo(pathname: string): SeoConfig {
+export function resolveStaticRouteSeo(pathname: string): SeoConfig {
   if (pathname === '/our-products' || pathname === '/products' || pathname === '/brands') {
     return {
       title: 'Our Products | Ratan Impex Pvt. Ltd. — International Brand Collections',
@@ -56,47 +56,6 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
         "Select from international FMCG brands distributed across India by Ratan Impex Pvt. Ltd.: Chiko, Roshen, Julie's, Nabil, Captain Dolphin, Koko Kraft, Bika, Coco Royal, Milami, Alicafé and Momelto.",
       canonicalPath: '/our-products/',
     };
-  }
-
-  if (
-    pathname.startsWith('/our-products/') ||
-    pathname.startsWith('/brands/') ||
-    pathname.startsWith('/products/')
-  ) {
-    const cleanPath = pathname.startsWith('/our-products/')
-      ? pathname.replace('/our-products/', '')
-      : pathname.startsWith('/products/')
-        ? pathname.replace('/products/', '')
-        : pathname.replace('/brands/', '');
-    const parts = cleanPath.split('/').filter(Boolean);
-    if (parts.length >= 2) {
-      const match = getProductBySlugs(parts[0], parts[1]);
-      if (match) {
-        const origin = typeof window !== 'undefined' ? window.location.origin : '';
-        const imgPath = match.variant.keyframeSrc || match.brand.heroKeyframeSrc;
-        return {
-          title: `${match.variant.name} — ${match.brand.name} | Ratan Impex`,
-          description: `${match.variant.description} Imported and supplied across India from Hyderabad by Ratan Impex Pvt. Ltd.`,
-          canonicalPath: `/our-products/${match.brand.slug}/${match.variant.slug}`,
-          productJsonLd: {
-            name: match.variant.name,
-            brandName: match.brand.name,
-            description: match.variant.description,
-            category: match.catalogueProduct?.category || match.brand.categoryLabel,
-            image: imgPath && origin ? `${origin}${imgPath}` : undefined,
-          },
-        };
-      }
-    } else if (parts.length === 1) {
-      const brand = getBrandBySlug(parts[0]);
-      if (brand) {
-        return {
-          title: `${brand.name} Collection — Our Products | Ratan Impex Pvt. Ltd.`,
-          description: `${brand.summary} Available for retail, wholesale and HORECA supply across India from Hyderabad.`,
-          canonicalPath: `/our-products/${brand.slug}/`,
-        };
-      }
-    }
   }
 
   if (pathname === '/about' || pathname === '/about-us') {
@@ -170,10 +129,7 @@ export function resolveRouteSeo(pathname: string): SeoConfig {
   };
 }
 
-export function applyRouteSeo(pathname: string): void {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return;
-
-  const config = resolveRouteSeo(pathname);
+function writeSeoToDocument(config: SeoConfig): void {
   const canonicalUrl = `${window.location.origin}${config.canonicalPath}`;
 
   document.title = config.title;
@@ -232,4 +188,73 @@ export function applyRouteSeo(pathname: string): void {
   } else {
     upsertJsonLd(organizationLd);
   }
+}
+
+let activeSeoRequestToken = 0;
+
+export function applyRouteSeo(pathname: string): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+  const requestToken = ++activeSeoRequestToken;
+
+  if (
+    pathname.startsWith('/our-products/') ||
+    pathname.startsWith('/brands/') ||
+    pathname.startsWith('/products/')
+  ) {
+    const cleanPath = pathname.startsWith('/our-products/')
+      ? pathname.replace('/our-products/', '')
+      : pathname.startsWith('/products/')
+        ? pathname.replace('/products/', '')
+        : pathname.replace('/brands/', '');
+    const parts = cleanPath.split('/').filter(Boolean);
+
+    if (parts.length >= 1) {
+      import('../data/brands')
+        .then(({ getBrandBySlug, getProductBySlugs }) => {
+          if (requestToken !== activeSeoRequestToken) return;
+
+          if (parts.length >= 2) {
+            const match = getProductBySlugs(parts[0], parts[1]);
+            if (match) {
+              const origin = window.location.origin;
+              const imgPath = match.variant.keyframeSrc || match.brand.heroKeyframeSrc;
+              writeSeoToDocument({
+                title: `${match.variant.name} — ${match.brand.name} | Ratan Impex`,
+                description: `${match.variant.description} Imported and supplied across India from Hyderabad by Ratan Impex Pvt. Ltd.`,
+                canonicalPath: `/our-products/${match.brand.slug}/${match.variant.slug}`,
+                productJsonLd: {
+                  name: match.variant.name,
+                  brandName: match.brand.name,
+                  description: match.variant.description,
+                  category: match.catalogueProduct?.category || match.brand.categoryLabel,
+                  image: imgPath && origin ? `${origin}${imgPath}` : undefined,
+                },
+              });
+              return;
+            }
+          } else {
+            const brand = getBrandBySlug(parts[0]);
+            if (brand) {
+              writeSeoToDocument({
+                title: `${brand.name} Collection — Our Products | Ratan Impex Pvt. Ltd.`,
+                description: `${brand.summary} Available for retail, wholesale and HORECA supply across India from Hyderabad.`,
+                canonicalPath: `/our-products/${brand.slug}/`,
+              });
+              return;
+            }
+          }
+
+          writeSeoToDocument(resolveStaticRouteSeo(pathname));
+        })
+        .catch(() => {
+          if (requestToken === activeSeoRequestToken) {
+            writeSeoToDocument(resolveStaticRouteSeo(pathname));
+          }
+        });
+      return;
+    }
+  }
+
+  writeSeoToDocument(resolveStaticRouteSeo(pathname));
 }

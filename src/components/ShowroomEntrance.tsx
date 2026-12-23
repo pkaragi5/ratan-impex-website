@@ -1,30 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ChevronRight } from 'lucide-react';
-import walnutGrainImg from '../assets/images/dark_walnut_door_grain_1797662136488.jpg';
+import walnutGrainImg from '../assets/images/dark_walnut_door_grain_1797662136488.webp';
 import { SHOWROOM_ASSETS, type ShowroomPhase } from './ShowroomStage';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
+import {
+  SHOWROOM_ENTRANCE_SESSION_KEY,
+  hasSeenShowroomEntrance,
+  markShowroomEntranceSeen,
+} from '../utils/showroomEntranceSession';
 
-export const SHOWROOM_ENTRANCE_SESSION_KEY = 'ratan_impex_3d_door_entrance_v1';
-const DOOR_EMBLEM_SRC = '/assets/ratan-impex-logo-light.png';
-
-export function hasSeenShowroomEntrance(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.sessionStorage.getItem(SHOWROOM_ENTRANCE_SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export function markShowroomEntranceSeen(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.sessionStorage.setItem(SHOWROOM_ENTRANCE_SESSION_KEY, '1');
-  } catch {
-    // Ignore storage privacy restrictions
-  }
-}
+export { SHOWROOM_ENTRANCE_SESSION_KEY, hasSeenShowroomEntrance, markShowroomEntranceSeen };
+const DOOR_EMBLEM_SRC = '/assets/ratan-impex-logo-light.webp';
 
 function preloadImageUrl(src: string): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
@@ -511,6 +498,8 @@ export function ShowroomEntrance({
             <img
               src={walnutGrainImg}
               alt=""
+              width={848}
+              height={1264}
               loading="eager"
               fetchPriority="high"
               decoding="async"
@@ -585,6 +574,8 @@ export function ShowroomEntrance({
                 <img
                   src={DOOR_EMBLEM_SRC}
                   alt=""
+                  width={720}
+                  height={191}
                   loading="eager"
                   decoding="async"
                   draggable={false}
@@ -692,6 +683,8 @@ export function ShowroomEntrance({
             <img
               src={walnutGrainImg}
               alt=""
+              width={848}
+              height={1264}
               loading="eager"
               fetchPriority="high"
               decoding="async"
@@ -767,6 +760,8 @@ export function ShowroomEntrance({
                 <img
                   src={DOOR_EMBLEM_SRC}
                   alt=""
+                  width={720}
+                  height={191}
                   loading="eager"
                   decoding="async"
                   draggable={false}

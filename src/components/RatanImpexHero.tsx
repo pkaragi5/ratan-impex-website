@@ -35,6 +35,8 @@ interface ShowroomProductItem {
   origin: string;
   alt: string;
   src: string;
+  intrinsicWidth: number;
+  intrinsicHeight: number;
   productPath: string;
   /** Horizontal center slot along the marble display plinth (0..100%) on desktop */
   desktopSlotPct: number;
@@ -58,11 +60,17 @@ interface ShowroomProductItem {
   depth: number;
   /** Gentle scroll drift (px) when leaving the showroom */
   scrollShiftY: number;
+  /** Measured transparent bottom margin of the WebP packaging asset (%) so every base sits flush on the marble */
+  baseSettlePct: number;
+  /** Subtle depth staggering along the cream marble counter (px upward for slightly set-back items) */
+  plinthDepthOffsetPx: number;
+  /** Optional contact-shadow horizontal span for angled 3D boxes */
+  shadowInsetClass?: string;
 }
 
 /**
  * Curated 6-brand international exhibition arrangement physically placed on the
- * warm ivory-champagne marble display plinth using verified existing transparent PNG assets.
+ * warm ivory-champagne marble display plinth using verified existing transparent WebP assets.
  */
 const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
   {
@@ -71,13 +79,15 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     name: 'Special 56% Dark Chocolate',
     origin: 'Ukraine',
     alt: 'Roshen Special 56% True Dark Chocolate Bar',
-    src: '/products/roshen/special-dark-chocolate-brut-56.png',
+    src: '/products/roshen/special-dark-chocolate-brut-56.webp',
+    intrinsicWidth: 364,
+    intrinsicHeight: 718,
     productPath: '/our-products/roshen/special-dark-chocolate-brut-56/',
-    desktopSlotPct: 11,
+    desktopSlotPct: 10.5,
     mobileSlotPct: 14,
     showOnMobile: true,
     heightClass:
-      'h-[108px] min-[390px]:h-[118px] sm:h-[132px] md:h-[138px] lg:h-[168px] xl:h-[192px]',
+      'h-[108px] min-[390px]:h-[118px] sm:h-[132px] md:h-[138px] lg:h-[166px] xl:h-[188px]',
     zIndex: 22,
     revealOrder: 4,
     enterX: -140,
@@ -86,6 +96,8 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     mobileEnterY: 16,
     depth: 1.0,
     scrollShiftY: -34,
+    baseSettlePct: 2.23,
+    plinthDepthOffsetPx: 2,
   },
   {
     id: 'julies-oat-25',
@@ -93,17 +105,21 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     name: 'Oat 25 Chocolate Hazelnut',
     origin: 'Malaysia',
     alt: "Julie's Oat 25 Chocolate Hazelnut Biscuits",
-    src: '/products/julies/oat-25-chocolate-hazelnut.png',
+    src: '/products/julies/oat-25-chocolate-hazelnut.webp',
+    intrinsicWidth: 632,
+    intrinsicHeight: 344,
     productPath: '/our-products/julies/oat-25-chocolate-hazelnut/',
-    desktopSlotPct: 27,
+    desktopSlotPct: 26.5,
     showOnMobile: false,
-    heightClass: 'md:h-[106px] lg:h-[126px] xl:h-[144px]',
+    heightClass: 'md:h-[104px] lg:h-[124px] xl:h-[140px]',
     zIndex: 20,
     revealOrder: 2,
     enterX: -150,
     enterY: 12,
     depth: 0.85,
     scrollShiftY: -26,
+    baseSettlePct: 4.65,
+    plinthDepthOffsetPx: 4,
   },
   {
     id: 'chiko-cream-fudge',
@@ -111,13 +127,15 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     name: 'Traditional Cream Fudge',
     origin: 'Poland',
     alt: 'Chiko Cream Fudge Made in Poland',
-    src: '/assets/hero/milami_cream_fudge.png',
+    src: '/assets/hero/milami_cream_fudge.webp',
+    intrinsicWidth: 609,
+    intrinsicHeight: 743,
     productPath: '/our-products/chiko/cream-fudge/',
-    desktopSlotPct: 43,
+    desktopSlotPct: 42.5,
     mobileSlotPct: 38,
     showOnMobile: true,
     heightClass:
-      'h-[94px] min-[390px]:h-[100px] sm:h-[112px] md:h-[106px] lg:h-[120px] xl:h-[138px]',
+      'h-[94px] min-[390px]:h-[100px] sm:h-[112px] md:h-[104px] lg:h-[118px] xl:h-[136px]',
     zIndex: 24,
     revealOrder: 0,
     enterX: -125,
@@ -126,6 +144,8 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     mobileEnterY: 36,
     depth: 1.1,
     scrollShiftY: -40,
+    baseSettlePct: 0.67,
+    plinthDepthOffsetPx: 0,
   },
   {
     id: 'koko-kraft-choco-dunes',
@@ -133,13 +153,15 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     name: 'Choco Dunes Pistachio Kunafa',
     origin: 'Dubai (UAE)',
     alt: 'Koko Kraft Choco Dunes Pistachio Kunafa Milk Chocolate',
-    src: '/products/koko-kraft/choco-dunes-pistachio-kunafa-milk-chocolate.png',
+    src: '/products/koko-kraft/choco-dunes-pistachio-kunafa-milk-chocolate.webp',
+    intrinsicWidth: 800,
+    intrinsicHeight: 574,
     productPath: '/our-products/koko-kraft/choco-dunes-pistachio-kunafa-milk-chocolate/',
-    desktopSlotPct: 58,
+    desktopSlotPct: 58.5,
     mobileSlotPct: 63,
     showOnMobile: true,
     heightClass:
-      'h-[80px] min-[390px]:h-[86px] sm:h-[96px] md:h-[92px] lg:h-[102px] xl:h-[118px]',
+      'h-[80px] min-[390px]:h-[86px] sm:h-[96px] md:h-[90px] lg:h-[100px] xl:h-[116px]',
     zIndex: 24,
     revealOrder: 1,
     enterX: 125,
@@ -148,6 +170,9 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     mobileEnterY: 36,
     depth: 1.1,
     scrollShiftY: -40,
+    baseSettlePct: 0,
+    plinthDepthOffsetPx: 0,
+    shadowInsetClass: 'left-[48%] right-[6%]',
   },
   {
     id: 'captain-dolphin-konjac',
@@ -155,17 +180,21 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     name: 'Konjac Jelly Mango',
     origin: 'Malaysia',
     alt: 'Captain Dolphin Konjac Jelly Mango Pack',
-    src: '/products/captain-dolphin/konjac-jelly-cup-mango.png',
+    src: '/products/captain-dolphin/konjac-jelly-cup-mango.webp',
+    intrinsicWidth: 542,
+    intrinsicHeight: 544,
     productPath: '/our-products/captain-dolphin/konjac-jelly-cup-mango/',
-    desktopSlotPct: 74,
+    desktopSlotPct: 74.5,
     showOnMobile: false,
-    heightClass: 'md:h-[116px] lg:h-[140px] xl:h-[156px]',
+    heightClass: 'md:h-[114px] lg:h-[136px] xl:h-[152px]',
     zIndex: 20,
     revealOrder: 3,
     enterX: 150,
     enterY: 12,
     depth: 0.85,
     scrollShiftY: -26,
+    baseSettlePct: 2.94,
+    plinthDepthOffsetPx: 4,
   },
   {
     id: 'coco-royal-red-grape',
@@ -173,13 +202,15 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     name: 'Red Grape Basil Seed Drink',
     origin: 'Thailand',
     alt: 'Coco Royal Red Grape Basil Seed Drink Glass Bottle',
-    src: '/products/coco-royal/red-grape-basil-seed-drink.png',
+    src: '/products/coco-royal/red-grape-basil-seed-drink.webp',
+    intrinsicWidth: 338,
+    intrinsicHeight: 800,
     productPath: '/our-products/coco-royal/red-grape-basil-seed-drink/',
-    desktopSlotPct: 89,
+    desktopSlotPct: 89.5,
     mobileSlotPct: 86,
     showOnMobile: true,
     heightClass:
-      'h-[118px] min-[390px]:h-[126px] sm:h-[142px] md:h-[152px] lg:h-[182px] xl:h-[208px]',
+      'h-[118px] min-[390px]:h-[126px] sm:h-[142px] md:h-[150px] lg:h-[178px] xl:h-[204px]',
     zIndex: 22,
     revealOrder: 5,
     enterX: 140,
@@ -188,6 +219,9 @@ const SHOWROOM_PRODUCTS: readonly ShowroomProductItem[] = [
     mobileEnterY: 16,
     depth: 1.0,
     scrollShiftY: -34,
+    baseSettlePct: 6.8,
+    plinthDepthOffsetPx: 2,
+    shadowInsetClass: 'inset-x-[16%]',
   },
 ] as const;
 
@@ -273,13 +307,14 @@ function ShowroomPlinthProduct({
     [1, 0.9, prefersReducedMotion ? 1 : 0.35],
   );
 
-  // Overhead warm showroom spotlight directional shadow (clean cutout, zero halo)
+  // Natural 3000K showroom light integration (zero heavy cartoon silhouette drop-shadows)
   const restingFilter =
-    'contrast(1.035) brightness(1.01) drop-shadow(0 3px 5px rgba(18, 8, 4, 0.42)) drop-shadow(0 12px 18px rgba(18, 8, 4, 0.32))';
+    'brightness(0.97) contrast(1.02) saturate(0.97) drop-shadow(0 2px 3px rgba(18, 10, 5, 0.2))';
   const hoveredFilter =
-    'contrast(1.05) brightness(1.04) drop-shadow(0 8px 12px rgba(18, 8, 4, 0.45)) drop-shadow(0 20px 28px rgba(18, 8, 4, 0.38))';
+    'brightness(1.01) contrast(1.03) saturate(1.0) drop-shadow(0 6px 12px rgba(18, 10, 5, 0.28))';
 
   const slotPct = isMobileLayout ? (item.mobileSlotPct ?? item.desktopSlotPct) : item.desktopSlotPct;
+  const plinthBottomOffsetPx = isMobileLayout ? 0 : item.plinthDepthOffsetPx;
 
   // Keep desktop hover plaque comfortably inside the viewport edges on outer items
   const plaqueAlignClass =
@@ -302,11 +337,12 @@ function ShowroomPlinthProduct({
       data-studio-product-card="true"
       style={{
         left: `${slotPct}%`,
+        bottom: `${plinthBottomOffsetPx}px`,
         zIndex: isActive ? 48 : item.zIndex,
         y: scrollY,
         opacity: scrollOpacity,
       }}
-      className={`absolute bottom-0 -translate-x-1/2 ${
+      className={`absolute -translate-x-1/2 ${
         productsRevealed || instantReveal ? 'pointer-events-auto' : 'pointer-events-none'
       } will-change-transform`}
       onPointerEnter={(event) => {
@@ -364,62 +400,68 @@ function ShowroomPlinthProduct({
           style={{ x: parallaxX, y: parallaxY }}
           className="relative flex flex-col items-center will-change-transform"
         >
-          {/* Subtle Inverted Honed Ivory-Marble Surface Reflection directly beneath the product base */}
+          {/* Restrained Semi-Polished Cream Marble Reflection directly beneath the seated base */}
           {!imgFailed && (
             <motion.div
               aria-hidden="true"
               animate={{
-                opacity: isActive ? 0.08 : isOtherActive ? 0.1 : 0.17,
-                y: isActive && !prefersReducedMotion ? 5 : 0,
+                opacity: isActive ? 0.04 : isOtherActive ? 0.06 : 0.1,
+                y: isActive && !prefersReducedMotion ? 4 : 0,
               }}
               transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-              className={`pointer-events-none absolute top-full -mt-[2px] ${item.heightClass} flex items-start justify-center overflow-hidden select-none`}
+              className={`pointer-events-none absolute top-full -mt-[1px] ${item.heightClass} flex items-start justify-center overflow-hidden select-none`}
               style={{
-                maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 34%)',
+                maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0) 18%)',
                 WebkitMaskImage:
-                  'linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 34%)',
+                  'linear-gradient(to bottom, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0) 18%)',
               }}
             >
               <img
                 src={refinedSrc}
                 alt=""
                 aria-hidden="true"
+                width={item.intrinsicWidth}
+                height={item.intrinsicHeight}
+                decoding="async"
                 draggable={false}
                 referrerPolicy="no-referrer"
-                className="h-full w-auto max-w-none object-contain object-bottom scale-y-[-1] blur-[1.4px]"
+                style={{
+                  transform: `scaleY(-1) translateY(${item.baseSettlePct}%)`,
+                }}
+                className="h-full w-auto max-w-none object-contain object-bottom blur-[1.8px]"
               />
             </motion.div>
           )}
 
-          {/* Dual-Layer Physical Contact & Gallery Spotlight Shadow glued to the Marble Top Surface */}
+          {/* Photorealistic Two-Stage Physical Marble Contact & Overhead 3000K Cast Shadow */}
           <motion.div
             aria-hidden="true"
             animate={{
-              scaleX: isActive && !prefersReducedMotion ? 1.1 : 1,
-              opacity: isActive ? 0.62 : isOtherActive ? 0.72 : 1,
+              scaleX: isActive && !prefersReducedMotion ? 1.06 : 1,
+              opacity: isActive ? 0.56 : isOtherActive ? 0.78 : 1,
             }}
             transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-            className="pointer-events-none absolute -bottom-[5px] inset-x-[6%] h-[13px] flex items-center justify-center"
+            className={`pointer-events-none absolute -bottom-[3px] ${item.shadowInsetClass ?? 'inset-x-[7%]'} h-[10px] flex items-center justify-center`}
           >
-            {/* Broad overhead architectural downlight cast shadow */}
+            {/* Soft diffused 3000K downward cast shadow across the cream marble top */}
             <div
-              className="absolute inset-0 rounded-full blur-[5px]"
+              className="absolute inset-0 rounded-full blur-[4.5px]"
               style={{
                 background:
-                  'radial-gradient(ellipse at center, rgba(22, 10, 5, 0.56) 0%, rgba(28, 13, 7, 0.24) 55%, rgba(28, 13, 7, 0) 80%)',
+                  'radial-gradient(ellipse at center, rgba(28, 16, 9, 0.34) 0%, rgba(34, 20, 12, 0.14) 56%, rgba(34, 20, 12, 0) 82%)',
               }}
             />
-            {/* Razor-tight ambient occlusion line directly where package meets honed ivory marble */}
+            {/* Tight ambient occlusion crease directly where packaging meets polished marble */}
             <div
-              className="absolute inset-x-[10%] top-[3px] h-[5px] rounded-full blur-[1.5px]"
+              className="absolute inset-x-[12%] top-[3px] h-[3.5px] rounded-full blur-[1px]"
               style={{
                 background:
-                  'radial-gradient(ellipse at center, rgba(14, 6, 3, 0.82) 0%, rgba(18, 8, 4, 0.35) 64%, rgba(18, 8, 4, 0) 90%)',
+                  'radial-gradient(ellipse at center, rgba(16, 8, 4, 0.84) 0%, rgba(20, 11, 6, 0.42) 66%, rgba(20, 11, 6, 0) 92%)',
               }}
             />
           </motion.div>
 
-          {/* Interactive Authentic Product Packaging Cutout */}
+          {/* Interactive Authentic Product Packaging Cutout (Original Asset Preserved, Seated Flush) */}
           <motion.button
             type="button"
             onPointerDown={(event) => {
@@ -431,15 +473,15 @@ function ShowroomPlinthProduct({
             animate={
               isActive
                 ? {
-                    y: prefersReducedMotion ? 0 : -6,
-                    scale: prefersReducedMotion ? 1 : 1.045,
+                    y: prefersReducedMotion ? 0 : -5,
+                    scale: prefersReducedMotion ? 1 : 1.035,
                     opacity: 1,
                   }
                 : isOtherActive
                   ? {
                       y: 0,
                       scale: prefersReducedMotion ? 1 : 0.99,
-                      opacity: 0.86,
+                      opacity: 0.88,
                     }
                   : {
                       y: 0,
@@ -461,12 +503,15 @@ function ShowroomPlinthProduct({
                 <img
                   src={refinedSrc}
                   alt={item.alt}
+                  width={item.intrinsicWidth}
+                  height={item.intrinsicHeight}
                   loading="eager"
                   decoding="async"
                   draggable={false}
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
                   style={{
+                    transform: item.baseSettlePct ? `translateY(${item.baseSettlePct}%)` : undefined,
                     filter: isActive ? hoveredFilter : restingFilter,
                     transition: 'filter 320ms cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
@@ -535,6 +580,7 @@ export function RatanImpexHero({
   const [hoveredItem, setHoveredItem] = useState<ShowroomProductItem | null>(null);
   const [activeTouchItem, setActiveTouchItem] = useState<ShowroomProductItem | null>(null);
   const [plinthMetrics, setPlinthMetrics] = useState<ShowroomPlinthMetrics | null>(null);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
 
   const highlightedItem = activeTouchItem ?? hoveredItem;
 
@@ -602,7 +648,10 @@ export function RatanImpexHero({
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry && (!entry.isIntersecting || entry.intersectionRatio < 0.08)) {
+        if (!entry) return;
+        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.08;
+        setIsHeroVisible(visible);
+        if (!visible) {
           setActiveTouchItem(null);
           setHoveredItem(null);
         }
@@ -641,6 +690,18 @@ export function RatanImpexHero({
   const rawMouseY = useMotionValue(0);
   const smoothMouseX = useSpring(rawMouseX, { stiffness: 46, damping: 24, mass: 0.95 });
   const smoothMouseY = useSpring(rawMouseY, { stiffness: 46, damping: 24, mass: 0.95 });
+
+  // Wall-locked parallax matching ShowroomStage so the engraved branding is physically fused to the walnut wall
+  const wallEngraveParallaxX = useTransform(
+    smoothMouseX,
+    [-0.5, 0.5],
+    prefersReducedMotion ? [0, 0] : [9, -9],
+  );
+  const wallEngraveParallaxY = useTransform(
+    smoothMouseY,
+    [-0.5, 0.5],
+    prefersReducedMotion ? [0, 0] : [5, -5],
+  );
 
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
@@ -748,86 +809,245 @@ export function RatanImpexHero({
         mouseY={smoothMouseY}
         scrollProgress={scrollYProgress}
         prefersReducedMotion={prefersReducedMotion}
+        isHeroVisible={isHeroVisible}
         onPlinthMetrics={setPlinthMetrics}
       />
 
       {/* STAGE CONTAINER — Upper Walnut Gallery Brand Wall + Lower Ivory Marble Product Display Plinth */}
       <div className="relative mx-auto w-full max-w-[1620px] min-h-[670px] min-[390px]:min-h-[700px] min-[430px]:min-h-[725px] sm:min-h-[740px] md:min-h-[720px] lg:min-h-[710px] xl:min-h-[760px] h-[calc(100svh-68px)] sm:h-[calc(100svh-76px)] lg:h-[calc(100svh-82px)] max-h-[850px] lg:max-h-[890px] flex flex-col justify-start">
-        {/* BRAND REVEAL ON THE UPPER DARK WALNUT ARCHITECTURAL GALLERY WALL (5.5–6.5s) */}
+        {/* ARCHITECTURAL ENGRAVED BRAND INSCRIPTION ON THE UPPER DARK AMERICAN WALNUT WALL */}
         <motion.div
           style={{ y: centerScrollY, opacity: centerScrollOpacity }}
-          className="relative z-30 mx-auto w-full max-w-[356px] min-[390px]:max-w-[392px] sm:max-w-[560px] md:max-w-[660px] lg:max-w-[780px] xl:max-w-[860px] px-4 sm:px-6 lg:px-8 pt-4 min-[390px]:pt-5 sm:pt-7 md:pt-5 lg:pt-6 xl:pt-8 text-center pointer-events-none will-change-transform"
+          className="relative z-30 mx-auto w-full max-w-[366px] min-[390px]:max-w-[404px] sm:max-w-[600px] md:max-w-[700px] lg:max-w-[840px] xl:max-w-[920px] px-4 sm:px-6 lg:px-8 pt-6 min-[390px]:pt-7 sm:pt-9 md:pt-[60px] lg:pt-[68px] xl:pt-[76px] text-center pointer-events-none will-change-transform"
         >
           <div
             className={`${
               brandRevealed ? 'pointer-events-auto' : 'pointer-events-none'
             } flex flex-col items-center`}
           >
-            {/* Quiet Architectural Provenance */}
+            {/* Wall-Locked Single Cohesive Engraved Identity Plane (Physically Fused to the Walnut Wall) */}
             <motion.div
-              initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              transition={{
-                duration: skipIntro ? 0 : 0.56,
-                delay: brandRevealed && !skipIntro ? 0.02 : 0,
-                ease: EDITORIAL_EASE,
-              }}
-              className="flex items-center justify-center gap-2.5 font-sans text-[11px] sm:text-[12px] lg:text-[12.5px] font-medium tracking-[0.14em] uppercase text-[#E6C584] antialiased"
-              style={{
-                textShadow: '0 1px 10px rgba(12, 5, 3, 0.85)',
-              }}
+              style={{ x: wallEngraveParallaxX, y: wallEngraveParallaxY }}
+              className="relative flex flex-col items-center will-change-transform"
             >
-              <span>Hyderabad</span>
-              <span aria-hidden="true" className="text-[#C49A52]">
-                ·
-              </span>
-              <span>Established 2009</span>
+              {/* Understated one-time 3000K grazing spotlight settle over the recessed wall inscription */}
+              {brandRevealed && !prefersReducedMotion && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-8 -inset-y-3 overflow-hidden"
+                >
+                  <div
+                    className="ri-engrave-grazing-sweep w-[56%] h-full mx-auto"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse 42% 68% at 50% 42%, rgba(255, 226, 176, 0.14) 0%, rgba(212, 168, 102, 0.04) 54%, transparent 78%)',
+                      mixBlendMode: 'soft-light',
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Quiet Architectural Provenance Carved Inside the Upper Walnut Panel */}
+              <motion.div
+                initial={skipIntro ? { opacity: 0.76 } : { opacity: 0 }}
+                animate={brandRevealed ? { opacity: 1 } : { opacity: 0 }}
+                transition={{
+                  duration: skipIntro ? 1.0 : 0.72,
+                  delay: brandRevealed && !skipIntro ? 0.02 : 0,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="ri-engraved-provenance flex items-center justify-center gap-2.5 font-sans text-[10.5px] sm:text-[11.5px] lg:text-[12px] font-medium tracking-[0.17em] uppercase antialiased"
+              >
+                <span>Hyderabad</span>
+                <span aria-hidden="true" className="text-[#C49A52]/70">
+                  ·
+                </span>
+                <span>Established 2009</span>
+              </motion.div>
+
+              {/* Single Cohesive Architectural Wall Composition: Inline Official RI Emblem + RATAN IMPEX / PVT. LTD. */}
+              <motion.h1
+                initial={skipIntro ? { opacity: 0.76 } : { opacity: 0 }}
+                animate={brandRevealed ? { opacity: 1 } : { opacity: 0 }}
+                transition={{
+                  duration: skipIntro ? 1.25 : 0.82,
+                  delay: brandRevealed && !skipIntro ? 0.12 : 0,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="mt-2.5 sm:mt-3 lg:mt-3.5 flex flex-col items-center text-center"
+              >
+                <span className="inline-flex items-center justify-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 max-w-full">
+                  {/* Official Ratan Impex RI Emblem — Precision-Inlaid Inline on the Exact Same Architectural Plane */}
+                  <span aria-hidden="true" className="shrink-0 flex items-center select-none">
+                    <svg
+                      viewBox="-8 -8 224 207"
+                      width={224}
+                      height={207}
+                      className="h-[24px] min-[390px]:h-[28px] sm:h-[38px] md:h-[42px] lg:h-[48px] xl:h-[54px] w-auto overflow-hidden"
+                      focusable="false"
+                    >
+                      <defs>
+                        <clipPath id="ri-wall-monogram-clip">
+                          <rect x="0" y="0" width="208" height="191" />
+                        </clipPath>
+                        <filter
+                          id="ri-wall-emblem-engrave"
+                          x="-10%"
+                          y="-10%"
+                          width="120%"
+                          height="120%"
+                          colorInterpolationFilters="sRGB"
+                        >
+                          {/* Exact satin champagne-brass tonal match to RATAN IMPEX recessed serif inlay */}
+                          <feColorMatrix
+                            type="matrix"
+                            values="0.067 0.113 0.029 0 0.68
+                                    0.086 0.146 0.038 0 0.52
+                                    0.093 0.157 0.041 0 0.32
+                                    0     0     0     0.94 0"
+                            result="satinBrassRaw"
+                          />
+                          <feComposite
+                            in="satinBrassRaw"
+                            in2="SourceAlpha"
+                            operator="in"
+                            result="satinBrassLogo"
+                          />
+                          {/* Tight inner carved recess shadow from 3000K overhead spotlights */}
+                          <feOffset in="SourceAlpha" dx="0" dy="3" result="shadowOffset" />
+                          <feGaussianBlur in="shadowOffset" stdDeviation="1.1" result="shadowBlur" />
+                          <feComposite
+                            in="shadowBlur"
+                            in2="SourceAlpha"
+                            operator="out"
+                            result="inverseShadow"
+                          />
+                          <feFlood floodColor="#0A0402" floodOpacity="0.86" result="cavityColor" />
+                          <feComposite
+                            in="cavityColor"
+                            in2="inverseShadow"
+                            operator="in"
+                            result="innerCavity"
+                          />
+                          {/* Subtle lower wood-chamfer grazing highlight */}
+                          <feOffset in="SourceAlpha" dx="0" dy="1.8" result="rimOffset" />
+                          <feComposite
+                            in="rimOffset"
+                            in2="SourceAlpha"
+                            operator="out"
+                            result="bottomRimMask"
+                          />
+                          <feFlood floodColor="#EED09D" floodOpacity="0.24" result="rimColor" />
+                          <feComposite
+                            in="rimColor"
+                            in2="bottomRimMask"
+                            operator="in"
+                            result="bottomRimLight"
+                          />
+                          {/* Crisp upper timber overhang shadow */}
+                          <feOffset in="SourceAlpha" dx="0" dy="-2" result="topLipOffset" />
+                          <feComposite
+                            in="topLipOffset"
+                            in2="SourceAlpha"
+                            operator="out"
+                            result="topLipMask"
+                          />
+                          <feFlood floodColor="#070201" floodOpacity="0.94" result="topLipColor" />
+                          <feComposite
+                            in="topLipColor"
+                            in2="topLipMask"
+                            operator="in"
+                            result="topLipShadow"
+                          />
+                          <feMerge>
+                            <feMergeNode in="topLipShadow" />
+                            <feMergeNode in="bottomRimLight" />
+                            <feMergeNode in="satinBrassLogo" />
+                            <feMergeNode in="innerCavity" />
+                          </feMerge>
+                        </filter>
+                      </defs>
+                      <g filter="url(#ri-wall-emblem-engrave)">
+                        <g clipPath="url(#ri-wall-monogram-clip)">
+                          <image
+                            href="/assets/ratan-impex-logo-light.webp"
+                            x="0"
+                            y="0"
+                            width="720"
+                            height="191"
+                            preserveAspectRatio="none"
+                          />
+                        </g>
+                      </g>
+                    </svg>
+                  </span>
+
+                  {/* Recessed Vertical Brass Architectural Divider uniting Emblem and Wordmark */}
+                  <span
+                    aria-hidden="true"
+                    className="ri-engraved-vertical-rule shrink-0 h-[22px] min-[390px]:h-[25px] sm:h-[34px] md:h-[38px] lg:h-[44px] xl:h-[50px]"
+                  />
+
+                  {/* Three-Layer Physically Recessed & Satin Brass-Inlaid Wordmark */}
+                  <span className="relative inline-block leading-[0.92]">
+                    {/* Layer 1: Deep Carved American Walnut Recess & Narrow Chamfer Edge */}
+                    <span
+                      aria-hidden="true"
+                      className="ri-engraved-wordmark-cavity pointer-events-none select-none block font-display font-bold text-[clamp(1.78rem,7.5vw,3.35rem)] md:text-[clamp(2.75rem,5.2vw,4.05rem)] lg:text-[clamp(2.95rem,5vw,4.85rem)] leading-[0.92] tracking-[0.06em] whitespace-nowrap antialiased"
+                      style={{ textRendering: 'geometricPrecision' }}
+                    >
+                      RATAN IMPEX
+                    </span>
+
+                    {/* Layer 2: Restrained Satin Champagne-Brass Inlay lit by 3000K Overhead Spotlights */}
+                    <span
+                      className="ri-engraved-wordmark-inlay absolute inset-0 block font-display font-bold text-[clamp(1.78rem,7.5vw,3.35rem)] md:text-[clamp(2.75rem,5.2vw,4.05rem)] lg:text-[clamp(2.95rem,5vw,4.85rem)] leading-[0.92] tracking-[0.06em] whitespace-nowrap select-text antialiased"
+                      style={{ textRendering: 'geometricPrecision' }}
+                    >
+                      RATAN IMPEX
+                    </span>
+
+                    {/* Layer 3: Subtle Vertical Walnut Slat Modulation across the Recessed Groove */}
+                    <span
+                      aria-hidden="true"
+                      className="ri-engraved-wordmark-slats pointer-events-none select-none absolute inset-0 block font-display font-bold text-[clamp(1.78rem,7.5vw,3.35rem)] md:text-[clamp(2.75rem,5.2vw,4.05rem)] lg:text-[clamp(2.95rem,5vw,4.85rem)] leading-[0.92] tracking-[0.06em] whitespace-nowrap antialiased"
+                      style={{ textRendering: 'geometricPrecision' }}
+                    >
+                      RATAN IMPEX
+                    </span>
+                  </span>
+                </span>
+
+                {/* Engraved Sub-Inscription: PVT. LTD. flanked by Recessed Brass Hairlines */}
+                <span className="mt-2 sm:mt-2.5 lg:mt-3 inline-flex items-center justify-center gap-3 sm:gap-4 lg:gap-5">
+                  <span
+                    aria-hidden="true"
+                    className="ri-engraved-rule-left w-7 sm:w-11 lg:w-16"
+                  />
+                  <span className="relative inline-block leading-none">
+                    <span
+                      aria-hidden="true"
+                      className="ri-engraved-sub-cavity pointer-events-none select-none block font-display font-semibold text-[clamp(0.78rem,2.7vw,1.06rem)] md:text-[1.06rem] lg:text-[clamp(0.96rem,1.45vw,1.3rem)] leading-none tracking-[0.36em] pl-[0.36em] antialiased"
+                      style={{ textRendering: 'geometricPrecision' }}
+                    >
+                      PVT. LTD.
+                    </span>
+                    <span
+                      className="ri-engraved-sub-inlay absolute inset-0 block font-display font-semibold text-[clamp(0.78rem,2.7vw,1.06rem)] md:text-[1.06rem] lg:text-[clamp(0.96rem,1.45vw,1.3rem)] leading-none tracking-[0.36em] pl-[0.36em] antialiased"
+                      style={{ textRendering: 'geometricPrecision' }}
+                    >
+                      PVT. LTD.
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="ri-engraved-rule-right w-7 sm:w-11 lg:w-16"
+                  />
+                </span>
+              </motion.h1>
             </motion.div>
 
-            {/* Monumental Serif Company Lockup: RATAN IMPEX / PVT. LTD. */}
-            <motion.h1
-              initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-              animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-              transition={{
-                duration: skipIntro ? 0 : 0.66,
-                delay: brandRevealed && !skipIntro ? 0.1 : 0,
-                ease: EDITORIAL_EASE,
-              }}
-              className="mt-2 sm:mt-2.5 lg:mt-3 flex flex-col items-center text-center"
-            >
-              <span
-                className="block font-display font-bold text-[clamp(2.25rem,9.8vw,3.7rem)] md:text-[clamp(3.05rem,5.8vw,4.35rem)] lg:text-[clamp(3.1rem,5.4vw,5.25rem)] leading-[0.92] tracking-[0.05em] whitespace-nowrap text-[#FFF8EE] select-text antialiased"
-                style={{
-                  textRendering: 'geometricPrecision',
-                  textShadow:
-                    '0 4px 28px rgba(12, 5, 3, 0.82), 0 1px 2px rgba(12, 5, 3, 0.92)',
-                }}
-              >
-                RATAN IMPEX
-              </span>
-
-              <span className="mt-1.5 sm:mt-2 lg:mt-2.5 inline-flex items-center justify-center gap-3 sm:gap-4 lg:gap-5">
-                <span
-                  aria-hidden="true"
-                  className="w-7 sm:w-10 lg:w-14 h-[1px] bg-gradient-to-r from-transparent via-[#C49A52]/85 to-[#C49A52]"
-                />
-                <span
-                  className="font-display font-semibold text-[clamp(0.84rem,3vw,1.16rem)] md:text-[1.12rem] lg:text-[clamp(1.02rem,1.6vw,1.42rem)] leading-none tracking-[0.35em] pl-[0.35em] text-[#E6C584] antialiased"
-                  style={{
-                    textRendering: 'geometricPrecision',
-                    textShadow: '0 2px 12px rgba(12, 5, 3, 0.88)',
-                  }}
-                >
-                  PVT. LTD.
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="w-7 sm:w-10 lg:w-14 h-[1px] bg-gradient-to-l from-transparent via-[#C49A52]/85 to-[#C49A52]"
-                />
-              </span>
-            </motion.h1>
-
-            {/* Brand Tagline */}
+            {/* Brand Tagline with Comfortable Architectural Breathing Room */}
             <motion.p
               initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
               animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
@@ -836,15 +1056,15 @@ export function RatanImpexHero({
                 delay: brandRevealed && !skipIntro ? 0.24 : 0,
                 ease: EDITORIAL_EASE,
               }}
-              className="mt-2.5 sm:mt-3.5 lg:mt-4 font-sans text-[13px] min-[390px]:text-[13.5px] sm:text-[14.5px] lg:text-[15.5px] font-normal tracking-[0.01em] leading-[1.54] sm:leading-[1.58] text-[#F5E9D9]/92 max-w-[30ch] sm:max-w-[40ch] lg:max-w-[46ch] mx-auto text-balance antialiased"
+              className="mt-2.5 sm:mt-3.5 lg:mt-3.5 font-sans text-[13px] min-[390px]:text-[13.5px] sm:text-[14.5px] lg:text-[15.5px] font-normal tracking-[0.012em] leading-[1.54] text-[#F2E6D6]/88 max-w-[30ch] sm:max-w-[40ch] lg:max-w-[46ch] mx-auto text-balance antialiased"
               style={{
-                textShadow: '0 1px 12px rgba(12, 5, 3, 0.85)',
+                textShadow: '0 1px 8px rgba(10, 4, 2, 0.78)',
               }}
             >
               Bringing the world&apos;s finest food brands to Indian shelves and homes.
             </motion.p>
 
-            {/* Primary (Deep Burgundy Liquid Glass) & Secondary (Champagne Showroom Liquid Glass) Actions */}
+            {/* Dedicated CTA Band Positioned Cleanly Between Tagline and Marble Counter Display */}
             <motion.div
               initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
               animate={brandRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
@@ -853,7 +1073,7 @@ export function RatanImpexHero({
                 delay: brandRevealed && !skipIntro ? 0.38 : 0,
                 ease: EDITORIAL_EASE,
               }}
-              className="mt-4 sm:mt-5 lg:mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4"
+              className="mt-3.5 sm:mt-4 lg:mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4"
             >
               <button
                 type="button"
