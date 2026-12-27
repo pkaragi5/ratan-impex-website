@@ -1293,34 +1293,54 @@ export function createFreightContainerScene(
     containerGroup.add(pool);
   };
 
-  // Sculpted Architectural Pedestal Composition matched precisely to verified products
-  // Center Circular Fluted Walnut & Honed Stone Dais (Chiko Cream Fudge)
-  addCircularHeroDais(0, isMobile ? 0.52 : 0.42, isMobile ? 0.68 : 0.76, 0.54);
+  // Sculpted Architectural Pedestal Composition matched precisely to the 6 hero products
+  // 1. Center Circular Fluted Walnut & Honed Stone Dais (Roshen Konafetto Rolled Wafers)
+  addCircularHeroDais(0, isMobile ? 0.28 : 0.22, isMobile ? 0.68 : 0.78, 0.54);
 
-  // Inner-Left & Inner-Right Mid-Front Stone-Capped Plinths (Roshen 56% & Choco Dunes)
-  addArchitecturalPlinth(isMobile ? -0.94 : -0.96, 1.04, isMobile ? 0.84 : 0.92, 0.86, 0.34);
+  // 2. Inner-Left Mid-Front Stone-Capped Plinth (Roshen Special 56% Dark Chocolate)
   addArchitecturalPlinth(
-    isMobile ? 0.94 : 1.08,
-    isMobile ? 1.1 : 1.14,
-    isMobile ? 0.98 : 1.14,
+    isMobile ? -0.9 : -0.88,
+    isMobile ? 1.06 : 1.08,
+    isMobile ? 0.82 : 0.9,
+    0.84,
+    0.34,
+  );
+
+  // 3. Inner-Right Mid-Front Wide Stone-Capped Plinth (Nabil Digestive Fibre Biscuits)
+  addArchitecturalPlinth(
+    isMobile ? 1.04 : 1.06,
+    isMobile ? 1.18 : 1.2,
+    isMobile ? 1.24 : 1.44,
     0.86,
     0.34,
   );
 
-  if (!isMobile) {
-    // Elevated Rear-Left & Rear-Right Stone-Capped Plinths (Julie's Oat 25 & Coco Royal)
-    addArchitecturalPlinth(-1.94, -0.28, 1.24, 0.96, 0.94);
-    addArchitecturalPlinth(1.78, -0.24, 1.04, 0.96, 0.72);
+  // 4. Elevated Rear-Left Stone-Capped Plinth (Bika Mix 'n Shake Mexican Saucy BBQ)
+  addArchitecturalPlinth(
+    isMobile ? -1.56 : -1.62,
+    isMobile ? -0.26 : -0.28,
+    isMobile ? 0.86 : 0.94,
+    0.94,
+    0.84,
+  );
 
-    if (!isTablet) {
-      // Dedicated Low Stone-Capped Foreground Plinths (Captain Dolphin & Milami)
-      addArchitecturalPlinth(-2.02, 1.56, 0.94, 0.76, 0.24);
-      addArchitecturalPlinth(2.02, 1.56, 0.88, 0.76, 0.24);
-    }
-  } else {
-    // Mobile Foreground Center Low Stone Plinth (Coco Royal)
-    addArchitecturalPlinth(0, 1.72, 0.86, 0.68, 0.24);
-  }
+  // 5. Elevated Rear-Right Stone-Capped Plinth (Coco Royal Coconut Milk Drink, Papaya)
+  addArchitecturalPlinth(
+    isMobile ? 1.82 : 1.96,
+    isMobile ? -0.24 : -0.26,
+    isMobile ? 0.88 : 0.96,
+    0.94,
+    0.78,
+  );
+
+  // 6. Outer-Left Low Foreground Stone-Capped Plinth (Juicy Crush Orange)
+  addArchitecturalPlinth(
+    isMobile ? -1.92 : -2.02,
+    isMobile ? 1.46 : 1.52,
+    isMobile ? 0.78 : 0.86,
+    0.76,
+    0.24,
+  );
 
   // ============================================================================
   // 5. PROPERLY MODELED HEAVY DOUBLE INDUSTRIAL DOORS

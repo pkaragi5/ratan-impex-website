@@ -62,20 +62,60 @@ export async function loadAndCleanProductTexture(
   const totalPixels = w * h;
 
   // ============================================================================
-  // 1. EXTERIOR-ONLY TRANSPARENT & SEMI-TRANSPARENT HALO BFS
-  //    CRITICAL: NEVER flood-fills fully opaque (alpha >= 248) pixels so white
-  //    glossy highlights (e.g. bottle shoulders & white caps) are 100% preserved!
+  // 1. EXTERIOR-ONLY BACKGROUND & SEMI-TRANSPARENT HALO BFS
+  //    Supports both pre-masked transparent RGBA PNGs/WebPs AND opaque white or
+  //    off-white studio packshots (auto-detected from the 4 perimeter corners).
+  //    For opaque white studio backdrops, uses a tight tolerance around the
+  //    measured backdrop RGB so shaded white bottle caps stay 100% intact.
   // ============================================================================
+  const cornerCoords: readonly [number, number][] = [
+    [Math.min(2, w - 1), Math.min(2, h - 1)],
+    [Math.max(0, w - 3), Math.min(2, h - 1)],
+    [Math.min(2, w - 1), Math.max(0, h - 3)],
+    [Math.max(0, w - 3), Math.max(0, h - 3)],
+  ];
+  let opaqueWhiteCorners = 0;
+  let bgR = 255;
+  let bgG = 255;
+  let bgB = 255;
+  let bgSumR = 0;
+  let bgSumG = 0;
+  let bgSumB = 0;
+
+  for (const [cx, cy] of cornerCoords) {
+    const p = (cy * w + cx) * 4;
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+    const a = data[p + 3];
+    const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+    const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+    const chroma = maxC - minC;
+    const lum = (r * 77 + g * 150 + b * 29) >> 8;
+    if (a >= 245 && lum >= 235 && chroma <= 14) {
+      opaqueWhiteCorners++;
+      bgSumR += r;
+      bgSumG += g;
+      bgSumB += b;
+    }
+  }
+
+  const hasOpaqueWhiteBg = opaqueWhiteCorners >= 3;
+  if (hasOpaqueWhiteBg) {
+    bgR = bgSumR / opaqueWhiteCorners;
+    bgG = bgSumG / opaqueWhiteCorners;
+    bgB = bgSumB / opaqueWhiteCorners;
+  }
+
   const isExterior = new Uint8Array(totalPixels);
   const queue = new Int32Array(totalPixels);
   let qHead = 0;
   let qTail = 0;
 
-  const isSemiTransparentWhiteHalo = (idx: number): boolean => {
+  const isExteriorBackdropPixel = (idx: number): boolean => {
     const p = idx * 4;
     const a = data[p + 3];
     if (a < 26) return true;
-    if (a >= 246) return false; // NEVER remove opaque interior packaging highlights!
 
     const r = data[p];
     const g = data[p + 1];
@@ -83,8 +123,17 @@ export async function loadAndCleanProductTexture(
     const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
     const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
     const chroma = maxC - minC;
-    const lum = (r * 77 + g * 150 + b * 29) >> 8;
 
+    if (hasOpaqueWhiteBg) {
+      const dr = Math.abs(r - bgR);
+      const dg = Math.abs(g - bgG);
+      const db = Math.abs(b - bgB);
+      const maxDiff = dr > dg ? (dr > db ? dr : db) : dg > db ? dg : db;
+      return maxDiff <= 11 && chroma <= 12;
+    }
+
+    if (a >= 246) return false; // NEVER remove opaque interior packaging highlights on pre-cut assets
+    const lum = (r * 77 + g * 150 + b * 29) >> 8;
     return lum > 172 && chroma < 42;
   };
 
@@ -93,7 +142,7 @@ export async function loadAndCleanProductTexture(
       const idx = y * w + x;
       const a = data[idx * 4 + 3];
       const onPerimeter = x === 0 || y === 0 || x === w - 1 || y === h - 1;
-      if (a < 26 || (onPerimeter && isSemiTransparentWhiteHalo(idx))) {
+      if (a < 26 || (onPerimeter && isExteriorBackdropPixel(idx))) {
         isExterior[idx] = 1;
         queue[qTail++] = idx;
       }
@@ -107,28 +156,28 @@ export async function loadAndCleanProductTexture(
 
     if (cx > 0) {
       const n = cur - 1;
-      if (!isExterior[n] && isSemiTransparentWhiteHalo(n)) {
+      if (!isExterior[n] && isExteriorBackdropPixel(n)) {
         isExterior[n] = 1;
         queue[qTail++] = n;
       }
     }
     if (cx < w - 1) {
       const n = cur + 1;
-      if (!isExterior[n] && isSemiTransparentWhiteHalo(n)) {
+      if (!isExterior[n] && isExteriorBackdropPixel(n)) {
         isExterior[n] = 1;
         queue[qTail++] = n;
       }
     }
     if (cy > 0) {
       const n = cur - w;
-      if (!isExterior[n] && isSemiTransparentWhiteHalo(n)) {
+      if (!isExterior[n] && isExteriorBackdropPixel(n)) {
         isExterior[n] = 1;
         queue[qTail++] = n;
       }
     }
     if (cy < h - 1) {
       const n = cur + w;
-      if (!isExterior[n] && isSemiTransparentWhiteHalo(n)) {
+      if (!isExterior[n] && isExteriorBackdropPixel(n)) {
         isExterior[n] = 1;
         queue[qTail++] = n;
       }
@@ -229,8 +278,8 @@ export async function loadAndCleanProductTexture(
     }
   }
 
-  // Peel baked-in pale beige/grey paper floor-shadow strips touching the bottom edge (bottom 14% only)
-  const bottomZoneStart = Math.floor(h * 0.85);
+  // Peel baked-in studio floor-shadow strips touching the bottom edge
+  const bottomZoneStart = Math.floor(h * (hasOpaqueWhiteBg ? 0.81 : 0.85));
   for (let x = 0; x < w; x++) {
     for (let y = h - 1; y >= bottomZoneStart; y--) {
       const idx = y * w + x;
@@ -250,7 +299,10 @@ export async function loadAndCleanProductTexture(
       const chroma = maxC - minC;
       const lum = (r * 77 + g * 150 + b * 29) >> 8;
 
-      if (lum > 186 && chroma < 38) {
+      const isFloorShadow = hasOpaqueWhiteBg
+        ? lum > 158 && chroma < 16
+        : lum > 186 && chroma < 38;
+      if (isFloorShadow) {
         data[p + 3] = 0;
         isExterior[idx] = 1;
       } else {

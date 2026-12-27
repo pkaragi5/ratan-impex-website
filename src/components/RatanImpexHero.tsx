@@ -339,7 +339,7 @@ export function RatanImpexHero({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 sm:gap-7">
               {visibleFallbackProducts.map((item) => (
                 <button
                   key={item.id}
@@ -347,14 +347,14 @@ export function RatanImpexHero({
                   onClick={() => handleOpenProduct(item)}
                   className="group flex flex-col items-center text-center bg-[#140709] border border-[#C49A52]/20 hover:border-[#C49A52]/65 p-4 transition-colors cursor-pointer"
                 >
-                  <div className="h-36 sm:h-44 w-full flex items-end justify-center pb-3">
+                  <div className="h-36 sm:h-44 w-full flex items-center justify-center bg-[#FAF6F0] p-3 mb-3">
                     <img
                       src={item.imageSrc}
                       alt={`${item.brandName} ${item.productName}`}
                       width={item.intrinsicWidth}
                       height={item.intrinsicHeight}
                       loading="eager"
-                      className="max-h-full max-w-[88%] object-contain transition-transform duration-300 group-hover:-translate-y-1"
+                      className="max-h-full max-w-[90%] object-contain transition-transform duration-300 group-hover:-translate-y-1"
                     />
                   </div>
                   <div className="w-full pt-3 border-t border-[#C49A52]/18 space-y-1">
