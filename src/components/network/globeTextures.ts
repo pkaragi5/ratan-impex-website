@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { feature } from 'topojson-client';
-import countriesAtlas from 'world-atlas/countries-110m.json';
+import countriesAtlas from 'world-atlas/countries-50m.json';
 import {
   BRAND_ORIGIN_GROUPS,
   HYDERABAD_DESTINATION,
@@ -10,6 +10,8 @@ import earthAtmosUrl from '../../assets/textures/earth/earth_atmos_2048.webp';
 import earthNormalUrl from '../../assets/textures/earth/earth_normal_2048.webp';
 import earthSpecularUrl from '../../assets/textures/earth/earth_specular_2048.webp';
 import earthCloudsUrl from '../../assets/textures/earth/earth_clouds_1024.webp';
+
+export { countriesAtlas };
 
 export type RingCoords = number[][];
 
@@ -38,15 +40,16 @@ export function createGreatCircleCurve(
   const start = latLngToVector3(from.lat, from.lng, 1).normalize();
   const end = latLngToVector3(to.lat, to.lng, 1).normalize();
   const angle = start.angleTo(end);
-  const arcPeak = THREE.MathUtils.clamp(angle * 0.27, 0.11, 0.32);
+  const arcPeak = THREE.MathUtils.clamp(angle * 0.25, 0.1, 0.29);
 
   const points: THREE.Vector3[] = [];
-  const steps = 48;
+  const steps = 56;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const interp = new THREE.Vector3().copy(start).lerp(end, t).normalize();
-    // Float cleanly above Earth's surface and subtle cloud layer (1.012 * R)
-    const elevation = radius + 0.019 + Math.sin(t * Math.PI) * arcPeak;
+    // Connect smoothly from origin endpoint node height to Hyderabad hub spire while clearing cloud shell
+    const baseOffset = THREE.MathUtils.lerp(0.017, 0.025, t);
+    const elevation = radius + baseOffset + Math.sin(t * Math.PI) * arcPeak;
     points.push(interp.multiplyScalar(elevation));
   }
   return new THREE.CatmullRomCurve3(points);
@@ -145,6 +148,10 @@ export function lookupOriginIndexAtUv(
 export interface GlobeHighlightAndFallbackBundle {
   fallbackAlbedoTexture: THREE.CanvasTexture;
   fallbackRoughnessTexture: THREE.CanvasTexture;
+  /** Crisp sRGB country fill overlay with subtle inner rim illumination for all 6 origins + India */
+  countryOverlayTexture: THREE.CanvasTexture;
+  /** Crisp sRGB geographical borders: subtle global borders + sharp highlighted country & India edges */
+  countryBorderTexture: THREE.CanvasTexture;
   /** R = origin 0 (malaysia), G = origin 1 (thailand), B = origin 2 (uae-dubai) */
   maskTextureA: THREE.CanvasTexture;
   /** R = origin 3 (oman), G = origin 4 (ukraine), B = origin 5 (poland) */
@@ -160,9 +167,9 @@ export interface GlobeHighlightAndFallbackBundle {
 }
 
 /**
- * Generates geographically accurate Natural Earth boundary highlight masks, per-country
- * outline masks, and a fast equirectangular UV hit-detection lookup table for all 6 sourcing
- * countries + India, alongside an immediate satellite-palette fallback surface.
+ * Generates high-precision 1:50m Natural Earth country color fills, crisp geographical
+ * border outlines, interactive per-country focus masks, and an equirectangular UV hit-lookup
+ * table for all 6 sourcing countries + India alongside an immediate realistic fallback surface.
  */
 export function buildCountryMasksAndFallback(
   width: number,
@@ -176,7 +183,7 @@ export function buildCountryMasksAndFallback(
     return c;
   };
 
-  // Immediate fallback planet surface while 2048px NASA Blue Marble maps decode (~10-20ms)
+  // Immediate fallback planet surface while 2048px NASA Blue Marble maps decode
   const fbW = Math.min(1024, width);
   const fbH = Math.min(512, height);
   const fbAlbedoCanvas = createCanvas(fbW, fbH);
@@ -185,15 +192,20 @@ export function buildCountryMasksAndFallback(
   const fbRoughCtx = fbRoughCanvas.getContext('2d')!;
 
   const oceanGrad = fbAlbedoCtx.createLinearGradient(0, 0, 0, fbH);
-  oceanGrad.addColorStop(0, '#0E294D');
-  oceanGrad.addColorStop(0.5, '#133768');
-  oceanGrad.addColorStop(1, '#0E294D');
+  oceanGrad.addColorStop(0, '#0B2344');
+  oceanGrad.addColorStop(0.5, '#103361');
+  oceanGrad.addColorStop(1, '#0B2344');
   fbAlbedoCtx.fillStyle = oceanGrad;
   fbAlbedoCtx.fillRect(0, 0, fbW, fbH);
 
-  // Calibrated ocean satin roughness (~0.34)
-  fbRoughCtx.fillStyle = 'rgb(88, 88, 88)';
+  // Calibrated ocean satin roughness (~0.30)
+  fbRoughCtx.fillStyle = 'rgb(76, 76, 76)';
   fbRoughCtx.fillRect(0, 0, fbW, fbH);
+
+  const overlayCanvas = createCanvas();
+  const overlayCtx = overlayCanvas.getContext('2d')!;
+  const borderCanvas = createCanvas();
+  const borderCtx = borderCanvas.getContext('2d')!;
 
   const maskACanvas = createCanvas();
   const maskACtx = maskACanvas.getContext('2d')!;
@@ -213,6 +225,8 @@ export function buildCountryMasksAndFallback(
   const hitCtx = hitCanvas.getContext('2d', { willReadFrequently: true })!;
   hitCtx.imageSmoothingEnabled = false;
 
+  overlayCtx.clearRect(0, 0, width, height);
+  borderCtx.clearRect(0, 0, width, height);
   maskACtx.fillStyle = '#000000';
   maskACtx.fillRect(0, 0, width, height);
   maskBCtx.fillStyle = '#000000';
@@ -238,8 +252,14 @@ export function buildCountryMasksAndFallback(
 
   const originPolygons: Array<{ originIdx: number; polygons: RingCoords[][]; isAntarctica: boolean }> =
     [];
+  let indiaPolygons: RingCoords[][] | null = null;
+
+  const scaleFactor = width / 2048;
 
   if (geo.type === 'FeatureCollection') {
+    borderCtx.lineJoin = 'round';
+    borderCtx.lineCap = 'round';
+
     for (const feat of geo.features) {
       if (!feat.geometry) continue;
       const isoId = String(feat.id ?? '').padStart(3, '0');
@@ -261,19 +281,46 @@ export function buildCountryMasksAndFallback(
       for (const poly of polygons) {
         tracePolygonRings(fbAlbedoCtx, poly, fbW, fbH, isAntarctica);
       }
-      fbAlbedoCtx.fillStyle = isAntarctica ? '#E4ECF4' : '#4C6947';
+      fbAlbedoCtx.fillStyle = isAntarctica ? '#DDE6F0' : '#3F5C3B';
       fbAlbedoCtx.fill();
 
       fbRoughCtx.beginPath();
       for (const poly of polygons) {
         tracePolygonRings(fbRoughCtx, poly, fbW, fbH, isAntarctica);
       }
-      fbRoughCtx.fillStyle = 'rgb(218, 218, 218)';
+      fbRoughCtx.fillStyle = 'rgb(230, 230, 230)';
       fbRoughCtx.fill();
 
-      // Per-origin masks & dedicated per-origin champagne-gold borders
+      // Pass 1: Clean, restrained geographical boundaries for every country worldwide
+      if (!isAntarctica) {
+        borderCtx.beginPath();
+        for (const poly of polygons) {
+          tracePolygonRings(borderCtx, poly, width, height, false);
+        }
+        borderCtx.strokeStyle = 'rgba(232, 220, 198, 0.34)';
+        borderCtx.lineWidth = Math.max(0.85, 1.15 * scaleFactor);
+        borderCtx.stroke();
+      }
+
+      // Per-origin fills, inner illuminated edge & interactive masks
       if (originIdx !== undefined) {
+        const origin = BRAND_ORIGIN_GROUPS[originIdx];
         originPolygons.push({ originIdx, polygons, isAntarctica });
+
+        // Crisp opaque country fill + subtle clipped inner edge glow
+        overlayCtx.save();
+        overlayCtx.beginPath();
+        for (const poly of polygons) {
+          tracePolygonRings(overlayCtx, poly, width, height, isAntarctica);
+        }
+        overlayCtx.fillStyle = origin.highlightColor;
+        overlayCtx.fill();
+        overlayCtx.clip();
+        overlayCtx.strokeStyle = 'rgba(255, 245, 222, 0.42)';
+        overlayCtx.lineWidth = Math.max(2.2, 3.6 * scaleFactor);
+        overlayCtx.lineJoin = 'round';
+        overlayCtx.stroke();
+        overlayCtx.restore();
 
         const targetMaskCtx = originIdx < 3 ? maskACtx : maskBCtx;
         const targetBorderCtx = originIdx < 3 ? borderACtx : borderBCtx;
@@ -304,21 +351,69 @@ export function buildCountryMasksAndFallback(
           tracePolygonRings(targetBorderCtx, poly, width, height, isAntarctica);
         }
         targetBorderCtx.strokeStyle = color;
-        targetBorderCtx.lineWidth = Math.max(2.6, width / 520);
+        targetBorderCtx.lineWidth = Math.max(2.4, 3.4 * scaleFactor);
         targetBorderCtx.stroke();
         targetBorderCtx.restore();
       } else if (isIndia) {
+        indiaPolygons = polygons;
+
+        // India: rich Ratan Impex burgundy (#8E2438) + subtle illuminated inner edge
+        overlayCtx.save();
+        overlayCtx.beginPath();
+        for (const poly of polygons) {
+          tracePolygonRings(overlayCtx, poly, width, height, isAntarctica);
+        }
+        overlayCtx.fillStyle = HYDERABAD_DESTINATION.highlightColor;
+        overlayCtx.fill();
+        overlayCtx.clip();
+        overlayCtx.strokeStyle = 'rgba(252, 224, 160, 0.58)';
+        overlayCtx.lineWidth = Math.max(3.2, 5.2 * scaleFactor);
+        overlayCtx.lineJoin = 'round';
+        overlayCtx.stroke();
+        overlayCtx.restore();
+
         indiaCtx.lineJoin = 'round';
+        indiaCtx.lineCap = 'round';
         indiaCtx.beginPath();
         for (const poly of polygons) {
           tracePolygonRings(indiaCtx, poly, width, height, isAntarctica);
         }
         indiaCtx.fillStyle = 'rgb(255, 0, 0)';
         indiaCtx.strokeStyle = 'rgb(255, 255, 0)';
-        indiaCtx.lineWidth = Math.max(2.8, width / 500);
+        indiaCtx.lineWidth = Math.max(2.8, 4.0 * scaleFactor);
         indiaCtx.fill();
         indiaCtx.stroke();
       }
+    }
+
+    // Pass 2: Sharp high-contrast borders for the 6 sourcing countries (dark contrast halo + crisp champagne rim)
+    for (const item of originPolygons) {
+      borderCtx.beginPath();
+      for (const poly of item.polygons) {
+        tracePolygonRings(borderCtx, poly, width, height, item.isAntarctica);
+      }
+      borderCtx.strokeStyle = 'rgba(18, 6, 10, 0.72)';
+      borderCtx.lineWidth = Math.max(1.6, 3.1 * scaleFactor);
+      borderCtx.stroke();
+
+      borderCtx.strokeStyle = 'rgba(252, 236, 198, 0.96)';
+      borderCtx.lineWidth = Math.max(1.1, 1.85 * scaleFactor);
+      borderCtx.stroke();
+    }
+
+    // Pass 3: India receives a distinctly stronger, sculpted antique-gold border treatment
+    if (indiaPolygons) {
+      borderCtx.beginPath();
+      for (const poly of indiaPolygons) {
+        tracePolygonRings(borderCtx, poly, width, height, false);
+      }
+      borderCtx.strokeStyle = 'rgba(22, 4, 10, 0.88)';
+      borderCtx.lineWidth = Math.max(2.4, 4.5 * scaleFactor);
+      borderCtx.stroke();
+
+      borderCtx.strokeStyle = '#FCE1A0';
+      borderCtx.lineWidth = Math.max(1.6, 2.75 * scaleFactor);
+      borderCtx.stroke();
     }
   }
 
@@ -371,6 +466,8 @@ export function buildCountryMasksAndFallback(
   return {
     fallbackAlbedoTexture: configureTex(fbAlbedoCanvas, true),
     fallbackRoughnessTexture: configureTex(fbRoughCanvas, false),
+    countryOverlayTexture: configureTex(overlayCanvas, true),
+    countryBorderTexture: configureTex(borderCanvas, true),
     maskTextureA: configureTex(maskACanvas, false),
     maskTextureB: configureTex(maskBCanvas, false),
     borderMaskTextureA: configureTex(borderACanvas, false),
@@ -403,9 +500,9 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Loads the locally bundled NASA Blue Marble satellite maps, calibrates them for vivid
- * legibility against the deep burgundy backdrop, converts ocean specular mask into a PBR
- * roughness map, and extracts smooth wispy cloud alpha without clear-sky block noise.
+ * Loads the locally bundled NASA Blue Marble satellite maps, calibrates them for crisp
+ * natural contrast and depth against the deep burgundy backdrop, converts ocean specular mask
+ * into a PBR roughness map, and keeps cloud wisps ultra-clean so country fills stay sharp.
  */
 export async function loadPhotorealisticEarthTextures(
   maxAnisotropy: number,
@@ -421,12 +518,12 @@ export async function loadPhotorealisticEarthTextures(
   const targetW = isMobile ? 1024 : 2048;
   const targetH = isMobile ? 512 : 1024;
 
-  // 1. Satellite Albedo Map (luminous natural oceans & detailed terrain against dark wine burgundy)
+  // 1. Satellite Albedo Map (rich natural marine oceans & crisp continental contrast without washout)
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = targetW;
   albedoCanvas.height = targetH;
   const aCtx = albedoCanvas.getContext('2d')!;
-  aCtx.filter = 'contrast(1.07) saturate(1.22) brightness(1.19)';
+  aCtx.filter = 'contrast(1.18) saturate(1.14) brightness(0.95)';
   aCtx.drawImage(atmosImg, 0, 0, targetW, targetH);
   aCtx.filter = 'none';
 
@@ -460,10 +557,10 @@ export async function loadPhotorealisticEarthTextures(
   const roughImgData = rCtx.getImageData(0, 0, targetW, targetH);
   const data = roughImgData.data;
 
-  // Ocean specular=255 -> satin roughness ~0.34 (87); Land specular=0 -> natural matte ~0.88 (224)
+  // Ocean specular=255 -> satin roughness ~0.30 (76); Land specular=0 -> natural matte ~0.90 (230)
   for (let i = 0; i < data.length; i += 4) {
     const specNorm = data[i] / 255;
-    const roughnessVal = Math.round(224 - specNorm * 137);
+    const roughnessVal = Math.round(230 - specNorm * 154);
     data[i] = roughnessVal;
     data[i + 1] = roughnessVal;
     data[i + 2] = roughnessVal;
@@ -478,7 +575,7 @@ export async function loadPhotorealisticEarthTextures(
   roughnessTexture.wrapT = THREE.ClampToEdgeWrapping;
   roughnessTexture.needsUpdate = true;
 
-  // 4. Subtle Satellite Cloud Cover Texture (premultiplied luminance*alpha eliminates blocky clear-sky PNG noise)
+  // 4. Delicate Wispy Cloud Cover (high threshold ensures clear skies stay 100% crisp over highlighted countries)
   const cloudW = isMobile ? 768 : 1024;
   const cloudH = isMobile ? 384 : 512;
   const cloudCanvas = document.createElement('canvas');
@@ -490,12 +587,12 @@ export async function loadPhotorealisticEarthTextures(
   const cData = cloudImgData.data;
   for (let i = 0; i < cData.length; i += 4) {
     const effLum = cData[i] * (cData[i + 3] / 255);
-    const t = Math.max(0, Math.min(1, (effLum - 26) / 180));
+    const t = Math.max(0, Math.min(1, (effLum - 52) / 175));
     const smooth = t * t * (3 - 2 * t);
     cData[i] = 252;
     cData[i + 1] = 254;
     cData[i + 2] = 255;
-    cData[i + 3] = Math.round(smooth * 195);
+    cData[i + 3] = Math.round(smooth * 138);
   }
   cCtx.putImageData(cloudImgData, 0, 0);
 

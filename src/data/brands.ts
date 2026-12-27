@@ -224,7 +224,8 @@ function mapCatalogueProductToVariant(product: CatalogueProduct): BrandVariant {
       '20gm × 18 sticks × 20 bags × 1 ctn (360g per bag)',
   };
 
-  const packSize = CONFIRMED_PACK_SIZES[product.id] ?? '[ADD]';
+  const packSize = product.netWeight || CONFIRMED_PACK_SIZES[product.id] || '[ADD]';
+  const caseQuantity = product.packsPerCarton || '[ADD]';
 
   return {
     id: product.id,
@@ -233,7 +234,7 @@ function mapCatalogueProductToVariant(product: CatalogueProduct): BrandVariant {
     subcategory: product.subcategory,
     flavour: product.flavour,
     note: product.image
-      ? `${product.subcategory} · ${product.country} · Supplied product photo`
+      ? `${product.subcategory} · ${product.country} · Official catalogue photo`
       : `${product.subcategory} · ${product.country} · Pack photo to be updated`,
     description: product.description,
     sequenceKey,
@@ -245,6 +246,7 @@ function mapCatalogueProductToVariant(product: CatalogueProduct): BrandVariant {
       ...PENDING_SPECS,
       countryOfOrigin: product.country,
       packSize,
+      caseQuantity,
     },
   };
 }
@@ -427,17 +429,35 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentBg: '#3A2810',
         accentInk: '#FFFFFF',
         accentHighlight: '#E2BD6B',
-        hasSuppliedVisuals: false,
+        hasSuppliedVisuals: true,
         world: {
-          worldName: 'International Portfolio',
+          worldName: 'Molten Bites & Kunafa Bars',
           bgColor: '#3A2810',
           gradient: 'linear-gradient(135deg, #261909 0%, #3A2810 60%, #5B401B 100%)',
           accentColor: '#E2BD6B',
           secondaryColor: '#FFF5E9',
-          ingredients: ['Trade Assortments', 'Retail Packs', 'Pan-India Supply'],
+          ingredients: ['Molten Bites Pouches', '45g Hexagonal Tubes', 'Arabian Kunafa Bars'],
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };
+    case 'milami-fudge':
+      return {
+        category: 'confectionery',
+        accentBg: '#6B173D',
+        accentInk: '#FFFFFF',
+        accentHighlight: '#FFD84A',
+        hasSuppliedVisuals: true,
+        world: {
+          worldName: 'Top Fruit Fudge Collection',
+          bgColor: '#561636',
+          gradient: 'linear-gradient(135deg, #4A1331 0%, #862149 52%, #B55B10 100%)',
+          accentColor: '#FFD84A',
+          secondaryColor: '#FFF5E9',
+          ingredients: ['Strawberry', 'Mixed Fruit', 'Kiwi Fruit', 'Black Grape', 'Mango', 'Green Grape'],
+        },
+        channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
+      };
+    case 'milami-jelly-drink':
     case 'milami':
     default:
       return {
@@ -445,14 +465,14 @@ function buildBrandTheme(catBrand: CatalogueBrand): Pick<
         accentBg: '#6B173D',
         accentInk: '#FFFFFF',
         accentHighlight: '#FFD84A',
-        hasSuppliedVisuals: false,
+        hasSuppliedVisuals: true,
         world: {
-          worldName: 'Juicy Crush Beverages',
+          worldName: 'Juicy Crush Jelly Drinks',
           bgColor: '#561636',
           gradient: 'linear-gradient(135deg, #4A1331 0%, #862149 52%, #B55B10 100%)',
           accentColor: '#FFD84A',
           secondaryColor: '#FFF5E9',
-          ingredients: ['Strawberry', 'Grape', 'Orange', 'Melon', 'Mango', 'Lychee'],
+          ingredients: ['Grape', 'Orange', 'Strawberry', 'Blueberry', 'Lychee', 'Mango', 'Melon'],
         },
         channels: ['Retailers & Supermarkets', 'Distributors & Wholesalers', 'HORECA Buyers'],
       };
@@ -523,6 +543,9 @@ const VIDA_FALLBACK_BRAND: BrandItem = {
 
 export function getBrandBySlug(slug: string): BrandItem | undefined {
   if (slug === 'vida') return VIDA_FALLBACK_BRAND;
+  if (slug === 'milami') {
+    return BRANDS.find((b) => b.slug === 'milami-jelly-drink');
+  }
   return BRANDS.find((b) => b.slug === slug);
 }
 
@@ -533,9 +556,11 @@ export function getProductBySlugs(
   const brand = getBrandBySlug(brandSlug);
   if (!brand) return undefined;
 
+  const normalizedBrandSlug = brandSlug === 'milami' ? 'milami-jelly-drink' : brandSlug;
+
   const matchingCatalogueProduct = CATALOGUE_PRODUCTS.find(
     (item) =>
-      item.brandSlug === brandSlug &&
+      item.brandSlug === normalizedBrandSlug &&
       (item.slug === productSlug || item.legacySlugs?.includes(productSlug)),
   );
 

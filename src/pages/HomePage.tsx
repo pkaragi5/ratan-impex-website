@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useState } from 'react';
+import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { RatanImpexHero, SHOWROOM_HERO_PRODUCT_SRCS } from '../components/RatanImpexHero';
 import { hasSeenShowroomEntrance } from '../utils/showroomEntranceSession';
@@ -13,7 +13,12 @@ import {
   MOMELTO_LOGO_SRC,
   NABIL_LOGO_SRC,
 } from '../components/BrandLogoImage';
-import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
+import {
+  CATALOGUE_PRODUCTS,
+  getProductsByBrandSlug,
+  type CatalogueProduct,
+  type EnquiryCartItem,
+} from '../data/catalogue';
 
 const LazyShowroomEntrance = lazy(() =>
   import('../components/ShowroomEntrance').then((m) => ({
@@ -40,6 +45,20 @@ interface HomePageProps {
 
 const BRAND_PORTFOLIO = [
   {
+    name: 'Chiko',
+    slug: 'chiko',
+    origin: 'Poland',
+    logoSrc: '/assets/aistudio/image_eb966933.webp',
+    sizeClass: 'max-h-[82px] sm:max-h-[98px] max-w-[80%]',
+  },
+  {
+    name: 'Momelto',
+    slug: 'momelto',
+    origin: 'India',
+    logoSrc: MOMELTO_LOGO_SRC,
+    sizeClass: 'max-h-[78px] sm:max-h-[94px] max-w-[80%]',
+  },
+  {
     name: 'Roshen',
     slug: 'roshen',
     origin: 'Ukraine',
@@ -54,18 +73,18 @@ const BRAND_PORTFOLIO = [
     sizeClass: 'max-h-[52px] sm:max-h-[64px] max-w-[84%]',
   },
   {
+    name: 'Nabil',
+    slug: 'nabil',
+    origin: 'Oman',
+    logoSrc: NABIL_LOGO_SRC,
+    sizeClass: 'max-h-[68px] sm:max-h-[80px] max-w-[80%]',
+  },
+  {
     name: 'Koko Kraft',
     slug: 'koko-kraft',
     origin: 'Dubai (UAE)',
     logoSrc: KOKO_KRAFT_LOGO_SRC,
     sizeClass: 'max-h-[70px] sm:max-h-[82px] max-w-[80%]',
-  },
-  {
-    name: 'Coco Royal',
-    slug: 'coco-royal',
-    origin: 'Thailand',
-    logoSrc: '/assets/brands/coco-royal.webp',
-    sizeClass: 'max-h-[72px] sm:max-h-[84px] max-w-[80%]',
   },
   {
     name: 'Captain Dolphin',
@@ -75,23 +94,9 @@ const BRAND_PORTFOLIO = [
     sizeClass: 'max-h-[76px] sm:max-h-[90px] max-w-[80%]',
   },
   {
-    name: 'Nabil',
-    slug: 'nabil',
-    origin: 'Oman',
-    logoSrc: NABIL_LOGO_SRC,
-    sizeClass: 'max-h-[68px] sm:max-h-[80px] max-w-[80%]',
-  },
-  {
-    name: 'Chiko',
-    slug: 'chiko',
-    origin: 'Poland',
-    logoSrc: '/assets/aistudio/image_eb966933.webp',
-    sizeClass: 'max-h-[82px] sm:max-h-[98px] max-w-[80%]',
-  },
-  {
-    name: 'Milami',
-    slug: 'milami',
-    origin: 'Thailand',
+    name: 'Milami Fudge',
+    slug: 'milami-fudge',
+    origin: 'PRC',
     logoSrc: '/assets/brands/milami.webp',
     sizeClass: 'max-h-[72px] sm:max-h-[86px] max-w-[80%]',
   },
@@ -105,16 +110,23 @@ const BRAND_PORTFOLIO = [
   {
     name: 'Alicafé',
     slug: 'alicafe',
-    origin: 'International',
+    origin: 'Malaysia',
     logoSrc: ALICAFE_LOGO_SRC,
     sizeClass: 'max-h-[64px] sm:max-h-[76px] max-w-[80%]',
   },
   {
-    name: 'Momelto',
-    slug: 'momelto',
-    origin: 'International',
-    logoSrc: MOMELTO_LOGO_SRC,
-    sizeClass: 'max-h-[78px] sm:max-h-[94px] max-w-[80%]',
+    name: 'Coco Royal',
+    slug: 'coco-royal',
+    origin: 'Thailand',
+    logoSrc: '/assets/brands/coco-royal.webp',
+    sizeClass: 'max-h-[72px] sm:max-h-[84px] max-w-[80%]',
+  },
+  {
+    name: 'Milami Jelly Drink',
+    slug: 'milami-jelly-drink',
+    origin: 'Thailand',
+    logoSrc: '/assets/brands/milami.webp',
+    sizeClass: 'max-h-[72px] sm:max-h-[86px] max-w-[80%]',
   },
 ] as const;
 
@@ -125,10 +137,35 @@ const HERITAGE_METRICS = [
   { value: 'Hyderabad', label: 'National Headquarters' },
 ] as const;
 
+const TRADE_CAPABILITIES = [
+  {
+    index: '01',
+    title: 'Direct International Sourcing',
+    body: 'Authorized import partnerships with established European, Middle Eastern and Southeast Asian food manufacturers.',
+  },
+  {
+    index: '02',
+    title: 'Hyderabad Central Warehousing',
+    body: 'Climate-managed inventory, FSSAI-compliant import labelling and dependable carton replenishment across India.',
+  },
+  {
+    index: '03',
+    title: 'Multi-Channel B2B Supply',
+    body: 'Tailored wholesale assortments for regional distributors, modern retail supermarkets, gourmet stores and HORECA buyers.',
+  },
+] as const;
+
 export function HomePage({
   onNavigate,
   shortlistedBrands,
 }: HomePageProps) {
+  const brandSkuCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const brand of BRAND_PORTFOLIO) {
+      map.set(brand.slug, getProductsByBrandSlug(brand.slug).length);
+    }
+    return map;
+  }, []);
   const [alreadySeen] = useState<boolean>(() => {
     const reduced =
       typeof window !== 'undefined' &&
@@ -209,48 +246,74 @@ export function HomePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 sm:pb-10 mb-10 sm:mb-12 border-b border-[#C49A52]/36">
             <div className="space-y-2.5 max-w-2xl">
-              <p className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]">
-                Brand Portfolio
+              <p className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B] tabular-nums">
+                Brand Portfolio · {BRAND_PORTFOLIO.length} Houses · {CATALOGUE_PRODUCTS.length} SKUs
               </p>
-              <h2 className="font-display font-semibold text-[clamp(2.05rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.02em] text-[#5F111E]">
+              <h2 className="font-display font-semibold text-[clamp(2.05rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.02em] text-[#5F111E] text-balance">
                 Our International Brands
               </h2>
             </div>
-            <p className="font-sans text-[15px] sm:text-[15.5px] leading-[1.68] text-[#3C2522]/84 max-w-[40ch]">
-              Select any house below to explore its imported product range and
-              pack specifications.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-5 lg:gap-6">
-            {BRAND_PORTFOLIO.map((brand) => (
+            <div className="space-y-3 max-w-[40ch]">
+              <p className="font-sans text-[15px] sm:text-[15.5px] leading-[1.66] text-[#3C2522]/85">
+                Select any house below to inspect its imported range, or browse all{' '}
+                {CATALOGUE_PRODUCTS.length} trade SKUs in one filterable catalogue.
+              </p>
               <a
-                key={brand.slug}
-                href={`/our-products/${brand.slug}/`}
-                aria-label={`${brand.name} — Explore product collection`}
+                href="/our-products/?view=all"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate(`/our-products/${brand.slug}/`);
+                  onNavigate('/our-products/?view=all');
                 }}
-                className="group w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.84rem)] lg:w-[calc(25%-1.125rem)] flex flex-col items-center justify-between pt-7 pb-5 px-4 sm:px-5 bg-[#FFFBF5]/90 hover:bg-[#FFFBF5] border border-[#C49A52]/32 hover:border-[#C49A52]/68 rounded-[10px] shadow-[0_10px_24px_-20px_rgba(38,25,19,0.2)] hover:shadow-[0_16px_32px_-20px_rgba(38,25,19,0.24)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52]"
+                className="inline-flex items-center gap-2 font-sans text-[13px] font-medium tracking-[0.02em] text-[#65121F] hover:text-[#8E1E2B] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
               >
-                <div className="h-24 sm:h-28 w-full flex items-center justify-center">
-                  <BrandLogoImage
-                    src={brand.logoSrc}
-                    alt={`${brand.name} logo`}
-                    framedSizeClass={brand.sizeClass}
-                    imgClassName={`w-auto h-auto ${brand.sizeClass} object-contain select-none`}
-                    interactionClass="transition-transform duration-200 ease-out group-hover:scale-[1.035]"
-                  />
-                </div>
-
-                <div className="mt-5 pt-3.5 w-full border-t border-[#C49A52]/22 flex items-center justify-center gap-2 text-[12px] font-sans font-medium tracking-[0.015em] text-[#3C2522]/80 group-hover:text-[#5F111E] transition-colors duration-200">
-                  <span className="truncate">{brand.name}</span>
-                  <span aria-hidden="true" className="text-[#C49A52]">·</span>
-                  <span className="truncate font-normal text-[#3C2522]/68">{brand.origin}</span>
-                </div>
+                <span className="border-b border-[#C49A52]/80 pb-0.5">
+                  Browse All {CATALOGUE_PRODUCTS.length} Trade SKUs
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
               </a>
-            ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+            {BRAND_PORTFOLIO.map((brand) => {
+              const skuCount = brandSkuCounts.get(brand.slug) ?? 0;
+              return (
+                <a
+                  key={brand.slug}
+                  href={`/our-products/${brand.slug}/`}
+                  aria-label={`${brand.name} — Explore product collection`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/our-products/${brand.slug}/`);
+                  }}
+                  className="group flex flex-col items-center justify-between pt-7 pb-5 px-4 sm:px-5 bg-[#FFFBF5]/94 hover:bg-[#FFFBF5] border border-[#C49A52]/32 hover:border-[#C49A52]/75 rounded-[8px] shadow-[0_10px_24px_-20px_rgba(38,25,19,0.2)] hover:shadow-[0_16px_32px_-18px_rgba(38,25,19,0.24)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52]"
+                >
+                  <div className="h-24 sm:h-28 w-full flex items-center justify-center">
+                    <BrandLogoImage
+                      src={brand.logoSrc}
+                      alt={`${brand.name} logo`}
+                      framedSizeClass={brand.sizeClass}
+                      imgClassName={`w-auto h-auto ${brand.sizeClass} object-contain select-none`}
+                      interactionClass="transition-transform duration-200 ease-out group-hover:scale-[1.035]"
+                    />
+                  </div>
+
+                  <div className="mt-5 pt-3.5 w-full border-t border-[#C49A52]/24 space-y-1 text-center">
+                    <div className="flex items-center justify-center gap-1.5 text-[13px] font-sans font-semibold tracking-[0.01em] text-[#54251F] group-hover:text-[#65121F] transition-colors duration-200">
+                      <span className="truncate">{brand.name}</span>
+                      <ArrowRight
+                        className="w-3 h-3 text-[#C49A52] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0"
+                        strokeWidth={1.8}
+                      />
+                    </div>
+                    <p className="text-[11.5px] font-sans text-[#5C5149] tabular-nums truncate">
+                      {brand.origin} ·{' '}
+                      {skuCount > 0 ? (skuCount === 1 ? '1 SKU' : `${skuCount} SKUs`) : 'On Request'}
+                    </p>
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -260,14 +323,14 @@ export function HomePage({
         aria-label="About Ratan Impex distribution"
         className="py-20 sm:py-24 lg:py-28 bg-[#FFF9F0] border-t border-[#C49A52]/40"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Editorial Story Lead */}
             <div className="lg:col-span-7 space-y-5 sm:space-y-6">
               <p className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]">
                 Fine Food Import &amp; Distribution
               </p>
-              <h2 className="font-display font-semibold text-[clamp(2.05rem,3.9vw,3.2rem)] leading-[1.07] tracking-[-0.02em] text-[#5F111E] max-w-[22ch]">
+              <h2 className="font-display font-semibold text-[clamp(2.05rem,3.9vw,3.2rem)] leading-[1.07] tracking-[-0.02em] text-[#5F111E] max-w-[22ch] text-balance">
                 Bringing global food brands to Indian shelves since 2009.
               </h2>
               <p className="font-sans text-[15.5px] sm:text-[16.5px] leading-[1.72] text-[#3C2522]/85 max-w-[54ch]">
@@ -278,7 +341,7 @@ export function HomePage({
                 businesses nationwide.
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-4 sm:gap-6">
+              <div className="pt-2 flex flex-wrap items-center gap-3.5 sm:gap-5">
                 <button
                   type="button"
                   onClick={() => {
@@ -318,12 +381,32 @@ export function HomePage({
                   <p className="font-display text-3xl sm:text-4xl font-semibold text-[#5F111E] tabular-nums leading-none">
                     {item.value}
                   </p>
-                  <p className="font-sans text-[13px] font-normal text-[#3C2522]/76 leading-snug">
+                  <p className="font-sans text-[13px] font-normal text-[#3C2522]/78 leading-snug">
                     {item.label}
                   </p>
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Hairline-Separated B2B Trade Capabilities Ledger */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 pt-2">
+            {TRADE_CAPABILITIES.map((cap) => (
+              <div
+                key={cap.index}
+                className="border-t border-[#C49A52]/42 pt-6 space-y-2.5"
+              >
+                <p className="font-mono text-[11.5px] tracking-[0.08em] text-[#8E1E2B] tabular-nums">
+                  {cap.index}
+                </p>
+                <h3 className="font-display text-xl sm:text-[22px] font-semibold text-[#54251F] leading-snug">
+                  {cap.title}
+                </h3>
+                <p className="font-sans text-[14.5px] leading-[1.66] text-[#3C2522]/82">
+                  {cap.body}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -8,17 +8,19 @@ export const ALLOWED_BUYER_TYPES = [
 ] as const;
 
 export const ALLOWED_BRAND_NAMES = [
-  "Julie's",
-  'Roshen',
   'Chiko',
-  'Nabil',
-  'Captain Dolphin',
-  'Koko Kraft',
-  'Bika',
-  'Coco Royal',
-  'Milami',
-  'Alicafé',
   'Momelto',
+  'Roshen',
+  "Julie's",
+  'Nabil',
+  'Koko Kraft',
+  'Captain Dolphin',
+  'Milami Fudge',
+  'Bika',
+  'Alicafé',
+  'Coco Royal',
+  'Milami Jelly Drink',
+  'Milami',
 ] as const;
 
 const ALLOWED_BUYER_TYPE_SET = new Set<string>(ALLOWED_BUYER_TYPES);

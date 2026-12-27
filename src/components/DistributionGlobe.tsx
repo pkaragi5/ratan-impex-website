@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { feature } from 'topojson-client';
-import countriesAtlas from 'world-atlas/countries-110m.json';
 import {
   BRAND_ORIGIN_GROUPS,
   HYDERABAD_DESTINATION,
@@ -12,6 +11,7 @@ import {
 } from '../data/distributionOrigins';
 import {
   buildCountryMasksAndFallback,
+  countriesAtlas,
   createGreatCircleCurve,
   latLngToVector3,
   loadPhotorealisticEarthTextures,
@@ -35,8 +35,8 @@ const CAMERA_CENTER_LNG = 66.0;
 const CAMERA_FOV_DEG = 32;
 const BASE_ROTATION_SPEED = 0.055; // Calm, smooth axial rotation (~3.15 deg/s)
 
-// Balanced daylight sun illuminating Europe, Middle East, India & SE Asia brightly against deep burgundy
-const SUN_DIRECTION = new THREE.Vector3(4.2, 2.2, 4.4).normalize();
+// Sculpted daylight sun angle giving strong dimensional shading across Eurasia, India & SE Asia
+const SUN_DIRECTION = new THREE.Vector3(4.3, 2.3, 3.8).normalize();
 
 // Module-scoped scratch vectors for zero-GC animation loop
 const _hydWorldPos = new THREE.Vector3();
@@ -114,6 +114,7 @@ function Fallback2DWorldMap({
       id: string;
       d: string;
       originId: string | null;
+      highlightColor: string | null;
       isOrigin: boolean;
       isIndia: boolean;
       side: 'left' | 'right';
@@ -150,6 +151,7 @@ function Fallback2DWorldMap({
           id: isoId,
           d: parts.join(' '),
           originId: origin?.id ?? null,
+          highlightColor: origin?.highlightColor ?? null,
           isOrigin: ORIGIN_ISO_IDS.has(isoId),
           isIndia: isoId === HYDERABAD_DESTINATION.isoNumericId,
           side: origin && origin.coordinates.lng > 80 ? 'right' : 'left',
@@ -168,7 +170,7 @@ function Fallback2DWorldMap({
     <div className="relative w-full h-full flex items-center justify-center p-2">
       <svg
         viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
-        className="w-full h-full max-h-[540px] select-none rounded-[10px] border border-[#C49A52]/30 bg-[#0E2646]"
+        className="w-full h-full max-h-[540px] select-none rounded-[10px] border border-[#C49A52]/30 bg-[#0B2344]"
         role="img"
         aria-label="Interactive global sourcing map centred on Hyderabad, India"
       >
@@ -177,7 +179,7 @@ function Fallback2DWorldMap({
           y={vbY}
           width={vbW}
           height={vbH}
-          fill="#0E2646"
+          fill="#0B2344"
           onClick={() => onSelectOrigin(null)}
         />
         {countryPaths.map((c, index) => {
@@ -188,23 +190,24 @@ function Fallback2DWorldMap({
               d={c.d}
               fill={
                 c.isIndia
-                  ? '#751829'
-                  : isActive
-                    ? '#B5893D'
-                    : c.isOrigin
-                      ? '#5F774E'
-                      : '#425B41'
+                  ? HYDERABAD_DESTINATION.highlightColor
+                  : c.highlightColor
+                    ? c.highlightColor
+                    : '#3B553A'
+              }
+              fillOpacity={
+                c.isIndia ? 0.96 : c.isOrigin ? (isActive ? 1 : 0.9) : 0.85
               }
               stroke={
                 c.isIndia
-                  ? '#F2D28E'
+                  ? '#FCE1A0'
                   : isActive
-                    ? '#FCE4AA'
+                    ? '#FFF2CE'
                     : c.isOrigin
-                      ? '#DFBA72'
-                      : 'rgba(180,210,235,0.22)'
+                      ? '#F7DFAC'
+                      : 'rgba(216,208,192,0.3)'
               }
-              strokeWidth={c.isIndia || isActive ? 1.4 : c.isOrigin ? 0.9 : 0.45}
+              strokeWidth={c.isIndia ? 1.7 : isActive ? 1.5 : c.isOrigin ? 1.0 : 0.45}
               className={c.originId ? 'cursor-pointer transition-colors' : undefined}
               onMouseEnter={() => {
                 if (c.originId) onHoverOrigin?.(c.originId, c.side);
@@ -235,16 +238,16 @@ function Fallback2DWorldMap({
               <path
                 d={`M ${start.x} ${start.y} Q ${midX} ${midY} ${hydPos.x} ${hydPos.y}`}
                 fill="none"
-                stroke={active ? '#F6DEB0' : '#DFB970'}
-                strokeWidth={active ? 1.8 : 1.0}
+                stroke={active ? '#FFF1C8' : '#F2D082'}
+                strokeWidth={active ? 2.4 : 1.55}
               />
               <circle
                 cx={start.x}
                 cy={start.y}
-                r={active ? 4.8 : 3.6}
-                fill={active ? '#F6DEB0' : '#DFB970'}
-                stroke="#0E2646"
-                strokeWidth="1.2"
+                r={active ? 5.2 : 4.1}
+                fill={active ? '#FFF3CF' : '#F4D489'}
+                stroke="#1E070D"
+                strokeWidth="1.3"
                 className="cursor-pointer"
                 onMouseEnter={() => onHoverOrigin?.(origin.id, side)}
                 onMouseLeave={() => onHoverOrigin?.(null)}
@@ -254,11 +257,12 @@ function Fallback2DWorldMap({
           );
         })}
 
-        <circle cx={hydPos.x} cy={hydPos.y} r="9" fill="rgba(196,154,82,0.24)" />
-        <circle cx={hydPos.x} cy={hydPos.y} r="4.5" fill="#7A1828" stroke="#F4D594" strokeWidth="1.6" />
+        <circle cx={hydPos.x} cy={hydPos.y} r="13" fill="none" stroke="rgba(250,221,150,0.45)" strokeWidth="1" />
+        <circle cx={hydPos.x} cy={hydPos.y} r="8.5" fill="rgba(244,205,116,0.26)" />
+        <circle cx={hydPos.x} cy={hydPos.y} r="4.8" fill="#F8D88A" stroke="#3A0D18" strokeWidth="1.5" />
         <text
-          x={hydPos.x + 8}
-          y={hydPos.y + 3}
+          x={hydPos.x + 14}
+          y={hydPos.y + 12}
           fill="#FFF8EC"
           fontSize="8.5"
           fontWeight="600"
@@ -280,6 +284,7 @@ export function DistributionGlobe({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const hydLabelElRef = useRef<HTMLDivElement | null>(null);
+  const hydLeaderLineRef = useRef<SVGLineElement | null>(null);
 
   const webglCheck = useMemo(() => detectWebGLSupport(), []);
   const prefersReducedMotion = useMemo(
@@ -341,7 +346,7 @@ export function DistributionGlobe({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, maxDpr));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.05;
 
     mountEl.innerHTML = '';
     mountEl.appendChild(renderer.domElement);
@@ -349,7 +354,7 @@ export function DistributionGlobe({
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
 
-    // 2. Studio Environment Map & Bright Realistic Planetary Lighting Rig
+    // 2. Studio Environment Map & Sculpted High-Contrast Planetary Lighting Rig
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
@@ -357,15 +362,15 @@ export function DistributionGlobe({
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    const hemiLight = new THREE.HemisphereLight(0x7ca7db, 0x2e0b14, 0.68);
+    const hemiLight = new THREE.HemisphereLight(0x709fd6, 0x1e0711, 0.44);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfffbf4, 2.85);
+    const sunLight = new THREE.DirectionalLight(0xfff7ea, 2.38);
     sunLight.position.copy(SUN_DIRECTION).multiplyScalar(6);
     scene.add(sunLight);
 
-    const atmosRimLight = new THREE.DirectionalLight(0x88c2ff, 0.56);
-    atmosRimLight.position.set(-4.8, -1.0, -3.6);
+    const atmosRimLight = new THREE.DirectionalLight(0x7dbaff, 0.66);
+    atmosRimLight.position.set(-4.8, -0.8, -3.4);
     scene.add(atmosRimLight);
 
     // Subtle Ground Contact Shadow under the Large Rotating Planet
@@ -374,9 +379,9 @@ export function DistributionGlobe({
     shadowCanvas.height = 256;
     const sCtx = shadowCanvas.getContext('2d')!;
     const sGrad = sCtx.createRadialGradient(128, 128, 12, 128, 128, 124);
-    sGrad.addColorStop(0, 'rgba(12, 2, 5, 0.5)');
-    sGrad.addColorStop(0.55, 'rgba(18, 4, 8, 0.22)');
-    sGrad.addColorStop(1, 'rgba(18, 4, 8, 0)');
+    sGrad.addColorStop(0, 'rgba(10, 2, 5, 0.56)');
+    sGrad.addColorStop(0.55, 'rgba(16, 4, 8, 0.24)');
+    sGrad.addColorStop(1, 'rgba(16, 4, 8, 0)');
     sCtx.fillStyle = sGrad;
     sCtx.fillRect(0, 0, 256, 256);
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
@@ -403,6 +408,8 @@ export function DistributionGlobe({
     const earthUniforms = {
       uFocusA: { value: new THREE.Vector3(0, 0, 0) },
       uFocusB: { value: new THREE.Vector3(0, 0, 0) },
+      uCountryOverlay: { value: masksAndFallback.countryOverlayTexture },
+      uCountryBorder: { value: masksAndFallback.countryBorderTexture },
       uMaskA: { value: masksAndFallback.maskTextureA },
       uMaskB: { value: masksAndFallback.maskTextureB },
       uBorderA: { value: masksAndFallback.borderMaskTextureA },
@@ -415,15 +422,17 @@ export function DistributionGlobe({
       roughnessMap: masksAndFallback.fallbackRoughnessTexture,
       roughness: 1.0,
       metalness: 0.02,
-      specularIntensity: 0.48,
-      specularColor: new THREE.Color(0xd2ebff),
-      normalScale: new THREE.Vector2(isMobile ? 0.95 : 1.15, isMobile ? 0.95 : 1.15),
-      envMapIntensity: 0.34,
+      specularIntensity: 0.56,
+      specularColor: new THREE.Color(0xcce8ff),
+      normalScale: new THREE.Vector2(isMobile ? 1.1 : 1.38, isMobile ? 1.1 : 1.38),
+      envMapIntensity: 0.24,
     });
 
     earthMaterial.onBeforeCompile = (shader) => {
       shader.uniforms.uFocusA = earthUniforms.uFocusA;
       shader.uniforms.uFocusB = earthUniforms.uFocusB;
+      shader.uniforms.uCountryOverlay = earthUniforms.uCountryOverlay;
+      shader.uniforms.uCountryBorder = earthUniforms.uCountryBorder;
       shader.uniforms.uMaskA = earthUniforms.uMaskA;
       shader.uniforms.uMaskB = earthUniforms.uMaskB;
       shader.uniforms.uBorderA = earthUniforms.uBorderA;
@@ -434,6 +443,8 @@ export function DistributionGlobe({
         `
         uniform vec3 uFocusA;
         uniform vec3 uFocusB;
+        uniform sampler2D uCountryOverlay;
+        uniform sampler2D uCountryBorder;
         uniform sampler2D uMaskA;
         uniform sampler2D uMaskB;
         uniform sampler2D uBorderA;
@@ -445,16 +456,22 @@ export function DistributionGlobe({
         '#include <color_fragment>',
         `
         #include <color_fragment>
+        vec4 cOverlay = texture2D(uCountryOverlay, vMapUv);
+        vec4 cBorder = texture2D(uCountryBorder, vMapUv);
         vec3 cMaskA = texture2D(uMaskA, vMapUv).rgb;
         vec3 cMaskB = texture2D(uMaskB, vMapUv).rgb;
-        vec2 cInd = texture2D(uIndiaMask, vMapUv).rg;
 
         float activeOriginMask = clamp(dot(cMaskA, uFocusA) + dot(cMaskB, uFocusB), 0.0, 1.0);
-        // Gentle champagne-gold surface highlight on hovered/selected sourcing country
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.66, 0.33), activeOriginMask * 0.46);
 
-        // Rich deep wine-burgundy treatment strictly within India's geographical borders
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.024, 0.052), cInd.r * 0.86);
+        // Bold, opaque country highlights for India (#8E2438) and all 6 sourcing nations while keeping 3D relief
+        diffuseColor.rgb = mix(diffuseColor.rgb, cOverlay.rgb, cOverlay.a * 0.90);
+
+        // Subtle luminous lift on the hovered/selected sourcing country
+        vec3 focusedCountryTone = min(cOverlay.rgb * 1.32 + vec3(0.14, 0.10, 0.04), vec3(1.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, focusedCountryTone, activeOriginMask * 0.56);
+
+        // Crisp world & highlighted geographical border outlines
+        diffuseColor.rgb = mix(diffuseColor.rgb, cBorder.rgb, cBorder.a * 0.94);
         `,
       );
 
@@ -462,6 +479,8 @@ export function DistributionGlobe({
         '#include <emissivemap_fragment>',
         `
         #include <emissivemap_fragment>
+        vec4 eOverlay = texture2D(uCountryOverlay, vMapUv);
+        vec4 eBorder = texture2D(uCountryBorder, vMapUv);
         vec3 mA = texture2D(uMaskA, vMapUv).rgb;
         vec3 mB = texture2D(uMaskB, vMapUv).rgb;
         vec3 bA = texture2D(uBorderA, vMapUv).rgb;
@@ -476,17 +495,25 @@ export function DistributionGlobe({
         float focusOriginFill = clamp(dot(mA, uFocusA) + dot(mB, uFocusB), 0.0, 1.0);
         float focusOriginBorder = clamp(dot(bA, uFocusA) + dot(bB, uFocusB), 0.0, 1.0);
 
-        // Subtle champagne-gold boundary hint on all 6 sourcing countries; luminous border + soft glow on focus
-        vec3 ambientOriginBorder = vec3(0.48, 0.35, 0.15) * anyOriginBorder * 0.44;
-        vec3 activeBorderGlow = vec3(0.98, 0.8, 0.44) * focusOriginBorder * 1.25;
-        vec3 activeSurfaceGlow = vec3(0.7, 0.52, 0.22) * focusOriginFill * 0.38;
+        // Controlled inner illumination keeps every highlighted country vivid and readable even near the limb
+        vec3 countryInnerGlow = eOverlay.rgb * eOverlay.a * 0.30;
 
-        // India deep burgundy interior & crisp antique-gold engraved border
-        vec3 destBurgundyEmissive = vec3(0.085, 0.012, 0.028) * mInd.r;
-        vec3 destGoldRim = vec3(0.94, 0.74, 0.34) * mInd.g * 0.94;
+        // Crisp illuminated edges on all 6 sourcing countries; warm gold surge on active focus
+        vec3 highlightedBorderGlow = eBorder.rgb * eBorder.a * (0.14 + 0.42 * anyOriginBorder);
+        vec3 activeBorderGlow = vec3(1.0, 0.85, 0.52) * focusOriginBorder * 1.18;
+        vec3 activeSurfaceGlow = eOverlay.rgb * focusOriginFill * 0.34;
+
+        // India rich burgundy inner presence + stronger luminous antique-gold rim
+        vec3 destBurgundyEmissive = vec3(0.11, 0.018, 0.036) * mInd.r;
+        vec3 destGoldRim = vec3(0.98, 0.82, 0.44) * mInd.g * 0.88;
 
         totalEmissiveRadiance +=
-          ambientOriginBorder + activeBorderGlow + activeSurfaceGlow + destBurgundyEmissive + destGoldRim;
+          countryInnerGlow +
+          highlightedBorderGlow +
+          activeBorderGlow +
+          activeSurfaceGlow +
+          destBurgundyEmissive +
+          destGoldRim;
         `,
       );
     };
@@ -497,12 +524,12 @@ export function DistributionGlobe({
     const earthMesh = new THREE.Mesh(earthGeo, earthMaterial);
     globeGroup.add(earthMesh);
 
-    // 4. Subtle Realistic Cloud Layer Sphere
-    const cloudGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.01, segmentsW, segmentsH);
+    // 4. Delicate Atmospheric Cloud Layer (kept subtle so highlighted countries & borders stay razor-sharp)
+    const cloudGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.008, segmentsW, segmentsH);
     const cloudMat = new THREE.MeshLambertMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.11,
       depthWrite: false,
       visible: false,
     });
@@ -536,13 +563,12 @@ export function DistributionGlobe({
         void main() {
           vec3 n = normalize(vNormalWorld);
           vec3 v = normalize(vViewDirWorld);
-          // BackSide sphere: dot(n, -v) is 0.0 at outer silhouette edge and ~0.31 at Earth's horizon
           float ndotv = clamp(dot(n, -v), 0.0, 1.0);
           float halo = smoothstep(0.0, 0.31, ndotv);
           float limb = pow(halo, 2.35);
           float sunFacing = smoothstep(-0.35, 0.58, dot(n, normalize(uSunDir)));
           vec3 scatterColor = mix(uDayScatter, uTerminatorScatter, limb * 0.45);
-          float alpha = limb * (0.14 + 0.44 * sunFacing);
+          float alpha = limb * (0.16 + 0.44 * sunFacing);
           gl_FragColor = vec4(scatterColor, alpha);
         }
       `,
@@ -554,12 +580,14 @@ export function DistributionGlobe({
     const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
     scene.add(atmoMesh);
 
-    // 6. Sculpted Origin Beacons (6 Countries) + Hyderabad Central Hub Spire
+    // 6. Clearly Visible Illuminated Origin-Country Connection Points (6 Countries)
     const clickableBeaconMeshes: THREE.Object3D[] = [];
-    const markerGeoRing = new THREE.RingGeometry(0.013, 0.021, 24);
-    const markerGeoStem = new THREE.CylinderGeometry(0.002, 0.002, 0.025, 8);
-    const markerGeoHead = new THREE.SphereGeometry(0.0125, 16, 16);
-    const markerGeoHit = new THREE.SphereGeometry(0.068, 10, 10);
+    const markerGeoBaseDisc = new THREE.CircleGeometry(0.02, 24);
+    const markerGeoRing = new THREE.RingGeometry(0.019, 0.029, 28);
+    const markerGeoStem = new THREE.CylinderGeometry(0.0028, 0.0028, 0.017, 10);
+    const markerGeoHead = new THREE.SphereGeometry(0.0155, 16, 16);
+    const markerGeoGlowHalo = new THREE.RingGeometry(0.029, 0.041, 28);
+    const markerGeoHit = new THREE.SphereGeometry(0.072, 10, 10);
 
     const originMarkers: Array<{
       index: number;
@@ -567,52 +595,79 @@ export function DistributionGlobe({
       group: THREE.Group;
       headMat: THREE.MeshStandardMaterial;
       ringMat: THREE.MeshBasicMaterial;
+      glowMat: THREE.MeshBasicMaterial;
       localPos: THREE.Vector3;
     }> = [];
 
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+    const markerBaseDiscMat = new THREE.MeshBasicMaterial({
+      color: 0x1d060b,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.78,
+    });
     const markerStemMat = new THREE.MeshStandardMaterial({
-      color: 0xd9b36e,
-      roughness: 0.28,
-      metalness: 0.85,
+      color: 0xf4d58d,
+      emissive: 0xc9963e,
+      emissiveIntensity: 0.45,
+      roughness: 0.24,
+      metalness: 0.72,
     });
 
     BRAND_ORIGIN_GROUPS.forEach((origin, index) => {
       const normal = latLngToVector3(origin.coordinates.lat, origin.coordinates.lng, 1).normalize();
-      const surfacePos = normal.clone().multiplyScalar(GLOBE_RADIUS + 0.003);
+      const surfacePos = normal.clone().multiplyScalar(GLOBE_RADIUS + 0.0035);
 
       const group = new THREE.Group();
       group.position.copy(surfacePos);
       group.quaternion.setFromUnitVectors(UP_VECTOR, normal);
 
+      const baseDisc = new THREE.Mesh(markerGeoBaseDisc, markerBaseDiscMat);
+      baseDisc.rotation.x = -Math.PI / 2;
+      baseDisc.position.y = 0.0012;
+      group.add(baseDisc);
+
       const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xe6c178,
+        color: 0xfce4a8,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.88,
+        opacity: 0.96,
       });
       const ringMesh = new THREE.Mesh(markerGeoRing, ringMat);
       ringMesh.rotation.x = -Math.PI / 2;
-      ringMesh.position.y = 0.002;
+      ringMesh.position.y = 0.0024;
       group.add(ringMesh);
 
+      const glowMat = new THREE.MeshBasicMaterial({
+        color: 0xf5d484,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const glowMesh = new THREE.Mesh(markerGeoGlowHalo, glowMat);
+      glowMesh.rotation.x = -Math.PI / 2;
+      glowMesh.position.y = 0.0022;
+      group.add(glowMesh);
+
       const stemMesh = new THREE.Mesh(markerGeoStem, markerStemMat);
-      stemMesh.position.y = 0.0125;
+      stemMesh.position.y = 0.0085;
       group.add(stemMesh);
 
       const headMat = new THREE.MeshStandardMaterial({
-        color: 0xf9e8c2,
-        emissive: 0xc99c4e,
-        emissiveIntensity: 0.78,
-        roughness: 0.18,
-        metalness: 0.85,
+        color: 0xfff7df,
+        emissive: 0xe6b454,
+        emissiveIntensity: 1.25,
+        roughness: 0.16,
+        metalness: 0.55,
       });
       const headMesh = new THREE.Mesh(markerGeoHead, headMat);
-      headMesh.position.y = 0.027;
+      headMesh.position.y = 0.017;
       group.add(headMesh);
 
       const hitProxy = new THREE.Mesh(markerGeoHit, hitMat);
-      hitProxy.position.y = 0.022;
+      hitProxy.position.y = 0.018;
       hitProxy.userData.originId = origin.id;
       hitProxy.userData.originIndex = index;
       group.add(hitProxy);
@@ -625,88 +680,135 @@ export function DistributionGlobe({
         group,
         headMat,
         ringMat,
+        glowMat,
         localPos: surfacePos,
       });
     });
 
-    // Hyderabad Central Distribution Hub Illuminated Multi-Part Spire
+    // 7. Prominent Illuminated Hyderabad Central Destination Hub + 3 Expanding Concentric Pulse Rings
     const hydNormal = latLngToVector3(
       HYDERABAD_DESTINATION.coordinates.lat,
       HYDERABAD_DESTINATION.coordinates.lng,
       1,
     ).normalize();
     const hydGroup = new THREE.Group();
-    hydGroup.position.copy(hydNormal).multiplyScalar(GLOBE_RADIUS + 0.003);
+    hydGroup.position.copy(hydNormal).multiplyScalar(GLOBE_RADIUS + 0.004);
     hydGroup.quaternion.setFromUnitVectors(UP_VECTOR, hydNormal);
 
-    const hydOuterRingGeo = new THREE.RingGeometry(0.034, 0.044, 36);
-    const hydOuterRingMat = new THREE.MeshBasicMaterial({
-      color: 0xf6db9d,
+    const hydPedestalDiscGeo = new THREE.CircleGeometry(0.03, 32);
+    const hydPedestalDiscMat = new THREE.MeshBasicMaterial({
+      color: 0x26060d,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.84,
+      opacity: 0.85,
     });
-    const hydOuterRing = new THREE.Mesh(hydOuterRingGeo, hydOuterRingMat);
-    hydOuterRing.rotation.x = -Math.PI / 2;
-    hydOuterRing.position.y = 0.002;
-    hydGroup.add(hydOuterRing);
+    const hydPedestalDisc = new THREE.Mesh(hydPedestalDiscGeo, hydPedestalDiscMat);
+    hydPedestalDisc.rotation.x = -Math.PI / 2;
+    hydPedestalDisc.position.y = 0.0014;
+    hydGroup.add(hydPedestalDisc);
 
-    const hydInnerRingGeo = new THREE.RingGeometry(0.019, 0.026, 36);
+    const hydInnerRingGeo = new THREE.RingGeometry(0.023, 0.032, 36);
     const hydInnerRingMat = new THREE.MeshBasicMaterial({
-      color: 0xc99c4e,
+      color: 0xfde5a8,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.98,
     });
     const hydInnerRing = new THREE.Mesh(hydInnerRingGeo, hydInnerRingMat);
     hydInnerRing.rotation.x = -Math.PI / 2;
-    hydInnerRing.position.y = 0.003;
+    hydInnerRing.position.y = 0.0028;
     hydGroup.add(hydInnerRing);
 
-    const hydBaseGeo = new THREE.CylinderGeometry(0.014, 0.021, 0.013, 20);
+    // Three subtle staggered expanding concentric rings around Hyderabad
+    const hydPulseRingGeo = new THREE.RingGeometry(0.028, 0.0345, 48);
+    const hydPulseRings: Array<{
+      mesh: THREE.Mesh;
+      material: THREE.MeshBasicMaterial;
+      phaseOffset: number;
+    }> = [];
+    for (let r = 0; r < 3; r++) {
+      const pMat = new THREE.MeshBasicMaterial({
+        color: r === 0 ? 0xffe9b2 : 0xf2cb77,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: prefersReducedMotion ? 0.55 - r * 0.16 : 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const pMesh = new THREE.Mesh(hydPulseRingGeo, pMat);
+      pMesh.rotation.x = -Math.PI / 2;
+      pMesh.position.y = 0.0032 + r * 0.0003;
+      if (prefersReducedMotion) {
+        pMesh.scale.setScalar(1.35 + r * 0.65);
+      }
+      hydGroup.add(pMesh);
+      hydPulseRings.push({
+        mesh: pMesh,
+        material: pMat,
+        phaseOffset: r / 3,
+      });
+    }
+
+    const hydBaseGeo = new THREE.CylinderGeometry(0.015, 0.023, 0.012, 24);
     const hydBaseMat = new THREE.MeshStandardMaterial({
-      color: 0x6d1825,
-      roughness: 0.34,
-      metalness: 0.52,
+      color: 0x7b1a2d,
+      emissive: 0x3a0b15,
+      emissiveIntensity: 0.4,
+      roughness: 0.3,
+      metalness: 0.55,
     });
     const hydBase = new THREE.Mesh(hydBaseGeo, hydBaseMat);
-    hydBase.position.y = 0.0065;
+    hydBase.position.y = 0.006;
     hydGroup.add(hydBase);
 
-    const hydSpireGeo = new THREE.CylinderGeometry(0.003, 0.0068, 0.048, 12);
+    const hydSpireGeo = new THREE.CylinderGeometry(0.0038, 0.0078, 0.032, 14);
     const hydSpireMat = new THREE.MeshStandardMaterial({
-      color: 0xf4dc9f,
-      emissive: 0xc49a52,
-      emissiveIntensity: 0.9,
+      color: 0xfae2a2,
+      emissive: 0xdba646,
+      emissiveIntensity: 1.0,
       roughness: 0.18,
-      metalness: 0.88,
+      metalness: 0.72,
     });
     const hydSpire = new THREE.Mesh(hydSpireGeo, hydSpireMat);
-    hydSpire.position.y = 0.034;
+    hydSpire.position.y = 0.022;
     hydGroup.add(hydSpire);
 
-    const hydJewelGeo = new THREE.SphereGeometry(0.019, 18, 18);
+    const hydJewelGeo = new THREE.SphereGeometry(0.023, 20, 20);
     const hydJewelMat = new THREE.MeshStandardMaterial({
-      color: 0xfff7e2,
-      emissive: 0xdfaf5a,
-      emissiveIntensity: 1.25,
+      color: 0xfff9e6,
+      emissive: 0xf4c45a,
+      emissiveIntensity: 1.55,
       roughness: 0.12,
-      metalness: 0.88,
+      metalness: 0.48,
     });
     const hydJewel = new THREE.Mesh(hydJewelGeo, hydJewelMat);
-    hydJewel.position.y = 0.061;
+    hydJewel.position.y = 0.04;
     hydGroup.add(hydJewel);
+
+    const hydCoreAuraGeo = new THREE.SphereGeometry(0.036, 18, 18);
+    const hydCoreAuraMat = new THREE.MeshBasicMaterial({
+      color: 0xf7d688,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const hydCoreAura = new THREE.Mesh(hydCoreAuraGeo, hydCoreAuraMat);
+    hydCoreAura.position.y = 0.04;
+    hydGroup.add(hydCoreAura);
 
     globeGroup.add(hydGroup);
 
-    const hydLabelAnchorLocal = hydNormal.clone().multiplyScalar(GLOBE_RADIUS + 0.04);
+    const hydLabelAnchorLocal = hydNormal.clone().multiplyScalar(GLOBE_RADIUS + 0.042);
 
-    // 7. Delicate Curved Antique-Gold Sourcing Arcs Converging on Hyderabad
+    // 8. Bold, High-Contrast Champagne-Gold Trade Routes Converging at Hyderabad
     const arcEntries: Array<{
       originId: string;
       index: number;
-      geometry: THREE.TubeGeometry;
-      material: THREE.MeshStandardMaterial;
+      coreGeo: THREE.TubeGeometry;
+      coreMat: THREE.MeshStandardMaterial;
+      glowGeo: THREE.TubeGeometry;
+      glowMat: THREE.MeshBasicMaterial;
     }> = [];
 
     BRAND_ORIGIN_GROUPS.forEach((origin, index) => {
@@ -715,28 +817,44 @@ export function DistributionGlobe({
         HYDERABAD_DESTINATION.coordinates,
         GLOBE_RADIUS,
       );
-      const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.0031, 6, false);
-      const tubeMat = new THREE.MeshStandardMaterial({
-        color: 0xe6c174,
-        emissive: 0xbd8d38,
-        emissiveIntensity: 0.58,
-        metalness: 0.84,
-        roughness: 0.24,
+
+      // Thickened primary champagne-gold trade route line
+      const coreGeo = new THREE.TubeGeometry(curve, 64, 0.0062, 8, false);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0xf8e2a6,
+        emissive: 0xdca84a,
+        emissiveIntensity: 0.94,
+        metalness: 0.5,
+        roughness: 0.22,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.95,
       });
-      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
-      globeGroup.add(tubeMesh);
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      globeGroup.add(coreMesh);
+
+      // Controlled outer champagne-gold sheen for crisp contrast across both oceans and sunlit terrain
+      const glowGeo = new THREE.TubeGeometry(curve, 64, 0.0114, 8, false);
+      const glowMat = new THREE.MeshBasicMaterial({
+        color: 0xf4d284,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+      globeGroup.add(glowMesh);
 
       arcEntries.push({
         originId: origin.id,
         index,
-        geometry: tubeGeo,
-        material: tubeMat,
+        coreGeo,
+        coreMat,
+        glowGeo,
+        glowMat,
       });
     });
 
-    // 8. Smooth Gentle OrbitControls (Allows Manual Exploration; Zoom Disabled for Natural Page Scroll)
+    // 9. Smooth Gentle OrbitControls (Allows Manual Exploration; Zoom Disabled for Natural Page Scroll)
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.065;
@@ -757,7 +875,7 @@ export function DistributionGlobe({
     controls.addEventListener('start', onControlsStart);
     controls.addEventListener('end', onControlsEnd);
 
-    // 9. Exact Geographical Country-Level Raycasting (UV Lookup + Front-Hemisphere Beacons)
+    // 10. Exact Geographical Country-Level Raycasting (UV Lookup + Front-Hemisphere Beacons)
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -775,7 +893,7 @@ export function DistributionGlobe({
       const earthHits = raycaster.intersectObject(earthMesh, false);
       const earthDist = earthHits.length > 0 ? earthHits[0].distance : Infinity;
 
-      // Primary check: exact Natural Earth geographical polygon via surface UV lookup
+      // Primary check: exact 50m Natural Earth geographical polygon via surface UV lookup
       if (earthHits.length > 0 && earthHits[0].uv) {
         const originIdx = lookupOriginIndexAtUv(
           masksAndFallback.countryHitLookup,
@@ -863,9 +981,10 @@ export function DistributionGlobe({
       renderer.compile(scene, camera);
     }
 
-    // 10. Smooth Continuous Rotation Loop (Pauses Smoothly on Country Hover/Tap, Resumes on Leave)
+    // 11. Smooth Continuous Rotation + Hyderabad Pulse Animation Loop
     const focusWeights = new Float32Array(originMarkers.length);
     let rotSpeedBlend = prefersReducedMotion ? 0 : 1;
+    let pulseElapsed = 0;
 
     let disposed = false;
     let loadedMaps: PhotorealisticEarthMaps | null = null;
@@ -877,6 +996,7 @@ export function DistributionGlobe({
 
     const updateHyderabadOverlay = () => {
       const el = hydLabelElRef.current;
+      const lineEl = hydLeaderLineRef.current;
       if (!el) return;
 
       _hydWorldNormal.copy(hydNormal).transformDirection(globeGroup.matrixWorld).normalize();
@@ -884,21 +1004,43 @@ export function DistributionGlobe({
       _camToHyd.copy(camera.position).sub(_hydWorldPos).normalize();
 
       const facing = _hydWorldNormal.dot(_camToHyd);
-      const opacity = THREE.MathUtils.smoothstep(facing, 0.06, 0.26);
+      const opacity = THREE.MathUtils.smoothstep(facing, 0.08, 0.28);
 
       if (opacity <= 0.005) {
         el.style.opacity = '0';
+        if (lineEl) lineEl.setAttribute('opacity', '0');
         return;
       }
 
       _projVec.copy(_hydWorldPos).project(camera);
       const rawX = (_projVec.x * 0.5 + 0.5) * curWidth;
       const rawY = (-_projVec.y * 0.5 + 0.5) * curHeight;
-      const clampedX = Math.max(88, Math.min(curWidth - 88, rawX));
-      const clampedY = Math.max(24, Math.min(curHeight - 58, rawY));
 
-      el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, 10px)`;
+      // Offset label cleanly into open ocean (southeast of Hyderabad / Bay of Bengal) so India stays unobstructed
+      const compact = curWidth < 460;
+      const panelHalfW = compact ? 74 : 88;
+      const panelH = compact ? 38 : 44;
+      const offsetX = compact ? 18 : 30;
+      const offsetY = compact ? 30 : 42;
+
+      const placeRight = rawX + offsetX + panelHalfW * 2 < curWidth - 10;
+      const targetBoxLeft = placeRight
+        ? Math.min(curWidth - panelHalfW * 2 - 10, rawX + offsetX)
+        : Math.max(10, rawX - offsetX - panelHalfW * 2);
+      const targetBoxTop = Math.max(12, Math.min(curHeight - panelH - 12, rawY + offsetY));
+
+      el.style.transform = `translate3d(${targetBoxLeft.toFixed(1)}px, ${targetBoxTop.toFixed(1)}px, 0)`;
       el.style.opacity = opacity.toFixed(3);
+
+      if (lineEl) {
+        const lineEndX = placeRight ? targetBoxLeft + 6 : targetBoxLeft + panelHalfW * 2 - 6;
+        const lineEndY = targetBoxTop + 4;
+        lineEl.setAttribute('x1', rawX.toFixed(1));
+        lineEl.setAttribute('y1', rawY.toFixed(1));
+        lineEl.setAttribute('x2', lineEndX.toFixed(1));
+        lineEl.setAttribute('y2', lineEndY.toFixed(1));
+        lineEl.setAttribute('opacity', (opacity * 0.86).toFixed(3));
+      }
     };
 
     const afterDraw = (cb: () => void) => {
@@ -952,6 +1094,22 @@ export function DistributionGlobe({
         }
       }
 
+      // Restrained concentric expanding pulse around Hyderabad central hub
+      if (!prefersReducedMotion) {
+        pulseElapsed += delta;
+        const cycleSeconds = 3.2;
+        for (let r = 0; r < hydPulseRings.length; r++) {
+          const ring = hydPulseRings[r];
+          const phase = ((pulseElapsed / cycleSeconds) + ring.phaseOffset) % 1;
+          const eased = 1 - Math.pow(1 - phase, 2);
+          ring.mesh.scale.setScalar(1.0 + eased * 2.45);
+          const fadeIn = Math.min(1, phase / 0.14);
+          const fadeOut = Math.pow(1 - phase, 1.55);
+          ring.material.opacity = 0.86 * fadeIn * fadeOut;
+        }
+        hydCoreAuraMat.opacity = 0.2 + 0.08 * Math.sin(pulseElapsed * 2.2);
+      }
+
       const lerpAlpha = prefersReducedMotion ? 1 : 1 - Math.exp(-13 * delta);
       for (let i = 0; i < originMarkers.length; i++) {
         const m = originMarkers[i];
@@ -963,8 +1121,9 @@ export function DistributionGlobe({
         const dimFactor = curFocus !== null ? 1 - f : 0;
         const markerScale = 1 + 0.34 * f - 0.12 * dimFactor;
         m.group.scale.setScalar(markerScale);
-        m.headMat.emissiveIntensity = 0.78 + 0.9 * f - 0.36 * dimFactor;
-        m.ringMat.opacity = 0.88 + 0.12 * f - 0.44 * dimFactor;
+        m.headMat.emissiveIntensity = 1.25 + 0.85 * f - 0.5 * dimFactor;
+        m.ringMat.opacity = 0.96 + 0.04 * f - 0.45 * dimFactor;
+        m.glowMat.opacity = 0.34 + 0.36 * f - 0.22 * dimFactor;
       }
 
       earthUniforms.uFocusA.value.set(focusWeights[0], focusWeights[1], focusWeights[2]);
@@ -974,9 +1133,10 @@ export function DistributionGlobe({
         const arc = arcEntries[i];
         const f = focusWeights[i];
         const dimFactor = curFocus !== null ? 1 - f : 0;
-        arc.material.opacity = 0.7 + 0.28 * f - 0.44 * dimFactor;
-        arc.material.emissiveIntensity = 0.58 + 0.8 * f - 0.38 * dimFactor;
-        arc.material.color.setHex(f > 0.35 ? 0xfce4ab : 0xe6c174);
+        arc.coreMat.opacity = 0.95 + 0.05 * f - 0.6 * dimFactor;
+        arc.coreMat.emissiveIntensity = 0.94 + 0.58 * f - 0.52 * dimFactor;
+        arc.coreMat.color.setHex(f > 0.35 ? 0xfff0c4 : 0xf8e2a6);
+        arc.glowMat.opacity = 0.24 + 0.22 * f - 0.18 * dimFactor;
       }
 
       controls.update();
@@ -1093,35 +1253,47 @@ export function DistributionGlobe({
       shadowPlaneMat.dispose();
       shadowTex.dispose();
 
+      markerGeoBaseDisc.dispose();
       markerGeoRing.dispose();
       markerGeoStem.dispose();
       markerGeoHead.dispose();
+      markerGeoGlowHalo.dispose();
       markerGeoHit.dispose();
       hitMat.dispose();
+      markerBaseDiscMat.dispose();
       markerStemMat.dispose();
       originMarkers.forEach((m) => {
         m.headMat.dispose();
         m.ringMat.dispose();
+        m.glowMat.dispose();
       });
 
-      hydOuterRingGeo.dispose();
-      hydOuterRingMat.dispose();
+      hydPedestalDiscGeo.dispose();
+      hydPedestalDiscMat.dispose();
       hydInnerRingGeo.dispose();
       hydInnerRingMat.dispose();
+      hydPulseRingGeo.dispose();
+      hydPulseRings.forEach((r) => r.material.dispose());
       hydBaseGeo.dispose();
       hydBaseMat.dispose();
       hydSpireGeo.dispose();
       hydSpireMat.dispose();
       hydJewelGeo.dispose();
       hydJewelMat.dispose();
+      hydCoreAuraGeo.dispose();
+      hydCoreAuraMat.dispose();
 
       arcEntries.forEach((arc) => {
-        arc.geometry.dispose();
-        arc.material.dispose();
+        arc.coreGeo.dispose();
+        arc.coreMat.dispose();
+        arc.glowGeo.dispose();
+        arc.glowMat.dispose();
       });
 
       masksAndFallback.fallbackAlbedoTexture.dispose();
       masksAndFallback.fallbackRoughnessTexture.dispose();
+      masksAndFallback.countryOverlayTexture.dispose();
+      masksAndFallback.countryBorderTexture.dispose();
       masksAndFallback.maskTextureA.dispose();
       masksAndFallback.maskTextureB.dispose();
       masksAndFallback.borderMaskTextureA.dispose();
@@ -1147,7 +1319,7 @@ export function DistributionGlobe({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 49%, rgba(126, 184, 246, 0.16) 0%, rgba(196, 154, 82, 0.08) 40%, rgba(53, 16, 23, 0) 68%)',
+            'radial-gradient(circle at 50% 49%, rgba(112, 174, 240, 0.14) 0%, rgba(196, 154, 82, 0.08) 40%, rgba(53, 16, 23, 0) 68%)',
         }}
       />
 
@@ -1162,32 +1334,50 @@ export function DistributionGlobe({
         />
       )}
 
-      {/* Real-Time Projected Hyderabad Hub Label (Tracks Rotating 3D Marker, Fades on Far Hemisphere) */}
+      {/* Angled Leader Line + Offset Dark Burgundy Glass Panel for Hyderabad (Never Obscures India) */}
       {webglCheck.supported && !contextLost && (
-        <div
-          ref={hydLabelElRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-10 will-change-transform transition-opacity duration-200"
-          style={{ opacity: 0 }}
-        >
-          <div className="flex flex-col items-center">
-            <span className="w-px h-3 sm:h-4 bg-[#F2D394]/90" />
+        <>
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 w-full h-full overflow-visible"
+          >
+            <line
+              ref={hydLeaderLineRef}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="0"
+              stroke="#F3D28B"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              opacity="0"
+            />
+          </svg>
+
+          <div
+            ref={hydLabelElRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-10 will-change-transform transition-opacity duration-200"
+            style={{ opacity: 0 }}
+          >
             <div
-              className="px-2.5 py-1 rounded-[4px] border border-[#C49A52]/70 shadow-[0_8px_20px_rgba(12,2,4,0.8)] text-center"
+              className="px-3 py-1.5 rounded-[5px] border border-[#DFB566]/80 shadow-[0_10px_24px_rgba(10,2,4,0.86)] text-left"
               style={{
                 background:
-                  'linear-gradient(155deg, rgba(66, 16, 27, 0.94) 0%, rgba(36, 9, 15, 0.96) 100%)',
+                  'linear-gradient(155deg, rgba(72, 16, 29, 0.92) 0%, rgba(30, 6, 12, 0.96) 100%)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255, 242, 206, 0.24), 0 10px 24px rgba(10, 2, 4, 0.86)',
               }}
             >
-              <p className="font-sans text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.15em] uppercase text-[#FFF8ED] leading-tight whitespace-nowrap">
+              <p className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] uppercase text-[#FFFBF4] leading-tight whitespace-nowrap">
                 Hyderabad
               </p>
-              <p className="font-sans text-[8px] sm:text-[8.5px] tracking-[0.11em] uppercase text-[#E6C584] leading-tight whitespace-nowrap">
+              <p className="mt-0.5 font-sans text-[8px] sm:text-[8.5px] font-medium tracking-[0.12em] uppercase text-[#F0CC82] leading-tight whitespace-nowrap">
                 Central Distribution Hub
               </p>
             </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

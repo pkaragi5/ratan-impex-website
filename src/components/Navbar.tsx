@@ -5,7 +5,6 @@ import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 interface NavbarProps {
   currentPath: string;
   onNavigate: (path: string) => void;
-  shortlistCount: number;
 }
 
 const NAV_LINKS = [
@@ -18,7 +17,10 @@ const NAV_LINKS = [
   { label: 'Contact Us', path: '/contact/' },
 ];
 
-export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps) {
+export function Navbar({
+  currentPath,
+  onNavigate,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -121,11 +123,10 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
           {/* Primary Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-4 lg:gap-6 xl:gap-7 type-nav-link font-normal text-[#3C2522]"
+            className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-6 type-nav-link font-medium text-[#2A1815]"
           >
             {NAV_LINKS.map((link) => {
               const isActive = isLinkActive(link.path);
-              const showCount = link.path.startsWith('/contact') && shortlistCount > 0;
 
               return (
                 <a
@@ -137,15 +138,10 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                     handleLinkClick(link.path);
                   }}
                   className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 rounded-[2px] inline-flex items-center gap-1.5 hover:text-[#65121F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] ${
-                    isActive ? 'text-[#65121F] font-medium' : 'text-[#3C2522]/90'
+                    isActive ? 'text-[#65121F] font-semibold' : 'text-[#2A1815]'
                   }`}
                 >
                   <span>{link.label}</span>
-                  {showCount && (
-                    <span className="font-mono text-[11px] text-[#991F2D] tabular-nums">
-                      ({shortlistCount})
-                    </span>
-                  )}
                   <span
                     aria-hidden="true"
                     className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] transition-transform duration-200 origin-left ${
@@ -166,12 +162,12 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden ri-glass-control inline-flex items-center justify-center w-11 h-11 rounded-full text-[#3C2522] hover:text-[#6D1825] cursor-pointer"
+            className="md:hidden ri-glass-control inline-flex items-center justify-center w-11 h-11 rounded-full text-[#2A1815] hover:text-[#65121F] cursor-pointer shrink-0"
           >
             {mobileOpen ? (
-              <X className="w-5 h-5" strokeWidth={1.5} />
+              <X className="w-5 h-5" strokeWidth={1.6} />
             ) : (
-              <Menu className="w-5 h-5" strokeWidth={1.5} />
+              <Menu className="w-5 h-5" strokeWidth={1.6} />
             )}
           </button>
         </div>
@@ -187,7 +183,6 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
         >
           {NAV_LINKS.map((link) => {
             const isActive = isLinkActive(link.path);
-            const showCount = link.path.startsWith('/contact') && shortlistCount > 0;
             return (
               <a
                 key={link.path}
@@ -199,16 +194,11 @@ export function Navbar({ currentPath, onNavigate, shortlistCount }: NavbarProps)
                 }}
                 className={`flex items-center justify-between min-h-[44px] px-4 py-2.5 rounded-[14px] type-btn transition-colors ${
                   isActive
-                    ? 'ri-glass-control text-[#6D1825] font-medium'
-                    : 'text-[#3C2522] font-normal hover:bg-[#FFF9F0]/45 hover:text-[#6D1825]'
+                    ? 'ri-glass-control text-[#65121F] font-semibold'
+                    : 'text-[#2A1815] font-medium hover:bg-[#FFF9F0]/60 hover:text-[#65121F]'
                 }`}
               >
                 <span>{link.label}</span>
-                {showCount && (
-                  <span className="font-mono text-xs text-[#991F2D] tabular-nums">
-                    ({shortlistCount})
-                  </span>
-                )}
               </a>
             );
           })}

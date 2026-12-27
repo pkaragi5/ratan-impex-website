@@ -109,9 +109,16 @@ export function ProductDetailPage({
       label: 'Country of Origin',
       value: catalogueProduct ? catalogueProduct.country : brand.country,
     },
-    ...(variant.specs.packSize && variant.specs.packSize !== '[ADD]'
-      ? [{ label: 'Confirmed Pack Format', value: variant.specs.packSize }]
-      : []),
+    ...(catalogueProduct?.netWeight
+      ? [{ label: 'Net Weight / Volume', value: catalogueProduct.netWeight }]
+      : variant.specs.packSize && variant.specs.packSize !== '[ADD]'
+        ? [{ label: 'Confirmed Pack Format', value: variant.specs.packSize }]
+        : []),
+    ...(catalogueProduct?.packsPerCarton
+      ? [{ label: 'Packs / Carton', value: catalogueProduct.packsPerCarton }]
+      : variant.specs.caseQuantity && variant.specs.caseQuantity !== '[ADD]'
+        ? [{ label: 'Packs / Carton', value: variant.specs.caseQuantity }]
+        : []),
   ];
 
   const whatsappUrl = `${COMPANY_INFO.whatsappHref}?text=${encodeURIComponent(
@@ -226,9 +233,11 @@ export function ProductDetailPage({
             <p className="type-lead text-[#25201C]/85">
               {variant.description}
             </p>
-            <p className="type-meta text-[#5C5149]">
+            <p className="type-meta text-[#5C5149] tabular-nums">
               Origin: {catalogueProduct ? catalogueProduct.country : brand.country}
               {catalogueProduct?.flavour ? ` · Flavour: ${catalogueProduct.flavour}` : ''}
+              {catalogueProduct?.netWeight ? ` · Net Wt: ${catalogueProduct.netWeight}` : ''}
+              {catalogueProduct?.packsPerCarton ? ` · Carton: ${catalogueProduct.packsPerCarton}` : ''}
             </p>
 
             {/* Quantity & Add to Enquiry Controls */}

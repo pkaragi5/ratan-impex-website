@@ -196,9 +196,6 @@ export default function App() {
     setEnquiryItems([]);
   }, []);
 
-  const totalEnquiryBadgeCount =
-    enquiryItems.length > 0 ? enquiryItems.length : shortlistedBrands.length;
-
   const path = location.pathname;
 
   const renderPage = () => {
@@ -219,6 +216,7 @@ export default function App() {
 
     if (path === '/our-products' || path === '/products') {
       const params = new URLSearchParams(location.search);
+      const viewParam = params.get('view') === 'all' ? 'products' : 'brands';
       return (
         <ProductsPage
           onNavigate={navigate}
@@ -227,6 +225,7 @@ export default function App() {
           onUpdateEnquiryQty={updateEnquiryQty}
           onRemoveEnquiryItem={removeEnquiryItem}
           initialBrandSlug={params.get('brand')}
+          initialViewMode={viewParam}
           basePath="/our-products"
         />
       );
@@ -370,7 +369,6 @@ export default function App() {
       <Navbar
         currentPath={path}
         onNavigate={navigate}
-        shortlistCount={totalEnquiryBadgeCount}
       />
       <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[74px] lg:pt-[82px]'}>
         <Suspense

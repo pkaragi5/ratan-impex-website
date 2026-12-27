@@ -11,6 +11,7 @@ export interface BrandOriginGroup {
   shortLabel: string;
   regionLabel: string;
   isoNumericId: string;
+  highlightColor: string;
   coordinates: GeoPoint;
   brandSlugs: readonly string[];
   brands: Array<{
@@ -26,6 +27,7 @@ export const HYDERABAD_DESTINATION = {
   country: 'India',
   fullLabel: 'Hyderabad, Telangana, India',
   isoNumericId: '356',
+  highlightColor: '#8E2438',
   coordinates: {
     lat: 17.385,
     lng: 78.4867,
@@ -38,6 +40,7 @@ interface OriginSeed {
   shortLabel: string;
   regionLabel: string;
   isoNumericId: string;
+  highlightColor: string;
   coordinates: GeoPoint;
   brandSlugs: readonly string[];
 }
@@ -49,8 +52,9 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     shortLabel: 'Malaysia',
     regionLabel: 'Southeast Asia',
     isoNumericId: '458',
+    highlightColor: '#147C78',
     coordinates: { lat: 3.139, lng: 101.6869 },
-    brandSlugs: ['julies', 'captain-dolphin', 'bika'],
+    brandSlugs: ['julies', 'captain-dolphin', 'bika', 'alicafe'],
   },
   {
     id: 'thailand',
@@ -58,8 +62,9 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     shortLabel: 'Thailand',
     regionLabel: 'Southeast Asia',
     isoNumericId: '764',
+    highlightColor: '#D69A35',
     coordinates: { lat: 13.7563, lng: 100.5018 },
-    brandSlugs: ['coco-royal', 'milami'],
+    brandSlugs: ['coco-royal', 'milami-jelly-drink'],
   },
   {
     id: 'uae-dubai',
@@ -67,6 +72,7 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     shortLabel: 'Dubai, UAE',
     regionLabel: 'Middle East',
     isoNumericId: '784',
+    highlightColor: '#39856B',
     coordinates: { lat: 25.2048, lng: 55.2708 },
     brandSlugs: ['koko-kraft'],
   },
@@ -76,6 +82,7 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     shortLabel: 'Oman',
     regionLabel: 'Middle East',
     isoNumericId: '512',
+    highlightColor: '#B96C43',
     coordinates: { lat: 21.4735, lng: 55.9754 },
     brandSlugs: ['nabil'],
   },
@@ -85,6 +92,7 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     shortLabel: 'Ukraine',
     regionLabel: 'Eastern Europe',
     isoNumericId: '804',
+    highlightColor: '#376FA8',
     coordinates: { lat: 49.02, lng: 31.48 },
     brandSlugs: ['roshen'],
   },
@@ -94,6 +102,7 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     shortLabel: 'Poland',
     regionLabel: 'Central Europe',
     isoNumericId: '616',
+    highlightColor: '#A93648',
     coordinates: { lat: 52.07, lng: 19.48 },
     brandSlugs: ['chiko'],
   },
