@@ -75,38 +75,38 @@ export function FaqSection({
     );
   };
 
-  const bgClass = surface === 'ivory' ? 'bg-[#F5EBDD]' : 'bg-[#FFFFFF]';
+  const bgClass = surface === 'ivory' ? 'bg-[#F6EFE4]' : 'bg-[#FFFDF9]';
 
   return (
     <section
       id={id}
       aria-label="Frequently Asked Questions"
-      className={`py-20 sm:py-28 ${bgClass} border-t border-[#C5A36A]/45`}
+      className={`py-18 sm:py-26 ${bgClass} border-t border-[#C49A52]/32`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {/* Left Sticky Editorial Intro */}
         <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
           <div className="space-y-3">
-            <p className="type-kicker text-[#8B4937]">
+            <p className="type-kicker text-[#7B1E2E]">
               Trade &amp; Partnership Guide
             </p>
-            <h2 className="type-section-title text-[#54251F]">
+            <h2 className="type-section-title text-[#231510]">
               Frequently Asked Questions
             </h2>
-            <p className="type-lead text-[#25201C]/85 max-w-[38ch]">
-              Clear answers about our international portfolio, quality approach, nationwide reach
+            <p className="type-lead text-[#5F5047] max-w-[38ch]">
+              Clear answers about our international portfolio, quality approach, nationwide reach,
               and how to partner with us.
             </p>
           </div>
 
           <div aria-hidden="true" className="flex items-center gap-2">
-            <span className="h-[1.5px] w-12 bg-[#54251F]" />
-            <span className="h-[1.5px] w-6 bg-[#C5A36A]" />
+            <span className="h-[1.5px] w-12 bg-[#5A1522]" />
+            <span className="h-[1.5px] w-6 bg-[#C49A52]" />
           </div>
         </div>
 
         {/* Right Editorial Accordion */}
-        <div className="lg:col-span-8 border-t border-[#C5A36A]/45 divide-y divide-[#C5A36A]/35">
+        <div className="lg:col-span-8 border-t border-[#C49A52]/36 divide-y divide-[#C49A52]/28">
           {RATAN_IMPEX_FAQS.map((item) => {
             const isOpen = openIndices.includes(item.index);
             const panelId = `${id}-panel-${item.index}`;
@@ -121,17 +121,17 @@ export function FaqSection({
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.index)}
-                    className="w-full py-6 sm:py-7 flex items-start justify-between gap-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A36A] rounded-[2px]"
+                    className="w-full py-6 sm:py-7 flex items-start justify-between gap-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[4px]"
                   >
                     <span className="flex items-baseline gap-3.5 sm:gap-5 pr-2">
-                      <span className="type-mono-index text-[#8B4937] shrink-0">
+                      <span className="type-mono-index text-[#7B1E2E] shrink-0">
                         {item.index}
                       </span>
                       <span
                         className={`type-card-title transition-colors duration-200 ${
                           isOpen
-                            ? 'text-[#8B4937]'
-                            : 'text-[#54251F] group-hover:text-[#8B4937]'
+                            ? 'text-[#5A1522]'
+                            : 'text-[#231510] group-hover:text-[#5A1522]'
                         }`}
                       >
                         {item.question}
@@ -140,10 +140,10 @@ export function FaqSection({
 
                     <span
                       aria-hidden="true"
-                      className={`mt-1 w-8 h-8 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                      className={`mt-1 w-8 h-8 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors duration-200 ${
                         isOpen
-                          ? 'bg-[#8B4937] border-[#8B4937] text-[#FFFFFF]'
-                          : 'bg-transparent border-[#C5A36A]/65 text-[#5C5149] group-hover:border-[#8B4937] group-hover:text-[#8B4937]'
+                          ? 'bg-[#5A1522] border-[#5A1522] text-[#FFF9F0]'
+                          : 'bg-transparent border-[#C49A52]/55 text-[#5F5047] group-hover:border-[#5A1522] group-hover:text-[#5A1522]'
                       }`}
                     >
                       {isOpen ? (
@@ -162,7 +162,7 @@ export function FaqSection({
                   hidden={!isOpen}
                   className={isOpen ? 'pb-7 pl-8 sm:pl-10 pr-4 sm:pr-12' : ''}
                 >
-                  <p className="type-body text-[#25201C]/88 max-w-[65ch]">
+                  <p className="type-body text-[#2B1B15]/85 max-w-[65ch]">
                     {item.answer}
                   </p>
                 </div>

@@ -24,7 +24,6 @@ interface GalleryItem {
   subtitle: string;
   category: Exclude<GalleryCategory, 'All'>;
   image: string;
-  video?: string;
   aspect: 'square' | 'landscape';
   surface: 'light' | 'dark' | 'cream';
   linkPath?: string;
@@ -102,7 +101,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
       ...SEQUENCE_SHOWCASES.map((seq) => ({
         id: `seq-${seq.id}`,
         title: seq.productTitle,
-        subtitle: `${seq.brandName} · Featured Product Reveal`,
+        subtitle: `${seq.brandName} · Featured Brand Visual`,
         category: 'Brand Showcases' as const,
         image: seq.keyframeSrc,
         aspect: 'landscape' as const,
@@ -130,7 +129,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         aspect: 'landscape',
         surface: 'dark',
         linkPath: '/our-products/milami-jelly-drink/',
-        linkLabel: 'View Milami Jelly Drink Collection',
+        linkLabel: 'View Milami Collection',
       },
       {
         id: 'world-roshen',
@@ -154,6 +153,17 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         linkPath: '/our-products/julies/',
         linkLabel: "View Julie's Collection",
       },
+      {
+        id: 'brand-portfolio-showcase',
+        title: 'International FMCG Portfolio Showcase',
+        subtitle: 'Confectionery, Biscuits, Beverages & Snacks',
+        category: 'Brand Showcases',
+        image: '/assets/aistudio/image_83756e52.webp',
+        aspect: 'landscape',
+        surface: 'cream',
+        linkPath: '/our-products/',
+        linkLabel: 'Explore Our Products',
+      },
     ];
 
     const operationsItems: GalleryItem[] = [
@@ -167,17 +177,6 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         surface: 'dark',
         linkPath: '/about-us/',
         linkLabel: 'About Ratan Impex',
-      },
-      {
-        id: 'brand-portfolio-showcase',
-        title: 'International FMCG Portfolio Showcase',
-        subtitle: 'Confectionery, Biscuits, Beverages & Snacks',
-        category: 'Brand Showcases',
-        image: '/assets/aistudio/image_83756e52.webp',
-        aspect: 'landscape',
-        surface: 'cream',
-        linkPath: '/our-products/',
-        linkLabel: 'Explore Our Products',
       },
       {
         id: 'ops-retail',
@@ -213,21 +212,26 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
 
   useEffect(() => {
     if (!activeItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveItem(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeItem]);
 
   return (
     <div className="ri-page">
-      {/* Editorial Page Header */}
-      <section className="ri-page-header py-16 sm:py-22">
+      {/* Architectural Deep Burgundy Header */}
+      <section className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#5C5149]"
+            className="flex items-center gap-2 type-meta text-[#F6EFE4]/70"
           >
             <a
               href="/"
@@ -235,32 +239,36 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#8B4937] transition-colors"
+              className="hover:text-[#DFC28D] transition-colors"
             >
               Home
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#8B4937] font-medium">Gallery</span>
+            <span className="text-[#DFC28D] font-medium">Gallery</span>
           </nav>
 
-          <p className="type-kicker text-[#8B4937]">
-            Visual Portfolio · Brands &amp; Operations
+          <p className="type-kicker text-[#DFC28D]">
+            Visual Archive · Packaging, Brands &amp; Operations
           </p>
-          <h1 className="type-hero-page-title text-[#54251F] max-w-3xl">
+          <h1 className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
             Ratan Impex Portfolio Gallery.
           </h1>
-          <p className="type-lead text-[#25201C]/85 max-w-2xl">
-            Explore packaging photography, featured brand campaigns, and distribution operations
-            connecting international FMCG brands with businesses across India.
+          <p className="type-lead text-[#F6EFE4]/82 max-w-2xl">
+            Inspect authentic packaging photography, brand visuals, and distribution scenes
+            connecting international food houses with businesses across India.
           </p>
         </div>
       </section>
 
-      {/* Filter Bar & Visual Grid */}
-      <section className="py-16 sm:py-24 bg-[#F5EBDD]">
+      {/* Filter Toolbar & Editorial Gallery Grid */}
+      <section className="py-14 sm:py-22 bg-[#F6EFE4]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#C5A36A]/45">
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter gallery by category">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#C49A52]/34">
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="Filter gallery by category"
+            >
               {CATEGORIES.map((category) => {
                 const isSelected = selectedCategory === category;
                 return (
@@ -270,10 +278,10 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] px-4 py-2 rounded-[2px] type-btn-sm transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-[4px] type-btn-sm border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#8B4937] text-[#FFFFFF]'
-                        : 'bg-[#FFFFFF] text-[#25201C] border border-[#C5A36A]/45 hover:border-[#8B4937] hover:text-[#54251F]'
+                        ? 'bg-[#5A1522] border-[#5A1522] text-[#FFF9F0]'
+                        : 'bg-[#FFFDF9] border-[#C49A52]/40 text-[#231510] hover:border-[#5A1522]'
                     }`}
                   >
                     {category}
@@ -282,8 +290,8 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
               })}
             </div>
 
-            <p className="type-meta text-[#5C5149] tabular-nums">
-              Showing {visibleItems.length} visual{visibleItems.length === 1 ? '' : 's'}
+            <p className="type-meta text-[#5F5047] tabular-nums">
+              Showing {visibleItems.length} {visibleItems.length === 1 ? 'visual' : 'visuals'}
             </p>
           </div>
 
@@ -291,7 +299,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             {visibleItems.map((item) => (
               <article
                 key={item.id}
-                className="group ri-panel hover:border-[#C5A36A] overflow-hidden flex flex-col transition-colors duration-200"
+                className="group bg-[#FFFDF9] border border-[#C49A52]/32 hover:border-[#C49A52]/80 rounded-[6px] overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(35,21,16,0.24)]"
               >
                 <button
                   type="button"
@@ -301,68 +309,49 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     item.surface === 'light'
                       ? 'bg-[#FFFFFF]'
                       : item.surface === 'cream'
-                        ? 'bg-[#E8D4B8]'
-                        : 'bg-[#F5EBDD]'
+                        ? 'bg-[#F6EFE4]'
+                        : 'bg-[#231510]'
                   }`}
                 >
-                  {item.video ? (
-                    <video
-                      src={item.video}
-                      poster={item.image}
-                      aria-label={item.title}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      preload="metadata"
-                      disablePictureInPicture
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      width={400}
-                      height={300}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
-                        item.surface === 'light'
-                          ? 'object-contain p-5'
-                          : item.surface === 'cream'
-                            ? 'object-contain p-2'
-                            : 'object-cover'
-                      }`}
-                    />
-                  )}
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    width={400}
+                    height={300}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className={`w-full h-full transition-transform duration-400 ease-out group-hover:scale-[1.03] ${
+                      item.surface === 'light'
+                        ? 'object-contain p-5'
+                        : item.surface === 'cream'
+                          ? 'object-contain p-3'
+                          : 'object-cover'
+                    }`}
+                  />
                   <span
                     aria-hidden="true"
-                    className="absolute top-3 right-3 w-8 h-8 rounded-[2px] bg-[#FFFFFF]/92 border border-[#C5A36A]/55 text-[#54251F] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                    className="absolute top-3 right-3 w-9 h-9 rounded-[4px] bg-[#FFFDF9]/94 border border-[#C49A52]/50 text-[#231510] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                   >
                     <Expand className="w-3.5 h-3.5" strokeWidth={1.6} />
                   </span>
                 </button>
 
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 border-t border-[#C5A36A]/30">
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 border-t border-[#C49A52]/24">
                   <div className="space-y-1.5">
-                    <p className="type-kicker-sm text-[#8B4937]">
-                      {item.category}
-                    </p>
-                    <h2 className="type-card-title text-[#54251F]">
-                      {item.title}
-                    </h2>
-                    <p className="type-meta text-[#5C5149]">{item.subtitle}</p>
+                    <p className="type-kicker-sm text-[#7B1E2E]">{item.category}</p>
+                    <h2 className="type-card-title text-[#231510]">{item.title}</h2>
+                    <p className="type-meta text-[#5F5047]">{item.subtitle}</p>
                   </div>
 
                   {item.linkPath && (
                     <button
                       type="button"
                       onClick={() => onNavigate(item.linkPath!)}
-                      className="inline-flex items-center gap-1.5 type-btn-sm text-[#8B4937] hover:text-[#54251F] transition-colors cursor-pointer self-start"
+                      className="inline-flex items-center gap-1.5 type-btn-sm text-[#5A1522] hover:text-[#231510] transition-colors cursor-pointer self-start"
                     >
                       <span>{item.linkLabel || 'Explore'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
                     </button>
                   )}
                 </div>
@@ -379,61 +368,43 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={() => setActiveItem(null)}
-          className="fixed inset-0 z-50 bg-[#25201C]/78 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#1B090D]/80 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl bg-[#FFFFFF] rounded-[2px] overflow-hidden border border-[#C5A36A]"
+            className="relative w-full max-w-4xl bg-[#FFFDF9] rounded-[6px] overflow-hidden border border-[#C49A52]/65 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.6)]"
           >
             <button
               type="button"
               onClick={() => setActiveItem(null)}
               aria-label="Close image preview"
-              className="absolute top-3 right-3 z-10 w-10 h-10 rounded-[2px] bg-[#8B4937] hover:bg-[#54251F] text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-3.5 right-3.5 z-10 w-10 h-10 rounded-[4px] bg-[#5A1522] hover:bg-[#3D0D16] text-[#FFF9F0] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" strokeWidth={1.6} />
+              <X className="w-4 h-4" strokeWidth={1.7} />
             </button>
 
             <div
-              className={`w-full max-h-[70vh] aspect-[16/10] flex items-center justify-center ${
+              className={`w-full max-h-[68vh] aspect-[16/10] flex items-center justify-center ${
                 activeItem.surface === 'light'
                   ? 'bg-[#FFFFFF] p-6 sm:p-10'
                   : activeItem.surface === 'cream'
-                    ? 'bg-[#E8D4B8] p-4 sm:p-6'
-                    : 'bg-[#F5EBDD]'
+                    ? 'bg-[#F6EFE4] p-4 sm:p-6'
+                    : 'bg-[#1D080D]'
               }`}
             >
-              {activeItem.video ? (
-                <video
-                  src={activeItem.video}
-                  poster={activeItem.image}
-                  aria-label={activeItem.title}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  disablePictureInPicture
-                  className="max-h-full max-w-full w-auto h-auto object-contain"
-                />
-              ) : (
-                <img
-                  src={activeItem.image}
-                  alt={activeItem.title}
-                  referrerPolicy="no-referrer"
-                  className="max-h-full max-w-full w-auto h-auto object-contain"
-                />
-              )}
+              <img
+                src={activeItem.image}
+                alt={activeItem.title}
+                referrerPolicy="no-referrer"
+                className="max-h-full max-w-full w-auto h-auto object-contain"
+              />
             </div>
 
-            <div className="p-5 sm:p-6 bg-[#E8D4B8] border-t border-[#C5A36A]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-[#F6EFE4] border-t border-[#C49A52]/36 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="type-kicker-sm text-[#8B4937]">
-                  {activeItem.category}
-                </p>
-                <h3 className="type-subsection-title text-[#54251F]">
-                  {activeItem.title}
-                </h3>
-                <p className="type-meta text-[#5C5149]">{activeItem.subtitle}</p>
+                <p className="type-kicker-sm text-[#7B1E2E]">{activeItem.category}</p>
+                <h3 className="type-subsection-title text-[#231510]">{activeItem.title}</h3>
+                <p className="type-meta text-[#5F5047]">{activeItem.subtitle}</p>
               </div>
 
               {activeItem.linkPath && (

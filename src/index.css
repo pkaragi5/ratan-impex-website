@@ -6,29 +6,33 @@
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ivory: #F5EBDD;
-  --color-sand: #E8D4B8;
-  --color-cocoa: #54251F;
-  --color-terracotta: #8B4937;
-  --color-espresso: #25201C;
-  --color-espresso-muted: #5C5149;
-  --color-gold: #C5A36A;
-  --color-white: #FFFFFF;
-  --color-border-warm: #D8C3A5;
+  --color-ivory: #F6EFE4;
+  --color-sand: #ECE0CE;
+  --color-cocoa: #231510;
+  --color-burgundy: #5A1522;
+  --color-burgundy-deep: #280B12;
+  --color-terracotta: #7B1E2E;
+  --color-espresso: #231510;
+  --color-espresso-muted: #5F5047;
+  --color-gold: #C49A52;
+  --color-white: #FFFDF9;
+  --color-border-warm: #D9C5A7;
 }
 
 :root {
-  --product-gradient: linear-gradient(135deg, #54251F 0%, #8B4937 100%);
-  --surface-ivory: #F5EBDD;
-  --surface-sand: #E8D4B8;
-  --surface-white: #FFFFFF;
-  --ink-heading: #54251F;
-  --ink-primary: #25201C;
-  --ink-muted: #5C5149;
-  --accent-terracotta: #8B4937;
-  --accent-cocoa: #54251F;
-  --accent-gold: #C5A36A;
-  --border-subtle: rgba(197, 163, 106, 0.42);
+  --product-gradient: linear-gradient(135deg, #280B12 0%, #5A1522 100%);
+  --surface-ivory: #F6EFE4;
+  --surface-sand: #ECE0CE;
+  --surface-white: #FFFDF9;
+  --surface-burgundy-deep: #280B12;
+  --ink-heading: #231510;
+  --ink-burgundy: #5A1522;
+  --ink-primary: #2B1B15;
+  --ink-muted: #5F5047;
+  --accent-terracotta: #7B1E2E;
+  --accent-cocoa: #231510;
+  --accent-gold: #C49A52;
+  --border-subtle: rgba(196, 154, 82, 0.34);
 }
 
 @layer base {
@@ -41,8 +45,8 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.65;
-    color: #25201C;
-    background-color: #F5EBDD;
+    color: #2B1B15;
+    background-color: #F6EFE4;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -60,8 +64,8 @@
   }
 
   ::selection {
-    background-color: #8B4937;
-    color: #F5EBDD;
+    background-color: #5A1522;
+    color: #FFF9F0;
   }
 }
 
@@ -72,19 +76,19 @@
    * -------------------------------------------------------------------------- */
   .type-hero-page-title {
     font-family: var(--font-display);
-    font-size: clamp(2.125rem, 3.8vw, 3.25rem);
+    font-size: clamp(2.15rem, 3.85vw, 3.35rem);
     font-weight: 500;
-    line-height: 1.08;
-    letter-spacing: -0.015em;
+    line-height: 1.06;
+    letter-spacing: -0.018em;
     text-wrap: balance;
   }
 
   .type-section-title {
     font-family: var(--font-display);
-    font-size: clamp(1.875rem, 3.1vw, 2.75rem);
+    font-size: clamp(1.9rem, 3.1vw, 2.8rem);
     font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.015em;
+    line-height: 1.09;
+    letter-spacing: -0.016em;
     text-wrap: balance;
   }
 
@@ -92,16 +96,16 @@
     font-family: var(--font-display);
     font-size: clamp(1.5rem, 2.2vw, 2.125rem);
     font-weight: 500;
-    line-height: 1.16;
+    line-height: 1.15;
     letter-spacing: -0.012em;
     text-wrap: balance;
   }
 
   .type-card-title {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1.45vw, 1.5rem);
-    font-weight: 500;
-    line-height: 1.22;
+    font-size: clamp(1.22rem, 1.4vw, 1.45rem);
+    font-weight: 600;
+    line-height: 1.2;
     letter-spacing: -0.01em;
     text-wrap: pretty;
   }
@@ -109,27 +113,27 @@
   .type-kicker {
     font-family: var(--font-sans);
     font-size: 0.6875rem;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.35;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
   }
 
   .type-kicker-sm {
     font-family: var(--font-sans);
     font-size: 0.6875rem;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.35;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
   }
 
   .type-lead {
     font-family: var(--font-sans);
-    font-size: clamp(0.96875rem, 1.15vw, 1.0625rem);
+    font-size: clamp(0.96875rem, 1.12vw, 1.0625rem);
     font-weight: 400;
     line-height: 1.72;
-    letter-spacing: 0.005em;
+    letter-spacing: 0.004em;
   }
 
   .type-body {
@@ -150,7 +154,7 @@
     font-family: var(--font-sans);
     font-size: 0.875rem;
     font-weight: 400;
-    line-height: 1.68;
+    line-height: 1.66;
     letter-spacing: 0.004em;
   }
 
@@ -166,7 +170,7 @@
     font-family: var(--font-sans);
     font-size: 0.8125rem;
     line-height: 1.25;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.025em;
   }
 
   .type-btn {
@@ -174,7 +178,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.02em;
   }
 
   .type-btn-sm {
@@ -198,34 +202,46 @@
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.3;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
   }
 
   /* --------------------------------------------------------------------------
-   * Shared Editorial Surfaces, Containers & Controls (Warm Gourmet Palette)
+   * Shared Editorial Surfaces, Containers & Controls
+   * International Trade x Premium Product Showroom Palette:
+   *   Deep Burgundy #5A1522 · Architectural Walnut #280B12
+   *   Warm Ivory #F6EFE4    · Gallery White #FFFDF9
+   *   Antique Gold #C49A52
    * -------------------------------------------------------------------------- */
   .ri-page {
-    background-color: #F5EBDD;
-    color: #25201C;
+    background-color: #F6EFE4;
+    color: #2B1B15;
   }
 
   .ri-page-header {
-    background-color: #E8D4B8;
-    color: #25201C;
-    border-bottom: 1px solid rgba(197, 163, 106, 0.55);
+    background-color: #FBF7F0;
+    color: #2B1B15;
+    border-bottom: 1px solid rgba(196, 154, 82, 0.36);
+  }
+
+  .ri-page-header-dark {
+    position: relative;
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 0%, rgba(122, 30, 48, 0.36) 0%, rgba(40, 11, 18, 0.96) 62%, #1D080D 100%);
+    color: #FFF9F0;
+    border-bottom: 1px solid rgba(196, 154, 82, 0.36);
   }
 
   .ri-panel {
-    background-color: #FFFFFF;
-    border: 1px solid rgba(197, 163, 106, 0.42);
-    border-radius: 2px;
+    background-color: #FFFDF9;
+    border: 1px solid rgba(196, 154, 82, 0.34);
+    border-radius: 4px;
   }
 
   .ri-panel-cream {
-    background-color: #E8D4B8;
-    border: 1px solid rgba(197, 163, 106, 0.55);
-    border-radius: 2px;
+    background-color: #EFE4D3;
+    border: 1px solid rgba(196, 154, 82, 0.42);
+    border-radius: 4px;
   }
 
   .ri-btn-primary {
@@ -235,33 +251,33 @@
     gap: 0.5rem;
     min-height: 46px;
     padding: 0.75rem 1.75rem;
-    border-radius: 2px;
-    background-color: #8B4937;
-    color: #FFFFFF;
+    border-radius: 4px;
+    background-color: #5A1522;
+    color: #FFF9F0;
     font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    transition: background-color 200ms ease, color 200ms ease;
+    transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
   }
 
   .ri-btn-primary:hover {
-    background-color: #54251F;
-    color: #F5EBDD;
+    background-color: #3D0D16;
+    color: #FFFDF9;
   }
 
   .ri-btn-primary:focus-visible {
-    outline: 2px solid #C5A36A;
+    outline: 2px solid #C49A52;
     outline-offset: 4px;
   }
 
   .ri-btn-primary:disabled {
-    opacity: 0.6;
+    opacity: 0.58;
     cursor: not-allowed;
   }
 
@@ -272,30 +288,64 @@
     gap: 0.5rem;
     min-height: 46px;
     padding: 0.75rem 1.5rem;
-    border-radius: 2px;
-    background-color: transparent;
-    border: 1px solid rgba(84, 37, 31, 0.28);
-    color: #54251F;
+    border-radius: 4px;
+    background-color: #FFFDF9;
+    border: 1px solid rgba(90, 21, 34, 0.28);
+    color: #3D0D16;
     font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
   }
 
   .ri-btn-secondary:hover {
-    border-color: #8B4937;
-    background-color: rgba(139, 73, 55, 0.08);
-    color: #8B4937;
+    border-color: #5A1522;
+    background-color: #F6EFE4;
+    color: #5A1522;
   }
 
   .ri-btn-secondary:focus-visible {
-    outline: 2px solid #C5A36A;
+    outline: 2px solid #C49A52;
+    outline-offset: 4px;
+  }
+
+  .ri-btn-gold-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    background-color: transparent;
+    border: 1px solid rgba(223, 194, 141, 0.5);
+    color: #FFF9F0;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+
+  .ri-btn-gold-outline:hover {
+    border-color: #DFC28D;
+    background-color: rgba(223, 194, 141, 0.12);
+    color: #FFFDF9;
+  }
+
+  .ri-btn-gold-outline:focus-visible {
+    outline: 2px solid #DFC28D;
     outline-offset: 4px;
   }
 
@@ -305,40 +355,41 @@
     gap: 0.5rem;
     font-family: var(--font-sans);
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #8B4937;
-    border-bottom: 1px solid rgba(139, 73, 55, 0.42);
-    padding-bottom: 0.25rem;
+    color: #5A1522;
+    border-bottom: 1px solid rgba(196, 154, 82, 0.72);
+    padding-bottom: 0.2rem;
     white-space: nowrap;
-    transition: color 200ms ease, border-color 200ms ease;
+    transition: color 180ms ease, border-color 180ms ease;
   }
 
   .ri-link-editorial:hover {
-    color: #54251F;
-    border-color: #54251F;
+    color: #231510;
+    border-color: #5A1522;
   }
 
   .ri-input {
     width: 100%;
     padding: 0.6875rem 0.875rem;
     font-size: 0.875rem;
-    color: #25201C;
-    background-color: #E8D4B8;
-    border: 1px solid rgba(197, 163, 106, 0.65);
-    border-radius: 2px;
-    transition: border-color 200ms ease, background-color 200ms ease;
+    color: #231510;
+    background-color: #FFFDF9;
+    border: 1px solid rgba(196, 154, 82, 0.52);
+    border-radius: 4px;
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
   }
 
   .ri-input::placeholder {
-    color: #5C5149;
+    color: #7A6B62;
   }
 
   .ri-input:focus {
     outline: none;
-    border-color: #8B4937;
-    background-color: #F5EBDD;
+    border-color: #5A1522;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(90, 21, 34, 0.08);
   }
 
   /* --------------------------------------------------------------------------
@@ -1526,21 +1577,6 @@
   animation-play-state: paused !important;
 }
 
-/* Restrained architectural showroom overhead spotlight ambient breath */
-@keyframes ri-showroom-light-breath {
-  0%, 100% {
-    opacity: 0.94;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.ri-showroom-light-breath {
-  animation: ri-showroom-light-breath 9.5s ease-in-out infinite;
-  will-change: opacity;
-}
-
 /* --------------------------------------------------------------------------
  * Architectural Photorealistic Walnut Engraving (Homepage Showroom Hero)
  * Recessed American walnut cavity + fine satin champagne-brass inlay lit by
@@ -1694,10 +1730,240 @@
   .ri-product-float,
   .ri-float-shadow,
   .ri-pendulum-hanger,
-  .ri-showroom-light-breath,
-  .ri-engrave-grazing-sweep {
+  .ri-engrave-grazing-sweep,
+  .ri-cabinet-brass-sweep {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+ * THE GRAND IMPORTER'S CABINET — ARCHITECTURAL SHOWROOM HERO STYLES
+ * Palette: Deep Burgundy (#380B15 / #24070E), Dark Walnut (#24130B / #160B06),
+ * Antique Brass (#C49A52 / #E6C88C), Warm Champagne Gold, Rich Ivory (#F6EFE4)
+ * ========================================================================== */
+
+.ri-cabinet-hall {
+  background:
+    radial-gradient(ellipse 76% 48% at 50% 6%, rgba(114, 26, 44, 0.44) 0%, rgba(56, 12, 22, 0.72) 48%, rgba(22, 6, 10, 0.98) 100%),
+    linear-gradient(180deg, #2C0911 0%, #20070D 54%, #150509 100%);
+}
+
+.ri-cabinet-wainscot {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 226, 180, 0.028) 0px,
+      rgba(255, 226, 180, 0.028) 1px,
+      transparent 1px,
+      transparent 56px,
+      rgba(7, 2, 3, 0.28) 56px,
+      rgba(7, 2, 3, 0.28) 58px
+    );
+}
+
+.ri-cabinet-carcass {
+  position: relative;
+  background:
+    linear-gradient(180deg, #27140C 0%, #1C0E08 18%, #150A06 82%, #1E0F09 100%);
+  border: 1px solid rgba(196, 154, 82, 0.44);
+  box-shadow:
+    0 34px 72px -18px rgba(6, 2, 3, 0.86),
+    0 12px 28px -8px rgba(8, 3, 4, 0.7),
+    inset 0 1px 0 rgba(242, 212, 158, 0.28),
+    inset 0 -1px 0 rgba(196, 154, 82, 0.24),
+    inset 0 0 0 6px rgba(15, 7, 4, 0.65);
+}
+
+.ri-cabinet-cornice {
+  background:
+    linear-gradient(180deg, #341B10 0%, #25120A 44%, #160A06 100%);
+  border-bottom: 1px solid rgba(196, 154, 82, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 218, 166, 0.34),
+    0 8px 18px rgba(6, 2, 2, 0.62);
+}
+
+.ri-cabinet-brass-fillet {
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    rgba(140, 102, 46, 0.28) 0%,
+    rgba(218, 180, 112, 0.82) 22%,
+    rgba(248, 226, 176, 0.96) 50%,
+    rgba(218, 180, 112, 0.82) 78%,
+    rgba(140, 102, 46, 0.28) 100%
+  );
+}
+
+.ri-cabinet-niche {
+  position: relative;
+  background:
+    radial-gradient(ellipse 84% 72% at 50% 42%, rgba(74, 18, 30, 0.46) 0%, rgba(33, 12, 14, 0.88) 66%, rgba(17, 8, 6, 0.98) 100%);
+  box-shadow:
+    inset 0 26px 42px -10px rgba(7, 2, 2, 0.84),
+    inset 12px 0 22px -12px rgba(6, 2, 2, 0.78),
+    inset -12px 0 22px -12px rgba(6, 2, 2, 0.78),
+    inset 0 -18px 26px -12px rgba(5, 2, 1, 0.76);
+  transition: box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1), border-color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ri-cabinet-niche-active {
+  box-shadow:
+    inset 0 20px 36px -10px rgba(10, 4, 3, 0.62),
+    inset 10px 0 18px -12px rgba(8, 3, 2, 0.56),
+    inset -10px 0 18px -12px rgba(8, 3, 2, 0.56),
+    inset 0 0 0 1px rgba(232, 198, 134, 0.68),
+    0 0 24px -8px rgba(218, 174, 104, 0.28);
+}
+
+.ri-cabinet-shelf {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(228, 194, 138, 0.22) 0%,
+      rgba(68, 38, 22, 0.96) 14%,
+      rgba(38, 20, 12, 0.98) 62%,
+      rgba(19, 9, 5, 1) 100%
+    );
+  border-top: 1px solid rgba(220, 182, 114, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 184, 0.28),
+    0 -8px 20px -6px rgba(0, 0, 0, 0.64),
+    0 6px 14px rgba(5, 2, 1, 0.7);
+}
+
+.ri-cabinet-plinth-apron {
+  background:
+    linear-gradient(180deg, #24120A 0%, #190C07 60%, #120805 100%);
+  border-top: 1px solid rgba(196, 154, 82, 0.42);
+  box-shadow: inset 0 1px 0 rgba(242, 212, 158, 0.2);
+}
+
+.ri-cabinet-specimen-panel {
+  background:
+    linear-gradient(168deg, rgba(40, 12, 18, 0.97) 0%, rgba(24, 10, 8, 0.98) 100%);
+  border: 1px solid rgba(212, 172, 104, 0.54);
+  box-shadow:
+    0 22px 46px -12px rgba(5, 2, 2, 0.86),
+    inset 0 1px 0 rgba(248, 224, 174, 0.22);
+}
+
+.ri-cabinet-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.75rem 1.75rem;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #D2AA62 0%, #B98C42 100%);
+  border: 1px solid rgba(248, 226, 176, 0.62);
+  color: #1D0B07;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.48),
+    0 8px 20px -8px rgba(8, 3, 2, 0.75);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease, box-shadow 180ms ease;
+}
+
+.ri-cabinet-cta-primary:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 226, 0.62),
+    0 12px 24px -8px rgba(8, 3, 2, 0.82);
+}
+
+.ri-cabinet-cta-primary:focus-visible {
+  outline: 2px solid #F2D8A2;
+  outline-offset: 4px;
+}
+
+.ri-cabinet-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.75rem 1.55rem;
+  border-radius: 3px;
+  background: rgba(29, 10, 14, 0.72);
+  border: 1px solid rgba(212, 172, 104, 0.52);
+  color: #F7EFE2;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.ri-cabinet-cta-secondary:hover {
+  background: rgba(90, 21, 34, 0.68);
+  border-color: rgba(236, 202, 140, 0.85);
+  color: #FFFDF9;
+}
+
+.ri-cabinet-cta-secondary:focus-visible {
+  outline: 2px solid #F2D8A2;
+  outline-offset: 4px;
+}
+
+.ri-cabinet-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 3px;
+  background: rgba(34, 16, 10, 0.85);
+  border: 1px solid rgba(196, 154, 82, 0.42);
+  color: #E7CCA0;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.ri-cabinet-nav-btn:hover {
+  background: rgba(90, 21, 34, 0.78);
+  border-color: rgba(232, 198, 134, 0.86);
+  color: #FFF9F0;
+}
+
+.ri-cabinet-nav-btn:focus-visible {
+  outline: 2px solid #F2D8A2;
+  outline-offset: 3px;
+}
+
+@keyframes ri-cabinet-brass-glint {
+  0% {
+    opacity: 0;
+    transform: translate3d(-65%, 0, 0);
+  }
+  40% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(165%, 0, 0);
+  }
+}
+
+.ri-cabinet-brass-sweep {
+  animation: ri-cabinet-brass-glint 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s 1 both;
+  will-change: transform, opacity;
+}
+
 
 

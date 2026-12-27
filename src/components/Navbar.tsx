@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ClipboardList, Menu, X } from 'lucide-react';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
 interface NavbarProps {
   currentPath: string;
   onNavigate: (path: string) => void;
+  shortlistCount?: number;
+  onOpenShortlist?: () => void;
 }
 
 const NAV_LINKS = [
@@ -20,6 +22,8 @@ const NAV_LINKS = [
 export function Navbar({
   currentPath,
   onNavigate,
+  shortlistCount = 0,
+  onOpenShortlist,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -43,7 +47,7 @@ export function Navbar({
       if (e.key === 'Escape') setMobileOpen(false);
     };
     const onResize = () => {
-      if (window.innerWidth >= 768) setMobileOpen(false);
+      if (window.innerWidth >= 1024) setMobileOpen(false);
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -87,19 +91,18 @@ export function Navbar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 pointer-events-none px-4 sm:px-6 lg:px-8 transition-[padding] duration-300 ${
+      className={`fixed top-0 inset-x-0 z-40 pointer-events-none px-3 sm:px-6 lg:px-8 transition-[padding] duration-300 ${
         isHomeTop ? 'pt-2.5 sm:pt-3 lg:pt-3.5' : 'pt-2 sm:pt-2.5'
       }`}
     >
       <div
         {...liquidGlassPointerProps}
-        className={`pointer-events-auto relative max-w-7xl mx-auto rounded-[24px] sm:rounded-full overflow-hidden ri-glass-nav ${
+        className={`pointer-events-auto relative max-w-7xl mx-auto rounded-[20px] sm:rounded-full overflow-hidden ri-glass-nav ${
           isHomeTop ? '' : 'ri-glass-nav-scrolled'
         }`}
       >
-
-        <div className="relative px-4 sm:px-6 lg:px-8 h-14 sm:h-[62px] lg:h-[66px] flex items-center justify-between gap-4 lg:gap-6">
-          {/* Official Ratan Impex Logo */}
+        <div className="relative px-4 sm:px-6 lg:px-7 h-14 sm:h-[62px] lg:h-[66px] flex items-center justify-between gap-3 lg:gap-5">
+          {/* Zone 1: Official Ratan Impex Wordmark */}
           <a
             href="/"
             aria-label="Ratan Impex Pvt. Ltd. — Home"
@@ -116,14 +119,14 @@ export function Navbar({
               height={191}
               decoding="async"
               draggable={false}
-              className="w-[128px] sm:w-[148px] lg:w-[158px] h-auto object-contain block select-none"
+              className="w-[122px] sm:w-[144px] lg:w-[152px] h-auto object-contain block select-none"
             />
           </a>
 
-          {/* Primary Desktop Navigation */}
+          {/* Zone 2: Primary Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-3.5 lg:gap-5 xl:gap-6 type-nav-link font-medium text-[#2A1815]"
+            className="hidden lg:flex items-center gap-4 xl:gap-6 type-nav-link font-medium text-[#231510]"
           >
             {NAV_LINKS.map((link) => {
               const isActive = isLinkActive(link.path);
@@ -137,8 +140,8 @@ export function Navbar({
                     e.preventDefault();
                     handleLinkClick(link.path);
                   }}
-                  className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 rounded-[2px] inline-flex items-center gap-1.5 hover:text-[#65121F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] ${
-                    isActive ? 'text-[#65121F] font-semibold' : 'text-[#2A1815]'
+                  className={`group relative py-1.5 whitespace-nowrap shrink-0 transition-colors duration-200 rounded-[2px] inline-flex items-center hover:text-[#5A1522] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] ${
+                    isActive ? 'text-[#5A1522] font-semibold' : 'text-[#231510]'
                   }`}
                 >
                   <span>{link.label}</span>
@@ -146,7 +149,7 @@ export function Navbar({
                     aria-hidden="true"
                     className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] transition-transform duration-200 origin-left ${
                       isActive
-                        ? 'bg-[#991F2D] scale-x-100'
+                        ? 'bg-[#5A1522] scale-x-100'
                         : 'bg-[#C49A52] scale-x-0 group-hover:scale-x-100'
                     }`}
                   />
@@ -155,31 +158,61 @@ export function Navbar({
             })}
           </nav>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation-drawer"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden ri-glass-control inline-flex items-center justify-center w-11 h-11 rounded-full text-[#2A1815] hover:text-[#65121F] cursor-pointer shrink-0"
-          >
-            {mobileOpen ? (
-              <X className="w-5 h-5" strokeWidth={1.6} />
-            ) : (
-              <Menu className="w-5 h-5" strokeWidth={1.6} />
+          {/* Zone 3: Right Actions (Enquiry Shortlist + Mobile Menu) */}
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenShortlist && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenShortlist();
+                }}
+                aria-label={
+                  shortlistCount > 0
+                    ? `Open enquiry shortlist (${shortlistCount} ${shortlistCount === 1 ? 'product' : 'products'})`
+                    : 'Open enquiry shortlist'
+                }
+                className={`inline-flex items-center justify-center gap-2 min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 rounded-full font-sans text-[12px] font-medium tracking-[0.03em] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] ${
+                  shortlistCount > 0
+                    ? 'bg-[#5A1522] hover:bg-[#3D0D16] text-[#FFF9F0]'
+                    : 'border border-[#5A1522]/25 bg-[#FFFDF9]/75 hover:bg-[#FFFDF9] hover:border-[#5A1522]/60 text-[#231510]'
+                }`}
+              >
+                <ClipboardList className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
+                <span className="hidden sm:inline">Shortlist</span>
+                {shortlistCount > 0 && (
+                  <span className="font-mono text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-[#FFF9F0]/18 text-[#FFF9F0] leading-none">
+                    {shortlistCount}
+                  </span>
+                )}
+              </button>
             )}
-          </button>
+
+            <button
+              type="button"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation-drawer"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="lg:hidden ri-glass-control inline-flex items-center justify-center w-11 h-11 rounded-full text-[#231510] hover:text-[#5A1522] cursor-pointer shrink-0"
+            >
+              {mobileOpen ? (
+                <X className="w-5 h-5" strokeWidth={1.6} />
+              ) : (
+                <Menu className="w-5 h-5" strokeWidth={1.6} />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Floating Champagne Liquid Glass Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div
           id="mobile-navigation-drawer"
           role="dialog"
           aria-label="Mobile navigation"
-          className="pointer-events-auto md:hidden relative max-w-7xl mx-auto mt-2.5 rounded-[22px] overflow-hidden ri-glass-nav ri-glass-nav-scrolled px-3.5 py-3.5 space-y-1 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
+          className="pointer-events-auto lg:hidden relative max-w-7xl mx-auto mt-2.5 rounded-[18px] overflow-hidden ri-glass-nav ri-glass-nav-scrolled px-3.5 py-3.5 space-y-1 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
         >
           {NAV_LINKS.map((link) => {
             const isActive = isLinkActive(link.path);
@@ -192,10 +225,10 @@ export function Navbar({
                   e.preventDefault();
                   handleLinkClick(link.path);
                 }}
-                className={`flex items-center justify-between min-h-[44px] px-4 py-2.5 rounded-[14px] type-btn transition-colors ${
+                className={`flex items-center justify-between min-h-[46px] px-4 py-2.5 rounded-[10px] type-btn transition-colors ${
                   isActive
-                    ? 'ri-glass-control text-[#65121F] font-semibold'
-                    : 'text-[#2A1815] font-medium hover:bg-[#FFF9F0]/60 hover:text-[#65121F]'
+                    ? 'bg-[#5A1522] text-[#FFF9F0] font-semibold'
+                    : 'text-[#231510] font-medium hover:bg-[#FFF9F0]/70 hover:text-[#5A1522]'
                 }`}
               >
                 <span>{link.label}</span>

@@ -11,12 +11,12 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
 
   return (
     <div className="ri-page">
-      {/* Header Band */}
-      <section className="ri-page-header py-14 sm:py-20">
+      {/* Dark Architectural Header Band */}
+      <section className="ri-page-header-dark py-16 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#5C5149]"
+            className="flex items-center gap-2 type-meta text-[#DFC28D]/85"
           >
             <a
               href="/"
@@ -24,23 +24,23 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#8B4937] transition-colors"
+              className="hover:text-[#FFF8EC] transition-colors"
             >
               Home
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#8B4937] font-medium">
-              {isPrivacy ? 'Privacy Policy' : 'Terms and Conditions'}
+            <span className="text-[#FFF8EC]">
+              {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
             </span>
           </nav>
 
-          <p className="type-kicker text-[#8B4937]">
+          <p className="type-kicker text-[#DFC28D]">
             Corporate Governance &amp; Disclosures
           </p>
-          <h1 className="type-hero-page-title text-[#54251F]">
+          <h1 className="type-hero-page-title text-[#FFF8EC]">
             {isPrivacy ? 'Privacy Policy' : 'Terms and Conditions'}
           </h1>
-          <p className="type-lead text-[#25201C]/88 max-w-2xl">
+          <p className="type-lead text-[#F6EFE4]/85 max-w-2xl">
             {COMPANY_INFO.legalName} · {COMPANY_INFO.city}, {COMPANY_INFO.state},{' '}
             {COMPANY_INFO.country}
           </p>
@@ -48,13 +48,13 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
       </section>
 
       {/* Main Legal Body */}
-      <section className="py-14 sm:py-20 bg-[#F5EBDD]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="ri-panel p-7 sm:p-10 space-y-8 type-body text-[#25201C]/88">
+      <section className="py-16 sm:py-20 bg-[#F6EFE4]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="ri-panel p-7 sm:p-10 space-y-8 type-body text-[#2B1B15]/88">
             {isPrivacy ? (
               <>
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#54251F]">
+                  <h2 className="type-subsection-title text-[#231510]">
                     1. Information We Collect Through Enquiries
                   </h2>
                   <p>
@@ -66,7 +66,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#54251F]">
+                  <h2 className="type-subsection-title text-[#231510]">
                     2. How We Use Your Contact Details
                   </h2>
                   <p>
@@ -78,7 +78,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#54251F]">
+                  <h2 className="type-subsection-title text-[#231510]">
                     3. Data Retention &amp; Contact
                   </h2>
                   <p>
@@ -86,7 +86,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                     office, please email{' '}
                     <a
                       href={COMPANY_INFO.emailHref}
-                      className="font-medium text-[#8B4937] underline underline-offset-4 hover:text-[#54251F] transition-colors"
+                      className="font-medium text-[#5A1522] underline underline-offset-4 hover:text-[#231510] transition-colors"
                     >
                       {COMPANY_INFO.email}
                     </a>{' '}
@@ -97,7 +97,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
             ) : (
               <>
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#54251F]">
+                  <h2 className="type-subsection-title text-[#231510]">
                     1. Website Scope &amp; Trade Information
                   </h2>
                   <p>
@@ -109,34 +109,31 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#54251F]">
+                  <h2 className="type-subsection-title text-[#231510]">
                     2. Product Availability &amp; Specifications
                   </h2>
                   <p>
                     Submitting an enquiry does not constitute a confirmed commercial order. Wholesale
                     pricing, minimum order quantities, pack sizes, shelf-life schedules and dispatch
-                    timelines are confirmed directly by our Hyderabad office in writing. Items marked{' '}
-                    <span className="type-mono-index text-[#8B4937]">[ADD]</span> await official
-                    specification confirmation.
+                    timelines are confirmed directly by our Hyderabad office in writing.
                   </p>
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#54251F]">
+                  <h2 className="type-subsection-title text-[#231510]">
                     3. Brand Ownership &amp; Statutory Disclosures
                   </h2>
                   <p>
                     All third-party brand names and product packaging displayed across this site remain
                     the property of their respective brand owners. {COMPANY_INFO.legalName} operates
-                    under FSSAI License No. {COMPANY_INFO.fssaiNumber}. Any additional records
-                    pending publication are marked transparently and provided on trade documentation
-                    upon confirmation.
+                    under FSSAI License No. {COMPANY_INFO.fssaiNumber}. Any additional records are
+                    provided on formal trade documentation upon confirmation.
                   </p>
                 </div>
               </>
             )}
 
-            <div className="pt-6 border-t border-[#C5A36A]/45">
+            <div className="pt-6 border-t border-[#D8C5A8]">
               <button
                 type="button"
                 onClick={() => onNavigate('/')}

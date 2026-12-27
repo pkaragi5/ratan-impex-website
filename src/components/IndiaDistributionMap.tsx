@@ -1,553 +1,662 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import indiaMap from '@svg-maps/india';
-import {
-  HYDERABAD_ORIGIN,
-  INDIA_STATE_METADATA,
-  NATIONWIDE_CORRIDOR_IDS,
-  buildIndiaArcPath,
-  type IndiaRegionRecord,
-} from '../data/indiaDistributionData';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import indiaMapRaw from '@svg-maps/india';
+import { X } from 'lucide-react';
+import { COMPANY_INFO } from '../data/company';
 
-interface CorridorArc {
+interface SvgMapLocation {
   id: string;
-  target: IndiaRegionRecord;
-  d: string;
-  cx: number;
-  cy: number;
-  staggerMs: number;
+  name: string;
+  path: string;
 }
 
-function clamp(val: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, val));
+interface SvgMapData {
+  label: string;
+  viewBox: string;
+  locations: SvgMapLocation[];
 }
 
-function evalQuadraticBezier(
-  t: number,
-  p0: { x: number; y: number },
-  p1: { x: number; y: number },
-  p2: { x: number; y: number },
-): { x: number; y: number } {
-  const u = 1 - t;
-  const uu = u * u;
-  const tt = t * t;
-  return {
-    x: uu * p0.x + 2 * u * t * p1.x + tt * p2.x,
-    y: uu * p0.y + 2 * u * t * p1.y + tt * p2.y,
+interface VerifiedIndiaHub {
+  id: 'hyderabad' | 'ahmedabad' | 'mumbai' | 'bangalore';
+  city: string;
+  alternateName?: string;
+  state: string;
+  stateId: string;
+  role: string;
+  detail: string;
+  isHq: boolean;
+  /** Pinpoint coordinates calibrated to @svg-maps/india viewBox (0 0 612 696) */
+  x: number;
+  y: number;
+  /** Label anchor offset so city names stay crisp and never collide with route curves */
+  labelOffset: { dx: number; dy: number; anchor: 'start' | 'end' | 'middle' };
+  /** Control point offset for graceful cartographic curve from Hyderabad */
+  curveControl?: { cx: number; cy: number };
+}
+
+const INDIA_MAP: SvgMapData =
+  (indiaMapRaw as unknown as { default?: SvgMapData }).default ??
+  (indiaMapRaw as unknown as SvgMapData);
+
+/**
+ * Strictly verified Ratan Impex Indian headquarters & regional offices/warehouses
+ * sourced directly from the official Ratan Impex catalogue & corporate records.
+ */
+const VERIFIED_INDIA_HUBS: readonly VerifiedIndiaHub[] = [
+  {
+    id: 'hyderabad',
+    city: 'Hyderabad',
+    state: 'Telangana',
+    stateId: 'tg',
+    role: 'Central Headquarters & National Hub',
+    detail: `${COMPANY_INFO.addressLines.join(', ')} · Central import coordination and nationwide distribution since ${COMPANY_INFO.foundedYear}.`,
+    isHq: true,
+    x: 218,
+    y: 468,
+    labelOffset: { dx: 16, dy: 5, anchor: 'start' },
+  },
+  {
+    id: 'ahmedabad',
+    city: 'Ahmedabad',
+    state: 'Gujarat',
+    stateId: 'gj',
+    role: 'Regional Office & Warehouse',
+    detail: 'Verified regional office and warehousing location connected from Hyderabad HQ.',
+    isHq: false,
+    x: 92,
+    y: 339,
+    labelOffset: { dx: -12, dy: -10, anchor: 'end' },
+    curveControl: { cx: 174, cy: 378 },
+  },
+  {
+    id: 'mumbai',
+    city: 'Mumbai',
+    alternateName: 'Bombay',
+    state: 'Maharashtra',
+    stateId: 'mh',
+    role: 'Regional Office & Warehouse',
+    detail: 'Verified regional office and warehousing location connected from Hyderabad HQ.',
+    isHq: false,
+    x: 101,
+    y: 429,
+    labelOffset: { dx: -13, dy: 4, anchor: 'end' },
+    curveControl: { cx: 158, cy: 422 },
+  },
+  {
+    id: 'bangalore',
+    city: 'Bangalore',
+    state: 'Karnataka',
+    stateId: 'ka',
+    role: 'Regional Office & Warehouse',
+    detail: 'Verified regional office and warehousing location connected from Hyderabad HQ.',
+    isHq: false,
+    x: 196,
+    y: 569,
+    labelOffset: { dx: -13, dy: 5, anchor: 'end' },
+    curveControl: { cx: 192, cy: 518 },
+  },
+] as const;
+
+const HYDERABAD_HUB = VERIFIED_INDIA_HUBS[0];
+const REGIONAL_HUBS = VERIFIED_INDIA_HUBS.filter((h) => !h.isHq);
+const VERIFIED_STATE_IDS = new Set(VERIFIED_INDIA_HUBS.map((h) => h.stateId));
+
+function buildRoutePath(hub: VerifiedIndiaHub): string {
+  const ctrl = hub.curveControl ?? {
+    cx: (HYDERABAD_HUB.x + hub.x) / 2,
+    cy: (HYDERABAD_HUB.y + hub.y) / 2 - 22,
   };
+  return `M ${HYDERABAD_HUB.x} ${HYDERABAD_HUB.y} Q ${ctrl.cx} ${ctrl.cy} ${hub.x} ${hub.y}`;
 }
 
 export function IndiaDistributionMap() {
-  const sectionContainerRef = useRef<HTMLDivElement | null>(null);
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const particleRefs = useRef<Array<SVGCircleElement | null>>([]);
-  const activeParticleRef = useRef<SVGCircleElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [hoveredHubId, setHoveredHubId] = useState<VerifiedIndiaHub['id'] | null>(null);
+  const [pinnedHubId, setPinnedHubId] = useState<VerifiedIndiaHub['id'] | null>(null);
 
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hasEnteredView, setHasEnteredView] = useState<boolean>(false);
-  const [sequenceStage, setSequenceStage] = useState<number>(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
+  const activeHubId = pinnedHubId ?? hoveredHubId;
+  const activeHub = useMemo(
+    () => VERIFIED_INDIA_HUBS.find((h) => h.id === activeHubId) ?? null,
+    [activeHubId],
+  );
+  const [displayedHub, setDisplayedHub] = useState<VerifiedIndiaHub | null>(null);
 
-  // Detect prefers-reduced-motion cleanly
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      setPrefersReducedMotion(mq.matches);
-      if (mq.matches) {
-        setHasEnteredView(true);
-        setSequenceStage(6);
-      }
-    };
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  // Trigger the staged reveal when section scrolls into viewport
-  useEffect(() => {
-    if (prefersReducedMotion || hasEnteredView) return;
-    const el = sectionContainerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setHasEnteredView(true);
+    if (activeHub) {
+      setDisplayedHub(activeHub);
       return;
     }
+    const t = window.setTimeout(() => setDisplayedHub(null), 180);
+    return () => window.clearTimeout(t);
+  }, [activeHub]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setHasEnteredView(true);
+          setInView(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.14 },
+      { threshold: 0.22 },
     );
-
     observer.observe(el);
     return () => observer.disconnect();
-  }, [prefersReducedMotion, hasEnteredView]);
-
-  // Orchestrate the 6-stage restrained animation sequence
-  useEffect(() => {
-    if (!hasEnteredView) return;
-    if (prefersReducedMotion) {
-      setSequenceStage(6);
-      return;
-    }
-
-    setSequenceStage(1);
-    const timers = [
-      window.setTimeout(() => setSequenceStage(2), 380),
-      window.setTimeout(() => setSequenceStage(3), 980),
-      window.setTimeout(() => setSequenceStage(4), 1500),
-      window.setTimeout(() => setSequenceStage(5), 2450),
-      window.setTimeout(() => setSequenceStage(6), 3100),
-    ];
-
-    return () => {
-      timers.forEach((t) => window.clearTimeout(t));
-    };
-  }, [hasEnteredView, prefersReducedMotion]);
-
-  // Regional corridor arcs radiating from Hyderabad across all cardinal corners of India
-  const corridors: CorridorArc[] = useMemo(() => {
-    return NATIONWIDE_CORRIDOR_IDS.map((id, index) => {
-      const target = INDIA_STATE_METADATA[id];
-      const { d, cx, cy } = buildIndiaArcPath(target.anchor, HYDERABAD_ORIGIN);
-      return {
-        id,
-        target,
-        d,
-        cx,
-        cy,
-        staggerMs: index * 85,
-      };
-    });
   }, []);
 
-  // Selected region object & custom active connection arc (supports ALL 36 states & UTs)
-  const selectedRegion: IndiaRegionRecord | null = selectedId
-    ? INDIA_STATE_METADATA[selectedId] ?? null
-    : null;
+  const routesDrawn = inView || reducedMotion;
+  const isHyderabadFocused = activeHubId === 'hyderabad';
 
-  const hoveredRegion: IndiaRegionRecord | null = hoveredId
-    ? INDIA_STATE_METADATA[hoveredId] ?? null
-    : null;
-
-  const activeConnectionArc = useMemo(() => {
-    if (!selectedRegion || selectedRegion.id === HYDERABAD_ORIGIN.id) return null;
-    const { d, cx, cy } = buildIndiaArcPath(selectedRegion.anchor, HYDERABAD_ORIGIN);
-    return { target: selectedRegion, d, cx, cy };
-  }, [selectedRegion]);
-
-  // Zero-GC SVG particle animation loop along Bezier connection paths
-  useEffect(() => {
-    if (sequenceStage < 5) return;
-
-    if (prefersReducedMotion) {
-      corridors.forEach((arc, idx) => {
-        const dot = particleRefs.current[idx];
-        if (!dot) return;
-        const pt = evalQuadraticBezier(0.55, HYDERABAD_ORIGIN, { x: arc.cx, y: arc.cy }, arc.target.anchor);
-        dot.setAttribute('cx', pt.x.toFixed(1));
-        dot.setAttribute('cy', pt.y.toFixed(1));
-        dot.setAttribute('opacity', '0.7');
-      });
-      if (activeParticleRef.current && activeConnectionArc) {
-        const pt = evalQuadraticBezier(
-          0.55,
-          HYDERABAD_ORIGIN,
-          { x: activeConnectionArc.cx, y: activeConnectionArc.cy },
-          activeConnectionArc.target.anchor,
-        );
-        activeParticleRef.current.setAttribute('cx', pt.x.toFixed(1));
-        activeParticleRef.current.setAttribute('cy', pt.y.toFixed(1));
-        activeParticleRef.current.setAttribute('opacity', '0.9');
-      }
-      return;
-    }
-
-    let rafId = 0;
-    const tick = (now: number) => {
-      const baseSpeed = 0.00024;
-      for (let i = 0; i < corridors.length; i++) {
-        const arc = corridors[i];
-        const dot = particleRefs.current[i];
-        if (!dot) continue;
-        const t = (now * baseSpeed + i * 0.137) % 1;
-        const pt = evalQuadraticBezier(t, HYDERABAD_ORIGIN, { x: arc.cx, y: arc.cy }, arc.target.anchor);
-        const edgeFade = Math.sin(t * Math.PI);
-        const dimFactor = selectedRegion && selectedRegion.id !== arc.id ? 0.35 : 0.85;
-        dot.setAttribute('cx', pt.x.toFixed(1));
-        dot.setAttribute('cy', pt.y.toFixed(1));
-        dot.setAttribute('opacity', (edgeFade * dimFactor).toFixed(2));
-      }
-
-      if (activeParticleRef.current && activeConnectionArc) {
-        const t = (now * 0.00034) % 1;
-        const pt = evalQuadraticBezier(
-          t,
-          HYDERABAD_ORIGIN,
-          { x: activeConnectionArc.cx, y: activeConnectionArc.cy },
-          activeConnectionArc.target.anchor,
-        );
-        const edgeFade = Math.sin(t * Math.PI);
-        activeParticleRef.current.setAttribute('cx', pt.x.toFixed(1));
-        activeParticleRef.current.setAttribute('cy', pt.y.toFixed(1));
-        activeParticleRef.current.setAttribute('opacity', (0.25 + edgeFade * 0.72).toFixed(2));
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [sequenceStage, prefersReducedMotion, corridors, activeConnectionArc, selectedRegion]);
-
-  const handleSelectState = useCallback((stateId: string) => {
-    setSelectedId((prev) => (prev === stateId ? null : stateId));
-  }, []);
-
-  // Tooltip coordinates computed neatly within the SVG's 640x724 box (-14..626, -14..710)
-  const hoverTooltipPosition = useMemo(() => {
-    if (!hoveredRegion) return null;
-    const pctX = clamp(((hoveredRegion.anchor.x + 14) / 640) * 100, 18, 82);
-    const pctY = clamp(((hoveredRegion.anchor.y + 14) / 724) * 100, 10, 88);
-    return { pctX, pctY };
-  }, [hoveredRegion]);
-
-  const mapVisible = sequenceStage >= 1;
-  const boundariesVisible = sequenceStage >= 2;
-  const originVisible = sequenceStage >= 3;
-  const pathsVisible = sequenceStage >= 4;
+  // Position floating tooltip cleanly beside the active marker inside the SVG stage
+  const tooltipCoords = useMemo(() => {
+    const target = displayedHub;
+    if (!target) return { leftPct: 50, topPct: 50 };
+    const nx = (target.x / 612) * 100;
+    const ny = (target.y / 696) * 100;
+    // Place tooltip gently to the right of western/central hubs so it never clips the left edge
+    const leftPct = nx < 45 ? Math.min(62, nx + 7) : Math.max(8, nx - 38);
+    const topPct = Math.min(72, Math.max(10, ny - 10));
+    return { leftPct, topPct };
+  }, [displayedHub]);
 
   return (
-    <div ref={sectionContainerRef} className="max-w-[780px] mx-auto">
-      <div className="relative bg-[#FFFFFF] border border-[#C5A36A]/50 rounded-[2px] p-4 sm:p-7 overflow-hidden">
-        {/* Responsive Uncropped India Map Canvas */}
-        <div
-          className="relative w-full max-w-[660px] mx-auto aspect-[640/724] select-none transition-all duration-700 ease-out"
-          style={{
-            opacity: mapVisible ? 1 : 0,
-            transform: mapVisible ? 'scale(1)' : 'scale(0.985)',
-          }}
-        >
+    <div ref={containerRef} className="w-full flex flex-col items-center">
+      {/* Main India Cartographic Stage (60–70% of desktop content width) */}
+      <div
+        className="relative w-full max-w-[420px] sm:max-w-[580px] lg:max-w-[780px] mx-auto"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && pinnedHubId) {
+            setPinnedHubId(null);
+          }
+        }}
+      >
+        {/* Subtle Architectural Cartographic Frame */}
+        <div className="relative rounded-[6px] bg-[#F7EFE2] border border-[#C49A52]/34 px-3 py-5 sm:px-8 sm:py-8 shadow-[0_24px_60px_-34px_rgba(75,16,29,0.22)]">
+          {/* Fine Corner Registration Marks */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-[#C49A52]/65"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-[#C49A52]/65"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b border-l border-[#C49A52]/65"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-[#C49A52]/65"
+          />
+
           <svg
-            ref={svgRef}
-            viewBox="-14 -14 640 724"
-            className="w-full h-full block"
+            viewBox={INDIA_MAP.viewBox}
             role="img"
-            aria-label="Geographically accurate interactive map of India showing states, union territories, and distribution reach from Hyderabad, Telangana"
+            aria-label="Map of India highlighting Ratan Impex headquarters in Hyderabad and verified regional offices and warehouses in Ahmedabad, Mumbai, and Bangalore"
+            className="w-full h-auto block select-none overflow-visible"
           >
             <defs>
-              <radialGradient id="about-india-hyd-aura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#8B4937" stopOpacity="0.28" />
-                <stop offset="65%" stopColor="#C5A36A" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              {/* Warm Ivory Parchment Land Gradient */}
+              <radialGradient id="ri-india-land" cx="44%" cy="54%" r="62%">
+                <stop offset="0%" stopColor="#FFFDF8" />
+                <stop offset="68%" stopColor="#F8F0E2" />
+                <stop offset="100%" stopColor="#EFE3CE" />
+              </radialGradient>
+
+              {/* Soft Elevation Shadow Under India Outline */}
+              <filter id="ri-india-shadow" x="-6%" y="-6%" width="112%" height="114%">
+                <feDropShadow
+                  dx="0"
+                  dy="5"
+                  stdDeviation="6"
+                  floodColor="#4B101D"
+                  floodOpacity="0.1"
+                />
+              </filter>
+
+              {/* Subtle Golden Glow for Hyderabad Central Origin */}
+              <radialGradient id="ri-hyd-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#C49A52" stopOpacity="0.45" />
+                <stop offset="65%" stopColor="#C49A52" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#C49A52" stopOpacity="0" />
               </radialGradient>
             </defs>
 
-            {/* Subtle Editorial Cartographic Coordinate Hairlines */}
-            <g stroke="rgba(197, 163, 106, 0.24)" strokeWidth="0.7" pointerEvents="none">
-              {[80, 180, 280, 380, 480, 580].map((x) => (
-                <line key={`vx-${x}`} x1={x} y1={-10} x2={x} y2={705} />
+            {/* Very Subtle Antique-Gold Coordinate Grid */}
+            <g aria-hidden="true" stroke="#C49A52" strokeOpacity="0.15" strokeWidth="0.7">
+              {[86, 186, 286, 386, 486, 566].map((gx) => (
+                <line key={`vx-${gx}`} x1={gx} y1="12" x2={gx} y2="684" />
               ))}
-              {[90, 210, 330, 450, 570, 680].map((y) => (
-                <line key={`hy-${y}`} x1={-10} y1={y} x2={622} y2={y} />
+              {[90, 196, 302, 408, 514, 620].map((gy) => (
+                <line key={`hy-${gy}`} x1="12" y1={gy} x2="600" y2={gy} />
               ))}
             </g>
 
-            {/* All 36 States & Union Territories */}
-            <g>
-              {indiaMap.locations.map((loc) => {
-                const isOriginState = loc.id === HYDERABAD_ORIGIN.id;
-                const isSelected = selectedId === loc.id;
-                const isHovered = hoveredId === loc.id;
-                const meta = INDIA_STATE_METADATA[loc.id];
-                const stateName = meta?.name || loc.name || loc.id.toUpperCase();
+            {/* Restrained Cartographic Coordinate Ticks */}
+            <g
+              aria-hidden="true"
+              fill="#8D6E3E"
+              fillOpacity="0.58"
+              fontSize="8.5"
+              fontFamily="JetBrains Mono, monospace"
+              letterSpacing="0.06em"
+            >
+              <text x="86" y="10" textAnchor="middle">72°E</text>
+              <text x="286" y="10" textAnchor="middle">82°E</text>
+              <text x="486" y="10" textAnchor="middle">92°E</text>
+              <text x="598" y="193" textAnchor="end">28°N</text>
+              <text x="598" y="405" textAnchor="end">20°N</text>
+              <text x="598" y="617" textAnchor="end">10°N</text>
+            </g>
 
-                const fill = isSelected
-                  ? '#54251F'
-                  : isOriginState
-                    ? '#D7B796'
-                    : isHovered
-                      ? '#E8D4B8'
-                      : '#F5EBDD';
+            {/* Accurate India States & Boundaries (@svg-maps/india) */}
+            <g filter="url(#ri-india-shadow)">
+              {INDIA_MAP.locations.map((loc) => {
+                const isTelangana = loc.id === HYDERABAD_HUB.stateId;
+                const isVerifiedHubState = VERIFIED_STATE_IDS.has(loc.id);
+                const isActiveState = activeHub?.stateId === loc.id;
 
-                const strokeColor = isSelected
-                  ? '#C5A36A'
-                  : isOriginState
-                    ? '#54251F'
-                    : isHovered
-                      ? '#8B4937'
-                      : '#C5A36A';
-
-                const strokeWidth = isSelected
-                  ? 1.45
-                  : isOriginState
-                    ? 1.25
-                    : isHovered
-                      ? 1.1
-                      : 0.78;
+                let fill = 'url(#ri-india-land)';
+                if (isTelangana) {
+                  fill = isActiveState ? '#4B101D30' : '#4B101D1E';
+                } else if (isActiveState) {
+                  fill = '#C49A5236';
+                } else if (isVerifiedHubState) {
+                  fill = '#C49A521A';
+                }
 
                 return (
                   <path
                     key={loc.id}
                     d={loc.path}
                     fill={fill}
-                    stroke={strokeColor}
-                    strokeWidth={strokeWidth}
-                    strokeOpacity={boundariesVisible ? 1 : 0}
+                    stroke={isActiveState ? '#4B101D' : '#C49A52'}
+                    strokeOpacity={isActiveState ? 0.8 : 0.72}
+                    strokeWidth={isActiveState ? 1.25 : 0.9}
                     strokeLinejoin="round"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${stateName}${meta ? ` (${meta.territoryType})` : ''}`}
-                    aria-pressed={isSelected}
-                    onMouseEnter={() => setHoveredId(loc.id)}
-                    onMouseLeave={() => setHoveredId((prev) => (prev === loc.id ? null : prev))}
-                    onFocus={() => setHoveredId(loc.id)}
-                    onBlur={() => setHoveredId((prev) => (prev === loc.id ? null : prev))}
-                    onClick={() => handleSelectState(loc.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleSelectState(loc.id);
-                      }
+                    style={{
+                      transition: 'fill 220ms ease, stroke 220ms ease, stroke-opacity 220ms ease',
                     }}
-                    className="cursor-pointer outline-none transition-[fill,stroke,stroke-opacity] duration-300"
                   />
                 );
               })}
             </g>
 
-            {/* Layer 4: Curved Connection Paths from Hyderabad Across India */}
-            <g pointerEvents="none">
-              {corridors.map((arc) => {
-                const isFocused = selectedId === arc.id;
-                const dimOther = Boolean(selectedId && !isFocused);
-                return (
-                  <path
-                    key={`arc-${arc.id}`}
-                    d={arc.d}
-                    fill="none"
-                    stroke={isFocused ? '#54251F' : '#8B4937'}
-                    strokeWidth={isFocused ? 1.85 : 1.15}
-                    strokeOpacity={dimOther ? 0.22 : isFocused ? 0.95 : 0.68}
-                    strokeLinecap="round"
-                    pathLength={100}
-                    strokeDasharray={100}
-                    strokeDashoffset={pathsVisible ? 0 : 100}
-                    style={{
-                      transition: prefersReducedMotion
-                        ? 'none'
-                        : `stroke-dashoffset 1050ms cubic-bezier(0.22, 1, 0.36, 1) ${arc.staggerMs}ms, stroke-opacity 280ms ease`,
-                    }}
-                  />
-                );
-              })}
+            {/* Elegant Burgundy & Muted-Gold Distribution Curves from Hyderabad to Verified Hubs */}
+            <g aria-label="Verified distribution connections from Hyderabad">
+              {REGIONAL_HUBS.map((hub, idx) => {
+                const d = buildRoutePath(hub);
+                const isHighlighted =
+                  isHyderabadFocused || activeHubId === hub.id;
+                const isDimmed =
+                  activeHubId !== null && !isHighlighted;
+                const delayMs = reducedMotion ? 0 : idx * 170;
 
-              {/* Dynamic Connection Path for ANY Selected State Not Already in Corridors */}
-              {activeConnectionArc && !NATIONWIDE_CORRIDOR_IDS.includes(activeConnectionArc.target.id) && (
-                <path
-                  d={activeConnectionArc.d}
-                  fill="none"
-                  stroke="#54251F"
-                  strokeWidth={1.9}
-                  strokeOpacity={0.92}
-                  strokeLinecap="round"
-                  strokeDasharray="4 3"
-                />
-              )}
-            </g>
-
-            {/* Layer 5: Subtle Understated Destination Endpoint Markers */}
-            <g pointerEvents="none">
-              {corridors.map((arc) => {
-                const isFocused = selectedId === arc.id;
-                const dimOther = Boolean(selectedId && !isFocused);
                 return (
-                  <g
-                    key={`dot-${arc.id}`}
-                    style={{
-                      opacity: pathsVisible ? (dimOther ? 0.38 : 1) : 0,
-                      transition: prefersReducedMotion
-                        ? 'none'
-                        : `opacity 450ms ease ${arc.staggerMs + 550}ms`,
-                    }}
-                  >
-                    <circle
-                      cx={arc.target.anchor.x}
-                      cy={arc.target.anchor.y}
-                      r={isFocused ? 5.2 : 3.6}
-                      fill="#C5A36A"
-                      fillOpacity={isFocused ? 0.34 : 0.22}
+                  <g key={hub.id}>
+                    {/* Subtle antique-gold luminous under-stroke */}
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke="#C49A52"
+                      strokeWidth={isHighlighted ? 4.4 : 2.8}
+                      strokeLinecap="round"
+                      strokeOpacity={isDimmed ? 0.14 : isHighlighted ? 0.55 : 0.34}
+                      pathLength={1}
+                      strokeDasharray={1}
+                      strokeDashoffset={routesDrawn ? 0 : 1}
+                      style={{
+                        transition: reducedMotion
+                          ? 'stroke-opacity 200ms ease, stroke-width 200ms ease'
+                          : `stroke-dashoffset 1050ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, stroke-opacity 220ms ease, stroke-width 220ms ease`,
+                      }}
                     />
-                    <circle
-                      cx={arc.target.anchor.x}
-                      cy={arc.target.anchor.y}
-                      r={isFocused ? 2.8 : 2.2}
-                      fill={isFocused ? '#54251F' : '#8B4937'}
-                      stroke="#FFFFFF"
-                      strokeWidth={1}
+
+                    {/* Primary deep burgundy architectural route curve */}
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke="#4B101D"
+                      strokeWidth={isHighlighted ? 2.4 : 1.65}
+                      strokeLinecap="round"
+                      strokeOpacity={isDimmed ? 0.25 : isHighlighted ? 0.96 : 0.82}
+                      pathLength={1}
+                      strokeDasharray={1}
+                      strokeDashoffset={routesDrawn ? 0 : 1}
+                      style={{
+                        transition: reducedMotion
+                          ? 'stroke-opacity 200ms ease, stroke-width 200ms ease'
+                          : `stroke-dashoffset 1050ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, stroke-opacity 220ms ease, stroke-width 220ms ease`,
+                      }}
                     />
                   </g>
                 );
               })}
-
-              {/* Highlighted Position Dot for Any Selected State / UT */}
-              {selectedRegion && selectedRegion.id !== HYDERABAD_ORIGIN.id && (
-                <g>
-                  <circle
-                    cx={selectedRegion.anchor.x}
-                    cy={selectedRegion.anchor.y}
-                    r={9}
-                    fill="none"
-                    stroke="#C5A36A"
-                    strokeOpacity={0.85}
-                    strokeWidth={1.1}
-                  />
-                  <circle
-                    cx={selectedRegion.anchor.x}
-                    cy={selectedRegion.anchor.y}
-                    r={3.8}
-                    fill="#F5EBDD"
-                    stroke="#54251F"
-                    strokeWidth={1.5}
-                  />
-                </g>
-              )}
             </g>
 
-            {/* Subtle Animated Travelling Particles along Corridors */}
-            <g pointerEvents="none" style={{ opacity: sequenceStage >= 5 ? 1 : 0, transition: 'opacity 400ms ease' }}>
-              {corridors.map((arc, idx) => (
-                <circle
-                  key={`particle-${arc.id}`}
-                  ref={(el) => {
-                    particleRefs.current[idx] = el;
+            {/* Verified Regional Office & Warehouse Markers */}
+            {REGIONAL_HUBS.map((hub) => {
+              const isHighlighted =
+                isHyderabadFocused || activeHubId === hub.id;
+              const isDimmed = activeHubId !== null && !isHighlighted;
+
+              return (
+                <g
+                  key={hub.id}
+                  transform={`translate(${hub.x}, ${hub.y})`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${hub.city}, ${hub.state} — ${hub.role}`}
+                  onMouseEnter={() => setHoveredHubId(hub.id)}
+                  onMouseLeave={() => setHoveredHubId((prev) => (prev === hub.id ? null : prev))}
+                  onFocus={() => setHoveredHubId(hub.id)}
+                  onBlur={() => setHoveredHubId((prev) => (prev === hub.id ? null : prev))}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPinnedHubId((prev) => (prev === hub.id ? null : hub.id));
                   }}
-                  cx={HYDERABAD_ORIGIN.x}
-                  cy={HYDERABAD_ORIGIN.y}
-                  r={2.15}
-                  fill="#54251F"
-                  opacity={0}
-                />
-              ))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setPinnedHubId((prev) => (prev === hub.id ? null : hub.id));
+                    }
+                  }}
+                  className="cursor-pointer focus:outline-none"
+                  style={{
+                    opacity: isDimmed ? 0.45 : 1,
+                    transition: 'opacity 200ms ease',
+                  }}
+                >
+                  {/* Generous invisible hit area for effortless desktop hover & mobile tap */}
+                  <circle r="18" fill="transparent" />
 
-              {activeConnectionArc && (
+                  {/* Outer antique-gold halo ring */}
+                  <circle
+                    r={isHighlighted ? 11.5 : 8}
+                    fill="#C49A52"
+                    fillOpacity={isHighlighted ? 0.24 : 0.14}
+                    stroke="#C49A52"
+                    strokeWidth={isHighlighted ? 1.4 : 1}
+                    style={{ transition: 'all 200ms ease' }}
+                  />
+
+                  {/* Deep burgundy destination marker core */}
+                  <circle
+                    r={isHighlighted ? 5.2 : 4.2}
+                    fill="#4B101D"
+                    stroke="#FFFDF9"
+                    strokeWidth="1.4"
+                    style={{ transition: 'all 200ms ease' }}
+                  />
+
+                  {/* Refined Cartographic City Label */}
+                  <text
+                    x={hub.labelOffset.dx}
+                    y={hub.labelOffset.dy}
+                    textAnchor={hub.labelOffset.anchor}
+                    fill={isHighlighted ? '#4B101D' : '#2D1A14'}
+                    fontSize="12"
+                    fontWeight={isHighlighted ? 600 : 500}
+                    fontFamily="Figtree, sans-serif"
+                    letterSpacing="0.02em"
+                    className="pointer-events-none"
+                  >
+                    {hub.city}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Hyderabad Central Distribution Hub Origin Marker */}
+            <g
+              transform={`translate(${HYDERABAD_HUB.x}, ${HYDERABAD_HUB.y})`}
+              role="button"
+              tabIndex={0}
+              aria-label="Hyderabad Headquarters — Central Distribution Hub"
+              onMouseEnter={() => setHoveredHubId('hyderabad')}
+              onMouseLeave={() => setHoveredHubId((prev) => (prev === 'hyderabad' ? null : prev))}
+              onFocus={() => setHoveredHubId('hyderabad')}
+              onBlur={() => setHoveredHubId((prev) => (prev === 'hyderabad' ? null : prev))}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPinnedHubId((prev) => (prev === 'hyderabad' ? null : 'hyderabad'));
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setPinnedHubId((prev) => (prev === 'hyderabad' ? null : 'hyderabad'));
+                }
+              }}
+              className="cursor-pointer focus:outline-none"
+            >
+              {/* Generous hit target */}
+              <circle r="22" fill="transparent" />
+
+              {/* Warm radial aura */}
+              <circle r="24" fill="url(#ri-hyd-glow)" />
+
+              {/* Subtle animated gold pulse ring (disabled under reduced motion) */}
+              {!reducedMotion && (
                 <circle
-                  ref={activeParticleRef}
-                  cx={HYDERABAD_ORIGIN.x}
-                  cy={HYDERABAD_ORIGIN.y}
-                  r={2.6}
-                  fill="#8B4937"
-                  opacity={0}
-                />
+                  r="10"
+                  fill="none"
+                  stroke="#C49A52"
+                  strokeWidth="1.3"
+                  strokeOpacity="0.65"
+                >
+                  <animate
+                    attributeName="r"
+                    from="9"
+                    to="22"
+                    dur="2.8s"
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="stroke-opacity"
+                    from="0.65"
+                    to="0"
+                    dur="2.8s"
+                    repeatCount="indefinite"
+                  />
+                </circle>
               )}
+
+              {/* Outer antique-gold architectural ring */}
+              <circle
+                r={isHyderabadFocused ? 12 : 10}
+                fill="#FFFDF9"
+                stroke="#C49A52"
+                strokeWidth="2"
+                style={{ transition: 'all 200ms ease' }}
+              />
+
+              {/* Deep burgundy HQ jewel core */}
+              <circle
+                r={isHyderabadFocused ? 6.5 : 5.6}
+                fill="#4B101D"
+              />
+              <circle r="2" fill="#E8CA89" />
+
+              {/* Prominent Editorial Label */}
+              <text
+                x={HYDERABAD_HUB.labelOffset.dx}
+                y={HYDERABAD_HUB.labelOffset.dy - 3}
+                textAnchor="start"
+                fill="#4B101D"
+                fontSize="13.5"
+                fontWeight="700"
+                fontFamily="Cormorant Garamond, Georgia, serif"
+                letterSpacing="0.06em"
+                className="pointer-events-none"
+              >
+                HYDERABAD
+              </text>
+              <text
+                x={HYDERABAD_HUB.labelOffset.dx}
+                y={HYDERABAD_HUB.labelOffset.dy + 9}
+                textAnchor="start"
+                fill="#8A6938"
+                fontSize="8.5"
+                fontWeight="600"
+                fontFamily="Figtree, sans-serif"
+                letterSpacing="0.14em"
+                className="pointer-events-none"
+              >
+                CENTRAL HUB (HQ)
+              </text>
             </g>
 
-            {/* Layer 3: Hyderabad Central Origin Beacon */}
+            {/* Restrained Minimalist Compass Rose (Bottom-Left Open Ocean Space) */}
             <g
-              pointerEvents="none"
-              style={{
-                opacity: originVisible ? 1 : 0,
-                transformOrigin: `${HYDERABAD_ORIGIN.x}px ${HYDERABAD_ORIGIN.y}px`,
-                transform: originVisible ? 'scale(1)' : 'scale(0.65)',
-                transition: prefersReducedMotion
-                  ? 'none'
-                  : 'opacity 600ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
+              aria-hidden="true"
+              transform="translate(58, 636)"
+              stroke="#C49A52"
+              strokeOpacity="0.58"
+              fill="none"
             >
-              <circle
-                cx={HYDERABAD_ORIGIN.x}
-                cy={HYDERABAD_ORIGIN.y}
-                r={30}
-                fill="url(#about-india-hyd-aura)"
-              />
-              <circle
-                cx={HYDERABAD_ORIGIN.x}
-                cy={HYDERABAD_ORIGIN.y}
-                r={14}
-                fill="none"
-                stroke="#C5A36A"
-                strokeOpacity={0.75}
-                strokeWidth={0.95}
-              />
-              <circle
-                cx={HYDERABAD_ORIGIN.x}
-                cy={HYDERABAD_ORIGIN.y}
-                r={8.5}
-                fill="none"
-                stroke="#8B4937"
-                strokeOpacity={0.55}
-                strokeWidth={0.85}
-              />
-              <circle
-                cx={HYDERABAD_ORIGIN.x}
-                cy={HYDERABAD_ORIGIN.y}
-                r={4.8}
-                fill="#54251F"
-                stroke="#F5EBDD"
-                strokeWidth={1.8}
-              />
-
-              {/* Clean Architectural Origin Callout Anchor */}
-              <g transform={`translate(${HYDERABAD_ORIGIN.x + 11}, ${HYDERABAD_ORIGIN.y - 12})`}>
-                <rect
-                  x={0}
-                  y={0}
-                  width={118}
-                  height={32}
-                  rx={2}
-                  fill="#FFFFFF"
-                  fillOpacity={0.96}
-                  stroke="#C5A36A"
-                  strokeOpacity={0.85}
-                  strokeWidth={0.9}
-                />
-                <text
-                  x={8}
-                  y={12}
-                  fill="#8B4937"
-                  fontSize="7.4"
-                  fontFamily="Figtree, sans-serif"
-                  fontWeight="600"
-                  letterSpacing="1.3"
-                >
-                  CENTRAL ORIGIN
-                </text>
-                <text
-                  x={8}
-                  y={25}
-                  fill="#54251F"
-                  fontSize="10.4"
-                  fontFamily="Cormorant Garamond, Georgia, serif"
-                  fontWeight="600"
-                >
-                  Hyderabad, Telangana
-                </text>
-              </g>
+              <circle r="18" strokeWidth="0.7" />
+              <circle r="13" strokeWidth="0.45" strokeOpacity="0.45" />
+              <path d="M 0 -22 L 3 -3 L 22 0 L 3 3 L 0 22 L -3 3 L -22 0 L -3 -3 Z" strokeWidth="0.75" fill="#F7EFE2" />
+              <path d="M 0 -22 L 3 -3 L 0 0 Z" fill="#4B101D" fillOpacity="0.65" stroke="none" />
+              <text
+                x="0"
+                y="-26"
+                textAnchor="middle"
+                fill="#8A6938"
+                fillOpacity="0.75"
+                stroke="none"
+                fontSize="8"
+                fontFamily="JetBrains Mono, monospace"
+              >
+                N
+              </text>
             </g>
           </svg>
 
-          {/* Restrained Hover State Tooltip */}
-          {hoveredRegion && hoverTooltipPosition && (
-            <div
-              aria-hidden="true"
-              style={{
-                left: `${hoverTooltipPosition.pctX}%`,
-                top: `${hoverTooltipPosition.pctY}%`,
-                transform: 'translate(-50%, -135%)',
-              }}
-              className="pointer-events-none absolute z-20 px-3 py-1.5 rounded-[2px] bg-[#FFFFFF]/96 border border-[#C5A36A] text-[#25201C] whitespace-nowrap"
-            >
-              <p className="type-btn-sm text-[#54251F]">{hoveredRegion.name}</p>
-              <p className="text-[10px] font-sans text-[#8B4937] tracking-[0.06em]">
-                {hoveredRegion.territoryType} · {hoveredRegion.region}
-              </p>
-            </div>
-          )}
+          {/* Refined Floating Destination Info Panel (Hover on Desktop, Tap on Mobile) */}
+          <div
+            style={{
+              ['--ri-map-left' as string]: `${tooltipCoords.leftPct.toFixed(1)}%`,
+              ['--ri-map-top' as string]: `${tooltipCoords.topPct.toFixed(1)}%`,
+            }}
+            className={`z-20 transition-all duration-200 ease-out
+              absolute left-1/2 -translate-x-1/2 bottom-3 w-[calc(100%-1.5rem)] max-w-[290px]
+              md:left-[var(--ri-map-left)] md:top-[var(--ri-map-top)] md:bottom-auto md:translate-x-0 md:w-[260px]
+              ${
+                activeHub
+                  ? 'opacity-100 translate-y-0 pointer-events-auto'
+                  : 'opacity-0 translate-y-1.5 pointer-events-none'
+              }`}
+          >
+            {displayedHub && (
+              <div className="rounded-[5px] bg-[#FFFDF9] text-[#231510] border border-[#C49A52]/65 shadow-[0_18px_36px_-14px_rgba(75,16,29,0.28)] overflow-hidden">
+                <div
+                  className="h-1 w-full"
+                  style={{
+                    backgroundColor: displayedHub.isHq ? '#4B101D' : '#C49A52',
+                  }}
+                />
+                <div className="p-3.5 space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2E]">
+                        {displayedHub.role}
+                      </p>
+                      <h3 className="font-display text-xl font-semibold leading-tight text-[#231510]">
+                        {displayedHub.city}
+                        {displayedHub.alternateName ? ` (${displayedHub.alternateName})` : ''}
+                        <span className="font-sans text-xs font-normal text-[#5F5047]">
+                          {' '}· {displayedHub.state}
+                        </span>
+                      </h3>
+                    </div>
+
+                    {pinnedHubId && (
+                      <button
+                        type="button"
+                        onClick={() => setPinnedHubId(null)}
+                        aria-label="Close location details"
+                        className="p-1 -mr-1 text-[#5F5047] hover:text-[#231510] cursor-pointer shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" strokeWidth={1.7} />
+                      </button>
+                    )}
+                  </div>
+                  <p className="font-sans text-[12px] leading-relaxed text-[#5F5047]">
+                    {displayedHub.detail}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
+      </div>
+
+      {/* Discreet Single-Row Verified Locations Bar (Zero Clutter, Effortless Keyboard/Mobile Access) */}
+      <div className="mt-6 w-full max-w-2xl flex flex-col items-center gap-3 text-center">
+        <div
+          role="group"
+          aria-label="Inspect verified Indian hubs"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+        >
+          {VERIFIED_INDIA_HUBS.map((hub) => {
+            const active = activeHubId === hub.id;
+            return (
+              <button
+                key={hub.id}
+                type="button"
+                onMouseEnter={() => {
+                  if (!pinnedHubId) setHoveredHubId(hub.id);
+                }}
+                onMouseLeave={() => {
+                  if (!pinnedHubId) setHoveredHubId(null);
+                }}
+                onClick={() =>
+                  setPinnedHubId((prev) => (prev === hub.id ? null : hub.id))
+                }
+                className={`inline-flex items-center gap-2 py-1 text-[12.5px] font-sans tracking-[0.03em] border-b transition-colors cursor-pointer ${
+                  active
+                    ? 'text-[#4B101D] border-[#4B101D] font-semibold'
+                    : 'text-[#5F5047] border-transparent hover:text-[#4B101D]'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    hub.isHq
+                      ? 'bg-[#4B101D] ring-2 ring-[#C49A52]/65'
+                      : 'bg-[#C49A52]'
+                  }`}
+                />
+                <span>
+                  {hub.city}
+                  {hub.isHq ? ' (HQ)' : ''}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="font-sans text-[12px] text-[#5F5047]/85">
+          Hover or tap Hyderabad or any regional office &amp; warehouse to inspect verified distribution links
+        </p>
       </div>
     </div>
   );

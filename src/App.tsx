@@ -1,6 +1,15 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { EnquiryShortlistDrawer } from './components/EnquiryShortlistDrawer';
 import { HomePage } from './pages/HomePage';
 import type { CatalogueProduct, EnquiryCartItem } from './data/catalogue';
 import {
@@ -10,32 +19,49 @@ import {
 } from './utils/analytics';
 import { applyRouteSeo } from './utils/seo';
 
-const ProductsPage = lazy(() =>
+function lazyWithRetry<T extends ComponentType<any>>(
+  loader: () => Promise<{ default: T }>,
+) {
+  return lazy<T>(async () => {
+    try {
+      return await loader();
+    } catch (firstErr) {
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+      try {
+        return await loader();
+      } catch {
+        throw firstErr;
+      }
+    }
+  });
+}
+
+const ProductsPage = lazyWithRetry(() =>
   import('./pages/ProductsPage').then((m) => ({ default: m.ProductsPage })),
 );
-const ProductDetailPage = lazy(() =>
+const ProductDetailPage = lazyWithRetry(() =>
   import('./pages/ProductDetailPage').then((m) => ({
     default: m.ProductDetailPage,
   })),
 );
-const AboutPage = lazy(() =>
+const AboutPage = lazyWithRetry(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
 );
-const OurTeamPage = lazy(() =>
+const OurTeamPage = lazyWithRetry(() =>
   import('./pages/OurTeamPage').then((m) => ({ default: m.OurTeamPage })),
 );
-const DistributionPage = lazy(() =>
+const DistributionPage = lazyWithRetry(() =>
   import('./pages/DistributionPage').then((m) => ({
     default: m.DistributionPage,
   })),
 );
-const GalleryPage = lazy(() =>
+const GalleryPage = lazyWithRetry(() =>
   import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage })),
 );
-const EnquirePage = lazy(() =>
+const EnquirePage = lazyWithRetry(() =>
   import('./pages/EnquirePage').then((m) => ({ default: m.EnquirePage })),
 );
-const LegalPage = lazy(() =>
+const LegalPage = lazyWithRetry(() =>
   import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })),
 );
 
@@ -88,6 +114,7 @@ export default function App() {
   const [enquiryItems, setEnquiryItems] = useState<EnquiryCartItem[]>(() =>
     readStoredEnquiryItems(),
   );
+  const [shortlistOpen, setShortlistOpen] = useState(false);
 
   useEffect(() => {
     initGA4();
@@ -196,6 +223,10 @@ export default function App() {
     setEnquiryItems([]);
   }, []);
 
+  const openShortlist = useCallback(() => {
+    setShortlistOpen(true);
+  }, []);
+
   const path = location.pathname;
 
   const renderPage = () => {
@@ -210,6 +241,7 @@ export default function App() {
           onAddToEnquiry={addToEnquiry}
           onUpdateEnquiryQty={updateEnquiryQty}
           onRemoveEnquiryItem={removeEnquiryItem}
+          onOpenShortlist={openShortlist}
         />
       );
     }
@@ -224,6 +256,7 @@ export default function App() {
           onAddToEnquiry={addToEnquiry}
           onUpdateEnquiryQty={updateEnquiryQty}
           onRemoveEnquiryItem={removeEnquiryItem}
+          onOpenShortlist={openShortlist}
           initialBrandSlug={params.get('brand')}
           initialViewMode={viewParam}
           basePath="/our-products"
@@ -245,6 +278,7 @@ export default function App() {
             enquiryItems={enquiryItems}
             onAddToEnquiry={addToEnquiry}
             onUpdateEnquiryQty={updateEnquiryQty}
+            onOpenShortlist={openShortlist}
             baseSection="our-products"
           />
         );
@@ -257,6 +291,7 @@ export default function App() {
             onAddToEnquiry={addToEnquiry}
             onUpdateEnquiryQty={updateEnquiryQty}
             onRemoveEnquiryItem={removeEnquiryItem}
+            onOpenShortlist={openShortlist}
             initialBrandSlug={parts[0]}
             basePath="/our-products"
           />
@@ -272,6 +307,7 @@ export default function App() {
           onAddToEnquiry={addToEnquiry}
           onUpdateEnquiryQty={updateEnquiryQty}
           onRemoveEnquiryItem={removeEnquiryItem}
+          onOpenShortlist={openShortlist}
           basePath="/our-products"
         />
       );
@@ -290,6 +326,7 @@ export default function App() {
             enquiryItems={enquiryItems}
             onAddToEnquiry={addToEnquiry}
             onUpdateEnquiryQty={updateEnquiryQty}
+            onOpenShortlist={openShortlist}
             baseSection="our-products"
           />
         );
@@ -302,6 +339,7 @@ export default function App() {
             onAddToEnquiry={addToEnquiry}
             onUpdateEnquiryQty={updateEnquiryQty}
             onRemoveEnquiryItem={removeEnquiryItem}
+            onOpenShortlist={openShortlist}
             initialBrandSlug={parts[0]}
             basePath="/our-products"
           />
@@ -360,24 +398,36 @@ export default function App() {
         onAddToEnquiry={addToEnquiry}
         onUpdateEnquiryQty={updateEnquiryQty}
         onRemoveEnquiryItem={removeEnquiryItem}
+        onOpenShortlist={openShortlist}
       />
     );
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5EBDD] text-[#25201C] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F6EFE4] text-[#2B1B15] overflow-x-clip">
       <Navbar
         currentPath={path}
         onNavigate={navigate}
+        shortlistCount={enquiryItems.length}
+        onOpenShortlist={openShortlist}
       />
       <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[74px] lg:pt-[82px]'}>
         <Suspense
-          fallback={<div className="min-h-screen bg-[#F5EBDD]" aria-busy="true" />}
+          fallback={<div className="min-h-screen bg-[#F6EFE4]" aria-busy="true" />}
         >
           {renderPage()}
         </Suspense>
       </main>
       <Footer onNavigate={navigate} />
+      <EnquiryShortlistDrawer
+        isOpen={shortlistOpen}
+        items={enquiryItems}
+        onClose={() => setShortlistOpen(false)}
+        onUpdateQty={updateEnquiryQty}
+        onRemoveItem={removeEnquiryItem}
+        onClearAll={clearAllEnquiry}
+        onNavigate={navigate}
+      />
     </div>
   );
 }
