@@ -8,6 +8,7 @@ interface NavbarProps {
   shortlistCount?: number;
   onOpenShortlist?: () => void;
   isTransitioning?: boolean;
+  isRevealed?: boolean;
 }
 
 const NAV_LINKS = [
@@ -26,9 +27,14 @@ export const Navbar = memo(function Navbar({
   shortlistCount = 0,
   onOpenShortlist,
   isTransitioning = false,
+  isRevealed = true,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    if (!isRevealed) setMobileOpen(false);
+  }, [isRevealed]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -94,13 +100,20 @@ export const Navbar = memo(function Navbar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 pointer-events-none px-3 sm:px-6 lg:px-8 transition-[padding] duration-300 ${
+      aria-hidden={!isRevealed || undefined}
+      className={`fixed top-0 inset-x-0 z-40 pointer-events-none px-3 sm:px-6 lg:px-8 transition-[opacity,translate,transform,padding] motion-reduce:transition-none ${
         isHomeTop ? 'pt-2.5 sm:pt-3 lg:pt-3.5' : 'pt-2 sm:pt-2.5'
+      } ${
+        isRevealed
+          ? 'opacity-100 translate-y-0 visible duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+          : 'opacity-0 -translate-y-3.5 invisible duration-200 ease-out select-none'
       }`}
     >
       <div
         {...liquidGlassPointerProps}
-        className={`pointer-events-auto relative max-w-7xl mx-auto rounded-[20px] sm:rounded-full overflow-hidden ri-glass-nav ${
+        className={`${
+          isRevealed ? 'pointer-events-auto' : 'pointer-events-none'
+        } relative max-w-7xl mx-auto rounded-[20px] sm:rounded-full overflow-hidden ri-glass-nav ${
           isHomeTop ? '' : 'ri-glass-nav-scrolled'
         }`}
       >
@@ -214,7 +227,7 @@ export const Navbar = memo(function Navbar({
       </div>
 
       {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
+      {isRevealed && mobileOpen && (
         <div
           id="mobile-navigation-drawer"
           role="dialog"

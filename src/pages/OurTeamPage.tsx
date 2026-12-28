@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/brands';
 import { TeamPortraitExhibition } from '../components/TeamPortraitExhibition';
+import { DivisionStackShowcase } from '../components/DivisionStackShowcase';
 import {
   trackEmailClick,
   trackPhoneClick,
@@ -132,8 +133,8 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
       <TeamPortraitExhibition />
 
       {/* Functional Corporate Divisions */}
-      <section className="py-18 sm:py-26 bg-[#F6EFE4]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
+      <section className="pt-18 sm:pt-26 pb-14 sm:pb-16 md:pb-8 bg-[#F6EFE4]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 md:space-y-2">
           <div className="max-w-2xl space-y-3.5">
             <p className="type-kicker text-[#7B1E2E]">
               Hyderabad Headquarters · Specialized Divisions
@@ -148,48 +149,7 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {TEAM_DIVISIONS.map((division, idx) => {
-              const Icon = division.icon;
-              return (
-                <article
-                  key={division.index}
-                  data-morph-id={`team-panel-${idx}`}
-                  className="bg-[#FFFDF9] border border-[#C49A52]/34 hover:border-[#C49A52]/75 rounded-[6px] p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors duration-200"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="inline-flex items-center gap-2 type-mono-index text-[#7B1E2E]">
-                        <span>{division.index}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-sans uppercase tracking-[0.12em] text-[11px] font-semibold text-[#5F5047]">
-                          {division.subtitle}
-                        </span>
-                      </span>
-                      <span className="w-10 h-10 rounded-[4px] bg-[#F6EFE4] border border-[#C49A52]/40 flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-[#5A1522]" strokeWidth={1.6} />
-                      </span>
-                    </div>
-
-                    <h3 className="type-subsection-title text-[#231510]">
-                      {division.title}
-                    </h3>
-
-                    <p className="type-body-sm text-[#2B1B15]/84">
-                      {division.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-[#C49A52]/26">
-                    <p className="type-meta text-[#5F5047]">
-                      <span className="font-semibold text-[#231510]">Core Focus: </span>
-                      {division.focus}
-                    </p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <DivisionStackShowcase divisions={TEAM_DIVISIONS} />
         </div>
       </section>
 

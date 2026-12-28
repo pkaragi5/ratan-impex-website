@@ -45,6 +45,7 @@ interface HomePageProps {
   onRemoveEnquiryItem?: (productId: string) => void;
   onOpenShortlist?: () => void;
   skipOpeningCurtain?: boolean;
+  onIntroNavbarVisibilityChange?: (visible: boolean) => void;
 }
 
 const BRAND_PORTFOLIO = [
@@ -192,6 +193,7 @@ export function HomePage({
   onNavigate,
   shortlistedBrands,
   skipOpeningCurtain = false,
+  onIntroNavbarVisibilityChange,
 }: HomePageProps) {
   const shortlistedBrandsRef = useRef(shortlistedBrands);
   shortlistedBrandsRef.current = shortlistedBrands;
@@ -299,6 +301,7 @@ export function HomePage({
             onGetInTouch={handleGetInTouch}
             onSelectProduct={handleSelectProduct}
             skipOpeningCurtain={skipOpeningCurtain}
+            onIntroNavbarVisibilityChange={onIntroNavbarVisibilityChange}
           />
           <CurvedSectionTransition variant="ivory-to-parchment" direction="left" fadeUpperEdge />
           <VintageHangingGallery onNavigate={onNavigate} />
@@ -328,6 +331,7 @@ export function HomePage({
               onSelectProduct={handleSelectProduct}
               exhibitionBridge={exhibitionBridge}
               skipOpeningCurtain={skipOpeningCurtain}
+              onIntroNavbarVisibilityChange={onIntroNavbarVisibilityChange}
             />
           </div>
         </div>

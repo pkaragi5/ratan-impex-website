@@ -22,6 +22,7 @@ export interface CinematicOpeningHeroProps {
   onSelectProduct?: (productPath: string) => void;
   exhibitionBridge?: HeroExhibitionBridge;
   skipOpeningCurtain?: boolean;
+  onIntroNavbarVisibilityChange?: (visible: boolean) => void;
 }
 
 const DEPTH_IMAGE_STYLE: Record<ShowcaseDepthTier, string> = {
@@ -550,6 +551,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
   onSelectProduct,
   exhibitionBridge,
   skipOpeningCurtain = false,
+  onIntroNavbarVisibilityChange,
 }: CinematicOpeningHeroProps) {
   const heroTrackRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -584,6 +586,8 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
   const showcaseTimelineRef = useRef<ReturnType<GsapWithScrollTrigger['gsap']['timeline']> | null>(null);
   const bridgeRef = useRef<HeroExhibitionBridge | undefined>(exhibitionBridge);
   bridgeRef.current = exhibitionBridge;
+  const onIntroNavbarVisibilityChangeRef = useRef(onIntroNavbarVisibilityChange);
+  onIntroNavbarVisibilityChangeRef.current = onIntroNavbarVisibilityChange;
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -967,10 +971,17 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
         showcaseTimelineRef.current?.kill();
         setCurtainDismissed(true);
         setCompositionSettled(true);
+        onIntroNavbarVisibilityChangeRef.current?.(true);
       }
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      onIntroNavbarVisibilityChangeRef.current?.(true);
+    };
   }, []);
 
   const runShowcaseChoreography = useCallback(
@@ -1082,14 +1093,18 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
   // Part 1 — Black Screen -> Monumental Oversized RATAN IMPEX -> Smooth Vertical Exit
   useEffect(() => {
     if (prefersReducedMotion || curtainDismissed) {
+      onIntroNavbarVisibilityChangeRef.current?.(true);
       const immediate = prefersReducedMotion || (skipOpeningCurtain && !manualReplayRef.current);
       manualReplayRef.current = false;
       runShowcaseChoreography(immediate);
       return;
     }
 
+    onIntroNavbarVisibilityChangeRef.current?.(false);
+
     let cancelled = false;
     let showcaseTriggered = false;
+    let navbarRevealed = false;
 
     const triggerShowcaseOnce = () => {
       if (showcaseTriggered || cancelled) return;
@@ -1097,11 +1112,18 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
       runShowcaseChoreography(false);
     };
 
+    const revealNavbarOnce = () => {
+      if (navbarRevealed || cancelled) return;
+      navbarRevealed = true;
+      onIntroNavbarVisibilityChangeRef.current?.(true);
+    };
+
     loadGsap().then(({ gsap }) => {
       if (cancelled) return;
       const curtain = curtainRef.current;
       const wordmark = curtainWordmarkRef.current;
       if (!curtain || !wordmark) {
+        revealNavbarOnce();
         setCurtainDismissed(true);
         triggerShowcaseOnce();
         return;
@@ -1113,6 +1135,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
       const tl = gsap.timeline({
         onComplete: () => {
           if (cancelled) return;
+          revealNavbarOnce();
           setCurtainDismissed(true);
         },
       });
@@ -1147,7 +1170,8 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
           },
           'exit',
         )
-        .call(triggerShowcaseOnce, [], 'exit+=0.34');
+        .call(triggerShowcaseOnce, [], 'exit+=0.34')
+        .call(revealNavbarOnce, [], 'exit+=0.86');
     });
 
     return () => {
@@ -1224,21 +1248,36 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
 
     const curtain = curtainRef.current;
     if (!curtain || prefersReducedMotion) {
+      onIntroNavbarVisibilityChangeRef.current?.(true);
       setCurtainDismissed(true);
       runShowcaseChoreography(prefersReducedMotion);
       return;
     }
 
     loadGsap().then(({ gsap }) => {
-      gsap.to(curtain, {
-        yPercent: -100,
-        duration: 0.52,
-        ease: 'power3.inOut',
-        force3D: true,
+      let navbarRevealed = false;
+      const revealNavbarOnce = () => {
+        if (navbarRevealed) return;
+        navbarRevealed = true;
+        onIntroNavbarVisibilityChangeRef.current?.(true);
+      };
+
+      const skipTl = gsap.timeline({
         onComplete: () => {
+          revealNavbarOnce();
           setCurtainDismissed(true);
         },
       });
+      introTimelineRef.current = skipTl;
+
+      skipTl
+        .to(curtain, {
+          yPercent: -100,
+          duration: 0.52,
+          ease: 'power3.inOut',
+          force3D: true,
+        })
+        .call(revealNavbarOnce, [], 0.46);
       runShowcaseChoreography(false);
     });
   }, [curtainDismissed, prefersReducedMotion, runShowcaseChoreography]);
@@ -1289,6 +1328,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
     applyHeroScrollProgress(0);
     setActiveProduct(null);
     setCompositionSettled(false);
+    onIntroNavbarVisibilityChangeRef.current?.(false);
     setCurtainDismissed(false);
   }, [prefersReducedMotion, applyHeroScrollProgress]);
 
