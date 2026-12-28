@@ -1,4 +1,5 @@
 export interface HangingGalleryProduct {
+  /** Handover slot key aligned with CinematicOpeningHero PRODUCT_CHOREOGRAPHY */
   id: string;
   brandSlug: string;
   brandName: string;
@@ -7,116 +8,124 @@ export interface HangingGalleryProduct {
   country: string;
   description: string;
   image: string;
+  intrinsicWidth: number;
+  intrinsicHeight: number;
 }
 
 /**
- * Curated 10-item selection for the homepage Vintage Hanging Tasting Gallery.
- * Decoupled from the full 140+ SKU catalogue so the homepage bundle remains lightweight.
+ * Exact 9-item hero product collection showcased in the homepage Vintage Hanging
+ * Tasting Gallery, reusing the identical transparent cutout assets from
+ * EDITORIAL_SHOWCASE_PRODUCTS so the Hero and Hanging Gallery form one unified visual story.
  */
 export const HANGING_GALLERY_PRODUCTS: readonly HangingGalleryProduct[] = [
   {
     id: 'roshen__konafetto-hazelnut',
     brandSlug: 'roshen',
     brandName: 'Roshen',
-    slug: 'konafetto-hazelnut',
-    name: 'Konafetto Hazelnut',
+    slug: 'konafetto-dark',
+    name: 'Konafetto Rolled Wafers (1 kg)',
     country: 'Ukraine',
-    description: 'Delicate wafer rolls paired with roasted hazelnut praline cream.',
-    image: '/products/roshen/konafetto-hazelnut.webp',
+    description: 'Crisp Roshen rolled wafer tubes filled with dark cocoa cream.',
+    image: '/assets/showcase/roshen-konafetto-1kg.webp',
+    intrinsicWidth: 374,
+    intrinsicHeight: 680,
   },
   {
     id: 'julies__le-mond-cheddar-cheese-puff-sandwich',
     brandSlug: 'julies',
     brandName: "Julie's",
-    slug: 'le-mond-cheddar-cheese-puff-sandwich',
-    name: 'Le-Mond Cheddar Cheese Puff Sandwich',
+    slug: 'le-mond-cheddar-cheese-sandwich-pillow',
+    name: 'Le-Mond Cheddar Cheese Sandwich',
     country: 'Malaysia',
-    description:
-      'Light, flaky golden puff biscuits layered with a rich, savoury cheddar cheese cream filling.',
+    description: 'Crispy salted puff biscuits sandwiching savoury cheddar cheese cream.',
     image: '/products/julies/le-mond-cheddar-cheese-puff-sandwich.webp',
+    intrinsicWidth: 628,
+    intrinsicHeight: 340,
   },
   {
     id: 'chiko__cream-fudge',
     brandSlug: 'chiko',
     brandName: 'Chiko',
-    slug: 'cream-fudge',
+    slug: 'chiko-cream-fudge',
     name: 'Cream Fudge',
     country: 'Poland',
     description:
-      'Soft, slow-cooked dairy cream fudge squares wrapped individually inside a clear-window stand-up pouch marked Made in Poland.',
+      "Poland's traditional recipe soft dairy cream fudge squares packed in an 800 g stand-up pouch.",
     image: '/assets/hero/milami_cream_fudge.webp',
-  },
-  {
-    id: 'coco-royal__red-grape-basil-seed-drink',
-    brandSlug: 'coco-royal',
-    brandName: 'Coco Royal',
-    slug: 'red-grape-basil-seed-drink',
-    name: 'Red Grape Basil Seed Drink',
-    country: 'Thailand',
-    description:
-      'Lightly sweet red grape beverage filled with plump, hydrated basil seeds in a clear glass bottle.',
-    image: '/products/coco-royal/red-grape-basil-seed-drink.webp',
-  },
-  {
-    id: 'captain-dolphin__konjac-jelly-cup-mango',
-    brandSlug: 'captain-dolphin',
-    brandName: 'Captain Dolphin',
-    slug: 'konjac-jelly-cup-mango',
-    name: 'Konjac Jelly Cup — Mango',
-    country: 'Malaysia',
-    description: 'Bouncy, refreshing mango konjac jelly packaged in ready-to-serve cups.',
-    image: '/products/captain-dolphin/konjac-jelly-cup-mango.webp',
-  },
-  {
-    id: 'milami__juicy-crush-mango',
-    brandSlug: 'milami',
-    brandName: 'Milami',
-    slug: 'juicy-crush-mango',
-    name: 'Juicy Crush — Mango',
-    country: 'Thailand',
-    description:
-      'Chilled tropical mango fruit drink suited for supermarket chillers, cafés and wholesale distribution.',
-    image: '/products/milami/juicy-crush-mango.webp',
+    intrinsicWidth: 609,
+    intrinsicHeight: 743,
   },
   {
     id: 'koko-kraft__choco-dunes-pistachio-kunafa-milk-chocolate',
     brandSlug: 'koko-kraft',
     brandName: 'Koko Kraft',
-    slug: 'choco-dunes-pistachio-kunafa-milk-chocolate',
-    name: 'Choco Dunes Pistachio Kunafa Milk Chocolate',
+    slug: 'choco-dunes-pistachio-kunafa',
+    name: 'Choco Dunes Pistachio Kunafa',
     country: 'Dubai (UAE)',
-    description:
-      'Signature Choco Dunes chocolate bar pairing roasted pistachio praline and golden kunafa.',
-    image: '/products/koko-kraft/choco-dunes-pistachio-kunafa-milk-chocolate.webp',
+    description: 'Signature Dubai pistachio kunafa chocolate bar with toasted kataifi crunch.',
+    image: '/products/pdf2026/koko-kraft/choco-dunes-pistachio-kunafa.webp',
+    intrinsicWidth: 501,
+    intrinsicHeight: 234,
   },
   {
-    id: 'nabil__nutgestive-almond-and-cashew-biscuits',
-    brandSlug: 'nabil',
-    brandName: 'Nabil',
-    slug: 'nutgestive-almond-and-cashew-biscuits',
-    name: 'Nutgestive Almond & Cashew Biscuits',
-    country: 'Oman',
-    description: 'Nut-enriched digestive biscuits baked with roasted almonds and cashews.',
-    image: '/products/nahil/nutgestive-almond-and-cashew-biscuits.webp',
+    id: 'coco-royal__red-grape-basil-seed-drink',
+    brandSlug: 'coco-royal',
+    brandName: 'Coco Royal',
+    slug: 'coconut-milk-drink-papaya',
+    name: 'Coconut Milk Drink, Papaya',
+    country: 'Thailand',
+    description: 'Creamy Thai coconut milk drink with nata de coco in papaya flavour.',
+    image: '/assets/aistudio/image_f8aa3da4.webp',
+    intrinsicWidth: 617,
+    intrinsicHeight: 900,
+  },
+  {
+    id: 'captain-dolphin__konjac-jelly-cup-mango',
+    brandSlug: 'captain-dolphin',
+    brandName: 'Captain Dolphin',
+    slug: 'konjac-jelly-mango',
+    name: 'Konjac Jelly — Mango',
+    country: 'Malaysia',
+    description: '15 individually wrapped bite-size mango konjac jelly pouches per pack.',
+    image: '/products/captain-dolphin/konjac-jelly-cup-mango.webp',
+    intrinsicWidth: 542,
+    intrinsicHeight: 544,
   },
   {
     id: 'roshen__special-dark-chocolate-brut-56',
     brandSlug: 'roshen',
     brandName: 'Roshen',
-    slug: 'special-dark-chocolate-brut-56',
-    name: 'Special Dark Chocolate Brut 56%',
+    slug: 'roshen-special-brut-dark-chocolate-56',
+    name: 'Special 56% True Dark Chocolate',
     country: 'Ukraine',
-    description: 'Smooth continental dark chocolate crafted with 56% cocoa solids.',
-    image: '/products/roshen/special-dark-chocolate-brut-56.webp',
+    description: 'Balanced 56% cocoa European dark chocolate tablet.',
+    image: '/assets/showcase/roshen-dark-56.webp',
+    intrinsicWidth: 335,
+    intrinsicHeight: 680,
+  },
+  {
+    id: 'nabil__nutgestive-almond-and-cashew-biscuits',
+    brandSlug: 'nabil',
+    brandName: 'Nabil',
+    slug: 'digestive-fibre-biscuits',
+    name: 'Digestive Rich in Fibre Biscuits',
+    country: 'Oman',
+    description: 'Crisp high-fibre wheat digestive biscuits baked in Oman in 7 stay-fresh packs.',
+    image: '/assets/showcase/nabil-digestive.webp',
+    intrinsicWidth: 740,
+    intrinsicHeight: 333,
   },
   {
     id: 'bika__mix-n-shake-cheesy-cheese-balls',
     brandSlug: 'bika',
     brandName: 'Bika',
-    slug: 'mix-n-shake-cheesy-cheese-balls',
-    name: "Mix 'N' Shake Cheesy Cheese Balls",
+    slug: 'mix-n-shake-mexican-saucy-bbq',
+    name: "Mix 'n Shake Mexican Saucy BBQ",
     country: 'Malaysia',
-    description: 'Light, crunchy corn puffs paired with a shake-on cheddar cheese seasoning pack.',
-    image: '/products/bika/mix-n-shake-cheesy-cheese-balls.webp',
+    description:
+      'Crunchy snack sticks in a shake-to-season canister with smoky Mexican BBQ spice.',
+    image: '/assets/showcase/bika-bbq.webp',
+    intrinsicWidth: 249,
+    intrinsicHeight: 680,
   },
 ] as const;

@@ -20,10 +20,7 @@ import {
   type MotionValue,
 } from 'motion/react';
 import {
-  ArrowLeft,
   ArrowRight,
-  Pause,
-  Play,
   RotateCcw,
   RotateCw,
 } from 'lucide-react';
@@ -31,7 +28,6 @@ import {
   HANGING_GALLERY_PRODUCTS,
   type HangingGalleryProduct,
 } from '../data/hangingGalleryProducts';
-import { getCleanProductCutout } from '../utils/transparentCutout';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
 export interface HangingSlotTarget {
@@ -66,18 +62,13 @@ export const DEFAULT_HANGING_GALLERY_IDS = [
   'roshen__konafetto-hazelnut',
   'julies__le-mond-cheddar-cheese-puff-sandwich',
   'chiko__cream-fudge',
+  'koko-kraft__choco-dunes-pistachio-kunafa-milk-chocolate',
   'coco-royal__red-grape-basil-seed-drink',
   'captain-dolphin__konjac-jelly-cup-mango',
-  'milami__juicy-crush-mango',
-  'koko-kraft__choco-dunes-pistachio-kunafa-milk-chocolate',
-  'nabil__nutgestive-almond-and-cashew-biscuits',
   'roshen__special-dark-chocolate-brut-56',
+  'nabil__nutgestive-almond-and-cashew-biscuits',
   'bika__mix-n-shake-cheesy-cheese-balls',
 ] as const;
-
-const TRANSPARENT_ASSET_OVERRIDES: Readonly<Record<string, string>> = {
-  'chiko__cream-fudge': '/assets/hero/milami_cream_fudge.webp',
-};
 
 const HERO_MAPPED_GALLERY_IDS = new Set<string>([
   'roshen__konafetto-hazelnut',
@@ -328,20 +319,16 @@ function HangingSpecimenPlate({
 }: HangingSpecimenPlateProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
-  const [cleanSrc, setCleanSrc] = useState<string | null>(null);
-  const [aspectShape, setAspectShape] = useState<'tall' | 'wide' | 'balanced'>('balanced');
+  const [aspectShape, setAspectShape] = useState<'tall' | 'wide' | 'balanced'>(() => {
+    const ratio = product.intrinsicWidth / product.intrinsicHeight;
+    if (ratio < 0.65) return 'tall';
+    if (ratio > 1.32) return 'wide';
+    return 'balanced';
+  });
 
   useEffect(() => {
-    if (!shouldLoadImage) return;
-    let active = true;
     setImgFailed(false);
-    getCleanProductCutout(displayImageSrc).then((resolved) => {
-      if (active) setCleanSrc(resolved);
-    });
-    return () => {
-      active = false;
-    };
-  }, [displayImageSrc, shouldLoadImage]);
+  }, [displayImageSrc]);
 
   const productPath = `/our-products/${product.brandSlug}/${product.slug}/`;
   const hasCountry = isCleanMetadata(product.country);
@@ -539,12 +526,12 @@ function HangingSpecimenPlate({
                   className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-[46%] h-2 rounded-full bg-[#261913]/15 blur-[5px] ${shadowWidthClass}`}
                 />
 
-                {cleanSrc && !imgFailed ? (
+                {shouldLoadImage && displayImageSrc && !imgFailed ? (
                   <img
-                    src={cleanSrc}
+                    src={displayImageSrc}
                     alt={`${product.brandName} ${product.name}`}
-                    width={260}
-                    height={260}
+                    width={product.intrinsicWidth}
+                    height={product.intrinsicHeight}
                     loading={handoverActive ? 'eager' : 'lazy'}
                     decoding="async"
                     referrerPolicy="no-referrer"
@@ -732,7 +719,6 @@ export function VintageHangingGallery({
 
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [userPaused, setUserPaused] = useState(false);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [stageWidth, setStageWidth] = useState(1280);
   const [nearViewport, setNearViewport] = useState(() => handoverActive);
@@ -753,7 +739,6 @@ export function VintageHangingGallery({
   const handoverPaperRef = useRef<HTMLDivElement | null>(null);
   const handoverHeaderRef = useRef<HTMLDivElement | null>(null);
   const handoverHeadingMaskRef = useRef<HTMLSpanElement | null>(null);
-  const handoverControlsRef = useRef<HTMLDivElement | null>(null);
   const handoverWireBarRef = useRef<HTMLDivElement | null>(null);
   const handoverVignetteLeftRef = useRef<HTMLDivElement | null>(null);
   const handoverVignetteRightRef = useRef<HTMLDivElement | null>(null);
@@ -803,16 +788,6 @@ export function VintageHangingGallery({
     enterProgress,
     [0.14, 0.34],
     [reducedMotion ? 1 : 0.05, 1],
-  );
-  const controlsY = useTransform(
-    enterProgress,
-    [0.26, 0.72],
-    [reducedMotion ? 0 : 24, 0],
-  );
-  const controlsOpacity = useTransform(
-    enterProgress,
-    [0.26, 0.64],
-    [reducedMotion ? 1 : 0, 1],
   );
   const wireScaleX = useTransform(
     enterProgress,
@@ -878,12 +853,12 @@ export function VintageHangingGallery({
   const inertiaTiltRef = useRef(0);
   const scrollBoostRef = useRef(0);
   const targetOffsetRef = useRef<number | null>(null);
-  const isVisibleRef = useRef(false);
+  const isVisibleRef = useRef(handoverActive);
+  const startLoopRef = useRef<(() => void) | null>(null);
   const lastSpotlightRef = useRef(0);
 
   const flippedIdRef = useRef<string | null>(null);
   const hoveredIdRef = useRef<string | null>(null);
-  const userPausedRef = useRef(false);
   const reducedMotionRef = useRef(reducedMotion);
 
   useEffect(() => {
@@ -893,10 +868,6 @@ export function VintageHangingGallery({
   useEffect(() => {
     hoveredIdRef.current = hoveredId;
   }, [hoveredId]);
-
-  useEffect(() => {
-    userPausedRef.current = userPaused;
-  }, [userPaused]);
 
   useEffect(() => {
     reducedMotionRef.current = reducedMotion;
@@ -921,7 +892,7 @@ export function VintageHangingGallery({
         frameWidth: 164,
         frameHeight: 216,
         stageHeight: 334,
-        cruiseSpeed: 34,
+        cruiseSpeed: 58,
         baseScale: 0.93,
         centerScaleBoost: 0.12, // 0.93 outer -> 1.05 center (~12.9% difference)
       };
@@ -932,7 +903,7 @@ export function VintageHangingGallery({
         frameWidth: 180,
         frameHeight: 234,
         stageHeight: 360,
-        cruiseSpeed: 42,
+        cruiseSpeed: 68,
         baseScale: 0.93,
         centerScaleBoost: 0.13, // 0.93 outer -> 1.06 center (~14% difference)
       };
@@ -942,7 +913,7 @@ export function VintageHangingGallery({
       frameWidth: 196,
       frameHeight: 254,
       stageHeight: 390,
-      cruiseSpeed: 48,
+      cruiseSpeed: 76,
       baseScale: 0.93,
       centerScaleBoost: 0.14, // 0.93 outer -> 1.07 center (~15% max, ~11% vs immediate neighbors)
     };
@@ -981,11 +952,13 @@ export function VintageHangingGallery({
       const p = clamp01(rawP);
       handoverProgressRef.current = p;
 
-      const settled = p >= 0.95;
+      const settled = handoverSettledRef.current ? p >= 0.86 : p >= 0.89;
       if (settled !== handoverSettledRef.current) {
         handoverSettledRef.current = settled;
         setHandoverSettled(settled);
-        if (!settled && flippedIdRef.current) {
+        if (settled) {
+          startLoopRef.current?.();
+        } else if (flippedIdRef.current) {
           setFlippedId(null);
           targetOffsetRef.current = null;
         }
@@ -1017,23 +990,17 @@ export function VintageHangingGallery({
       if (handoverVignetteLeftRef.current) handoverVignetteLeftRef.current.style.opacity = wVignettes.toFixed(3);
       if (handoverVignetteRightRef.current) handoverVignetteRightRef.current.style.opacity = wVignettes.toFixed(3);
 
-      const wHeader = smootherStep(0.80, 0.96, p);
+      const wHeader = smootherStep(0.78, 0.91, p);
       if (handoverHeaderRef.current) {
         handoverHeaderRef.current.style.opacity = wHeader.toFixed(3);
         handoverHeaderRef.current.style.transform = `translate3d(0px, ${(22 * (1 - wHeader)).toFixed(2)}px, 0px)`;
       }
-      const wHeadingMask = smootherStep(0.82, 0.97, p);
+      const wHeadingMask = smootherStep(0.80, 0.92, p);
       if (handoverHeadingMaskRef.current) {
         handoverHeadingMaskRef.current.style.transform = `translate3d(0px, ${(104 * (1 - wHeadingMask)).toFixed(2)}%, 0px)`;
       }
-      if (handoverControlsRef.current) {
-        const wCtrl = smootherStep(0.84, 0.97, p);
-        handoverControlsRef.current.style.opacity = wCtrl.toFixed(3);
-        handoverControlsRef.current.style.transform = `translate3d(0px, ${(16 * (1 - wCtrl)).toFixed(2)}px, 0px)`;
-        handoverControlsRef.current.style.pointerEvents = p >= 0.94 ? 'auto' : 'none';
-      }
 
-      const wLedger = smootherStep(0.84, 0.98, p);
+      const wLedger = smootherStep(0.81, 0.92, p);
       if (handoverLedgerRef.current) {
         handoverLedgerRef.current.style.opacity = wLedger.toFixed(3);
         handoverLedgerRef.current.style.transform = `translate3d(0px, ${(18 * (1 - wLedger)).toFixed(2)}px, 0px)`;
@@ -1068,10 +1035,10 @@ export function VintageHangingGallery({
       }
 
       if (stageRef.current) {
-        stageRef.current.style.pointerEvents = p >= 0.94 ? 'auto' : 'none';
+        stageRef.current.style.pointerEvents = p >= 0.89 ? 'auto' : 'none';
       }
       if (sectionRef.current) {
-        sectionRef.current.style.pointerEvents = p >= 0.94 ? 'auto' : 'none';
+        sectionRef.current.style.pointerEvents = p >= 0.89 ? 'auto' : 'none';
       }
     };
 
@@ -1161,6 +1128,9 @@ export function VintageHangingGallery({
         const visible = Boolean(entries[0]?.isIntersecting);
         isVisibleRef.current = visible;
         setSectionVisible(visible);
+        if (visible) {
+          startLoopRef.current?.();
+        }
       },
       { rootMargin: '120px 0px' },
     );
@@ -1246,8 +1216,7 @@ export function VintageHangingGallery({
       const halfWidth = width / 2;
 
       const isFlipped = Boolean(flippedIdRef.current);
-      const isHovered = Boolean(hoveredIdRef.current);
-      const isPaused = userPausedRef.current || reducedMotionRef.current;
+      const isPaused = reducedMotionRef.current;
       const isDragging =
         dragRef.current.active && dragRef.current.lockedHorizontal;
 
@@ -1276,7 +1245,7 @@ export function VintageHangingGallery({
           if (Math.abs(diff) < 0.6) {
             offsetRef.current = targetOffsetRef.current;
             targetOffsetRef.current = null;
-            velocityRef.current = 0;
+            velocityRef.current = isFlipped || isPaused ? 0 : cruiseSpeed * 0.5;
           } else {
             const step = diff * Math.min(1, dt * 8.5);
             offsetRef.current += step;
@@ -1285,12 +1254,11 @@ export function VintageHangingGallery({
           }
         } else {
           const baseTarget =
-            isFlipped || isHovered || isPaused || !isVisibleRef.current
+            isFlipped || isPaused || !isVisibleRef.current
               ? 0
               : cruiseSpeed;
 
-          const scrollContribution =
-            isFlipped || isHovered ? 0 : scrollBoostRef.current;
+          const scrollContribution = isFlipped ? 0 : scrollBoostRef.current;
           scrollBoostRef.current *= Math.pow(0.06, dt);
           if (Math.abs(scrollBoostRef.current) < 0.4) scrollBoostRef.current = 0;
 
@@ -1393,19 +1361,21 @@ export function VintageHangingGallery({
       }
     };
 
+    startLoopRef.current = startLoop;
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     // Synchronously place every specimen on the wire once before first paint
     applyPositions(lastTimestamp, false);
-    if (sectionVisible && !document.hidden) {
+    if ((sectionVisible || isVisibleRef.current) && !document.hidden) {
       startLoop();
     }
 
     return () => {
+      startLoopRef.current = null;
       stopLoop();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [count, products, stageWidth, sectionVisible]);
+  }, [count, products, stageWidth, sectionVisible, handoverActive]);
 
   // Pointer & touch horizontal drag (vertical scroll passes through untouched)
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -1504,17 +1474,6 @@ export function VintageHangingGallery({
     [glideToIndex]
   );
 
-  const handleTogglePlayPause = useCallback(() => {
-    if (flippedIdRef.current) {
-      setFlippedId(null);
-      targetOffsetRef.current = null;
-      setUserPaused(false);
-      return;
-    }
-    targetOffsetRef.current = null;
-    setUserPaused((prev) => !prev);
-  }, []);
-
   const handleDiscover = useCallback(
     (path: string) => {
       onNavigate(path);
@@ -1525,51 +1484,6 @@ export function VintageHangingGallery({
   if (count === 0) return null;
 
   const activeProduct = products[spotlightIndex] ?? products[0];
-  const isMotionPaused =
-    userPaused || Boolean(flippedId) || reducedMotion || (handoverActive && !handoverSettled);
-
-  const controlsInner = (
-    <div className="flex items-center gap-2.5 shrink-0">
-      <button
-        type="button"
-        onClick={() => handleStep(-1)}
-        {...liquidGlassPointerProps}
-        aria-label="Previous product on wire"
-        className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
-      >
-        <ArrowLeft className="w-4 h-4" strokeWidth={1.65} />
-      </button>
-
-      <button
-        type="button"
-        onClick={handleTogglePlayPause}
-        {...liquidGlassPointerProps}
-        aria-label={
-          isMotionPaused
-            ? 'Resume exhibition movement'
-            : 'Pause exhibition movement'
-        }
-        aria-pressed={userPaused}
-        className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
-      >
-        {isMotionPaused ? (
-          <Play className="w-3.5 h-3.5 translate-x-[0.5px]" strokeWidth={1.7} />
-        ) : (
-          <Pause className="w-3.5 h-3.5" strokeWidth={1.7} />
-        )}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => handleStep(1)}
-        {...liquidGlassPointerProps}
-        aria-label="Next product on wire"
-        className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
-      >
-        <ArrowRight className="w-4 h-4" strokeWidth={1.65} />
-      </button>
-    </div>
-  );
 
   const ledgerInner = (
     <>
@@ -1686,7 +1600,7 @@ export function VintageHangingGallery({
           handoverActive ? 'mb-7 sm:mb-9 lg:mb-11' : 'mb-10 sm:mb-12 lg:mb-14'
         } will-change-transform`}
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#C49A52]/32">
+        <div className="pb-6 border-b border-[#C49A52]/32">
           <div
             ref={handoverActive ? handoverHeaderRef : undefined}
             className="space-y-2 max-w-2xl will-change-transform"
@@ -1735,26 +1649,6 @@ export function VintageHangingGallery({
               </span>
             </h2>
           </div>
-
-          {handoverActive ? (
-            <div
-              ref={handoverControlsRef}
-              className="flex flex-wrap items-center justify-start md:justify-end gap-4 sm:gap-6 will-change-transform"
-            >
-              {controlsInner}
-            </div>
-          ) : (
-            <motion.div
-              style={
-                reducedMotion
-                  ? undefined
-                  : { y: controlsY, opacity: controlsOpacity }
-              }
-              className="flex flex-wrap items-center justify-start md:justify-end gap-4 sm:gap-6"
-            >
-              {controlsInner}
-            </motion.div>
-          )}
         </div>
       </motion.div>
 
@@ -1855,8 +1749,7 @@ export function VintageHangingGallery({
 
           {/* Continuous Moving Ring of Suspended Glass Photographs */}
           {products.map((product, index) => {
-            const resolvedSrc =
-              TRANSPARENT_ASSET_OVERRIDES[product.id] ?? product.image ?? '';
+            const resolvedSrc = product.image ?? '';
 
             return (
               <div
