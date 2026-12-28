@@ -68,7 +68,7 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
   },
   {
     id: 'uae-dubai',
-    countryLabel: 'United Arab Emirates – Dubai',
+    countryLabel: 'Dubai, United Arab Emirates',
     shortLabel: 'Dubai, UAE',
     regionLabel: 'Middle East',
     isoNumericId: '784',
@@ -83,7 +83,7 @@ const ORIGIN_SEEDS: readonly OriginSeed[] = [
     regionLabel: 'Middle East',
     isoNumericId: '512',
     highlightColor: '#B96C43',
-    coordinates: { lat: 21.4735, lng: 55.9754 },
+    coordinates: { lat: 23.588, lng: 58.3829 },
     brandSlugs: ['nabil'],
   },
   {

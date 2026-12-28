@@ -238,6 +238,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
         antialias: !isSoftwareGl,
+        preserveDrawingBuffer: true,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -892,6 +893,8 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
 
     // 12. Animation Loop (GPU rAF + Software-WebGL fenceSync afterDraw pacing)
     let disposed = false;
+    let isRunning = false;
+    let isInView = true;
     let rafId = 0;
     let timerId = 0;
     let lastTs = performance.now();
@@ -902,15 +905,23 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
       renderer.compile(scene, camera);
     }
 
+    function stopLoop() {
+      isRunning = false;
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+      rafId = 0;
+      timerId = 0;
+    }
+
     function afterDraw(cb: () => void) {
-      if (disposed) return;
+      if (disposed || !isRunning) return;
       const gl = renderer.getContext();
       if ('fenceSync' in gl && typeof gl.fenceSync === 'function') {
         const gl2 = gl as WebGL2RenderingContext;
         const sync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
         gl2.flush();
         const poll = () => {
-          if (disposed) {
+          if (disposed || !isRunning) {
             if (sync) gl2.deleteSync(sync);
             return;
           }
@@ -929,7 +940,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
     }
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || !isRunning) return;
       const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
@@ -1068,6 +1079,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
         }
       }
 
+      if (disposed || !isRunning) return;
       if (isSoftwareGl) {
         afterDraw(tick);
       } else {
@@ -1075,12 +1087,41 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
       }
     };
 
-    tick();
+    const startLoop = () => {
+      if (disposed || isRunning) return;
+      isRunning = true;
+      lastTs = performance.now();
+      tick();
+    };
+
+    const syncLoopVisibility = () => {
+      if (!disposed && isInView && document.visibilityState !== 'hidden') {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    let visibilityObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          isInView = entries[0]?.isIntersecting ?? true;
+          syncLoopVisibility();
+        },
+        { rootMargin: '140px 0px', threshold: 0.01 },
+      );
+      visibilityObserver.observe(mountEl);
+    }
+
+    document.addEventListener('visibilitychange', syncLoopVisibility);
+    syncLoopVisibility();
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
+      stopLoop();
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', syncLoopVisibility);
       cancelPendingClear();
       resizeObserver.disconnect();
       controls.removeEventListener('start', onControlsStart);
@@ -1224,7 +1265,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                     <div className="min-w-0">
                       <p className="font-sans text-xs font-semibold truncate">{brand.name}</p>
                       <p className="text-[11px] text-[#5F5047] tabular-nums">
-                        {productCount} {productCount === 1 ? 'SKU' : 'SKUs'}
+                        {productCount} {productCount === 1 ? 'Product' : 'Products'}
                       </p>
                     </div>
                   </div>
@@ -1276,7 +1317,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
           style={{ opacity: 0 }}
           className="pointer-events-none absolute top-0 left-0 z-20 transition-opacity duration-200"
         >
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#1F080E]/92 border border-[#DFC28D]/70 shadow-[0_8px_20px_rgba(0,0,0,0.45)] whitespace-nowrap">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#1F080E]/92 border border-[#DFC28D]/70 shadow-[0_8px_20px_rgba(24,6,10,0.54)] whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F2D184] shrink-0" />
             <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.15em] text-[#FFF4DC]">
               Hyderabad Hub
@@ -1300,7 +1341,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
             ['--ri-panel-left' as string]: `${panelLeftPct.toFixed(1)}%`,
             ['--ri-panel-top' as string]: `${panelTopPct.toFixed(1)}%`,
           }}
-          className={`z-30 transition-all duration-200 ease-out
+          className={`z-30 transition-[opacity,transform] duration-200 ease-out
             absolute left-1/2 -translate-x-1/2 bottom-3 w-[calc(100%-1.5rem)] max-w-[300px]
             md:left-[var(--ri-panel-left)] md:top-[var(--ri-panel-top)] md:bottom-auto md:translate-x-0 md:w-[276px]
             ${
@@ -1380,12 +1421,12 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                                 {brand.name}
                               </p>
                               <p className="font-sans text-[11px] text-[#5F5047] tabular-nums truncate">
-                                {productCount} {productCount === 1 ? 'SKU' : 'SKUs'}
+                                {productCount} {productCount === 1 ? 'Product' : 'Products'}
                               </p>
                             </div>
                           </div>
                           <ArrowRight
-                            className="w-3.5 h-3.5 text-[#C49A52] group-hover:text-[#5A1522] group-hover:translate-x-0.5 transition-all shrink-0"
+                            className="w-3.5 h-3.5 text-[#C49A52] group-hover:text-[#5A1522] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
                             strokeWidth={1.7}
                           />
                         </a>
@@ -1432,7 +1473,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                 className={`inline-flex items-center gap-2 py-1 text-[12px] font-sans tracking-[0.04em] border-b transition-colors cursor-pointer ${
                   active
                     ? 'text-[#FFF9F0] border-[#DFC28D] font-medium'
-                    : 'text-[#F6EFE4]/72 border-transparent hover:text-[#DFC28D]'
+                    : 'text-[#F6EFE4]/84 border-transparent hover:text-[#DFC28D]'
                 }`}
               >
                 <span
@@ -1446,7 +1487,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
           })}
         </div>
 
-        <p className="font-sans text-[11.5px] tracking-[0.04em] text-[#DFC28D]/72">
+        <p className="font-sans text-[11.5px] tracking-[0.04em] text-[#DFC28D]/88">
           Hover or tap a highlighted country to inspect sourced brands · Drag to rotate
         </p>
       </div>

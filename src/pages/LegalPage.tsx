@@ -13,44 +13,46 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
     <div className="ri-page">
       {/* Dark Architectural Header Band */}
       <section className="ri-page-header-dark py-16 sm:py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#DFC28D]/85"
-          >
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/');
-              }}
-              className="hover:text-[#FFF8EC] transition-colors"
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl space-y-4">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 type-meta text-[#DFC28D]"
             >
-              Home
-            </a>
-            <span aria-hidden="true">/</span>
-            <span className="text-[#FFF8EC]">
-              {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
-            </span>
-          </nav>
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/');
+                }}
+                className="hover:text-[#FFF8EC] transition-colors"
+              >
+                Home
+              </a>
+              <span aria-hidden="true">/</span>
+              <span className="text-[#FFF8EC]">
+                {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
+              </span>
+            </nav>
 
-          <p className="type-kicker text-[#DFC28D]">
-            Corporate Governance &amp; Disclosures
-          </p>
-          <h1 className="type-hero-page-title text-[#FFF8EC]">
-            {isPrivacy ? 'Privacy Policy' : 'Terms and Conditions'}
-          </h1>
-          <p className="type-lead text-[#F6EFE4]/85 max-w-2xl">
-            {COMPANY_INFO.legalName} · {COMPANY_INFO.city}, {COMPANY_INFO.state},{' '}
-            {COMPANY_INFO.country}
-          </p>
+            <p className="type-kicker text-[#DFC28D]">
+              Corporate Governance &amp; Disclosures
+            </p>
+            <h1 className="type-hero-page-title text-[#FFF8EC]">
+              {isPrivacy ? 'Privacy Policy' : 'Terms and Conditions'}
+            </h1>
+            <p className="type-lead text-[#F6EFE4]/85 max-w-2xl">
+              {COMPANY_INFO.legalName} · {COMPANY_INFO.city}, {COMPANY_INFO.state},{' '}
+              {COMPANY_INFO.country}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Main Legal Body */}
       <section className="py-16 sm:py-20 bg-[#F6EFE4]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="ri-panel p-7 sm:p-10 space-y-8 type-body text-[#2B1B15]/88">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl ri-panel p-7 sm:p-10 space-y-8 type-body text-[#2B1B15]/88">
             {isPrivacy ? (
               <>
                 <div className="space-y-2.5">

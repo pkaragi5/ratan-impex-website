@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,7 +12,13 @@ import {
   type PointerEvent,
   type SyntheticEvent,
 } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,10 +34,32 @@ import {
 import { getCleanProductCutout } from '../utils/transparentCutout';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
+export interface HangingSlotTarget {
+  galleryId: string;
+  galleryIndex: number;
+  dx0: number;
+  centerX: number;
+  centerY: number;
+  imageWellWidth: number;
+  imageWellHeight: number;
+  slotScale: number;
+  restTiltDeg: number;
+  isVisibleAtRest: boolean;
+}
+
+export interface HangingGalleryHandoverBridge {
+  registerGalleryCallbacks: (callbacks: {
+    setHandoverProgress: (p: number) => void;
+    measureTargets: (containerEl: HTMLElement) => Map<string, HangingSlotTarget>;
+  }) => () => void;
+  onGalleryLayoutChange?: () => void;
+}
+
 export interface VintageHangingGalleryProps {
   onNavigate: (path: string) => void;
   productIds?: readonly string[];
   className?: string;
+  handoverBridge?: HangingGalleryHandoverBridge;
 }
 
 export const DEFAULT_HANGING_GALLERY_IDS = [
@@ -49,6 +78,28 @@ export const DEFAULT_HANGING_GALLERY_IDS = [
 const TRANSPARENT_ASSET_OVERRIDES: Readonly<Record<string, string>> = {
   'chiko__cream-fudge': '/assets/hero/milami_cream_fudge.webp',
 };
+
+const HERO_MAPPED_GALLERY_IDS = new Set<string>([
+  'roshen__konafetto-hazelnut',
+  'julies__le-mond-cheddar-cheese-puff-sandwich',
+  'chiko__cream-fudge',
+  'coco-royal__red-grape-basil-seed-drink',
+  'captain-dolphin__konjac-jelly-cup-mango',
+  'koko-kraft__choco-dunes-pistachio-kunafa-milk-chocolate',
+  'nabil__nutgestive-almond-and-cashew-biscuits',
+  'roshen__special-dark-chocolate-brut-56',
+  'bika__mix-n-shake-cheesy-cheese-balls',
+]);
+
+/** On <640px mobile, Hero only displays 6 cards (omitting Bika, Captain Dolphin, Koko Kraft) */
+const HERO_MOBILE_MAPPED_GALLERY_IDS = new Set<string>([
+  'roshen__konafetto-hazelnut',
+  'julies__le-mond-cheddar-cheese-puff-sandwich',
+  'chiko__cream-fudge',
+  'coco-royal__red-grape-basil-seed-drink',
+  'nabil__nutgestive-almond-and-cashew-biscuits',
+  'roshen__special-dark-chocolate-brut-56',
+]);
 
 interface HangingMotionProfile {
   restTiltDeg: number;
@@ -86,6 +137,15 @@ function formatExhibitionIndex(index: number): string {
 function wrapSigned(value: number, period: number): number {
   const mod = ((value % period) + period) % period;
   return mod > period / 2 ? mod - period : mod;
+}
+
+function clamp01(value: number): number {
+  return value <= 0 ? 0 : value >= 1 ? 1 : value;
+}
+
+function smootherStep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
 /**
@@ -224,6 +284,13 @@ interface HangingSpecimenPlateProps {
   shouldLoadImage: boolean;
   isSectionVisible: boolean;
   reducedMotion: boolean;
+  handoverActive: boolean;
+  handoverSettled: boolean;
+  onClipRef?: (node: HTMLDivElement | null) => void;
+  onPlatePerspectiveRef?: (node: HTMLDivElement | null) => void;
+  onGlassShellRef?: (node: HTMLDivElement | null) => void;
+  onImageWellRef?: (node: HTMLDivElement | null) => void;
+  onSpecimenContentRef?: (node: HTMLDivElement | null) => void;
   onHoverChange: (id: string | null) => void;
   onSelectFrame: (id: string, index: number) => void;
   onDiscover: (path: string) => void;
@@ -247,6 +314,13 @@ function HangingSpecimenPlate({
   shouldLoadImage,
   isSectionVisible,
   reducedMotion,
+  handoverActive,
+  handoverSettled,
+  onClipRef,
+  onPlatePerspectiveRef,
+  onGlassShellRef,
+  onImageWellRef,
+  onSpecimenContentRef,
   onHoverChange,
   onSelectFrame,
   onDiscover,
@@ -274,7 +348,12 @@ function HangingSpecimenPlate({
   const hasDescription = isCleanMetadata(product.description);
   const indexLabel = formatExhibitionIndex(index);
 
-  const pausePendulum = reducedMotion || isFlipped || isHovered || !isSectionVisible;
+  const pausePendulum =
+    reducedMotion ||
+    isFlipped ||
+    isHovered ||
+    !isSectionVisible ||
+    (handoverActive && !handoverSettled);
   const compact = frameWidth < 175;
 
   const pendulumStyle: CSSProperties = {
@@ -357,15 +436,25 @@ function HangingSpecimenPlate({
       onMouseLeave={handleMouseLeave}
     >
       {/* Delicate antique-brass clip clasping the overhead brass wire */}
-      <VintageBrassClip
-        dropPx={compact ? Math.round(profile.dropPx * 0.6) : profile.dropPx}
-      />
+      <div
+        ref={onClipRef}
+        className="origin-top will-change-transform"
+      >
+        <VintageBrassClip
+          dropPx={compact ? Math.round(profile.dropPx * 0.6) : profile.dropPx}
+        />
+      </div>
 
       {/* True 3D perspective container for this single physical glass frame */}
       <div
+        ref={onPlatePerspectiveRef}
         className="relative ri-hanging-perspective"
         style={{ width: `${frameWidth}px`, height: `${frameHeight}px` }}
       >
+        <div
+          ref={onGlassShellRef}
+          className="relative w-full h-full will-change-transform"
+        >
         {/* Soft showroom wall shadow cast behind the suspended glass frame */}
         <div
           aria-hidden="true"
@@ -436,42 +525,50 @@ function HangingSpecimenPlate({
             />
 
             {/* Centered Authentic Product Cutout — tight framing, zero white rectangle */}
-            <div className="relative z-10 flex-1 flex items-center justify-center px-1.5 pt-2 pb-1 min-h-0">
-              {/* Subtle realistic directional contact shadow resting beneath the packaging */}
+            <div
+              ref={onImageWellRef}
+              className="relative z-10 flex-1 flex items-center justify-center px-1.5 pt-2 pb-1 min-h-0"
+            >
               <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-[46%] h-2 rounded-full bg-[#261913]/15 blur-[5px] ${shadowWidthClass}`}
-              />
-
-              {cleanSrc && !imgFailed ? (
-                <img
-                  src={cleanSrc}
-                  alt={`${product.brandName} ${product.name}`}
-                  width={260}
-                  height={260}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  draggable={false}
-                  onLoad={handleImageLoad}
-                  onError={() => setImgFailed(true)}
-                  className={`relative z-10 ${imageConstraintClass} w-auto h-auto object-contain select-none [image-rendering:-webkit-optimize-contrast] drop-shadow-[2px_7px_10px_rgba(38,25,19,0.2)] transition-opacity duration-200`}
-                />
-              ) : !imgFailed ? (
+                ref={onSpecimenContentRef}
+                className="relative w-full h-full flex items-center justify-center will-change-opacity"
+              >
+                {/* Subtle realistic directional contact shadow resting beneath the packaging */}
                 <div
                   aria-hidden="true"
-                  className="relative z-10 w-12 h-16 rounded-[6px] bg-[#FFF9F0]/35"
+                  className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-[46%] h-2 rounded-full bg-[#261913]/15 blur-[5px] ${shadowWidthClass}`}
                 />
-              ) : (
-                <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 py-3">
-                  <span className="font-sans text-[10px] tracking-[0.06em] text-[#6D1825]/72">
-                    {product.brandName}
-                  </span>
-                  <span className="mt-1 font-display text-[15px] font-semibold text-[#6D1825] leading-snug">
-                    {product.name}
-                  </span>
-                </div>
-              )}
+
+                {cleanSrc && !imgFailed ? (
+                  <img
+                    src={cleanSrc}
+                    alt={`${product.brandName} ${product.name}`}
+                    width={260}
+                    height={260}
+                    loading={handoverActive ? 'eager' : 'lazy'}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    onLoad={handleImageLoad}
+                    onError={() => setImgFailed(true)}
+                    className={`relative z-10 ${imageConstraintClass} w-auto h-auto object-contain select-none [image-rendering:-webkit-optimize-contrast] drop-shadow-[2px_7px_10px_rgba(38,25,19,0.2)] transition-opacity duration-200`}
+                  />
+                ) : !imgFailed ? (
+                  <div
+                    aria-hidden="true"
+                    className="relative z-10 w-12 h-16 rounded-[6px] bg-[#FFF9F0]/35"
+                  />
+                ) : (
+                  <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 py-3">
+                    <span className="font-sans text-[10px] tracking-[0.06em] text-[#6D1825]/88">
+                      {product.brandName}
+                    </span>
+                    <span className="mt-1 font-display text-[15px] font-semibold text-[#6D1825] leading-snug">
+                      {product.name}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Quiet etched brand mark & micro-flip indicator inside the lower glass bevel */}
@@ -567,8 +664,50 @@ function HangingSpecimenPlate({
             </div>
           </div>
         </motion.div>
+        </div>
       </div>
     </div>
+  );
+}
+
+function ScrollSettlingFrame({
+  index,
+  progress,
+  reducedMotion,
+  children,
+}: {
+  index: number;
+  progress: MotionValue<number>;
+  reducedMotion: boolean;
+  children: React.ReactNode;
+}) {
+  const slotStart = 0.2 + (index % 5) * 0.08;
+  const slotEnd = Math.min(0.98, slotStart + 0.42);
+  const settleTilt = index % 2 === 0 ? -2.2 : 2.2;
+
+  const y = useTransform(progress, [slotStart, slotEnd], [reducedMotion ? 0 : 40, 0]);
+  const rotate = useTransform(
+    progress,
+    [slotStart, slotEnd],
+    [reducedMotion ? 0 : settleTilt, 0],
+  );
+  const opacity = useTransform(
+    progress,
+    [slotStart, Math.min(1, slotStart + 0.24)],
+    [reducedMotion ? 1 : 0.12, 1],
+  );
+
+  return (
+    <motion.div
+      style={
+        reducedMotion
+          ? undefined
+          : { y, rotate, opacity, transformOrigin: '50% 0%' }
+      }
+      className="will-change-transform"
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -576,9 +715,11 @@ export function VintageHangingGallery({
   onNavigate,
   productIds = DEFAULT_HANGING_GALLERY_IDS,
   className = '',
+  handoverBridge,
 }: VintageHangingGalleryProps) {
   const prefersReducedMotion = useReducedMotion();
   const reducedMotion = Boolean(prefersReducedMotion);
+  const handoverActive = Boolean(handoverBridge) && !reducedMotion;
 
   const products = useMemo(() => {
     const byId = new Map(HANGING_GALLERY_PRODUCTS.map((item) => [item.id, item]));
@@ -594,28 +735,141 @@ export function VintageHangingGallery({
   const [userPaused, setUserPaused] = useState(false);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [stageWidth, setStageWidth] = useState(1280);
-  const [nearViewport, setNearViewport] = useState(false);
-  const [sectionVisible, setSectionVisible] = useState(false);
+  const [nearViewport, setNearViewport] = useState(() => handoverActive);
+  const [sectionVisible, setSectionVisible] = useState(() => handoverActive);
+  const [handoverSettled, setHandoverSettled] = useState(() => !handoverActive);
 
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const inertiaRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const clipRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const platePerspectiveRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const glassShellRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imageWellRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const specimenContentRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Scroll-linked arrival connecting the hero floating products seamlessly to the continuous brass wire
-  const { scrollYProgress: sectionEnterProgress } = useScroll({
+  const handoverFilamentRef = useRef<HTMLDivElement | null>(null);
+  const handoverPaperRef = useRef<HTMLDivElement | null>(null);
+  const handoverHeaderRef = useRef<HTMLDivElement | null>(null);
+  const handoverHeadingMaskRef = useRef<HTMLSpanElement | null>(null);
+  const handoverControlsRef = useRef<HTMLDivElement | null>(null);
+  const handoverWireBarRef = useRef<HTMLDivElement | null>(null);
+  const handoverVignetteLeftRef = useRef<HTMLDivElement | null>(null);
+  const handoverVignetteRightRef = useRef<HTMLDivElement | null>(null);
+  const handoverMountLeftRef = useRef<HTMLDivElement | null>(null);
+  const handoverMountRightRef = useRef<HTMLDivElement | null>(null);
+  const handoverLedgerRef = useRef<HTMLDivElement | null>(null);
+
+  const handoverProgressRef = useRef<number>(handoverActive ? 0 : 1);
+  const handoverSettledRef = useRef<boolean>(!handoverActive);
+
+  // Continuous bidirectional scroll-linked entrance (Hero -> Gallery) and exit (Gallery -> Brands)
+  const { scrollYProgress: enterProgress } = useScroll({
     target: sectionRef,
-    offset: ['start end', 'start 0.42'],
+    offset: ['start 0.98', 'start 0.16'],
   });
-  const wireEntranceY = useTransform(
-    sectionEnterProgress,
-    [0, 1],
+  const { scrollYProgress: exitProgress } = useScroll({
+    target: sectionRef,
+    offset: ['end 0.95', 'end 0.08'],
+  });
+
+  const filamentScaleY = useTransform(
+    enterProgress,
+    [0, 0.45],
+    [reducedMotion ? 1 : 0.12, 1],
+  );
+  const filamentOpacity = useTransform(
+    enterProgress,
+    [0, 0.3],
+    [reducedMotion ? 1 : 0.15, 1],
+  );
+  const eyebrowY = useTransform(
+    enterProgress,
+    [0.04, 0.42],
     [reducedMotion ? 0 : 22, 0],
   );
+  const eyebrowOpacity = useTransform(
+    enterProgress,
+    [0.04, 0.36],
+    [reducedMotion ? 1 : 0, 1],
+  );
+  const headingMaskY = useTransform(
+    enterProgress,
+    [0.14, 0.56],
+    [reducedMotion ? '0%' : '106%', '0%'],
+  );
+  const headingMaskOpacity = useTransform(
+    enterProgress,
+    [0.14, 0.34],
+    [reducedMotion ? 1 : 0.05, 1],
+  );
+  const controlsY = useTransform(
+    enterProgress,
+    [0.26, 0.72],
+    [reducedMotion ? 0 : 24, 0],
+  );
+  const controlsOpacity = useTransform(
+    enterProgress,
+    [0.26, 0.64],
+    [reducedMotion ? 1 : 0, 1],
+  );
+  const wireScaleX = useTransform(
+    enterProgress,
+    [0.18, 0.66],
+    [reducedMotion ? 1 : 0.64, 1],
+  );
+  const wireOpacity = useTransform(
+    enterProgress,
+    [0.18, 0.54],
+    [reducedMotion ? 1 : 0, 1],
+  );
+  const wireEntranceY = useTransform(
+    enterProgress,
+    [0, 0.85],
+    [reducedMotion ? 0 : 44, 0],
+  );
   const wireEntranceOpacity = useTransform(
-    sectionEnterProgress,
-    [0, 0.85, 1],
-    [reducedMotion ? 1 : 0.82, 0.96, 1],
+    enterProgress,
+    [0, 0.72],
+    [reducedMotion ? 1 : 0.35, 1],
+  );
+  const ledgerY = useTransform(
+    enterProgress,
+    [0.5, 0.94],
+    [reducedMotion ? 0 : 20, 0],
+  );
+  const ledgerOpacity = useTransform(
+    enterProgress,
+    [0.5, 0.88],
+    [reducedMotion ? 1 : 0, 1],
+  );
+
+  // Scroll-linked Gallery exit progression toward Curated Brand Portfolio
+  const headerExitY = useTransform(
+    exitProgress,
+    [0, 1],
+    [0, reducedMotion ? 0 : -32],
+  );
+  const headerExitOpacity = useTransform(
+    exitProgress,
+    [0.15, 1],
+    [1, reducedMotion ? 1 : 0.32],
+  );
+  const stageExitY = useTransform(
+    exitProgress,
+    [0, 1],
+    [0, reducedMotion ? 0 : -62],
+  );
+  const stageExitScale = useTransform(
+    exitProgress,
+    [0, 1],
+    [1, reducedMotion ? 1 : 0.965],
+  );
+  const stageExitOpacity = useTransform(
+    exitProgress,
+    [0.18, 1],
+    [1, reducedMotion ? 1 : 0.36],
   );
 
   // Live conveyor animation refs (60fps GPU-only updates, zero React re-renders per frame)
@@ -706,6 +960,7 @@ export function VintageHangingGallery({
 
     const updateWidth = () => {
       if (node.clientWidth > 0) setStageWidth(node.clientWidth);
+      handoverBridge?.onGalleryLayoutChange?.();
     };
     updateWidth();
 
@@ -717,7 +972,168 @@ export function VintageHangingGallery({
     const observer = new ResizeObserver(updateWidth);
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [handoverBridge]);
+
+  useLayoutEffect(() => {
+    if (!handoverBridge || reducedMotion) return;
+
+    const setHandoverProgress = (rawP: number) => {
+      const p = clamp01(rawP);
+      handoverProgressRef.current = p;
+
+      const settled = p >= 0.95;
+      if (settled !== handoverSettledRef.current) {
+        handoverSettledRef.current = settled;
+        setHandoverSettled(settled);
+        if (!settled && flippedIdRef.current) {
+          setFlippedId(null);
+          targetOffsetRef.current = null;
+        }
+      }
+
+      const wPaper = smootherStep(0.50, 0.82, p);
+      if (handoverPaperRef.current) {
+        handoverPaperRef.current.style.opacity = (wPaper * 0.06).toFixed(4);
+      }
+
+      const wFilament = smootherStep(0.54, 0.72, p);
+      if (handoverFilamentRef.current) {
+        handoverFilamentRef.current.style.opacity = wFilament.toFixed(3);
+        handoverFilamentRef.current.style.transform = `translateX(-50%) scaleY(${(0.12 + 0.88 * wFilament).toFixed(4)})`;
+      }
+
+      const wWireDraw = smootherStep(0.56, 0.76, p);
+      const wWireAlpha = smootherStep(0.54, 0.64, p);
+      if (handoverWireBarRef.current) {
+        handoverWireBarRef.current.style.opacity = wWireAlpha.toFixed(3);
+        handoverWireBarRef.current.style.transform = `scaleX(${wWireDraw.toFixed(4)})`;
+      }
+
+      const wMounts = smootherStep(0.70, 0.80, p);
+      if (handoverMountLeftRef.current) handoverMountLeftRef.current.style.opacity = wMounts.toFixed(3);
+      if (handoverMountRightRef.current) handoverMountRightRef.current.style.opacity = wMounts.toFixed(3);
+
+      const wVignettes = smootherStep(0.72, 0.86, p);
+      if (handoverVignetteLeftRef.current) handoverVignetteLeftRef.current.style.opacity = wVignettes.toFixed(3);
+      if (handoverVignetteRightRef.current) handoverVignetteRightRef.current.style.opacity = wVignettes.toFixed(3);
+
+      const wHeader = smootherStep(0.80, 0.96, p);
+      if (handoverHeaderRef.current) {
+        handoverHeaderRef.current.style.opacity = wHeader.toFixed(3);
+        handoverHeaderRef.current.style.transform = `translate3d(0px, ${(22 * (1 - wHeader)).toFixed(2)}px, 0px)`;
+      }
+      const wHeadingMask = smootherStep(0.82, 0.97, p);
+      if (handoverHeadingMaskRef.current) {
+        handoverHeadingMaskRef.current.style.transform = `translate3d(0px, ${(104 * (1 - wHeadingMask)).toFixed(2)}%, 0px)`;
+      }
+      if (handoverControlsRef.current) {
+        const wCtrl = smootherStep(0.84, 0.97, p);
+        handoverControlsRef.current.style.opacity = wCtrl.toFixed(3);
+        handoverControlsRef.current.style.transform = `translate3d(0px, ${(16 * (1 - wCtrl)).toFixed(2)}px, 0px)`;
+        handoverControlsRef.current.style.pointerEvents = p >= 0.94 ? 'auto' : 'none';
+      }
+
+      const wLedger = smootherStep(0.84, 0.98, p);
+      if (handoverLedgerRef.current) {
+        handoverLedgerRef.current.style.opacity = wLedger.toFixed(3);
+        handoverLedgerRef.current.style.transform = `translate3d(0px, ${(18 * (1 - wLedger)).toFixed(2)}px, 0px)`;
+      }
+
+      const isMobileStage = (stageRef.current?.clientWidth || window.innerWidth) < 640;
+      const mappedSet = isMobileStage ? HERO_MOBILE_MAPPED_GALLERY_IDS : HERO_MAPPED_GALLERY_IDS;
+
+      const wClip = smootherStep(0.60, 0.78, p);
+      const wGlass = smootherStep(0.70, 0.84, p);
+      const wSpecimenHero = smootherStep(0.80, 0.88, p);
+      const wSpecimenExtra = smootherStep(0.76, 0.91, p);
+
+      for (let i = 0; i < count; i++) {
+        const prod = products[i];
+        if (!prod) continue;
+        const clipEl = clipRefs.current[i];
+        if (clipEl) {
+          clipEl.style.opacity = wClip.toFixed(3);
+          clipEl.style.transform = `scaleY(${(0.28 + 0.72 * wClip).toFixed(4)})`;
+        }
+        const glassEl = glassShellRefs.current[i];
+        if (glassEl) {
+          glassEl.style.opacity = wGlass.toFixed(3);
+          glassEl.style.transform = `scale(${(0.93 + 0.07 * wGlass).toFixed(4)})`;
+        }
+        const specimenEl = specimenContentRefs.current[i];
+        if (specimenEl) {
+          const isHeroMapped = mappedSet.has(prod.id);
+          specimenEl.style.opacity = (isHeroMapped ? wSpecimenHero : wSpecimenExtra).toFixed(3);
+        }
+      }
+
+      if (stageRef.current) {
+        stageRef.current.style.pointerEvents = p >= 0.94 ? 'auto' : 'none';
+      }
+      if (sectionRef.current) {
+        sectionRef.current.style.pointerEvents = p >= 0.94 ? 'auto' : 'none';
+      }
+    };
+
+    const measureTargets = (containerEl: HTMLElement): Map<string, HangingSlotTarget> => {
+      const targets = new Map<string, HangingSlotTarget>();
+      const stageEl = stageRef.current;
+      if (!stageEl || count === 0) return targets;
+
+      const containerRect = containerEl.getBoundingClientRect();
+      const stageRect = stageEl.getBoundingClientRect();
+      const currentLayout = layoutRef.current;
+      const width = stageEl.clientWidth || stageWidth;
+      const halfWidth = width * 0.5;
+      const loopLength = count * currentLayout.slotStride;
+      const focusRadius = Math.max(240, width * 0.44);
+      const cullBoundary = halfWidth + currentLayout.slotStride * 1.25;
+
+      for (let i = 0; i < count; i++) {
+        const prod = products[i];
+        const plateEl = platePerspectiveRefs.current[i];
+        const wellEl = imageWellRefs.current[i];
+        if (!prod || !plateEl || !wellEl) continue;
+
+        const dx0 = wrapSigned(i * currentLayout.slotStride, loopLength);
+        const absDx = Math.abs(dx0);
+        const norm = Math.min(1, absDx / focusRadius);
+        const focus = Math.pow(Math.cos(norm * Math.PI * 0.5), 1.45);
+        const slotScale = currentLayout.baseScale + focus * currentLayout.centerScaleBoost;
+        const profile = HANGING_PROFILES[i % HANGING_PROFILES.length];
+
+        const unscaledWellCenterY =
+          plateEl.offsetTop + wellEl.offsetTop + wellEl.offsetHeight * 0.5;
+        const centerX = stageRect.left - containerRect.left + halfWidth + dx0;
+        const centerY = stageRect.top - containerRect.top + WIRE_AXIS_Y + unscaledWellCenterY * slotScale;
+
+        targets.set(prod.id, {
+          galleryId: prod.id,
+          galleryIndex: i,
+          dx0,
+          centerX,
+          centerY,
+          imageWellWidth: wellEl.offsetWidth * slotScale,
+          imageWellHeight: wellEl.offsetHeight * slotScale,
+          slotScale,
+          restTiltDeg: profile.restTiltDeg,
+          isVisibleAtRest: absDx <= cullBoundary,
+        });
+      }
+
+      return targets;
+    };
+
+    const unregister = handoverBridge.registerGalleryCallbacks({
+      setHandoverProgress,
+      measureTargets,
+    });
+    setHandoverProgress(handoverProgressRef.current);
+
+    return () => {
+      unregister();
+    };
+  }, [handoverBridge, reducedMotion, count, products, stageWidth]);
 
   // Defer below-the-fold cutout decoding until approaching viewport, and pause animation when off-screen
   useEffect(() => {
@@ -838,7 +1254,22 @@ export function VintageHangingGallery({
       let frameVelocityPxSec = 0;
 
       if (advanceMotion) {
-        if (isDragging) {
+        if (handoverActive && !handoverSettledRef.current) {
+          // Smoothly return horizontal wire carousel to rest offset=0 whenever reversed back into handover
+          scrollBoostRef.current = 0;
+          targetOffsetRef.current = null;
+          const recenterDiff = wrapSigned(-offsetRef.current, loopLength);
+          if (Math.abs(recenterDiff) > 0.5) {
+            const step = recenterDiff * Math.min(1, dt * 11);
+            offsetRef.current += step;
+            frameVelocityPxSec = step / dt;
+            velocityRef.current = frameVelocityPxSec;
+          } else {
+            offsetRef.current = 0;
+            velocityRef.current = 0;
+            frameVelocityPxSec = 0;
+          }
+        } else if (isDragging) {
           frameVelocityPxSec = velocityRef.current;
         } else if (targetOffsetRef.current !== null) {
           const diff = targetOffsetRef.current - offsetRef.current;
@@ -1094,240 +1525,434 @@ export function VintageHangingGallery({
   if (count === 0) return null;
 
   const activeProduct = products[spotlightIndex] ?? products[0];
-  const isMotionPaused = userPaused || Boolean(flippedId) || reducedMotion;
+  const isMotionPaused =
+    userPaused || Boolean(flippedId) || reducedMotion || (handoverActive && !handoverSettled);
+
+  const controlsInner = (
+    <div className="flex items-center gap-2.5 shrink-0">
+      <button
+        type="button"
+        onClick={() => handleStep(-1)}
+        {...liquidGlassPointerProps}
+        aria-label="Previous product on wire"
+        className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4" strokeWidth={1.65} />
+      </button>
+
+      <button
+        type="button"
+        onClick={handleTogglePlayPause}
+        {...liquidGlassPointerProps}
+        aria-label={
+          isMotionPaused
+            ? 'Resume exhibition movement'
+            : 'Pause exhibition movement'
+        }
+        aria-pressed={userPaused}
+        className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
+      >
+        {isMotionPaused ? (
+          <Play className="w-3.5 h-3.5 translate-x-[0.5px]" strokeWidth={1.7} />
+        ) : (
+          <Pause className="w-3.5 h-3.5" strokeWidth={1.7} />
+        )}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => handleStep(1)}
+        {...liquidGlassPointerProps}
+        aria-label="Next product on wire"
+        className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
+      >
+        <ArrowRight className="w-4 h-4" strokeWidth={1.65} />
+      </button>
+    </div>
+  );
+
+  const ledgerInner = (
+    <>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+        <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#5F111E] tabular-nums shrink-0">
+          {formatExhibitionIndex(spotlightIndex)} / {formatExhibitionIndex(count - 1)}
+        </span>
+
+        <span aria-hidden="true" className="w-[1px] h-3.5 bg-[#C49A52]/48 shrink-0" />
+
+        <span className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#8E1E2B] shrink-0">
+          {activeProduct.brandName}
+        </span>
+
+        <span aria-hidden="true" className="w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0" />
+
+        <span className="font-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#5F111E] truncate">
+          {activeProduct.name}
+        </span>
+
+        {isCleanMetadata(activeProduct.country) && (
+          <>
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
+            />
+            <span className="font-sans text-[12px] text-[#3C2522]/85 shrink-0">
+              {activeProduct.country}
+            </span>
+          </>
+        )}
+      </div>
+
+      <span className="font-sans text-[12px] text-[#3C2522]/82 shrink-0">
+        {flippedId
+          ? 'Reverse view · Select frame or press Esc to resume'
+          : 'Drag wire · Select any glass frame to inspect'}
+      </span>
+    </>
+  );
 
   return (
     <section
       ref={sectionRef}
       id="vintage-hanging-gallery"
       aria-label="Vintage Glass Hanging Product Gallery"
-      className={`relative overflow-x-clip pt-20 sm:pt-24 lg:pt-28 pb-20 sm:pb-24 lg:pb-28 bg-[linear-gradient(180deg,#F5EAD8_0%,#F2E6D5_48%,#ECE0CC_100%)] text-[#3C2522] ${className}`}
+      className={`relative overflow-x-clip ${
+        handoverActive
+          ? 'min-h-[100svh] flex flex-col justify-center py-20 sm:py-22 lg:py-24 bg-transparent'
+          : 'pt-20 sm:pt-24 lg:pt-28 pb-20 sm:pb-24 lg:pb-28 bg-[linear-gradient(180deg,#F5EAD8_0%,#F2E6D5_48%,#ECE0CC_100%)]'
+      } text-[#3C2522] ${className}`}
     >
       {/* Continuous antique-brass vertical filament connecting the Hero directly into the Showroom */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center"
-      >
-        <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#C49A52]/85 via-[#B48A42]/65 to-[#C49A52]/25" />
-        <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_58%,#6B4D1E_100%)] border border-[#5F4318]/45 shadow-[0_2px_4px_rgba(60,37,34,0.22)]" />
-      </div>
+      {handoverActive ? (
+        <div
+          ref={handoverFilamentRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-1/2 z-20 flex flex-col items-center origin-top will-change-transform"
+        >
+          <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#C49A52]/85 via-[#B48A42]/65 to-[#C49A52]/25" />
+          <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_58%,#6B4D1E_100%)] border border-[#5F4318]/45 shadow-[0_2px_4px_rgba(60,37,34,0.22)]" />
+        </div>
+      ) : (
+        <motion.div
+          aria-hidden="true"
+          style={
+            reducedMotion
+              ? { x: '-50%' }
+              : {
+                  x: '-50%',
+                  scaleY: filamentScaleY,
+                  opacity: filamentOpacity,
+                  transformOrigin: '50% 0%',
+                }
+          }
+          className="pointer-events-none absolute top-0 left-1/2 z-20 flex flex-col items-center will-change-transform"
+        >
+          <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#C49A52]/85 via-[#B48A42]/65 to-[#C49A52]/25" />
+          <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_58%,#6B4D1E_100%)] border border-[#5F4318]/45 shadow-[0_2px_4px_rgba(60,37,34,0.22)]" />
+        </motion.div>
+      )}
 
       {/* Subtle archival cotton-paper wall texture */}
       <div
+        ref={handoverActive ? handoverPaperRef : undefined}
         aria-hidden="true"
-        className="ri-vintage-paper-grain pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-multiply"
+        className={`ri-vintage-paper-grain pointer-events-none absolute inset-0 mix-blend-multiply ${
+          handoverActive ? '' : 'opacity-[0.06]'
+        }`}
       />
 
       {/* Warm amber-champagne atelier daylight continuation flowing down from the Hero */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_28%_at_50%_0%,rgba(208,154,82,0.12)_0%,rgba(245,234,216,0)_78%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,rgba(255,251,245,0.34)_0%,rgba(242,230,213,0)_64%)]"
-      />
+      {!handoverActive && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_28%_at_50%_0%,rgba(208,154,82,0.12)_0%,rgba(245,234,216,0)_78%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,rgba(255,251,245,0.34)_0%,rgba(242,230,213,0)_64%)]"
+          />
+        </>
+      )}
 
       {/* Editorial Exhibition Header — generous top clearance away from navbar & wire */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 sm:mb-12 lg:mb-14">
+      <motion.div
+        style={
+          reducedMotion
+            ? undefined
+            : { y: headerExitY, opacity: headerExitOpacity }
+        }
+        className={`relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 ${
+          handoverActive ? 'mb-7 sm:mb-9 lg:mb-11' : 'mb-10 sm:mb-12 lg:mb-14'
+        } will-change-transform`}
+      >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#C49A52]/32">
-          <div className="space-y-2 max-w-2xl">
-            <p className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]">
-              Confectionery Showroom
-            </p>
+          <div
+            ref={handoverActive ? handoverHeaderRef : undefined}
+            className="space-y-2 max-w-2xl will-change-transform"
+          >
+            {handoverActive ? (
+              <p className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]">
+                Confectionery Showroom
+              </p>
+            ) : (
+              <motion.p
+                style={
+                  reducedMotion
+                    ? undefined
+                    : { y: eyebrowY, opacity: eyebrowOpacity }
+                }
+                className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]"
+              >
+                Confectionery Showroom
+              </motion.p>
+            )}
 
             <h2 className="font-display font-semibold text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] tracking-[-0.02em] text-[#5F111E]">
-              The Hanging Tasting Gallery
+              <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+                {handoverActive ? (
+                  <span
+                    ref={handoverHeadingMaskRef}
+                    className="block will-change-transform"
+                  >
+                    The Hanging Tasting Gallery
+                  </span>
+                ) : (
+                  <motion.span
+                    style={
+                      reducedMotion
+                        ? { display: 'block' }
+                        : {
+                            display: 'block',
+                            y: headingMaskY,
+                            opacity: headingMaskOpacity,
+                          }
+                    }
+                  >
+                    The Hanging Tasting Gallery
+                  </motion.span>
+                )}
+              </span>
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 sm:gap-6">
-            <p className="font-sans text-[14.5px] leading-[1.6] text-[#3C2522]/82 max-w-[34ch] md:text-right">
-              Our imported range suspended along one continuous exhibition wire.
-              Select any glass frame to pause and turn it over.
-            </p>
-
-            {/* Champagne Liquid Glass step & play/pause controls */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleStep(-1)}
-                {...liquidGlassPointerProps}
-                aria-label="Previous product on wire"
-                className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" strokeWidth={1.65} />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleTogglePlayPause}
-                {...liquidGlassPointerProps}
-                aria-label={
-                  isMotionPaused
-                    ? 'Resume exhibition movement'
-                    : 'Pause exhibition movement'
-                }
-                aria-pressed={userPaused}
-                className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
-              >
-                {isMotionPaused ? (
-                  <Play
-                    className="w-3.5 h-3.5 translate-x-[0.5px]"
-                    strokeWidth={1.7}
-                  />
-                ) : (
-                  <Pause className="w-3.5 h-3.5" strokeWidth={1.7} />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleStep(1)}
-                {...liquidGlassPointerProps}
-                aria-label="Next product on wire"
-                className="ri-glass-control w-11 h-11 rounded-full text-[#6D1825] flex items-center justify-center cursor-pointer"
-              >
-                <ArrowRight className="w-4 h-4" strokeWidth={1.65} />
-              </button>
+          {handoverActive ? (
+            <div
+              ref={handoverControlsRef}
+              className="flex flex-wrap items-center justify-start md:justify-end gap-4 sm:gap-6 will-change-transform"
+            >
+              {controlsInner}
             </div>
-          </div>
+          ) : (
+            <motion.div
+              style={
+                reducedMotion
+                  ? undefined
+                  : { y: controlsY, opacity: controlsOpacity }
+              }
+              className="flex flex-wrap items-center justify-start md:justify-end gap-4 sm:gap-6"
+            >
+              {controlsInner}
+            </motion.div>
+          )}
         </div>
-      </div>
+      </motion.div>
 
       {/* ====================================================================
           ONE CONTINUOUS EDGE-TO-EDGE ANTIQUE-BRASS WIRE & MOVING EXHIBITION
           ==================================================================== */}
       <motion.div
-        ref={stageRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUpOrCancel}
-        onPointerCancel={handlePointerUpOrCancel}
-        className="relative z-10 w-full overflow-hidden select-none cursor-grab active:cursor-grabbing my-2 sm:my-4 will-change-transform"
-        style={{
-          height: `${layout.stageHeight}px`,
-          touchAction: 'pan-y',
-          y: wireEntranceY,
-          opacity: wireEntranceOpacity,
-        }}
+        style={
+          reducedMotion
+            ? undefined
+            : { y: stageExitY, scale: stageExitScale, opacity: stageExitOpacity }
+        }
+        className="relative z-10 w-full will-change-transform"
       >
-        {/* Subtle edge wall vignette so entering & exiting pieces emerge naturally */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 lg:w-24 z-40 bg-gradient-to-r from-[#F2E6D5] via-[#F2E6D5]/55 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 lg:w-24 z-40 bg-gradient-to-l from-[#F2E6D5] via-[#F2E6D5]/55 to-transparent"
-        />
-
-        {/* ONE Continuous Horizontal Antique-Brass Wire stretching edge-to-edge */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 z-10 pointer-events-none"
-          style={{ top: `${WIRE_AXIS_Y}px` }}
+        <motion.div
+          ref={stageRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUpOrCancel}
+          onPointerCancel={handlePointerUpOrCancel}
+          className="relative w-full overflow-hidden select-none cursor-grab active:cursor-grabbing my-2 sm:my-4 will-change-transform"
+          style={
+            handoverActive
+              ? {
+                  height: `${layout.stageHeight}px`,
+                  touchAction: 'pan-y',
+                }
+              : {
+                  height: `${layout.stageHeight}px`,
+                  touchAction: 'pan-y',
+                  y: wireEntranceY,
+                  opacity: wireEntranceOpacity,
+                }
+          }
         >
-          <div className="ri-brass-wire w-full" />
-          <div className="ri-brass-wire-shadow w-full mt-2" />
-          <BrassWallMount side="left" />
-          <BrassWallMount side="right" />
-        </div>
+          {/* Subtle edge wall vignette so entering & exiting pieces emerge naturally */}
+          <div
+            ref={handoverActive ? handoverVignetteLeftRef : undefined}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 lg:w-24 z-40"
+            style={{
+              background:
+                'linear-gradient(90deg, #F2E6D5 0%, rgba(242,230,213,0.72) 28%, rgba(242,230,213,0.34) 60%, rgba(242,230,213,0) 100%)',
+            }}
+          />
+          <div
+            ref={handoverActive ? handoverVignetteRightRef : undefined}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 lg:w-24 z-40"
+            style={{
+              background:
+                'linear-gradient(270deg, #F2E6D5 0%, rgba(242,230,213,0.72) 28%, rgba(242,230,213,0.34) 60%, rgba(242,230,213,0) 100%)',
+            }}
+          />
 
-        {/* Continuous Moving Ring of Suspended Glass Photographs */}
-        {products.map((product, index) => {
-          const resolvedSrc =
-            TRANSPARENT_ASSET_OVERRIDES[product.id] ?? product.image ?? '';
-
-          return (
+          {/* ONE Continuous Horizontal Antique-Brass Wire stretching edge-to-edge */}
+          {handoverActive ? (
             <div
-              key={product.id}
-              ref={(el) => {
-                slotRefs.current[index] = el;
-              }}
-              className="absolute left-0 will-change-transform"
-              style={{
-                top: `${WIRE_AXIS_Y}px`,
-                transformOrigin: '50% 0%',
-              }}
+              aria-hidden="true"
+              className="absolute inset-x-0 z-10 pointer-events-none"
+              style={{ top: `${WIRE_AXIS_Y}px` }}
             >
               <div
-                ref={(el) => {
-                  inertiaRefs.current[index] = el;
-                }}
-                style={{ transformOrigin: '50% 0%' }}
-                className="will-change-transform"
+                ref={handoverWireBarRef}
+                className="origin-center will-change-transform"
               >
-                <HangingSpecimenPlate
-                  product={product}
-                  displayImageSrc={resolvedSrc}
-                  index={index}
-                  profile={HANGING_PROFILES[index % HANGING_PROFILES.length]}
-                  frameWidth={layout.frameWidth}
-                  frameHeight={layout.frameHeight}
-                  isFlipped={flippedId === product.id}
-                  isSpotlight={spotlightIndex === index}
-                  shouldLoadImage={nearViewport}
-                  isSectionVisible={sectionVisible}
-                  reducedMotion={reducedMotion}
-                  onHoverChange={setHoveredId}
-                  onSelectFrame={handleSelectFrame}
-                  onDiscover={handleDiscover}
-                  onStep={handleStep}
-                />
+                <div className="ri-brass-wire w-full" />
+                <div className="ri-brass-wire-shadow w-full mt-2" />
+              </div>
+              <div ref={handoverMountLeftRef}>
+                <BrassWallMount side="left" />
+              </div>
+              <div ref={handoverMountRightRef}>
+                <BrassWallMount side="right" />
               </div>
             </div>
-          );
-        })}
+          ) : (
+            <motion.div
+              aria-hidden="true"
+              className="absolute inset-x-0 z-10 pointer-events-none will-change-transform"
+              style={{
+                top: `${WIRE_AXIS_Y}px`,
+                ...(reducedMotion
+                  ? {}
+                  : {
+                      scaleX: wireScaleX,
+                      opacity: wireOpacity,
+                      transformOrigin: '50% 50%',
+                    }),
+              }}
+            >
+              <div className="ri-brass-wire w-full" />
+              <div className="ri-brass-wire-shadow w-full mt-2" />
+              <BrassWallMount side="left" />
+              <BrassWallMount side="right" />
+            </motion.div>
+          )}
+
+          {/* Continuous Moving Ring of Suspended Glass Photographs */}
+          {products.map((product, index) => {
+            const resolvedSrc =
+              TRANSPARENT_ASSET_OVERRIDES[product.id] ?? product.image ?? '';
+
+            return (
+              <div
+                key={product.id}
+                ref={(el) => {
+                  slotRefs.current[index] = el;
+                }}
+                className="absolute left-0 will-change-transform"
+                style={{
+                  top: `${WIRE_AXIS_Y}px`,
+                  transformOrigin: '50% 0%',
+                }}
+              >
+                <div
+                  ref={(el) => {
+                    inertiaRefs.current[index] = el;
+                  }}
+                  style={{ transformOrigin: '50% 0%' }}
+                  className="will-change-transform"
+                >
+                  <ScrollSettlingFrame
+                    index={index}
+                    progress={enterProgress}
+                    reducedMotion={reducedMotion || handoverActive}
+                  >
+                    <HangingSpecimenPlate
+                      product={product}
+                      displayImageSrc={resolvedSrc}
+                      index={index}
+                      profile={HANGING_PROFILES[index % HANGING_PROFILES.length]}
+                      frameWidth={layout.frameWidth}
+                      frameHeight={layout.frameHeight}
+                      isFlipped={flippedId === product.id}
+                      isSpotlight={spotlightIndex === index}
+                      shouldLoadImage={nearViewport}
+                      isSectionVisible={sectionVisible}
+                      reducedMotion={reducedMotion}
+                      handoverActive={handoverActive}
+                      handoverSettled={handoverSettled}
+                      onClipRef={(node) => {
+                        clipRefs.current[index] = node;
+                      }}
+                      onPlatePerspectiveRef={(node) => {
+                        platePerspectiveRefs.current[index] = node;
+                      }}
+                      onGlassShellRef={(node) => {
+                        glassShellRefs.current[index] = node;
+                      }}
+                      onImageWellRef={(node) => {
+                        imageWellRefs.current[index] = node;
+                      }}
+                      onSpecimenContentRef={(node) => {
+                        specimenContentRefs.current[index] = node;
+                      }}
+                      onHoverChange={setHoveredId}
+                      onSelectFrame={handleSelectFrame}
+                      onDiscover={handleDiscover}
+                      onStep={handleStep}
+                    />
+                  </ScrollSettlingFrame>
+                </div>
+              </div>
+            );
+          })}
+        </motion.div>
       </motion.div>
 
       {/* Refined Archival Exhibition Ledger Strip */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-7 sm:mt-9">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#C49A52]/32">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-            <span className="font-mono text-[11px] tracking-[0.12em] text-[#5F111E]/74 tabular-nums shrink-0">
-              {formatExhibitionIndex(spotlightIndex)} /{' '}
-              {formatExhibitionIndex(count - 1)}
-            </span>
-
-            <span
-              aria-hidden="true"
-              className="w-[1px] h-3.5 bg-[#C49A52]/48 shrink-0"
-            />
-
-            <span className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#8E1E2B] shrink-0">
-              {activeProduct.brandName}
-            </span>
-
-            <span
-              aria-hidden="true"
-              className="w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
-            />
-
-            <span className="font-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#5F111E] truncate">
-              {activeProduct.name}
-            </span>
-
-            {isCleanMetadata(activeProduct.country) && (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="hidden sm:inline-block w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
-                />
-                <span className="font-sans text-[12px] text-[#3C2522]/72 shrink-0">
-                  {activeProduct.country}
-                </span>
-              </>
-            )}
+      <motion.div
+        style={
+          reducedMotion
+            ? undefined
+            : { y: headerExitY, opacity: headerExitOpacity }
+        }
+        className={`relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 ${
+          handoverActive ? 'mt-5 sm:mt-7' : 'mt-7 sm:mt-9'
+        }`}
+      >
+        {handoverActive ? (
+          <div
+            ref={handoverLedgerRef}
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#C49A52]/32 will-change-transform"
+          >
+            {ledgerInner}
           </div>
-
-          <span className="font-sans text-[12px] text-[#3C2522]/66 shrink-0">
-            {flippedId
-              ? 'Reverse view · Select frame or press Esc to resume'
-              : 'Drag wire · Select any glass frame to inspect'}
-          </span>
-        </div>
-      </div>
+        ) : (
+          <motion.div
+            style={
+              reducedMotion ? undefined : { y: ledgerY, opacity: ledgerOpacity }
+            }
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#C49A52]/32"
+          >
+            {ledgerInner}
+          </motion.div>
+        )}
+      </motion.div>
     </section>
   );
 }

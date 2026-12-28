@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { ClipboardList, Menu, X } from 'lucide-react';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
@@ -7,6 +7,7 @@ interface NavbarProps {
   onNavigate: (path: string) => void;
   shortlistCount?: number;
   onOpenShortlist?: () => void;
+  isTransitioning?: boolean;
 }
 
 const NAV_LINKS = [
@@ -19,11 +20,12 @@ const NAV_LINKS = [
   { label: 'Contact Us', path: '/contact/' },
 ];
 
-export function Navbar({
+export const Navbar = memo(function Navbar({
   currentPath,
   onNavigate,
   shortlistCount = 0,
   onOpenShortlist,
+  isTransitioning = false,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -60,6 +62,7 @@ export function Navbar({
   }, [mobileOpen]);
 
   const handleLinkClick = (path: string) => {
+    if (isTransitioning) return;
     setMobileOpen(false);
     onNavigate(path);
   };
@@ -114,9 +117,13 @@ export function Navbar({
           >
             <img
               src="/assets/ratan-impex-logo.webp"
+              srcSet="/assets/ratan-impex-logo-320w.webp 320w, /assets/ratan-impex-logo.webp 720w"
+              sizes="(max-width: 640px) 122px, 152px"
               alt="Ratan Impex Pvt. Ltd."
               width={720}
               height={191}
+              loading="eager"
+              fetchPriority="high"
               decoding="async"
               draggable={false}
               className="w-[122px] sm:w-[144px] lg:w-[152px] h-auto object-contain block select-none"
@@ -239,4 +246,4 @@ export function Navbar({
       )}
     </header>
   );
-}
+});

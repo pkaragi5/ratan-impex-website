@@ -54,11 +54,14 @@ export function EnquirePage({
   return (
     <div className="ri-page">
       {/* Architectural Deep Burgundy Header */}
-      <section className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18">
+      <section
+        data-morph-id="contact-header-bg"
+        className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#F6EFE4]/70"
+            className="flex items-center gap-2 type-meta text-[#F6EFE4]/84"
           >
             <a
               href="/"
@@ -76,10 +79,10 @@ export function EnquirePage({
             <span className="text-[#DFC28D] font-medium">Contact Us</span>
           </nav>
 
-          <p className="type-kicker text-[#DFC28D]">
+          <p data-morph-id="contact-eyebrow" className="type-kicker text-[#DFC28D]">
             Hyderabad Trade Desk · Delivering Across India
           </p>
-          <h1 className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
+          <h1 data-morph-id="contact-title" className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
             Let&apos;s Build a Lasting Trade Partnership.
           </h1>
           <p className="type-lead text-[#F6EFE4]/82 max-w-2xl">
@@ -92,7 +95,7 @@ export function EnquirePage({
       <section id="enquire-form-section" className="py-16 sm:py-22 bg-[#F6EFE4]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Form Column */}
-          <div className="lg:col-span-7">
+          <div data-morph-id="contact-form-panel" className="lg:col-span-7">
             <TradeEnquiryForm
               shortlistedBrands={shortlistedBrands}
               onClearShortlist={onClearShortlist}
@@ -108,7 +111,10 @@ export function EnquirePage({
 
           {/* Direct Contact Sidebar */}
           <aside className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-            <div className="bg-[#FFFDF9] border border-[#C49A52]/38 rounded-[6px] p-6 sm:p-8 space-y-6">
+            <div
+              data-morph-id="contact-sidebar-panel"
+              className="bg-[#FFFDF9] border border-[#C49A52]/38 rounded-[6px] p-6 sm:p-8 space-y-6"
+            >
               <div>
                 <p className="type-kicker-sm text-[#7B1E2E]">Direct Trade Desk</p>
                 <h2 className="type-subsection-title text-[#231510] mt-1.5">

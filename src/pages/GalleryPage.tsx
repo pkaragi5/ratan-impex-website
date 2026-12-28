@@ -227,11 +227,14 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
   return (
     <div className="ri-page">
       {/* Architectural Deep Burgundy Header */}
-      <section className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18">
+      <section
+        data-morph-id="gallery-header-bg"
+        className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#F6EFE4]/70"
+            className="flex items-center gap-2 type-meta text-[#F6EFE4]/84"
           >
             <a
               href="/"
@@ -247,10 +250,10 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             <span className="text-[#DFC28D] font-medium">Gallery</span>
           </nav>
 
-          <p className="type-kicker text-[#DFC28D]">
+          <p data-morph-id="gallery-eyebrow" className="type-kicker text-[#DFC28D]">
             Visual Archive · Packaging, Brands &amp; Operations
           </p>
-          <h1 className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
+          <h1 data-morph-id="gallery-title" className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
             Ratan Impex Portfolio Gallery.
           </h1>
           <p className="type-lead text-[#F6EFE4]/82 max-w-2xl">
@@ -278,7 +281,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] px-4 py-2 rounded-[4px] type-btn-sm border transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-[4px] type-btn-sm whitespace-nowrap border transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#5A1522] border-[#5A1522] text-[#FFF9F0]'
                         : 'bg-[#FFFDF9] border-[#C49A52]/40 text-[#231510] hover:border-[#5A1522]'
@@ -296,10 +299,11 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {visibleItems.map((item) => (
+            {visibleItems.map((item, idx) => (
               <article
                 key={item.id}
-                className="group bg-[#FFFDF9] border border-[#C49A52]/32 hover:border-[#C49A52]/80 rounded-[6px] overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(35,21,16,0.24)]"
+                data-morph-id={idx < 6 ? `gallery-card-${idx}` : undefined}
+                className="group bg-[#FFFDF9] border border-[#C49A52]/32 hover:border-[#C49A52]/80 rounded-[6px] overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(35,21,16,0.24)]"
               >
                 <button
                   type="button"
@@ -318,6 +322,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     alt={item.title}
                     width={400}
                     height={300}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 390px"
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
@@ -348,7 +353,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     <button
                       type="button"
                       onClick={() => onNavigate(item.linkPath!)}
-                      className="inline-flex items-center gap-1.5 type-btn-sm text-[#5A1522] hover:text-[#231510] transition-colors cursor-pointer self-start"
+                      className="inline-flex items-center gap-1.5 type-btn-sm whitespace-nowrap text-[#5A1522] hover:text-[#231510] transition-colors cursor-pointer self-start"
                     >
                       <span>{item.linkLabel || 'Explore'}</span>
                       <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
@@ -372,7 +377,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl bg-[#FFFDF9] rounded-[6px] overflow-hidden border border-[#C49A52]/65 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.6)]"
+            className="relative w-full max-w-4xl bg-[#FFFDF9] rounded-[6px] overflow-hidden border border-[#C49A52]/65 shadow-[0_30px_70px_-20px_rgba(28,7,13,0.56)]"
           >
             <button
               type="button"
@@ -395,6 +400,9 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
               <img
                 src={activeItem.image}
                 alt={activeItem.title}
+                width={800}
+                height={600}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="max-h-full max-w-full w-auto h-auto object-contain"
               />

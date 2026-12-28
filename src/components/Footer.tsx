@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from '../data/company';
 import {
   trackEmailClick,
@@ -19,10 +20,10 @@ const FOOTER_NAV_LINKS = [
   { label: 'Contact Us', path: '/contact/' },
 ];
 
-export function Footer({ onNavigate }: FooterProps) {
+export const Footer = memo(function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="bg-[#230A10] text-[#FFF9F0] border-t border-[#C49A52]/35">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <footer className="relative bg-[#230A10] text-[#FFF9F0] border-t border-[#C49A52]/35">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-[#C49A52]/22">
           {/* Corporate Identity */}
           <div className="md:col-span-5 space-y-4">
@@ -76,7 +77,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <h3 className="type-kicker text-[#DFC28D]">Hyderabad Trade Desk</h3>
             <div className="space-y-3 type-body-sm">
               <p>
-                <span className="block type-meta text-[#F6EFE4]/60">Telephone</span>
+                <span className="block type-meta text-[#F6EFE4]/82">Telephone</span>
                 <a
                   href={COMPANY_INFO.phoneHref}
                   onClick={() => trackPhoneClick('footer')}
@@ -86,7 +87,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 </a>
               </p>
               <p>
-                <span className="block type-meta text-[#F6EFE4]/60">WhatsApp Trade Line</span>
+                <span className="block type-meta text-[#F6EFE4]/82">WhatsApp Trade Line</span>
                 <a
                   href={COMPANY_INFO.whatsappHref}
                   target="_blank"
@@ -98,7 +99,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 </a>
               </p>
               <p>
-                <span className="block type-meta text-[#F6EFE4]/60">Email</span>
+                <span className="block type-meta text-[#F6EFE4]/82">Email</span>
                 <a
                   href={COMPANY_INFO.emailHref}
                   onClick={() => trackEmailClick('footer')}
@@ -108,7 +109,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 </a>
               </p>
               <p>
-                <span className="block type-meta text-[#F6EFE4]/60">Instagram</span>
+                <span className="block type-meta text-[#F6EFE4]/82">Instagram</span>
                 <a
                   href={COMPANY_INFO.instagramHref}
                   target="_blank"
@@ -130,7 +131,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 key={item.label}
                 className="border-t border-[#C49A52]/28 pt-3.5"
               >
-                <span className="block type-meta text-[#F6EFE4]/65">{item.label}</span>
+                <span className="block type-meta text-[#F6EFE4]/82">{item.label}</span>
                 <span className="font-mono text-sm font-medium tracking-[0.06em] text-[#FFF9F0] tabular-nums mt-1 block">
                   {item.value}
                 </span>
@@ -139,7 +140,7 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 type-meta text-[#F6EFE4]/68">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 type-meta text-[#F6EFE4]/82">
           <p>
             &copy; {new Date().getFullYear()} {COMPANY_INFO.legalName} All rights reserved.
           </p>
@@ -150,22 +151,22 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('/privacy-policy');
               }}
-              className="text-[#F6EFE4]/82 hover:text-[#DFC28D] transition-colors"
+              className="text-[#F6EFE4]/88 hover:text-[#DFC28D] transition-colors"
             >
               Privacy Policy
             </a>
-            <span aria-hidden="true" className="text-[#C49A52]/55">·</span>
+            <span aria-hidden="true" className="text-[#DFC28D]/70">·</span>
             <a
               href="/terms-and-conditions"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/terms-and-conditions');
               }}
-              className="text-[#F6EFE4]/82 hover:text-[#DFC28D] transition-colors"
+              className="text-[#F6EFE4]/88 hover:text-[#DFC28D] transition-colors"
             >
               Terms and Conditions
             </a>
-            <span aria-hidden="true" className="text-[#C49A52]/55">·</span>
+            <span aria-hidden="true" className="text-[#DFC28D]/70">·</span>
             <span>
               {COMPANY_INFO.distributionReach} · {COMPANY_INFO.city}, {COMPANY_INFO.country}
             </span>
@@ -174,4 +175,4 @@ export function Footer({ onNavigate }: FooterProps) {
       </div>
     </footer>
   );
-}
+});

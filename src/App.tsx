@@ -3,13 +3,13 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentType,
 } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { EnquiryShortlistDrawer } from './components/EnquiryShortlistDrawer';
 import { HomePage } from './pages/HomePage';
 import type { CatalogueProduct, EnquiryCartItem } from './data/catalogue';
 import {
@@ -18,6 +18,21 @@ import {
   trackPageView,
 } from './utils/analytics';
 import { applyRouteSeo } from './utils/seo';
+import {
+  MorphChoreographer,
+  type ActiveMorphSession,
+} from './navigation/MorphChoreographer';
+import {
+  captureFrozenOutgoingPage,
+  measureMorphNodes,
+} from './navigation/morphRegistry';
+import {
+  getTransitionDirection,
+  normalizeRoutePath,
+  preloadRouteChunk,
+  resolveExhibitionSpace,
+  warmPrimaryRouteChunks,
+} from './navigation/spatialRoutes';
 
 function lazyWithRetry<T extends ComponentType<any>>(
   loader: () => Promise<{ default: T }>,
@@ -63,6 +78,11 @@ const EnquirePage = lazyWithRetry(() =>
 );
 const LegalPage = lazyWithRetry(() =>
   import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })),
+);
+const EnquiryShortlistDrawer = lazyWithRetry(() =>
+  import('./components/EnquiryShortlistDrawer').then((m) => ({
+    default: m.EnquiryShortlistDrawer,
+  })),
 );
 
 interface LocationState {
@@ -115,15 +135,160 @@ export default function App() {
     readStoredEnquiryItems(),
   );
   const [shortlistOpen, setShortlistOpen] = useState(false);
+  const [hasOpenedShortlist, setHasOpenedShortlist] = useState(false);
+
+  const [hasNavigatedInSession, setHasNavigatedInSession] = useState(false);
+  const [morphSession, setMorphSession] = useState<ActiveMorphSession | null>(null);
+
+  const mainRef = useRef<HTMLElement | null>(null);
+  const locationRef = useRef(location);
+  locationRef.current = location;
+
+  const transitionLockRef = useRef<{
+    active: boolean;
+    seq: number;
+  }>({ active: false, seq: 0 });
+
+  const handleMorphSettled = useCallback((sessionId: number) => {
+    if (transitionLockRef.current.seq !== sessionId) return;
+    transitionLockRef.current.active = false;
+    setMorphSession(null);
+  }, []);
+
+  const executeSpatialRouteSwitch = useCallback(
+    (
+      nextPath: string,
+      nextSearch: string,
+      source: 'push' | 'pop',
+    ) => {
+      const fromPath = locationRef.current.pathname;
+      const fromSearch = locationRef.current.search;
+
+      if (nextPath === fromPath && nextSearch === fromSearch) {
+        if (source === 'push') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      if (source === 'push' && transitionLockRef.current.active) {
+        return;
+      }
+
+      const fullUrl = `${nextPath}${nextSearch}`;
+      const fromSpace = resolveExhibitionSpace(fromPath);
+      const toSpace = resolveExhibitionSpace(nextPath);
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // In-space sub-navigation or reduced motion switches cleanly without spatial flight
+      if (reducedMotion || fromSpace === toSpace || !mainRef.current) {
+        if (source === 'push') {
+          window.history.pushState({}, '', fullUrl);
+        }
+        setMorphSession(null);
+        transitionLockRef.current.active = false;
+        setHasNavigatedInSession(true);
+        setLocation({ pathname: nextPath, search: nextSearch });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      transitionLockRef.current.active = true;
+      transitionLockRef.current.seq += 1;
+      const activeSeq = transitionLockRef.current.seq;
+      const direction = getTransitionDirection(fromSpace, toSpace);
+
+      if (source === 'push') {
+        window.history.pushState({}, '', fullUrl);
+      }
+
+      // Preload lazy route chunk BEFORE capturing outgoing DOM / touching scrollY
+      // so Suspense never flashes and live outgoing transforms stay intact at moment of flight
+      preloadRouteChunk(nextPath).then(() => {
+        if (transitionLockRef.current.seq !== activeSeq) return;
+        const mainEl = mainRef.current;
+        if (!mainEl) {
+          transitionLockRef.current.active = false;
+          setHasNavigatedInSession(true);
+          setLocation({ pathname: nextPath, search: nextSearch });
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          return;
+        }
+
+        const outgoingCapture = captureFrozenOutgoingPage(mainEl);
+
+        setMorphSession({
+          id: activeSeq,
+          fromSpace,
+          toSpace,
+          direction,
+          outgoingCapture,
+          toSnapshots: null,
+        });
+
+        setHasNavigatedInSession(true);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        setLocation({ pathname: nextPath, search: nextSearch });
+      });
+    },
+    [],
+  );
+
+  // Measure real destination DOM nodes synchronously once incoming page commits past Suspense at scrollY=0
+  useLayoutEffect(() => {
+    if (!morphSession || morphSession.toSnapshots || !mainRef.current) return;
+    const targetEl = mainRef.current;
+
+    const tryMeasure = () => {
+      const snapshots = measureMorphNodes(targetEl);
+      if (Object.keys(snapshots).length === 0) return false;
+      setMorphSession((prev) =>
+        prev && prev.id === morphSession.id
+          ? { ...prev, toSnapshots: snapshots }
+          : prev,
+      );
+      return true;
+    };
+
+    if (tryMeasure()) return;
+
+    const observer = new MutationObserver(() => {
+      if (tryMeasure()) observer.disconnect();
+    });
+    observer.observe(targetEl, { childList: true, subtree: true });
+
+    const fallbackTid = window.setTimeout(() => {
+      tryMeasure();
+      observer.disconnect();
+    }, 600);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallbackTid);
+    };
+  }, [morphSession, location.pathname]);
+
+  // Gently warm lazy chunks after initial paint so spatial navigation starts with zero Suspense delay
+  useEffect(() => {
+    const tid = window.setTimeout(() => {
+      warmPrimaryRouteChunks();
+    }, 900);
+    return () => window.clearTimeout(tid);
+  }, []);
 
   useEffect(() => {
     initGA4();
     const onPopState = () => {
-      setLocation(readLocation());
+      const next = readLocation();
+      executeSpatialRouteSwitch(next.pathname, next.search, 'pop');
     };
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [executeSpatialRouteSwitch]);
 
   useEffect(() => {
     try {
@@ -138,27 +303,15 @@ export default function App() {
     applyRouteSeo(location.pathname);
   }, [location.pathname, location.search]);
 
-  const locationRef = useRef(location);
-  locationRef.current = location;
-
-  const navigate = useCallback((targetUrl: string) => {
-    const [rawPath, rawQuery = ''] = targetUrl.split('?');
-    const nextPath = normalizePath(rawPath || '/');
-    const nextSearch = rawQuery ? `?${rawQuery}` : '';
-    const fullUrl = `${nextPath}${nextSearch}`;
-
-    if (
-      nextPath === locationRef.current.pathname &&
-      nextSearch === locationRef.current.search
-    ) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    window.history.pushState({}, '', fullUrl);
-    setLocation({ pathname: nextPath, search: nextSearch });
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  const navigate = useCallback(
+    (targetUrl: string) => {
+      const [rawPath, rawQuery = ''] = targetUrl.split('?');
+      const nextPath = normalizeRoutePath(rawPath || '/');
+      const nextSearch = rawQuery ? `?${rawQuery}` : '';
+      executeSpatialRouteSwitch(nextPath, nextSearch, 'push');
+    },
+    [executeSpatialRouteSwitch],
+  );
 
   const toggleShortlist = useCallback((brandName: string) => {
     setShortlistedBrands((prev) => {
@@ -224,6 +377,7 @@ export default function App() {
   }, []);
 
   const openShortlist = useCallback(() => {
+    setHasOpenedShortlist(true);
     setShortlistOpen(true);
   }, []);
 
@@ -242,6 +396,7 @@ export default function App() {
           onUpdateEnquiryQty={updateEnquiryQty}
           onRemoveEnquiryItem={removeEnquiryItem}
           onOpenShortlist={openShortlist}
+          skipOpeningCurtain={hasNavigatedInSession}
         />
       );
     }
@@ -410,24 +565,42 @@ export default function App() {
         onNavigate={navigate}
         shortlistCount={enquiryItems.length}
         onOpenShortlist={openShortlist}
+        isTransitioning={Boolean(morphSession)}
       />
-      <main className={path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[74px] lg:pt-[82px]'}>
+      <main
+        ref={mainRef}
+        className={`${path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[74px] lg:pt-[82px]'} ${
+          morphSession ? 'ri-morph-incoming-active' : ''
+        }`}
+      >
         <Suspense
           fallback={<div className="min-h-screen bg-[#F6EFE4]" aria-busy="true" />}
         >
           {renderPage()}
         </Suspense>
       </main>
+      {morphSession && (
+        <MorphChoreographer
+          key={morphSession.id}
+          session={morphSession}
+          incomingMainEl={mainRef.current}
+          onSettled={handleMorphSettled}
+        />
+      )}
       <Footer onNavigate={navigate} />
-      <EnquiryShortlistDrawer
-        isOpen={shortlistOpen}
-        items={enquiryItems}
-        onClose={() => setShortlistOpen(false)}
-        onUpdateQty={updateEnquiryQty}
-        onRemoveItem={removeEnquiryItem}
-        onClearAll={clearAllEnquiry}
-        onNavigate={navigate}
-      />
+      {(shortlistOpen || hasOpenedShortlist) && (
+        <Suspense fallback={null}>
+          <EnquiryShortlistDrawer
+            isOpen={shortlistOpen}
+            items={enquiryItems}
+            onClose={() => setShortlistOpen(false)}
+            onUpdateQty={updateEnquiryQty}
+            onRemoveItem={removeEnquiryItem}
+            onClearAll={clearAllEnquiry}
+            onNavigate={navigate}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

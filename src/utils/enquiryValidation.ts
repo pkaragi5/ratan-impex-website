@@ -155,7 +155,7 @@ export function buildWhatsAppEnquiryMessage(details: WhatsAppEnquiryDetails): st
   const productsBlock =
     details.products.length > 0
       ? details.products.map((item) => `- ${item}`).join('\n')
-      : '- General portfolio enquiry (no specific SKUs selected)';
+      : '- General portfolio enquiry (no specific products selected)';
 
   const volumeText =
     details.monthlyVolume && details.monthlyVolume.trim()

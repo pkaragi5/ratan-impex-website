@@ -378,7 +378,7 @@ export function IndiaDistributionMap() {
                       setPinnedHubId((prev) => (prev === hub.id ? null : hub.id));
                     }
                   }}
-                  className="cursor-pointer focus:outline-none"
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:outline-[#5A1522] focus-visible:outline-offset-4 rounded-full"
                   style={{
                     opacity: isDimmed ? 0.45 : 1,
                     transition: 'opacity 200ms ease',
@@ -394,7 +394,7 @@ export function IndiaDistributionMap() {
                     fillOpacity={isHighlighted ? 0.24 : 0.14}
                     stroke="#C49A52"
                     strokeWidth={isHighlighted ? 1.4 : 1}
-                    style={{ transition: 'all 200ms ease' }}
+                    style={{ transition: 'r 200ms ease, fill-opacity 200ms ease, stroke-width 200ms ease' }}
                   />
 
                   {/* Deep burgundy destination marker core */}
@@ -403,7 +403,7 @@ export function IndiaDistributionMap() {
                     fill="#4B101D"
                     stroke="#FFFDF9"
                     strokeWidth="1.4"
-                    style={{ transition: 'all 200ms ease' }}
+                    style={{ transition: 'r 200ms ease' }}
                   />
 
                   {/* Refined Cartographic City Label */}
@@ -444,7 +444,7 @@ export function IndiaDistributionMap() {
                   setPinnedHubId((prev) => (prev === 'hyderabad' ? null : 'hyderabad'));
                 }
               }}
-              className="cursor-pointer focus:outline-none"
+              className="cursor-pointer focus-visible:outline-2 focus-visible:outline-[#5A1522] focus-visible:outline-offset-4 rounded-full"
             >
               {/* Generous hit target */}
               <circle r="22" fill="transparent" />
@@ -484,7 +484,7 @@ export function IndiaDistributionMap() {
                 fill="#FFFDF9"
                 stroke="#C49A52"
                 strokeWidth="2"
-                style={{ transition: 'all 200ms ease' }}
+                style={{ transition: 'r 200ms ease' }}
               />
 
               {/* Deep burgundy HQ jewel core */}
@@ -556,7 +556,7 @@ export function IndiaDistributionMap() {
               ['--ri-map-left' as string]: `${tooltipCoords.leftPct.toFixed(1)}%`,
               ['--ri-map-top' as string]: `${tooltipCoords.topPct.toFixed(1)}%`,
             }}
-            className={`z-20 transition-all duration-200 ease-out
+            className={`z-20 transition-[opacity,transform] duration-200 ease-out
               absolute left-1/2 -translate-x-1/2 bottom-3 w-[calc(100%-1.5rem)] max-w-[290px]
               md:left-[var(--ri-map-left)] md:top-[var(--ri-map-top)] md:bottom-auto md:translate-x-0 md:w-[260px]
               ${

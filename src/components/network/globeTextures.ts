@@ -796,24 +796,24 @@ export function createGlobeTextures(
   baseCtx.stroke();
   baseCtx.restore();
 
-  // Translucent jewel glaze on India (preserves underlying Himalayas & satellite terrain while standing out clearly!)
+  // Restrained royal-burgundy & champagne-gold framing on India (keeps real geography legible underneath)
   const indiaFeature = countries.find((c) => c.id === INDIA_ISO);
   if (indiaFeature) {
     baseCtx.save();
     baseCtx.beginPath();
     traceCountryPath(baseCtx, indiaFeature, width, height);
-    baseCtx.fillStyle = '#8E2438';
-    baseCtx.globalAlpha = 0.72;
+    baseCtx.fillStyle = '#7E1E32';
+    baseCtx.globalAlpha = 0.44;
     baseCtx.fill();
     baseCtx.globalAlpha = 1;
-    baseCtx.strokeStyle = '#F0D594';
-    baseCtx.lineWidth = Math.max(1.5, 2.6 * scale);
+    baseCtx.strokeStyle = '#EED296';
+    baseCtx.lineWidth = Math.max(1.4, 2.3 * scale);
     baseCtx.lineJoin = 'round';
     baseCtx.stroke();
     baseCtx.restore();
   }
 
-  // Translucent jewel glazes + luminous borders on the 6 verified sourcing origins
+  // Restrained mineral glazes + champagne borders on the 6 verified sourcing origins
   for (const country of countries) {
     const origin = ORIGIN_BY_ISO.get(country.id);
     if (!origin) continue;
@@ -821,11 +821,11 @@ export function createGlobeTextures(
     baseCtx.beginPath();
     traceCountryPath(baseCtx, country, width, height);
     baseCtx.fillStyle = origin.highlightColor;
-    baseCtx.globalAlpha = 0.68;
+    baseCtx.globalAlpha = 0.36;
     baseCtx.fill();
     baseCtx.globalAlpha = 1;
-    baseCtx.strokeStyle = 'rgba(248, 236, 206, 0.88)';
-    baseCtx.lineWidth = Math.max(1.15, 2.0 * scale);
+    baseCtx.strokeStyle = 'rgba(240, 222, 182, 0.78)';
+    baseCtx.lineWidth = Math.max(1.0, 1.75 * scale);
     baseCtx.lineJoin = 'round';
     baseCtx.stroke();
     baseCtx.restore();

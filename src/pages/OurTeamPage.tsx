@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/brands';
+import { TeamPortraitExhibition } from '../components/TeamPortraitExhibition';
 import {
   trackEmailClick,
   trackPhoneClick,
@@ -90,11 +91,14 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
   return (
     <div className="ri-page">
       {/* Architectural Deep Burgundy Header */}
-      <section className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18">
+      <section
+        data-morph-id="team-header-bg"
+        className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#F6EFE4]/70"
+            className="flex items-center gap-2 type-meta text-[#F6EFE4]/84"
           >
             <a
               href="/"
@@ -110,10 +114,10 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
             <span className="text-[#DFC28D] font-medium">Our Team</span>
           </nav>
 
-          <p className="type-kicker text-[#DFC28D]">
+          <p data-morph-id="team-eyebrow" className="type-kicker text-[#DFC28D]">
             Our People · Founded in {COMPANY_INFO.foundedYear} · {COMPANY_INFO.city}, India
           </p>
-          <h1 className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
+          <h1 data-morph-id="team-title" className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
             The Team Powering Ratan Impex Across India.
           </h1>
           <p className="type-lead text-[#F6EFE4]/82 max-w-2xl">
@@ -123,6 +127,9 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
           </p>
         </div>
       </section>
+
+      {/* Featured Editorial Portraits — Tanish Jain & Kamlesh Jain */}
+      <TeamPortraitExhibition />
 
       {/* Functional Corporate Divisions */}
       <section className="py-18 sm:py-26 bg-[#F6EFE4]">
@@ -142,11 +149,12 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {TEAM_DIVISIONS.map((division) => {
+            {TEAM_DIVISIONS.map((division, idx) => {
               const Icon = division.icon;
               return (
                 <article
                   key={division.index}
+                  data-morph-id={`team-panel-${idx}`}
                   className="bg-[#FFFDF9] border border-[#C49A52]/34 hover:border-[#C49A52]/75 rounded-[6px] p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors duration-200"
                 >
                   <div className="space-y-4">

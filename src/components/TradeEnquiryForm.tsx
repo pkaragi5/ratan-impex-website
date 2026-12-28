@@ -18,6 +18,8 @@ import {
 } from '../data/catalogue';
 import {
   buildWhatsAppEnquiryUrl,
+  isValidEmail,
+  isValidPhone,
   validateEnquiryPayload,
 } from '../utils/enquiryValidation';
 import {
@@ -125,9 +127,26 @@ export function TradeEnquiryForm({
   const [monthlyVolume, setMonthlyVolume] = useState('');
   const [notes, setNotes] = useState('');
 
+  type FieldErrorKey =
+    | 'contactName'
+    | 'cityState'
+    | 'companyName'
+    | 'phone'
+    | 'email'
+    | 'brands';
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldErrorKey, string>>>({});
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
+
+  const clearFieldError = (key: FieldErrorKey) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   const submittingRef = useRef(false);
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
@@ -201,6 +220,7 @@ export function TradeEnquiryForm({
   }, [enquiryItems, selectedProducts]);
 
   const toggleBrand = (brandName: string) => {
+    clearFieldError('brands');
     setSelectedBrands((prev) =>
       prev.includes(brandName)
         ? prev.filter((b) => b !== brandName)
@@ -217,6 +237,27 @@ export function TradeEnquiryForm({
     if (submittingRef.current) return;
 
     setErrorMsg(null);
+    const nextFieldErrors: Partial<Record<FieldErrorKey, string>> = {};
+    if (contactName.trim().length < 2) {
+      nextFieldErrors.contactName = 'Enter a contact person name (at least 2 characters).';
+    }
+    if (cityState.trim().length < 2) {
+      nextFieldErrors.cityState = 'Enter your delivery city and state.';
+    }
+    if (companyName.trim().length < 2) {
+      nextFieldErrors.companyName = 'Enter your registered business or store name.';
+    }
+    if (!isValidPhone(phone.trim())) {
+      nextFieldErrors.phone =
+        'Enter a valid phone or WhatsApp number (8 to 15 digits).';
+    }
+    if (!isValidEmail(email.trim())) {
+      nextFieldErrors.email =
+        'Enter a valid business email address (for example, buyer@company.com).';
+    }
+    if (combinedBrands.length === 0) {
+      nextFieldErrors.brands = 'Select at least one brand from our portfolio.';
+    }
 
     const clientPayload = {
       companyName,
@@ -233,10 +274,19 @@ export function TradeEnquiryForm({
     };
 
     const clientValidation = validateEnquiryPayload(clientPayload);
-    if (!clientValidation.ok) {
-      setErrorMsg(clientValidation.error);
+    if (!clientValidation.ok || Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
+      const missingCount = Object.keys(nextFieldErrors).length;
+      setErrorMsg(
+        missingCount > 1
+          ? `Please review the ${missingCount} highlighted fields below so we can process your enquiry.`
+          : clientValidation.ok
+            ? 'Please review the highlighted field below before submitting.'
+            : clientValidation.error,
+      );
       return;
     }
+    setFieldErrors({});
 
     submittingRef.current = true;
     setSubmitting(true);
@@ -482,6 +532,7 @@ export function TradeEnquiryForm({
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit}
       className="bg-[#FFFDF9] border border-[#C49A52]/38 rounded-[6px] p-6 sm:p-8 space-y-6"
     >
@@ -498,9 +549,13 @@ export function TradeEnquiryForm({
       {errorMsg && (
         <div
           role="alert"
-          className="bg-[#5A1522]/8 border border-[#5A1522]/30 text-[#5A1522] rounded-[4px] px-4 py-3 type-body-sm font-medium"
+          className="bg-[#5A1522]/8 border border-[#5A1522]/35 text-[#5A1522] rounded-[4px] px-4 py-3.5 flex items-start gap-2.5 type-body-sm font-medium"
         >
-          {errorMsg}
+          <AlertCircle className="w-4 h-4 text-[#5A1522] shrink-0 mt-0.5" strokeWidth={1.7} />
+          <div>
+            <p className="font-semibold text-[#5A1522]">Action required before submitting</p>
+            <p className="text-[#5A1522] font-normal mt-0.5">{errorMsg}</p>
+          </div>
         </div>
       )}
 
@@ -514,7 +569,7 @@ export function TradeEnquiryForm({
             <button
               type="button"
               onClick={onClearShortlist}
-              className="type-btn-sm text-[#5A1522] hover:text-[#231510] underline underline-offset-4 cursor-pointer"
+              className="type-btn-sm whitespace-nowrap text-[#5A1522] hover:text-[#231510] underline underline-offset-4 cursor-pointer"
             >
               Clear list
             </button>
@@ -562,7 +617,7 @@ export function TradeEnquiryForm({
                           }
                         }}
                         aria-label={`Quantity for ${item.productName}`}
-                        className="w-11 text-center bg-transparent type-mono-index text-[#231510] focus:outline-none"
+                        className="w-11 text-center bg-transparent type-mono-index text-[#231510] focus-visible:outline-2 focus-visible:outline-[#5A1522] focus-visible:outline-offset-[-2px]"
                       />
                       <button
                         type="button"
@@ -598,11 +653,21 @@ export function TradeEnquiryForm({
           <input
             type="text"
             required
+            aria-invalid={Boolean(fieldErrors.contactName)}
+            aria-describedby={fieldErrors.contactName ? 'err-contactName' : undefined}
             value={contactName}
-            onChange={(e) => setContactName(e.target.value)}
+            onChange={(e) => {
+              setContactName(e.target.value);
+              clearFieldError('contactName');
+            }}
             placeholder="Your full name"
-            className="ri-input"
+            className={`ri-input ${fieldErrors.contactName ? 'border-[#5A1522] bg-[#5A1522]/[0.03]' : ''}`}
           />
+          {fieldErrors.contactName && (
+            <p id="err-contactName" role="alert" className="type-meta text-[#5A1522] font-medium">
+              {fieldErrors.contactName}
+            </p>
+          )}
         </label>
 
         <label className="block space-y-1.5">
@@ -610,11 +675,21 @@ export function TradeEnquiryForm({
           <input
             type="text"
             required
+            aria-invalid={Boolean(fieldErrors.cityState)}
+            aria-describedby={fieldErrors.cityState ? 'err-cityState' : undefined}
             value={cityState}
-            onChange={(e) => setCityState(e.target.value)}
+            onChange={(e) => {
+              setCityState(e.target.value);
+              clearFieldError('cityState');
+            }}
             placeholder="e.g. Hyderabad, Telangana"
-            className="ri-input"
+            className={`ri-input ${fieldErrors.cityState ? 'border-[#5A1522] bg-[#5A1522]/[0.03]' : ''}`}
           />
+          {fieldErrors.cityState && (
+            <p id="err-cityState" role="alert" className="type-meta text-[#5A1522] font-medium">
+              {fieldErrors.cityState}
+            </p>
+          )}
         </label>
 
         <label className="block space-y-1.5">
@@ -622,11 +697,21 @@ export function TradeEnquiryForm({
           <input
             type="text"
             required
+            aria-invalid={Boolean(fieldErrors.companyName)}
+            aria-describedby={fieldErrors.companyName ? 'err-companyName' : undefined}
             value={companyName}
-            onChange={(e) => setCompanyName(e.target.value)}
+            onChange={(e) => {
+              setCompanyName(e.target.value);
+              clearFieldError('companyName');
+            }}
             placeholder="e.g. Deccan Gourmet Retail"
-            className="ri-input"
+            className={`ri-input ${fieldErrors.companyName ? 'border-[#5A1522] bg-[#5A1522]/[0.03]' : ''}`}
           />
+          {fieldErrors.companyName && (
+            <p id="err-companyName" role="alert" className="type-meta text-[#5A1522] font-medium">
+              {fieldErrors.companyName}
+            </p>
+          )}
         </label>
 
         <label className="block space-y-1.5">
@@ -649,11 +734,21 @@ export function TradeEnquiryForm({
           <input
             type="tel"
             required
+            aria-invalid={Boolean(fieldErrors.phone)}
+            aria-describedby={fieldErrors.phone ? 'err-phone' : undefined}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              clearFieldError('phone');
+            }}
             placeholder="+91 98XXX XXXXX"
-            className="ri-input"
+            className={`ri-input ${fieldErrors.phone ? 'border-[#5A1522] bg-[#5A1522]/[0.03]' : ''}`}
           />
+          {fieldErrors.phone && (
+            <p id="err-phone" role="alert" className="type-meta text-[#5A1522] font-medium">
+              {fieldErrors.phone}
+            </p>
+          )}
         </label>
 
         <label className="block space-y-1.5">
@@ -661,11 +756,21 @@ export function TradeEnquiryForm({
           <input
             type="email"
             required
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? 'err-email' : undefined}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              clearFieldError('email');
+            }}
             placeholder="buyer@company.com"
-            className="ri-input"
+            className={`ri-input ${fieldErrors.email ? 'border-[#5A1522] bg-[#5A1522]/[0.03]' : ''}`}
           />
+          {fieldErrors.email && (
+            <p id="err-email" role="alert" className="type-meta text-[#5A1522] font-medium">
+              {fieldErrors.email}
+            </p>
+          )}
         </label>
       </div>
 
@@ -681,7 +786,7 @@ export function TradeEnquiryForm({
                 type="button"
                 onClick={() => toggleBrand(brand.name)}
                 aria-pressed={active}
-                className={`min-h-[42px] px-3 py-2 rounded-[4px] type-btn-sm border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] ${
+                className={`min-h-[42px] px-3 py-2 rounded-[4px] type-btn-sm whitespace-nowrap truncate border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] ${
                   active
                     ? 'bg-[#5A1522] text-[#FFF9F0] border-[#5A1522]'
                     : 'bg-[#F6EFE4] text-[#231510] border-[#C49A52]/42 hover:border-[#5A1522] hover:bg-[#ECE0CE]'
@@ -692,6 +797,11 @@ export function TradeEnquiryForm({
             );
           })}
         </div>
+        {fieldErrors.brands && (
+          <p role="alert" className="type-meta text-[#5A1522] font-medium">
+            {fieldErrors.brands}
+          </p>
+        )}
       </div>
 
       {/* Quick-Add Individual Catalogue SKUs */}

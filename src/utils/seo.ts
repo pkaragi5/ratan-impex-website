@@ -1,9 +1,15 @@
 import { COMPANY_INFO } from '../data/company';
 
+const DEFAULT_PREVIEW_IMAGE = '/assets/aistudio/image_83756e52.webp';
+const DEFAULT_PREVIEW_ALT =
+  'Ratan Impex Pvt. Ltd. — International confectionery, biscuits and beverages portfolio';
+
 interface SeoConfig {
   title: string;
   description: string;
   canonicalPath: string;
+  imagePath: string;
+  imageAlt: string;
   productJsonLd?: {
     name: string;
     brandName: string;
@@ -55,6 +61,8 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
       description:
         "Select from international FMCG brands distributed across India by Ratan Impex Pvt. Ltd.: Chiko, Roshen, Julie's, Nabil, Captain Dolphin, Koko Kraft, Bika, Coco Royal, Milami, Alicafé and Momelto.",
       canonicalPath: '/our-products/',
+      imagePath: '/assets/showcase/roshen-konafetto-1kg.webp',
+      imageAlt: 'International confectionery and biscuit collections distributed by Ratan Impex Pvt. Ltd.',
     };
   }
 
@@ -64,6 +72,8 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
       description:
         'Founded in Hyderabad in 2009, Ratan Impex Pvt. Ltd. imports and distributes international confectionery, biscuits and beverages to businesses across India.',
       canonicalPath: '/about-us',
+      imagePath: '/assets/aistudio/image_83756e52.webp',
+      imageAlt: 'Ratan Impex Pvt. Ltd. international product portfolio showcase',
     };
   }
 
@@ -73,6 +83,8 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
       description:
         'Meet the operating teams behind Ratan Impex Pvt. Ltd. in Hyderabad—spanning leadership, trade partnerships, supply chain, and regulatory quality compliance across India.',
       canonicalPath: '/our-team/',
+      imagePath: '/assets/aistudio/image_83756e52.webp',
+      imageAlt: 'Ratan Impex Pvt. Ltd. Hyderabad leadership, sales and supply chain divisions',
     };
   }
 
@@ -80,8 +92,10 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
     return {
       title: 'Our Network | Ratan Impex Pvt. Ltd. — Global Brands, Hyderabad Destination',
       description:
-        'Explore the six countries of origin behind Ratan Impex’s nine represented international brands converging in Hyderabad, Telangana, India.',
+        'Explore the six countries of origin behind Ratan Impex’s international brands converging in Hyderabad, Telangana, India.',
       canonicalPath: '/our-network/',
+      imagePath: '/assets/aistudio/image_83756e52.webp',
+      imageAlt: 'Global sourcing corridors and pan-India distribution hub in Hyderabad',
     };
   }
 
@@ -91,6 +105,8 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
       description:
         'Browse packaging photography, featured brand showcases, and Hyderabad distribution operations from Ratan Impex Pvt. Ltd.',
       canonicalPath: '/gallery/',
+      imagePath: '/assets/showcase/nabil-digestive.webp',
+      imageAlt: 'Ratan Impex Pvt. Ltd. product photography and distribution showroom gallery',
     };
   }
 
@@ -100,6 +116,8 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
       description:
         'Request trade pricing, brand catalogues or distribution partnerships with Ratan Impex Pvt. Ltd. in Hyderabad. Supplying across India Monday to Saturday.',
       canonicalPath: '/contact/',
+      imagePath: '/assets/ratan-impex-logo.webp',
+      imageAlt: 'Ratan Impex Pvt. Ltd. — Hyderabad Trade Desk contact and wholesale enquiry',
     };
   }
 
@@ -109,6 +127,8 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
       description:
         'Privacy notice explaining how Ratan Impex Pvt. Ltd. handles B2B trade enquiry contact information submitted through our website.',
       canonicalPath: '/privacy-policy',
+      imagePath: '/assets/ratan-impex-logo.webp',
+      imageAlt: 'Ratan Impex Pvt. Ltd. Privacy Policy',
     };
   }
 
@@ -118,6 +138,8 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
       description:
         'Website use and trade enquiry terms for Ratan Impex Pvt. Ltd., Goshamahal, Hyderabad.',
       canonicalPath: '/terms-and-conditions',
+      imagePath: '/assets/ratan-impex-logo.webp',
+      imageAlt: 'Ratan Impex Pvt. Ltd. Terms and Conditions',
     };
   }
 
@@ -126,11 +148,21 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
     description:
       'Importer and distributor of international confectionery, biscuits and beverages based in Hyderabad, delivering across India since 2009.',
     canonicalPath: '/',
+    imagePath: DEFAULT_PREVIEW_IMAGE,
+    imageAlt: DEFAULT_PREVIEW_ALT,
   };
+}
+
+function resolveAbsoluteImageUrl(imagePath?: string): string {
+  const path = imagePath && imagePath.trim().length > 0 ? imagePath : DEFAULT_PREVIEW_IMAGE;
+  if (/^https?:\/\//i.test(path)) return path;
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 function writeSeoToDocument(config: SeoConfig): void {
   const canonicalUrl = `${window.location.origin}${config.canonicalPath}`;
+  const previewImageUrl = resolveAbsoluteImageUrl(config.imagePath);
 
   document.title = config.title;
   upsertMeta('name', 'description', config.description);
@@ -139,9 +171,13 @@ function writeSeoToDocument(config: SeoConfig): void {
   upsertMeta('property', 'og:type', 'website');
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:site_name', COMPANY_INFO.legalName);
+  upsertMeta('property', 'og:image', previewImageUrl);
+  upsertMeta('property', 'og:image:alt', config.imageAlt);
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', config.title);
   upsertMeta('name', 'twitter:description', config.description);
+  upsertMeta('name', 'twitter:image', previewImageUrl);
+  upsertMeta('name', 'twitter:image:alt', config.imageAlt);
   upsertCanonical(canonicalUrl);
 
   const organizationLd = {
@@ -149,6 +185,7 @@ function writeSeoToDocument(config: SeoConfig): void {
     '@type': ['Organization', 'LocalBusiness'],
     name: COMPANY_INFO.legalName,
     url: window.location.origin,
+    image: resolveAbsoluteImageUrl(DEFAULT_PREVIEW_IMAGE),
     foundingDate: String(COMPANY_INFO.foundedYear),
     description: COMPANY_INFO.businessLine,
     telephone: COMPANY_INFO.phoneDisplay,
@@ -180,10 +217,8 @@ function writeSeoToDocument(config: SeoConfig): void {
         '@type': 'Brand',
         name: config.productJsonLd.brandName,
       },
+      image: config.productJsonLd.image || previewImageUrl,
     };
-    if (config.productJsonLd.image) {
-      productLd.image = config.productJsonLd.image;
-    }
     upsertJsonLd([organizationLd, productLd]);
   } else {
     upsertJsonLd(organizationLd);
@@ -218,17 +253,23 @@ export function applyRouteSeo(pathname: string): void {
             const match = getProductBySlugs(parts[0], parts[1]);
             if (match) {
               const origin = window.location.origin;
-              const imgPath = match.variant.keyframeSrc || match.brand.heroKeyframeSrc;
+              const imgPath =
+                match.variant.keyframeSrc ||
+                match.brand.heroKeyframeSrc ||
+                match.brand.logo ||
+                DEFAULT_PREVIEW_IMAGE;
               writeSeoToDocument({
                 title: `${match.variant.name} — ${match.brand.name} | Ratan Impex`,
                 description: `${match.variant.description} Imported and supplied across India from Hyderabad by Ratan Impex Pvt. Ltd.`,
                 canonicalPath: `/our-products/${match.brand.slug}/${match.variant.slug}`,
+                imagePath: imgPath,
+                imageAlt: `${match.variant.name} by ${match.brand.name} — distributed in India by Ratan Impex Pvt. Ltd.`,
                 productJsonLd: {
                   name: match.variant.name,
                   brandName: match.brand.name,
                   description: match.variant.description,
                   category: match.catalogueProduct?.category || match.brand.categoryLabel,
-                  image: imgPath && origin ? `${origin}${imgPath}` : undefined,
+                  image: imgPath && origin ? resolveAbsoluteImageUrl(imgPath) : undefined,
                 },
               });
               return;
@@ -236,10 +277,14 @@ export function applyRouteSeo(pathname: string): void {
           } else {
             const brand = getBrandBySlug(parts[0]);
             if (brand) {
+              const imgPath =
+                brand.heroKeyframeSrc || brand.logo || DEFAULT_PREVIEW_IMAGE;
               writeSeoToDocument({
                 title: `${brand.name} Collection — Our Products | Ratan Impex Pvt. Ltd.`,
                 description: `${brand.summary} Available for retail, wholesale and HORECA supply across India from Hyderabad.`,
                 canonicalPath: `/our-products/${brand.slug}/`,
+                imagePath: imgPath,
+                imageAlt: `${brand.name} international collection distributed by Ratan Impex Pvt. Ltd.`,
               });
               return;
             }

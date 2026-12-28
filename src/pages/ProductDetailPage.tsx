@@ -66,7 +66,7 @@ export function ProductDetailPage({
   if (!match) {
     return (
       <div className="ri-page">
-        <div className="max-w-4xl mx-auto px-4 py-28 text-center space-y-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 text-center space-y-5">
           <p className="type-kicker text-[#7B1E2E]">Our Products</p>
           <h1 className="type-subsection-title text-[#231510]">Product Not Found</h1>
           <p className="type-body-sm text-[#5F5047]">
@@ -183,7 +183,7 @@ export function ProductDetailPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 type-meta text-[#F6EFE4]/72"
+            className="flex flex-wrap items-center gap-2 type-meta text-[#F6EFE4]/84"
           >
             <a
               href="/"
@@ -315,7 +315,7 @@ export function ProductDetailPage({
               <div className="space-y-1">
                 <p className="type-kicker-sm text-[#7B1E2E]">Wholesale &amp; Trade Desk</p>
                 <p className="type-body-sm text-[#5F5047]">
-                  Add this SKU to your consolidated enquiry shortlist, or contact our Hyderabad desk
+                  Add this product to your consolidated enquiry shortlist, or contact our Hyderabad desk
                   directly for carton rates and dispatch terms.
                 </p>
               </div>
@@ -341,7 +341,7 @@ export function ProductDetailPage({
                         setDesiredQty(Number.isFinite(parsed) && parsed > 0 ? parsed : 1);
                       }}
                       aria-label="Enquiry quantity"
-                      className="w-14 h-[46px] text-center bg-transparent font-mono text-sm font-medium text-[#231510] focus:outline-none tabular-nums"
+                      className="w-14 h-[46px] text-center bg-transparent font-mono text-sm font-medium text-[#231510] focus-visible:outline-2 focus-visible:outline-[#5A1522] focus-visible:outline-offset-[-2px] tabular-nums"
                     />
                     <button
                       type="button"
@@ -405,7 +405,7 @@ export function ProductDetailPage({
               {enquiryItems.length > 0 && onOpenShortlist && (
                 <div className="pt-3 border-t border-[#C49A52]/28 flex items-center justify-between gap-3">
                   <span className="type-meta text-[#5F5047] tabular-nums">
-                    {enquiryItems.length} {enquiryItems.length === 1 ? 'SKU' : 'SKUs'} currently in
+                    {enquiryItems.length} {enquiryItems.length === 1 ? 'product' : 'products'} currently in
                     your shortlist
                   </span>
                   <button
@@ -462,7 +462,7 @@ export function ProductDetailPage({
                       e.preventDefault();
                       onNavigate(sibUrl);
                     }}
-                    className="group bg-[#F6EFE4]/55 hover:bg-[#FFFDF9] border border-[#C49A52]/32 hover:border-[#C49A52]/80 rounded-[6px] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5"
+                    className="group bg-[#F6EFE4]/55 hover:bg-[#FFFDF9] border border-[#C49A52]/32 hover:border-[#C49A52]/80 rounded-[6px] overflow-hidden flex flex-col justify-between transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5"
                   >
                     <div className="border-b border-[#C49A52]/22 bg-[#FFFFFF]">
                       <CatalogueProductImage product={sib} brand={catBrand} />

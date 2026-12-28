@@ -70,7 +70,7 @@ export function EnquiryShortlistDrawer({
         return `${idx + 1}. ${item.brandName} — ${item.productName}${specBits ? ` (${specBits})` : ''} — Qty: ${item.quantity}`;
       }),
       '',
-      `Total SKUs: ${items.length} | Total Units/Cartons: ${totalUnits}`,
+      `Total Products: ${items.length} | Total Units/Cartons: ${totalUnits}`,
       'Please share trade terms and dispatch timelines from Hyderabad.',
     ];
     return lines.join('\n');
@@ -79,7 +79,7 @@ export function EnquiryShortlistDrawer({
   const whatsappUrl = `${COMPANY_INFO.whatsappHref}?text=${encodeURIComponent(consolidatedMessage)}`;
 
   const emailUrl = `${COMPANY_INFO.emailHref}?subject=${encodeURIComponent(
-    `Wholesale Trade Shortlist (${items.length} ${items.length === 1 ? 'SKU' : 'SKUs'}) — ${uniqueBrands.slice(0, 3).join(', ')}`,
+    `Wholesale Trade Shortlist (${items.length} ${items.length === 1 ? 'Product' : 'Products'}) — ${uniqueBrands.slice(0, 3).join(', ')}`,
   )}&body=${encodeURIComponent(consolidatedMessage)}`;
 
   if (!isOpen) return null;
@@ -120,7 +120,7 @@ export function EnquiryShortlistDrawer({
           <div className="px-6 py-3 bg-[#F6EFE4] border-b border-[#C49A52]/30 flex items-center justify-between gap-3 type-meta text-[#5F5047]">
             <span className="tabular-nums">
               <strong className="text-[#231510] font-semibold">{items.length}</strong>{' '}
-              {items.length === 1 ? 'SKU' : 'SKUs'} ·{' '}
+              {items.length === 1 ? 'Product' : 'Products'} ·{' '}
               <strong className="text-[#5A1522] font-semibold">{totalUnits}</strong>{' '}
               {totalUnits === 1 ? 'unit' : 'units'} across{' '}
               <strong className="text-[#231510] font-semibold">{uniqueBrands.length}</strong>{' '}
