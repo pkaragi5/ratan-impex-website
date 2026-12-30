@@ -8,6 +8,7 @@ import {
   trackWhatsAppClick,
 } from '../utils/analytics';
 import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
+import editorialTradeSalonImg from '../assets/images/editorial_trade_salon_1798637627353.jpg';
 
 interface EnquirePageProps {
   shortlistedBrands: string[];
@@ -53,47 +54,75 @@ export function EnquirePage({
 
   return (
     <div className="ri-page">
-      {/* Architectural Deep Burgundy Header */}
+      {/* Split Architectural Italian Trade Salon Header */}
       <section
         data-morph-id="contact-header-bg"
-        className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18"
+        className="relative bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 overflow-hidden"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#F6EFE4]/84"
-          >
-            <a
-              href="/"
-              onClick={(e) => {
-                if (onNavigate) {
-                  e.preventDefault();
-                  onNavigate('/');
-                }
-              }}
-              className="hover:text-[#DFC28D] transition-colors"
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+          {/* Left 7 Columns: Porcelain Ivory Editorial Masthead */}
+          <div className="lg:col-span-7 px-5 sm:px-8 lg:px-12 pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 lg:pb-20 space-y-6 flex flex-col justify-center">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2.5 type-meta text-[#645A52]"
             >
-              Home
-            </a>
-            <span aria-hidden="true">/</span>
-            <span className="text-[#DFC28D] font-medium">Contact Us</span>
-          </nav>
+              <a
+                href="/"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('/');
+                  }
+                }}
+                className="hover:text-[#651F2D] transition-colors"
+              >
+                Home
+              </a>
+              <span aria-hidden="true" className="text-[#B49A70]">/</span>
+              <span className="text-[#28231F] font-medium">Contact Us</span>
+            </nav>
 
-          <p data-morph-id="contact-eyebrow" className="type-kicker text-[#DFC28D]">
-            Hyderabad Trade Desk · Delivering Across India
-          </p>
-          <h1 data-morph-id="contact-title" className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
-            Let&apos;s Build a Lasting Trade Partnership.
-          </h1>
-          <p className="type-lead text-[#F6EFE4]/82 max-w-2xl">
-            Whether you are adding international brands to supermarket shelves or discussing
-            regional wholesale distribution, connect directly with our Hyderabad trade desk.
-          </p>
+            <div className="flex items-center gap-3.5">
+              <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
+              <p data-morph-id="contact-eyebrow" className="type-kicker text-[#7A633E]">
+                Hyderabad Trade Desk · Delivering Across India
+              </p>
+            </div>
+
+            <h1
+              data-morph-id="contact-title"
+              className="font-display font-normal text-[#28231F] text-[clamp(2.6rem,5vw,4.75rem)] leading-[0.94] tracking-[-0.028em] max-w-[16ch]"
+            >
+              Let&apos;s Build a Lasting{' '}
+              <span className="italic text-[#651F2D]">Trade Partnership.</span>
+            </h1>
+
+            <p className="type-lead text-[#645A52] max-w-[52ch]">
+              Whether you are adding international brands to supermarket shelves or discussing
+              regional wholesale distribution, connect directly with our Hyderabad trade desk.
+            </p>
+          </div>
+
+          {/* Right 5 Columns: Architectural Heritage Salon Photograph */}
+          <div className="lg:col-span-5 relative min-h-[260px] sm:min-h-[320px] lg:min-h-full border-t lg:border-t-0 lg:border-l border-[#28231F]/14 bg-[#1D1916]">
+            <img
+              src={editorialTradeSalonImg}
+              alt="Ratan Impex international trade showroom atmosphere"
+              loading="eager"
+              decoding="async"
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(29,25,22,0.08)_0%,rgba(29,25,22,0.48)_100%)]" />
+            <div className="absolute inset-x-5 bottom-4 flex items-center justify-between gap-3 text-[10px] font-mono uppercase tracking-[0.18em] text-[#FAF7F1]/90">
+              <span>Trade Salon · Hyderabad</span>
+              <span>Mon–Sat · 10 AM – 6 PM</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="enquire-form-section" className="py-16 sm:py-22 bg-[#F6EFE4]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <section id="enquire-form-section" className="py-16 sm:py-22 bg-[#F4EFE5]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Form Column */}
           <div data-morph-id="contact-form-panel" className="lg:col-span-7">
             <TradeEnquiryForm
@@ -113,28 +142,28 @@ export function EnquirePage({
           <aside className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
             <div
               data-morph-id="contact-sidebar-panel"
-              className="bg-[#FFFDF9] border border-[#C49A52]/38 rounded-[6px] p-6 sm:p-8 space-y-6"
+              className="bg-[#FAF7F1] border border-[#B49A70]/36 rounded-[2px] p-6 sm:p-8 space-y-6"
             >
               <div>
-                <p className="type-kicker-sm text-[#7B1E2E]">Direct Trade Desk</p>
-                <h2 className="type-subsection-title text-[#231510] mt-1.5">
+                <p className="type-kicker-sm text-[#7A633E]">Direct Trade Desk</p>
+                <h2 className="type-subsection-title text-[#28231F] mt-1.5">
                   Speak Directly With Our Team
                 </h2>
-                <p className="type-body-sm text-[#5F5047] mt-1.5">
+                <p className="type-body-sm text-[#645A52] mt-1.5">
                   Reach our Goshamahal, Hyderabad office directly by telephone, WhatsApp, or email
                   Monday to Saturday.
                 </p>
               </div>
 
-              <div className="space-y-4 type-body-sm pt-5 border-t border-[#C49A52]/28">
+              <div className="space-y-4 type-body-sm pt-5 border-t border-[#B49A70]/28">
                 <div className="flex items-start gap-3">
-                  <Phone className="w-4 h-4 text-[#5A1522] mt-0.5 shrink-0" strokeWidth={1.6} />
+                  <Phone className="w-4 h-4 text-[#7A633E] mt-0.5 shrink-0" strokeWidth={1.6} />
                   <div>
-                    <p className="type-meta text-[#5F5047]">Telephone</p>
+                    <p className="type-meta text-[#645A52]">Telephone</p>
                     <a
                       href={COMPANY_INFO.phoneHref}
                       onClick={() => trackPhoneClick('enquire_sidebar')}
-                      className="font-medium text-[#231510] hover:text-[#5A1522] tabular-nums transition-colors"
+                      className="font-medium text-[#28231F] hover:text-[#651F2D] tabular-nums transition-colors"
                     >
                       {COMPANY_INFO.phoneDisplay}
                     </a>
@@ -142,13 +171,13 @@ export function EnquirePage({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#5A1522] mt-0.5 shrink-0" strokeWidth={1.6} />
+                  <Mail className="w-4 h-4 text-[#7A633E] mt-0.5 shrink-0" strokeWidth={1.6} />
                   <div>
-                    <p className="type-meta text-[#5F5047]">Email</p>
+                    <p className="type-meta text-[#645A52]">Email</p>
                     <a
                       href={COMPANY_INFO.emailHref}
                       onClick={() => trackEmailClick('enquire_sidebar')}
-                      className="font-medium text-[#231510] hover:text-[#5A1522] break-all transition-colors"
+                      className="font-medium text-[#28231F] hover:text-[#651F2D] break-all transition-colors"
                     >
                       {COMPANY_INFO.email}
                     </a>
@@ -156,19 +185,19 @@ export function EnquirePage({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#5A1522] mt-0.5 shrink-0" strokeWidth={1.6} />
+                  <MapPin className="w-4 h-4 text-[#7A633E] mt-0.5 shrink-0" strokeWidth={1.6} />
                   <div>
-                    <p className="type-meta text-[#5F5047]">Head Office</p>
-                    <p className="text-[#2B1B15]/85">{COMPANY_INFO.addressLines[0]}</p>
-                    <p className="text-[#2B1B15]/85">{COMPANY_INFO.addressLines[1]}</p>
+                    <p className="type-meta text-[#645A52]">Head Office</p>
+                    <p className="text-[#28231F]/85">{COMPANY_INFO.addressLines[0]}</p>
+                    <p className="text-[#28231F]/85">{COMPANY_INFO.addressLines[1]}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#5A1522] mt-0.5 shrink-0" strokeWidth={1.6} />
+                  <Clock className="w-4 h-4 text-[#7A633E] mt-0.5 shrink-0" strokeWidth={1.6} />
                   <div>
-                    <p className="type-meta text-[#5F5047]">Business Hours</p>
-                    <p className="text-[#2B1B15]/85">{COMPANY_INFO.businessHours}</p>
+                    <p className="type-meta text-[#645A52]">Business Hours</p>
+                    <p className="text-[#28231F]/85">{COMPANY_INFO.businessHours}</p>
                   </div>
                 </div>
               </div>
@@ -191,15 +220,15 @@ export function EnquirePage({
                 </a>
 
                 <a href={emailUrl} className="ri-btn-secondary w-full">
-                  <Mail className="w-4 h-4 text-[#5A1522] shrink-0" strokeWidth={1.6} />
+                  <Mail className="w-4 h-4 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                   <span>Send Direct Email</span>
                 </a>
               </div>
             </div>
 
             <div className="ri-panel-cream p-6 space-y-2">
-              <p className="type-card-title text-[#231510]">For Institutional &amp; HORECA Buyers</p>
-              <p className="type-body-sm text-[#5F5047]">
+              <p className="type-card-title text-[#28231F]">For Institutional &amp; HORECA Buyers</p>
+              <p className="type-body-sm text-[#645A52]">
                 Share your retail format, delivery city, and preferred case schedule in your note,
                 and our team will confirm which brands and pack sizes fit your setup.
               </p>

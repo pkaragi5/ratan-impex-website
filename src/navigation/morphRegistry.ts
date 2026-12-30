@@ -138,7 +138,7 @@ export function measureMorphNodes(rootEl: HTMLElement): MorphSnapshotMap {
           ? style.borderColor || 'transparent'
           : 'transparent',
       borderWidth: style.borderWidth || '0px',
-      color: style.color || '#231510',
+      color: style.color || '#28231F',
       fontFamily: style.fontFamily || 'inherit',
       fontSize: style.fontSize || '16px',
       fontWeight: style.fontWeight || '400',

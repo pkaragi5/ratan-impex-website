@@ -26,41 +26,41 @@ interface CurvedPaletteSpec {
 }
 
 const VARIANT_PALETTES: Record<CurvedTransitionVariant, CurvedPaletteSpec> = {
-  // 1. Hero bottom (#F6EFE4) -> Hanging Tasting Gallery top (#F5EAD8)
+  // 1. Hero bottom (#F4EFE5) -> Hanging Tasting Gallery top (#EAE1D1)
   'ivory-to-parchment': {
-    colorFrom: '#F6EFE4',
-    ribbonColor: '#FBF4E7',
-    ribbonOpacity: 0.72,
-    colorTo: '#F5EAD8',
+    colorFrom: '#F4EFE5',
+    ribbonColor: '#F7F2E8',
+    ribbonOpacity: 0.7,
+    colorTo: '#EAE1D1',
   },
-  // 2. Hanging Tasting Gallery bottom (#ECE0CC) -> Brand Portfolio (#F6EFE4)
+  // 2. Hanging Tasting Gallery bottom (#E7DDCC) -> Brand Portfolio (#F4EFE5)
   'sand-to-ivory': {
-    colorFrom: '#ECE0CC',
-    ribbonColor: '#F5EBDC',
+    colorFrom: '#E7DDCC',
+    ribbonColor: '#EFE7D8',
     ribbonOpacity: 0.62,
-    colorTo: '#F6EFE4',
+    colorTo: '#F4EFE5',
   },
-  // 3. Brand Portfolio (#F6EFE4) -> About Ratan Impex (#FFFDF9)
+  // 3. Brand Portfolio (#F4EFE5) -> About Ratan Impex (#FAF7F1)
   'ivory-to-white': {
-    colorFrom: '#F6EFE4',
-    ribbonColor: '#FAF4E9',
+    colorFrom: '#F4EFE5',
+    ribbonColor: '#F6F1E7',
     ribbonOpacity: 0.64,
-    colorTo: '#FFFDF9',
+    colorTo: '#FAF7F1',
   },
-  // 4. About / Capabilities (#FFFDF9) -> Burgundy Trade Desk (#280B12 + #7A1E30 glow)
+  // 4. About / Capabilities (#FAF7F1) -> Dramatic Oxblood-Espresso Trade Desk (#241917 + selective #651F2D glow)
   'light-to-burgundy': {
-    colorFrom: '#FFFDF9',
-    ribbonColor: '#8B2E3D',
-    ribbonOpacity: 0.36,
-    colorTo: '#280B12',
-    radialToGlow: 'rgba(132, 34, 52, 0.4)',
+    colorFrom: '#FAF7F1',
+    ribbonColor: '#651F2D',
+    ribbonOpacity: 0.28,
+    colorTo: '#241917',
+    radialToGlow: 'rgba(101, 31, 45, 0.34)',
   },
-  // 5. Burgundy Trade Desk (#1D080D) -> Footer (#230A10)
+  // 5. Dramatic Trade Desk bottom (#1D1916) -> Architectural Espresso Footer (#1D1916)
   'burgundy-to-footer': {
-    colorFrom: '#1D080D',
-    ribbonColor: '#4F1321',
-    ribbonOpacity: 0.42,
-    colorTo: '#230A10',
+    colorFrom: '#1F1816',
+    ribbonColor: '#3B2823',
+    ribbonOpacity: 0.36,
+    colorTo: '#1D1916',
   },
 };
 

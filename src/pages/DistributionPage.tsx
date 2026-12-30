@@ -8,8 +8,11 @@ interface DistributionPageProps {
 }
 
 export function DistributionPage({ onNavigate }: DistributionPageProps) {
+  const hqHub = VERIFIED_INDIA_HUBS.find((h) => h.isHq) ?? VERIFIED_INDIA_HUBS[0];
+  const regionalHubs = VERIFIED_INDIA_HUBS.filter((h) => !h.isHq);
+
   return (
-    <div className="ri-page bg-[#F4EBDD] text-[#231510] overflow-x-clip">
+    <div className="ri-page bg-[#F4EFE5] text-[#28231F] overflow-x-clip">
       {/* CONTINUOUS SCROLL-DRIVEN 3D JOURNEY: THE WORLD -> OCEAN TRANSIT -> INDIA 3D RELIEF -> DOMESTIC ROUTES */}
       <GlobalToIndiaJourney onNavigate={onNavigate} />
 
@@ -17,118 +20,159 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
       <div
         data-morph-id="network-meridian"
         aria-hidden="true"
-        className="relative h-14 sm:h-16 w-full bg-[#F4EBDD]"
+        className="relative h-14 sm:h-16 w-full bg-[#F4EFE5]"
       >
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="w-px flex-1 bg-gradient-to-b from-[#C49A52]/20 via-[#C49A52]/70 to-[#C49A52]/35" />
-          <span className="w-2.5 h-2.5 rotate-45 border border-[#C49A52] bg-[#4B101D] shrink-0" />
-          <span className="w-px flex-1 bg-gradient-to-b from-[#C49A52]/35 to-transparent" />
+          <span className="w-px flex-1 bg-gradient-to-b from-[#B49A70]/20 via-[#B49A70]/70 to-[#B49A70]/35" />
+          <span className="w-2.5 h-2.5 rotate-45 border border-[#B49A70] bg-[#28231F] shrink-0" />
+          <span className="w-px flex-1 bg-gradient-to-b from-[#B49A70]/35 to-transparent" />
         </div>
       </div>
 
-      {/* PRESERVED VERIFIED INDIAN HUBS & CORPORATE DISTRIBUTION LEDGER */}
+      {/* ASYMMETRIC NATIONAL TRADE DIRECTORY (HYDERABAD HQ FOLIO + REGIONAL OFFICE LEDGER) */}
       <section
         id="nationwide-distribution"
         aria-label="Pan-India Distribution Network"
-        className="bg-[#F4EBDD] text-[#231510] pt-6 sm:pt-10 pb-20 sm:pb-24"
+        className="bg-[#F4EFE5] text-[#28231F] pt-8 sm:pt-12 pb-24 sm:pb-28"
       >
-        <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-          <header className="max-w-2xl mx-auto text-center space-y-3.5">
-            <p className="type-kicker text-[#4B101D]">
-              HYDERABAD CENTRAL HUB · PAN-INDIA DISTRIBUTION
-            </p>
-            <h2 className="type-section-title text-[#4B101D]">
-              One Origin. Nationwide Reach.
-            </h2>
-            <p className="type-lead text-[#3B251E]/85">
-              From our headquarters in Hyderabad, Ratan Impex connects international FMCG brands
-              with businesses across India through its distribution network.
-            </p>
+        <div className="max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
+          {/* Broadsheet 12-Column Header */}
+          <header className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-9 border-b border-[#28231F]/18">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex items-center gap-3.5">
+                <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
+                <p className="type-kicker text-[#7A633E]">
+                  India · Pan-India Distribution
+                </p>
+              </div>
+              <h2 className="font-display font-normal text-[#28231F] text-[clamp(2.4rem,4.4vw,4rem)] leading-[0.95] tracking-[-0.026em]">
+                One Origin.{' '}
+                <span className="italic text-[#651F2D]">Nationwide Reach.</span>
+              </h2>
+            </div>
+
+            <div className="lg:col-span-5 lg:border-l lg:border-[#28231F]/14 lg:pl-8">
+              <p className="type-lead text-[#645A52]">
+                From our headquarters in Hyderabad, Ratan Impex connects international FMCG brands
+                with businesses across India through its distribution network.
+              </p>
+            </div>
           </header>
 
-          {/* Verified Offices & Warehousing Directory (Hyderabad HQ clearly supreme; regional locations cleanly distinguished) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {VERIFIED_INDIA_HUBS.map((hub) => (
+          {/* Asymmetric 12-Column Directory: National HQ Folio (Left 5) + Regional Ledger (Right 7) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+            {/* National Headquarters Monograph Folio */}
+            <div className="lg:col-span-5 bg-[#1D1916] text-[#FAF7F1] border border-[#B49A70]/42 p-8 sm:p-10 flex flex-col justify-between gap-8 relative overflow-hidden">
               <div
-                key={hub.id}
-                className={`rounded-[6px] p-5 border transition-colors ${
-                  hub.isHq
-                    ? 'bg-[#4B101D] border-[#C49A52]/70 text-[#FFF9F0]'
-                    : 'bg-[#F8F1E5] border-[#C49A52]/38 text-[#231510]'
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <MapPin
-                    className={`w-4 h-4 shrink-0 ${
-                      hub.isHq ? 'text-[#DFC28D]' : 'text-[#4B101D]'
-                    }`}
-                    strokeWidth={1.7}
-                  />
-                  <span
-                    className={`font-sans text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                      hub.isHq ? 'text-[#DFC28D]' : 'text-[#7B1E2E]'
-                    }`}
-                  >
-                    {hub.isHq ? 'National HQ' : 'Regional Office'}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#651F2D] via-[#B49A70] to-[#651F2D]"
+              />
+
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#B49A70]/24">
+                  <div className="flex items-center gap-2.5">
+                    <MapPin className="w-4 h-4 text-[#CDB994] shrink-0" strokeWidth={1.6} />
+                    <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#CDB994]">
+                      National HQ
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#F4EFE5]/60">
+                    Hub 00
                   </span>
                 </div>
 
-                <h3
-                  className={`font-display text-2xl font-semibold leading-tight ${
-                    hub.isHq ? 'text-[#FFF9F0]' : 'text-[#231510]'
-                  }`}
-                >
-                  {hub.city}
-                  {hub.alternateName ? ` (${hub.alternateName})` : ''}
-                </h3>
-                <p
-                  className={`font-sans text-[11.5px] font-medium mb-2 ${
-                    hub.isHq ? 'text-[#F4EBDD]/78' : 'text-[#5F5047]'
-                  }`}
-                >
-                  {hub.state}
-                </p>
-                <p
-                  className={`font-sans text-[12px] leading-relaxed ${
-                    hub.isHq ? 'text-[#F4EBDD]/88' : 'text-[#5F5047]'
-                  }`}
-                >
-                  {hub.detail}
+                <div>
+                  <h3 className="font-display text-[2.45rem] sm:text-[2.85rem] font-normal leading-[0.98] text-[#FAF7F1]">
+                    {hqHub.city}
+                  </h3>
+                  <p className="mt-1.5 font-sans text-[11.5px] uppercase tracking-[0.16em] text-[#CDB994]">
+                    {hqHub.state}
+                  </p>
+                </div>
+
+                <p className="type-body-sm text-[#F4EFE5]/84 leading-relaxed">
+                  {hqHub.detail}
                 </p>
               </div>
-            ))}
-          </div>
 
-          {/* Direct Catalogue & Trade Navigation Links */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <a
-              href="/our-products/"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/our-products/');
-              }}
-              className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-[#4B101D] text-[#FFF9F0] font-sans text-[13px] font-medium tracking-[0.04em] hover:bg-[#611527] transition-colors"
-            >
-              <span>Explore Imported Brands</span>
-              <ArrowRight className="w-4 h-4 text-[#DFC28D]" strokeWidth={1.7} />
-            </a>
-            <a
-              href="/contact/"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/contact/');
-              }}
-              className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] border border-[#C49A52]/65 bg-[#FFFDF9] text-[#4B101D] font-sans text-[13px] font-medium tracking-[0.04em] hover:border-[#4B101D] transition-colors"
-            >
-              <span>Trade &amp; Distribution Enquiries</span>
-            </a>
+              <div className="pt-6 border-t border-[#B49A70]/22 space-y-2 text-[12px] text-[#F4EFE5]/74">
+                <p>{COMPANY_INFO.addressLines[0]}</p>
+                <p>{COMPANY_INFO.addressLines[1]}</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#CDB994] pt-1 tabular-nums">
+                  FSSAI Lic. {COMPANY_INFO.fssaiNumber}
+                </p>
+              </div>
+            </div>
+
+            {/* Regional Offices Architectural Hairline Ledger */}
+            <div className="lg:col-span-7 flex flex-col justify-between">
+              <div className="border-t border-b border-[#28231F]/18 divide-y divide-[#28231F]/14">
+                {regionalHubs.map((hub, idx) => (
+                  <div
+                    key={hub.id}
+                    className="py-7 sm:py-8 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline hover:bg-[#FAF7F1]/75 px-3 sm:px-4 -mx-3 sm:-mx-4 transition-colors"
+                  >
+                    <div className="sm:col-span-5 flex items-baseline gap-4">
+                      <span className="font-mono text-[11px] tracking-[0.16em] text-[#7A633E] tabular-nums shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <p className="font-sans text-[10px] uppercase tracking-[0.18em] text-[#7A633E] mb-1">
+                          Regional Office
+                        </p>
+                        <h3 className="font-display text-[26px] sm:text-[30px] font-normal text-[#28231F] leading-[1.06]">
+                          {hub.city}
+                          {hub.alternateName ? (
+                            <span className="text-[18px] italic text-[#645A52]">
+                              {' '}({hub.alternateName})
+                            </span>
+                          ) : null}
+                        </h3>
+                        <p className="mt-1 font-sans text-[11.5px] font-medium text-[#645A52]">
+                          {hub.state}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="sm:col-span-7 type-body-sm text-[#645A52] leading-relaxed">
+                      {hub.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Direct Catalogue & Trade Navigation Links */}
+              <div className="flex flex-wrap items-center gap-4 pt-8">
+                <a
+                  href="/our-products/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/our-products/');
+                  }}
+                  className="ri-btn-primary"
+                >
+                  <span>Explore Imported Brands</span>
+                  <ArrowRight className="w-4 h-4 text-[#CDB994]" strokeWidth={1.7} />
+                </a>
+                <a
+                  href="/contact/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/contact/');
+                  }}
+                  className="ri-btn-secondary"
+                >
+                  <span>Trade &amp; Distribution Enquiries</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Quiet Verified Corporate Grounding Line */}
-          <div className="max-w-2xl mx-auto pt-6 border-t border-[#C49A52]/30 text-center">
-            <p className="font-sans text-[12.5px] tracking-[0.02em] text-[#5F5047]">
-              {COMPANY_INFO.legalName} · Headquarters: {COMPANY_INFO.addressLines.join(', ')} ·
-              FSSAI Lic. {COMPANY_INFO.fssaiNumber}
+          <div className="pt-8 border-t border-[#28231F]/14 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-[#645A52]">
+            <p>{COMPANY_INFO.legalName}</p>
+            <p className="font-mono text-[11px] tracking-[0.06em] tabular-nums">
+              {COMPANY_INFO.addressLines.join(', ')} · FSSAI Lic. {COMPANY_INFO.fssaiNumber}
             </p>
           </div>
         </div>

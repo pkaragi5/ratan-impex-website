@@ -31,6 +31,7 @@ import {
 import { EDITORIAL_SHOWCASE_PRODUCTS } from '../data/editorialShowcaseProducts';
 import { CatalogueProductImage } from './CatalogueProductImage';
 import { BrandLogoImage } from './BrandLogoImage';
+import heroTravertineImg from '../assets/images/hero_travertine_atelier_1798637623291.jpg';
 
 export interface ShowroomFloatingItem {
   product: (typeof EDITORIAL_SHOWCASE_PRODUCTS)[number];
@@ -123,13 +124,13 @@ export function BrandIdentityMark({
   return (
     <div className="flex flex-col items-center justify-center text-center select-none px-2">
       <span
-        className={`font-display font-medium tracking-[-0.01em] text-[#231510] leading-[1.1] ${
+        className={`font-display font-medium tracking-[-0.01em] text-[#28231F] leading-[1.1] ${
           compact ? 'text-2xl sm:text-[26px]' : 'text-2xl sm:text-3xl'
         }`}
       >
         {brand.name}
       </span>
-      <span className="mt-1.5 type-kicker-sm text-[#7B1E2E]">{brand.country}</span>
+      <span className="mt-1.5 type-kicker-sm text-[#7A633E]">{brand.country}</span>
     </div>
   );
 }
@@ -186,7 +187,7 @@ function HeroFloatingPackage({
           draggable={false}
           className="w-full h-auto object-contain block"
           style={{
-            filter: 'drop-shadow(0 26px 34px rgba(10, 2, 4, 0.62))',
+            filter: 'drop-shadow(0 24px 30px rgba(32, 24, 18, 0.28))',
           }}
         />
       </motion.div>
@@ -229,7 +230,7 @@ function MobileHeroFloatingPackage({
         draggable={false}
         className="w-full h-auto object-contain block"
         style={{
-          filter: 'drop-shadow(0 16px 22px rgba(10, 2, 4, 0.56))',
+          filter: 'drop-shadow(0 16px 22px rgba(32, 24, 18, 0.24))',
         }}
       />
     </motion.div>
@@ -291,54 +292,61 @@ export function ProductsShowroomHero({
       ref={heroRef}
       data-morph-id="products-header-bg"
       aria-label="International Product Showroom Hero"
-      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] min-h-[680px] sm:min-h-[710px] lg:min-h-[740px] flex flex-col justify-between pt-28 sm:pt-32 lg:pt-34 pb-10 sm:pb-12 text-[#FFF9F0] overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(ellipse 84% 74% at 62% 38%, #631929 0%, #4B101D 42%, #2B0911 78%, #1A050A 100%)',
-        perspective: '1100px',
-      }}
+      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] min-h-[620px] sm:min-h-[660px] lg:min-h-[690px] flex flex-col justify-between pt-28 sm:pt-32 lg:pt-34 pb-10 sm:pb-12 bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 overflow-hidden"
+      style={{ perspective: '1100px' }}
     >
-      {/* Subtle architectural champagne-gold exhibition frame */}
+      {/* Right-Hand Sunlit Limestone & Travertine Showroom Exhibition Plate */}
       <motion.div
         aria-hidden="true"
         style={prefersReduced ? undefined : { scale: frameScale }}
-        className="pointer-events-none absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-22 sm:top-24 bottom-6 border border-[#C49A52]/20"
+        className="hidden md:block pointer-events-none absolute top-[62px] sm:top-[68px] right-0 bottom-0 w-[44%] z-0 overflow-hidden border-l border-[#28231F]/14 bg-[#E7DDCC] will-change-transform"
       >
-        <span className="absolute top-0 left-0 w-3 h-3 border-t border-l border-[#C49A52]/70" />
-        <span className="absolute top-0 right-0 w-3 h-3 border-t border-r border-[#C49A52]/70" />
-        <span className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-[#C49A52]/70" />
-        <span className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-[#C49A52]/70" />
+        <img
+          src={heroTravertineImg}
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          className="w-full h-full object-cover object-center opacity-70 select-none"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(244,239,229,0.28)_0%,rgba(231,221,204,0.14)_56%,rgba(40,35,31,0.12)_100%)]" />
+        <div className="flex items-center justify-between absolute inset-x-7 top-6 border-b border-[#28231F]/16 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#28231F]/68">
+          <span>Catalogue Index</span>
+          <span>{CATALOGUE_PRODUCTS.length} SKUs</span>
+        </div>
       </motion.div>
 
       {/* Genuine Catalog Product Packages Floating in Controlled 3D Depth */}
-      {SHOWROOM_HERO_ITEMS.map((item) => (
-        <HeroFloatingPackage
-          key={`desktop-${item.product.id}`}
-          item={item}
-          scrollProgress={scrollYProgress}
-          mouseX={mouseX}
-          mouseY={mouseY}
-          reducedMotion={prefersReduced}
-        />
-      ))}
-      {SHOWROOM_HERO_ITEMS.map((item) => (
-        <MobileHeroFloatingPackage
-          key={`mobile-${item.product.id}`}
-          item={item}
-          scrollProgress={scrollYProgress}
-          reducedMotion={prefersReduced}
-        />
-      ))}
+      <div className="absolute inset-0 z-[5] pointer-events-none">
+        {SHOWROOM_HERO_ITEMS.map((item) => (
+          <HeroFloatingPackage
+            key={`desktop-${item.product.id}`}
+            item={item}
+            scrollProgress={scrollYProgress}
+            mouseX={mouseX}
+            mouseY={mouseY}
+            reducedMotion={prefersReduced}
+          />
+        ))}
+        {SHOWROOM_HERO_ITEMS.map((item) => (
+          <MobileHeroFloatingPackage
+            key={`mobile-${item.product.id}`}
+            item={item}
+            scrollProgress={scrollYProgress}
+            reducedMotion={prefersReduced}
+          />
+        ))}
+      </div>
 
-      {/* Foreground Showroom Typography & Mode Switcher */}
+      {/* Foreground Milanese Catalogue Typography & Mode Switcher */}
       <motion.div
         style={prefersReduced ? undefined : { y: headlineY, opacity: headlineOpacity }}
-        className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-14 my-auto pt-3 pb-24 sm:py-8"
+        className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 my-auto pt-4 pb-16 sm:py-8"
       >
-        <div className="max-w-2xl lg:max-w-[44rem] space-y-5 sm:space-y-6">
+        <div className="max-w-xl md:max-w-[52%] space-y-5 sm:space-y-6">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#F6EFE4]/84"
+            className="flex items-center gap-2.5 type-meta text-[#645A52]"
           >
             <a
               href="/"
@@ -346,63 +354,64 @@ export function ProductsShowroomHero({
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#DFC28D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
+              className="hover:text-[#651F2D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
             >
               Home
             </a>
-            <span aria-hidden="true">/</span>
-            <span className="text-[#DFC28D] font-medium">Our Products</span>
+            <span aria-hidden="true" className="text-[#B49A70]">/</span>
+            <span className="text-[#28231F] font-medium">Our Products</span>
           </nav>
 
-          <p
-            data-morph-id="products-eyebrow"
-            className="type-kicker text-[#DFC28D] tabular-nums"
-          >
-            Official Trade Catalogue · {CATALOGUE_BRANDS.length} Brand Houses ·{' '}
-            {CATALOGUE_PRODUCTS.length} Products
-          </p>
+          <div className="flex items-center gap-3.5">
+            <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
+            <p
+              data-morph-id="products-eyebrow"
+              className="type-kicker text-[#7A633E] tabular-nums"
+            >
+              Official Trade Catalogue · {CATALOGUE_BRANDS.length} Brand Houses ·{' '}
+              {CATALOGUE_PRODUCTS.length} Products
+            </p>
+          </div>
 
           <h1
             data-morph-id="products-title"
-            className="font-display font-medium text-[#FFF9F0] text-[clamp(2.35rem,4.7vw,4.15rem)] leading-[1.03] tracking-[-0.018em] text-balance"
+            className="font-display font-normal text-[#28231F] text-[clamp(2.65rem,5vw,4.75rem)] leading-[0.94] tracking-[-0.028em]"
           >
-            A WORLD OF BRANDS. ONE SHOWROOM.
+            A World of Brands.{' '}
+            <span className="block italic text-[#651F2D]">One Showroom.</span>
           </h1>
 
-          <div
-            className="w-24 h-px bg-gradient-to-r from-[#C49A52] to-[#C49A52]/20"
-            aria-hidden="true"
-          />
+          <div className="w-full max-w-[260px] h-px bg-[#28231F]/16" aria-hidden="true" />
 
-          <p className="type-lead text-[#F6EFE4]/90 max-w-[56ch]">
+          <p className="type-lead text-[#645A52] max-w-[50ch]">
             Browse our complete portfolio of {CATALOGUE_BRANDS.length} confectionery, biscuit,
             beverage, jelly, and snack brands across {originCount} origin markets, distributed
             nationwide from Hyderabad.
           </p>
 
-          {/* Segmented Exhibition Switcher */}
+          {/* Architectural Segmented Exhibition Switcher */}
           <div className="pt-2 flex flex-wrap items-center gap-4">
             <div
               role="tablist"
               aria-label="Catalogue browsing mode"
-              className="inline-flex items-center p-1 rounded-[5px] bg-[#160409]/88 border border-[#C49A52]/45"
+              className="inline-flex items-center p-1 rounded-[1px] bg-[#FAF7F1] border border-[#28231F]/22"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === 'brands'}
                 onClick={() => onChangeViewMode('brands')}
-                className={`relative min-h-[42px] px-4 sm:px-5 py-2 rounded-[4px] font-sans text-[12.5px] font-medium tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                className={`relative min-h-[42px] px-4 sm:px-5 py-2 rounded-[1px] font-sans text-[11.5px] uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                   viewMode === 'brands'
-                    ? 'text-[#231510] font-semibold'
-                    : 'text-[#F6EFE4]/84 hover:text-[#FFF9F0]'
+                    ? 'text-[#FAF7F1] font-medium'
+                    : 'text-[#28231F]/80 hover:text-[#651F2D]'
                 }`}
               >
                 {viewMode === 'brands' && (
                   <motion.span
                     layoutId="showroom-mode-tab-hero"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-[4px] bg-[#DFC28D]"
+                    className="absolute inset-0 rounded-[1px] bg-[#28231F]"
                     aria-hidden="true"
                   />
                 )}
@@ -414,17 +423,17 @@ export function ProductsShowroomHero({
                 role="tab"
                 aria-selected={viewMode === 'products'}
                 onClick={() => onChangeViewMode('products')}
-                className={`relative min-h-[42px] px-4 sm:px-5 py-2 rounded-[4px] font-sans text-[12.5px] font-medium tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                className={`relative min-h-[42px] px-4 sm:px-5 py-2 rounded-[1px] font-sans text-[11.5px] uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                   viewMode === 'products'
-                    ? 'text-[#231510] font-semibold'
-                    : 'text-[#F6EFE4]/84 hover:text-[#FFF9F0]'
+                    ? 'text-[#FAF7F1] font-medium'
+                    : 'text-[#28231F]/80 hover:text-[#651F2D]'
                 }`}
               >
                 {viewMode === 'products' && (
                   <motion.span
                     layoutId="showroom-mode-tab-hero"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-[4px] bg-[#DFC28D]"
+                    className="absolute inset-0 rounded-[1px] bg-[#28231F]"
                     aria-hidden="true"
                   />
                 )}
@@ -436,27 +445,21 @@ export function ProductsShowroomHero({
       </motion.div>
 
       {/* Bottom Showroom Baseline & Explore Cue */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-14 flex items-center justify-between gap-4 pt-3">
+      <div className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 pt-3">
         <button
           type="button"
           onClick={onScrollToExhibition}
-          className="inline-flex items-center gap-3 type-kicker-sm text-[#DFC28D] hover:text-[#FFF9F0] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
+          className="inline-flex items-center gap-3 type-kicker-sm text-[#7A633E] hover:text-[#651F2D] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
         >
           <span>Enter Showroom</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" strokeWidth={1.6} aria-hidden="true" />
         </button>
 
-        <span className="hidden sm:inline type-meta text-[#F6EFE4]/78 tabular-nums">
+        <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#28231F] bg-[#F4EFE5]/90 border border-[#28231F]/14 px-3 py-1 tabular-nums">
           {CATALOGUE_BRANDS.length} Brand Houses · {CATALOGUE_PRODUCTS.length} Products ·{' '}
           {originCount} Origins
         </span>
       </div>
-
-      {/* Hairline champagne-gold bottom threshold */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C49A52]/55 to-transparent"
-      />
     </section>
   );
 }
@@ -509,15 +512,15 @@ export function ShowroomControlBar({
       id="showroom-exhibition"
       data-morph-id="products-toolbar-rule"
       aria-label="Filter catalogue by category, brand, and origin country"
-      className="py-6 sm:py-8 bg-[#FFFDF9] border-b border-[#C49A52]/32"
+      className="py-6 sm:py-8 bg-[#FAF7F1] border-b border-[#B49A70]/30"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Row: Search + Brand Dropdown (in Products view) + Mode Switch + Result Counts */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#C49A52]/24">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#B49A70]/22">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
             <div className="relative w-full sm:w-96 shrink-0">
               <Search
-                className="w-4 h-4 text-[#5F5047] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#645A52] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 strokeWidth={1.5}
               />
               <input
@@ -537,7 +540,7 @@ export function ShowroomControlBar({
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Clear search query"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-[4px] inline-flex items-center justify-center text-[#5F5047] hover:text-[#231510] hover:bg-[#F6EFE4] transition-colors cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-[2px] inline-flex items-center justify-center text-[#645A52] hover:text-[#28231F] hover:bg-[#F4EFE5] transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" strokeWidth={1.6} />
                 </button>
@@ -566,15 +569,15 @@ export function ShowroomControlBar({
             <div
               role="group"
               aria-label="Switch showroom view"
-              className="inline-flex items-center p-0.5 rounded-[4px] bg-[#F6EFE4] border border-[#C49A52]/38"
+              className="inline-flex items-center p-0.5 rounded-[2px] bg-[#F4EFE5] border border-[#B49A70]/36"
             >
               <button
                 type="button"
                 onClick={() => onChangeViewMode('brands')}
-                className={`min-h-[36px] px-3 py-1 rounded-[3px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[36px] px-3 py-1 rounded-[1px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   viewMode === 'brands'
-                    ? 'bg-[#5A1522] text-[#FFF9F0]'
-                    : 'text-[#5F5047] hover:text-[#231510]'
+                    ? 'bg-[#28231F] text-[#FAF7F1]'
+                    : 'text-[#645A52] hover:text-[#28231F]'
                 }`}
               >
                 Brand Houses
@@ -582,19 +585,19 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={() => onChangeViewMode('products')}
-                className={`min-h-[36px] px-3 py-1 rounded-[3px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[36px] px-3 py-1 rounded-[1px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   viewMode === 'products'
-                    ? 'bg-[#5A1522] text-[#FFF9F0]'
-                    : 'text-[#5F5047] hover:text-[#231510]'
+                    ? 'bg-[#28231F] text-[#FAF7F1]'
+                    : 'text-[#645A52] hover:text-[#28231F]'
                 }`}
               >
                 All Products
               </button>
             </div>
 
-            <p className="text-[#5F5047] tabular-nums">
-              Showing <strong className="font-semibold text-[#231510]">{resultCount}</strong> of{' '}
-              <strong className="font-medium text-[#231510]">{totalCount}</strong>{' '}
+            <p className="text-[#645A52] tabular-nums">
+              Showing <strong className="font-semibold text-[#28231F]">{resultCount}</strong> of{' '}
+              <strong className="font-medium text-[#28231F]">{totalCount}</strong>{' '}
               {viewMode === 'products' ? 'Products' : 'Brand Houses'}
             </p>
 
@@ -602,7 +605,7 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={onClearFilters}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 type-btn-sm text-[#7B1E2E] hover:text-[#231510] cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 type-btn-sm text-[#651F2D] hover:text-[#28231F] cursor-pointer whitespace-nowrap"
               >
                 <X className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 <span>Reset filters</span>
@@ -613,7 +616,7 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={onOpenShortlistOrForm}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-[4px] bg-[#5A1522] hover:bg-[#3D0D16] text-[#FFF9F0] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-[2px] bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums"
               >
                 <ClipboardList className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 <span>Shortlist ({shortlistCount})</span>
@@ -626,7 +629,7 @@ export function ShowroomControlBar({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Category Filter */}
           <div className="space-y-2.5">
-            <p className="type-kicker-sm text-[#7B1E2E]">Category</p>
+            <p className="type-kicker-sm text-[#7A633E]">Category</p>
             <div
               role="tablist"
               aria-label="Product categories"
@@ -641,17 +644,17 @@ export function ShowroomControlBar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => onSelectCategory(category)}
-                    className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[4px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[2px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? 'border-[#C49A52] text-[#FFF9F0]'
-                        : 'bg-[#F6EFE4] border-[#C49A52]/38 text-[#231510] hover:border-[#C49A52] hover:bg-[#ECE0CE]'
+                        ? 'border-[#651F2D] text-[#FAF7F1]'
+                        : 'bg-[#F4EFE5] border-[#B49A70]/36 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="active-category-indicator"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-[3px] bg-[#5A1522] shadow-[inset_0_0_0_1px_rgba(223,194,141,0.45)]"
+                        className="absolute inset-0 rounded-[1px] bg-[#651F2D] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.35)]"
                         aria-hidden="true"
                       />
                     )}
@@ -664,7 +667,7 @@ export function ShowroomControlBar({
 
           {/* Origin Country Filter */}
           <div className="space-y-2.5">
-            <p className="type-kicker-sm text-[#7B1E2E]">Origin Country</p>
+            <p className="type-kicker-sm text-[#7A633E]">Origin Country</p>
             <div
               role="tablist"
               aria-label="Origin countries"
@@ -679,17 +682,17 @@ export function ShowroomControlBar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => onSelectCountry(country)}
-                    className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[4px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[2px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? 'border-[#C49A52] text-[#FFF9F0]'
-                        : 'bg-[#F6EFE4] border-[#C49A52]/38 text-[#231510] hover:border-[#C49A52] hover:bg-[#ECE0CE]'
+                        ? 'border-[#28231F] text-[#FAF7F1]'
+                        : 'bg-[#F4EFE5] border-[#B49A70]/36 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="active-origin-indicator"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-[3px] bg-[#231510] shadow-[inset_0_0_0_1px_rgba(223,194,141,0.52)]"
+                        className="absolute inset-0 rounded-[1px] bg-[#28231F] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.4)]"
                         aria-hidden="true"
                       />
                     )}
@@ -767,7 +770,7 @@ export function BrandExhibitionPanel({
               transition: 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
             }
       }
-      className="group relative flex flex-col justify-between bg-[#FFFDF9] border border-[#C49A52]/36 hover:border-[#C49A52] rounded-[6px] overflow-hidden hover:shadow-[0_24px_48px_-24px_rgba(35,21,16,0.28)]"
+      className="group relative flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/34 hover:border-[#B49A70] rounded-[2px] overflow-hidden hover:shadow-[0_24px_48px_-24px_rgba(29,25,22,0.24)]"
     >
       <a
         href={href}
@@ -775,22 +778,22 @@ export function BrandExhibitionPanel({
           e.preventDefault();
           onOpenBrand(brand.slug);
         }}
-        className="flex flex-col flex-1 justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C49A52]"
+        className="flex flex-col flex-1 justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B49A70]"
       >
         <div>
           {/* Architectural Header Strip: Origin & Real Product Count */}
-          <div className="px-6 py-3.5 border-b border-[#C49A52]/22 flex items-center justify-between gap-3 bg-[#FBF7F0]">
-            <span className="type-kicker-sm text-[#7B1E2E] truncate">{brand.country}</span>
-            <span className="type-mono-index text-[#5F5047] shrink-0">
+          <div className="px-6 py-3.5 border-b border-[#B49A70]/22 flex items-center justify-between gap-3 bg-[#F4EFE5]/70">
+            <span className="type-kicker-sm text-[#7A633E] truncate">{brand.country}</span>
+            <span className="type-mono-index text-[#645A52] shrink-0">
               {productCount} {productCount === 1 ? 'Product' : 'Products'}
             </span>
           </div>
 
           {/* Dual Studio Stage: Brand Identity Logo + Actual Signature Product Photography */}
-          <div className="relative bg-[#FFFFFF] border-b border-[#C49A52]/24 px-5 pt-5 pb-4 overflow-hidden">
+          <div className="relative bg-[#FFFFFF] border-b border-[#B49A70]/24 px-5 pt-5 pb-4 overflow-hidden">
             <div className="grid grid-cols-12 gap-3 items-center min-h-[172px]">
               {/* Left: Official Brand Logo */}
-              <div className="col-span-5 flex items-center justify-center pr-2 border-r border-[#C49A52]/18 h-full">
+              <div className="col-span-5 flex items-center justify-center pr-2 border-r border-[#B49A70]/18 h-full">
                 <BrandIdentityMark brand={brand} compact />
               </div>
 
@@ -808,7 +811,7 @@ export function BrandExhibitionPanel({
                     referrerPolicy="no-referrer"
                     className="w-[56%] h-[82%] object-contain opacity-90 translate-x-7 translate-y-2 rotate-[6deg] group-hover:translate-x-9 group-hover:rotate-[8deg] transition-transform duration-300 ease-out select-none pointer-events-none"
                     style={{
-                      filter: 'drop-shadow(0 12px 16px rgba(35, 21, 16, 0.14))',
+                      filter: 'drop-shadow(0 12px 16px rgba(29, 25, 22, 0.14))',
                     }}
                   />
                 )}
@@ -827,7 +830,7 @@ export function BrandExhibitionPanel({
                         : 'w-[76%] h-[94%] group-hover:scale-[1.04]'
                     }`}
                     style={{
-                      filter: 'drop-shadow(0 16px 22px rgba(35, 21, 16, 0.18))',
+                      filter: 'drop-shadow(0 16px 22px rgba(29, 25, 22, 0.18))',
                     }}
                   />
                 )}
@@ -837,23 +840,23 @@ export function BrandExhibitionPanel({
 
           {/* Editorial Brand Copy */}
           <div className="p-6 space-y-2.5">
-            <p className="type-kicker-sm text-[#5F5047] truncate">{brand.categoryLabel}</p>
-            <h2 className="font-display text-[1.65rem] font-semibold leading-tight text-[#231510] group-hover:text-[#5A1522] transition-colors">
+            <p className="type-kicker-sm text-[#645A52] truncate">{brand.categoryLabel}</p>
+            <h2 className="font-display text-[1.72rem] font-normal leading-tight text-[#28231F] group-hover:text-[#651F2D] transition-colors">
               {brand.name}
             </h2>
-            <p className="type-body-sm text-[#2B1B15]/82 line-clamp-2 pt-0.5">
+            <p className="type-body-sm text-[#28231F]/80 line-clamp-2 pt-0.5">
               {brand.description}
             </p>
           </div>
         </div>
 
         {/* Pavilion Entry Footer */}
-        <div className="px-6 py-4 border-t border-[#C49A52]/22 flex items-center justify-between gap-3 bg-[#FFFDF9] group-hover:bg-[#FBF7F0] transition-colors">
-          <span className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#5A1522] group-hover:text-[#231510] transition-colors whitespace-nowrap">
+        <div className="px-6 py-4 border-t border-[#B49A70]/22 flex items-center justify-between gap-3 bg-[#FAF7F1] group-hover:bg-[#F4EFE5]/65 transition-colors">
+          <span className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#28231F] group-hover:text-[#651F2D] transition-colors whitespace-nowrap">
             Explore Range
           </span>
           <ArrowRight
-            className="w-4 h-4 text-[#C49A52] group-hover:text-[#5A1522] group-hover:translate-x-1 transition-[color,transform] duration-200 shrink-0"
+            className="w-4 h-4 text-[#B49A70] group-hover:text-[#651F2D] group-hover:translate-x-1 transition-[color,transform] duration-200 shrink-0"
             strokeWidth={1.6}
           />
         </div>
@@ -915,16 +918,16 @@ export function ProductShowroomCard({
         delay: Math.min(index % 9, 8) * 0.035,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="group flex flex-col justify-between bg-[#FFFDF9] border border-[#C49A52]/34 hover:border-[#C49A52] rounded-[6px] overflow-hidden transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_22px_40px_-24px_rgba(35,21,16,0.28)]"
+      className="group flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/32 hover:border-[#B49A70] rounded-[2px] overflow-hidden transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_22px_40px_-24px_rgba(29,25,22,0.24)]"
     >
       <div>
         {/* Studio Packaging Display Stage */}
-        <div className="relative border-b border-[#C49A52]/24 bg-[#FFFFFF]">
+        <div className="relative border-b border-[#B49A70]/22 bg-[#FFFFFF]">
           <button
             type="button"
             onClick={() => onQuickView(product)}
             aria-label={`Inspect ${product.name}`}
-            className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C49A52]"
+            className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B49A70]"
           >
             <CatalogueProductImage
               product={product}
@@ -937,7 +940,7 @@ export function ProductShowroomCard({
             type="button"
             onClick={() => onQuickView(product)}
             aria-label={`Inspect specifications for ${product.name}`}
-            className="absolute top-3 right-3 z-20 min-h-[36px] px-3 py-1.5 rounded-[4px] bg-[#FFFDF9]/95 hover:bg-[#5A1522] border border-[#C49A52]/50 hover:border-[#5A1522] text-[#231510] hover:text-[#FFF9F0] font-sans text-[11px] font-medium tracking-[0.04em] whitespace-nowrap inline-flex items-center gap-1.5 shadow-[0_4px_12px_-4px_rgba(35,21,16,0.18)] opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-[background-color,border-color,color,opacity] duration-180 cursor-pointer"
+            className="absolute top-3 right-3 z-20 min-h-[36px] px-3 py-1.5 rounded-[2px] bg-[#FAF7F1]/95 hover:bg-[#28231F] border border-[#B49A70]/48 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] font-sans text-[11px] font-medium tracking-[0.04em] whitespace-nowrap inline-flex items-center gap-1.5 shadow-[0_4px_12px_-4px_rgba(29,25,22,0.16)] opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-[background-color,border-color,color,opacity] duration-180 cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
             <span>Inspect</span>
@@ -946,47 +949,47 @@ export function ProductShowroomCard({
 
         {/* Product Editorial Metadata */}
         <div className="p-5 sm:p-6 space-y-2">
-          <p className="type-kicker-sm text-[#7B1E2E] truncate">
+          <p className="type-kicker-sm text-[#7A633E] truncate">
             {showBrandKicker
               ? `${product.brandName} · ${product.subcategory}`
               : product.subcategory}
           </p>
 
-          <h3 className="type-card-title text-[#231510] leading-snug">
+          <h3 className="type-card-title text-[#28231F] leading-snug">
             <a
               href={detailUrl}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(detailUrl);
               }}
-              className="hover:text-[#5A1522] transition-colors"
+              className="hover:text-[#651F2D] transition-colors"
             >
               {product.name}
             </a>
           </h3>
 
-          <p className="type-meta text-[#5F5047] truncate">
+          <p className="type-meta text-[#645A52] truncate">
             {showBrandKicker
               ? `${product.country}${product.flavour ? ` · ${product.flavour}` : ''}`
               : product.flavour || product.country}
           </p>
 
           {(product.netWeight || product.packsPerCarton) && (
-            <dl className="pt-3 mt-2.5 border-t border-[#C49A52]/24 space-y-1.5 text-[12px] leading-snug tabular-nums">
+            <dl className="pt-3 mt-2.5 border-t border-[#B49A70]/22 space-y-1.5 text-[12px] leading-snug tabular-nums">
               {product.netWeight && (
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#5F5047] uppercase tracking-[0.06em] text-[10.5px] font-medium shrink-0">
+                  <dt className="text-[#645A52] uppercase tracking-[0.06em] text-[10.5px] font-medium shrink-0">
                     Net Wt
                   </dt>
-                  <dd className="text-[#231510] font-medium text-right">{product.netWeight}</dd>
+                  <dd className="text-[#28231F] font-medium text-right">{product.netWeight}</dd>
                 </div>
               )}
               {product.packsPerCarton && (
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#5F5047] uppercase tracking-[0.06em] text-[10.5px] font-medium shrink-0">
+                  <dt className="text-[#645A52] uppercase tracking-[0.06em] text-[10.5px] font-medium shrink-0">
                     Carton
                   </dt>
-                  <dd className="text-[#5F5047] text-right">{product.packsPerCarton}</dd>
+                  <dd className="text-[#645A52] text-right">{product.packsPerCarton}</dd>
                 </div>
               )}
             </dl>
@@ -995,18 +998,18 @@ export function ProductShowroomCard({
       </div>
 
       {/* Card Action Footer */}
-      <div className="px-5 sm:px-6 pb-5 pt-3.5 border-t border-[#C49A52]/22 flex items-center justify-between gap-2.5">
+      <div className="px-5 sm:px-6 pb-5 pt-3.5 border-t border-[#B49A70]/22 flex items-center justify-between gap-2.5">
         <button
           type="button"
           onClick={() => onNavigate(detailUrl)}
-          className="inline-flex items-center gap-1.5 min-h-[38px] type-btn-sm text-[#5A1522] hover:text-[#231510] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 min-h-[38px] type-btn-sm text-[#28231F] hover:text-[#651F2D] transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <span>Details</span>
           <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
         </button>
 
         {cartEntry ? (
-          <div className="inline-flex items-center border border-[#5A1522]/38 rounded-[4px] bg-[#F6EFE4]">
+          <div className="inline-flex items-center border border-[#28231F]/32 rounded-[2px] bg-[#F4EFE5]">
             <button
               type="button"
               aria-label={`Decrease quantity for ${product.name}`}
@@ -1017,19 +1020,19 @@ export function ProductShowroomCard({
                   onUpdateEnquiryQty(product.id, cartEntry.quantity - 1);
                 }
               }}
-              className="w-9 h-9 inline-flex items-center justify-center text-[#231510] hover:bg-[#ECE0CE] transition-colors cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
             >
               <Minus className="w-3 h-3" strokeWidth={1.75} />
             </button>
-            <span className="px-2.5 font-mono text-xs font-semibold text-[#5A1522] inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
-              <Check className="w-3 h-3 text-[#5A1522]" strokeWidth={2} />
+            <span className="px-2.5 font-mono text-xs font-semibold text-[#651F2D] inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
+              <Check className="w-3 h-3 text-[#651F2D]" strokeWidth={2} />
               <span>{justAdded ? 'Added' : cartEntry.quantity}</span>
             </span>
             <button
               type="button"
               aria-label={`Increase quantity for ${product.name}`}
               onClick={() => onUpdateEnquiryQty(product.id, cartEntry.quantity + 1)}
-              className="w-9 h-9 inline-flex items-center justify-center text-[#231510] hover:bg-[#ECE0CE] transition-colors cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
             >
               <Plus className="w-3 h-3" strokeWidth={1.75} />
             </button>
@@ -1038,7 +1041,7 @@ export function ProductShowroomCard({
           <button
             type="button"
             onClick={handleShortlistAdd}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] bg-[#F6EFE4] hover:bg-[#5A1522] border border-[#C49A52]/55 hover:border-[#5A1522] text-[#231510] hover:text-[#FFF9F0] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] bg-[#F4EFE5] hover:bg-[#28231F] border border-[#B49A70]/50 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
             <span>Shortlist</span>

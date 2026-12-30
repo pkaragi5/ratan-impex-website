@@ -573,7 +573,7 @@ export default function App() {
   const isNavbarRevealed = path !== '/' || homeNavbarRevealed;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6EFE4] text-[#2B1B15] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F4EFE5] text-[#28231F] overflow-x-clip">
       <Navbar
         currentPath={path}
         onNavigate={navigate}
@@ -589,7 +589,7 @@ export default function App() {
         }`}
       >
         <Suspense
-          fallback={<div className="min-h-screen bg-[#F6EFE4]" aria-busy="true" />}
+          fallback={<div className="min-h-screen bg-[#F4EFE5]" aria-busy="true" />}
         >
           {renderPage()}
         </Suspense>

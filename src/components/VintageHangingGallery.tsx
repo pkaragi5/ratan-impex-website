@@ -165,16 +165,16 @@ function VintageBrassClip({ dropPx }: { dropPx: number }) {
       >
         <defs>
           <linearGradient id={vertId} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#6D4D1D" />
-            <stop offset="28%" stopColor="#D8B36B" />
-            <stop offset="52%" stopColor="#F6E2AC" />
-            <stop offset="76%" stopColor="#B88E46" />
-            <stop offset="100%" stopColor="#624417" />
+            <stop offset="0%" stopColor="#5C4A2F" />
+            <stop offset="28%" stopColor="#C2AC84" />
+            <stop offset="52%" stopColor="#E1D2B4" />
+            <stop offset="76%" stopColor="#A68C62" />
+            <stop offset="100%" stopColor="#544329" />
           </linearGradient>
           <linearGradient id={plateId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#E9CA86" />
-            <stop offset="46%" stopColor="#BE9248" />
-            <stop offset="100%" stopColor="#72511E" />
+            <stop offset="0%" stopColor="#D3BF9B" />
+            <stop offset="46%" stopColor="#AE9368" />
+            <stop offset="100%" stopColor="#665235" />
           </linearGradient>
         </defs>
 
@@ -185,7 +185,7 @@ function VintageBrassClip({ dropPx }: { dropPx: number }) {
           r="4.8"
           stroke={`url(#${vertId})`}
           strokeWidth="2.2"
-          fill="#F5E9D6"
+          fill="#F4EFE5"
           fillOpacity="0.14"
         />
 
@@ -212,13 +212,13 @@ function VintageBrassClip({ dropPx }: { dropPx: number }) {
         <path
           d={`M12 ${11.5 + stemHeight} L24 ${11.5 + stemHeight} L26.8 ${21.8 + stemHeight} L9.2 ${21.8 + stemHeight} Z`}
           fill={`url(#${plateId})`}
-          stroke="#5F4318"
+          stroke="#544329"
           strokeWidth="0.65"
         />
 
         {/* Riveted brass hinge pin */}
-        <circle cx="18" cy={17 + stemHeight} r="1.8" fill="#5F4318" />
-        <circle cx="17.5" cy={16.6 + stemHeight} r="0.75" fill="#F6E3AD" />
+        <circle cx="18" cy={17 + stemHeight} r="1.8" fill="#544329" />
+        <circle cx="17.5" cy={16.6 + stemHeight} r="0.75" fill="#E1D2B4" />
 
         {/* Clamping jaw gripping the top edge of the frosted glass frame */}
         <rect
@@ -228,7 +228,7 @@ function VintageBrassClip({ dropPx }: { dropPx: number }) {
           height="5.8"
           rx="1.3"
           fill={`url(#${vertId})`}
-          stroke="#5F4318"
+          stroke="#544329"
           strokeWidth="0.65"
         />
         <line
@@ -236,7 +236,7 @@ function VintageBrassClip({ dropPx }: { dropPx: number }) {
           y1={23.1 + stemHeight}
           x2="26.2"
           y2={23.1 + stemHeight}
-          stroke="#F8E7B5"
+          stroke="#EDE1C8"
           strokeOpacity="0.82"
           strokeWidth="0.75"
         />
@@ -256,9 +256,9 @@ function BrassWallMount({ side }: { side: 'left' | 'right' }) {
         side === 'left' ? 'left-0' : 'right-0 flex-row-reverse'
       }`}
     >
-      <span className="w-2 h-7 rounded-[1px] bg-gradient-to-b from-[#EBD094] via-[#B48A42] to-[#5F4318] border border-[#5F4318]/65 shadow-[0_2px_6px_rgba(60,37,34,0.3)]" />
-      <span className="w-3.5 h-[4px] bg-gradient-to-b from-[#F2DBA1] via-[#C1964C] to-[#6B4D1E] shadow-[0_2px_4px_rgba(60,37,34,0.24)]" />
-      <span className="w-2.5 h-2.5 -ml-1 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_54%,#65471A_100%)] border border-[#5F4318]/75 shadow-[0_2px_4px_rgba(60,37,34,0.28)]" />
+      <span className="w-2 h-7 rounded-[1px] bg-gradient-to-b from-[#D4C09B] via-[#A68C62] to-[#544329] border border-[#544329]/65 shadow-[0_2px_6px_rgba(40,35,31,0.28)]" />
+      <span className="w-3.5 h-[4px] bg-gradient-to-b from-[#DDD0B4] via-[#B49A70] to-[#5E4B2F] shadow-[0_2px_4px_rgba(40,35,31,0.22)]" />
+      <span className="w-2.5 h-2.5 -ml-1 rounded-full bg-[radial-gradient(circle_at_35%_35%,#E8DAC0_0%,#B49A70_54%,#5A482D_100%)] border border-[#544329]/75 shadow-[0_2px_4px_rgba(40,35,31,0.26)]" />
     </div>
   );
 }
@@ -479,7 +479,7 @@ function HangingSpecimenPlate({
                   scale: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
                 }
           }
-          className="ri-hanging-card-3d w-full h-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#C49A52] rounded-[14px]"
+          className="ri-hanging-card-3d w-full h-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#B49A70] rounded-[14px]"
         >
           {/* ================= FRONT: REFINED SUSPENDED LIQUID GLASS FRAME ================= */}
           <div
@@ -492,22 +492,22 @@ function HangingSpecimenPlate({
             {/* Subtle contact shadow cast by the brass clip jaw onto the top glass edge */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-9 h-2 rounded-b-full bg-gradient-to-b from-[#261913]/20 to-transparent blur-[1.5px]"
+              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-9 h-2 rounded-b-full bg-gradient-to-b from-[#28231F]/18 to-transparent blur-[1.5px]"
             />
 
             {/* Restrained antique glass edge catchlight */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-8 -top-10 h-24 -rotate-[16deg] bg-gradient-to-b from-[#FFFDF8]/22 via-[#FFFBF2]/5 to-transparent"
+              className="pointer-events-none absolute -inset-x-8 -top-10 h-24 -rotate-[16deg] bg-gradient-to-b from-[#FAF7F1]/26 via-[#FAF7F1]/6 to-transparent"
             />
 
-            {/* Thin inner champagne-gold glass bevel hairline */}
+            {/* Thin inner antique-brass glass bevel hairline */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-[5px] rounded-[9px] border transition-colors duration-300 ${
                 isSpotlight || isHovered
-                  ? 'border-[#C49A52]/38'
-                  : 'border-[#C49A52]/20'
+                  ? 'border-[#B49A70]/42'
+                  : 'border-[#B49A70]/22'
               }`}
             />
 
@@ -523,7 +523,7 @@ function HangingSpecimenPlate({
                 {/* Subtle realistic directional contact shadow resting beneath the packaging */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-[46%] h-2 rounded-full bg-[#261913]/15 blur-[5px] ${shadowWidthClass}`}
+                  className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-[46%] h-2 rounded-full bg-[#28231F]/14 blur-[5px] ${shadowWidthClass}`}
                 />
 
                 {shouldLoadImage && displayImageSrc && !imgFailed ? (
@@ -538,19 +538,19 @@ function HangingSpecimenPlate({
                     draggable={false}
                     onLoad={handleImageLoad}
                     onError={() => setImgFailed(true)}
-                    className={`relative z-10 ${imageConstraintClass} w-auto h-auto object-contain select-none [image-rendering:-webkit-optimize-contrast] drop-shadow-[2px_7px_10px_rgba(38,25,19,0.2)] transition-opacity duration-200`}
+                    className={`relative z-10 ${imageConstraintClass} w-auto h-auto object-contain select-none [image-rendering:-webkit-optimize-contrast] drop-shadow-[2px_7px_10px_rgba(40,35,31,0.18)] transition-opacity duration-200`}
                   />
                 ) : !imgFailed ? (
                   <div
                     aria-hidden="true"
-                    className="relative z-10 w-12 h-16 rounded-[6px] bg-[#FFF9F0]/35"
+                    className="relative z-10 w-12 h-16 rounded-[4px] bg-[#FAF7F1]/40"
                   />
                 ) : (
                   <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 py-3">
-                    <span className="font-sans text-[10px] tracking-[0.06em] text-[#6D1825]/88">
+                    <span className="font-sans text-[10px] tracking-[0.06em] text-[#7A633E]">
                       {product.brandName}
                     </span>
-                    <span className="mt-1 font-display text-[15px] font-semibold text-[#6D1825] leading-snug">
+                    <span className="mt-1 font-display text-[15px] font-medium text-[#28231F] leading-snug">
                       {product.name}
                     </span>
                   </div>
@@ -560,22 +560,22 @@ function HangingSpecimenPlate({
 
             {/* Quiet etched brand mark & micro-flip indicator inside the lower glass bevel */}
             <div className="relative z-10 flex items-center justify-between gap-1.5 px-1 pt-1">
-              <span className="font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#65121F]/82 truncate">
+              <span className="font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#28231F]/80 truncate">
                 {product.brandName}
               </span>
               <RotateCw
                 aria-hidden="true"
                 className={`w-2.5 h-2.5 shrink-0 transition-opacity duration-250 ${
                   isHovered || isSpotlight
-                    ? 'opacity-80 text-[#65121F]'
-                    : 'opacity-35 text-[#3C2522]'
+                    ? 'opacity-80 text-[#651F2D]'
+                    : 'opacity-35 text-[#28231F]'
                 }`}
                 strokeWidth={1.7}
               />
             </div>
           </div>
 
-          {/* ================= REVERSE: CHAMPAGNE LIQUID GLASS PANEL ================= */}
+          {/* ================= REVERSE: PORCELAIN LIQUID GLASS PANEL ================= */}
           <div
             aria-hidden={!isFlipped}
             {...liquidGlassPointerProps}
@@ -586,16 +586,16 @@ function HangingSpecimenPlate({
             {/* Fine archival brass inner border */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[6px] rounded-[9px] border border-[#C49A52]/32"
+              className="pointer-events-none absolute inset-[6px] rounded-[9px] border border-[#B49A70]/32"
             />
 
             {/* Top provenance line */}
-            <div className="relative z-10 flex items-center justify-between gap-1.5 pb-1.5 border-b border-[#C49A52]/28">
-              <span className="font-mono text-[9px] tracking-[0.1em] text-[#65121F]/66 tabular-nums">
+            <div className="relative z-10 flex items-center justify-between gap-1.5 pb-1.5 border-b border-[#B49A70]/28">
+              <span className="font-mono text-[9px] tracking-[0.1em] text-[#7A633E] tabular-nums">
                 No. {indexLabel}
               </span>
               {hasCountry && (
-                <span className="font-sans text-[10px] font-medium tracking-[0.02em] text-[#3C2522]/78 truncate">
+                <span className="font-sans text-[10px] font-medium tracking-[0.02em] text-[#645A52] truncate">
                   {product.country}
                 </span>
               )}
@@ -603,35 +603,35 @@ function HangingSpecimenPlate({
 
             {/* Product identity & concise description */}
             <div className="relative z-10 my-auto py-1.5 space-y-1.5 text-left">
-              <p className="font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#8E1E2B] truncate">
+              <p className="font-sans text-[10.5px] font-medium tracking-[0.04em] text-[#651F2D] truncate">
                 {product.brandName}
               </p>
 
-              <h3 className="font-display font-semibold text-[16px] sm:text-[17px] leading-[1.14] tracking-[-0.015em] text-[#5F111E] line-clamp-2">
+              <h3 className="font-display font-medium text-[16px] sm:text-[17px] leading-[1.14] tracking-[-0.015em] text-[#28231F] line-clamp-2">
                 {product.name}
               </h3>
 
               <div
                 aria-hidden="true"
-                className="w-7 h-[1px] bg-[#C49A52]/65"
+                className="w-7 h-[1px] bg-[#B49A70]/70"
               />
 
               {hasDescription && (
-                <p className="font-sans text-[10.5px] sm:text-[11px] leading-[1.48] text-[#3C2522]/85 line-clamp-3">
+                <p className="font-sans text-[10.5px] sm:text-[11px] leading-[1.48] text-[#645A52] line-clamp-3">
                   {product.description}
                 </p>
               )}
             </div>
 
             {/* Bottom actions */}
-            <div className="relative z-10 pt-1.5 border-t border-[#C49A52]/28 flex items-center justify-between gap-1.5">
+            <div className="relative z-10 pt-1.5 border-t border-[#B49A70]/28 flex items-center justify-between gap-1.5">
               <a
                 href={productPath}
                 tabIndex={isFlipped ? 0 : -1}
                 onClick={handleDiscoverClick}
-                className="inline-flex items-center gap-1 min-h-[34px] whitespace-nowrap shrink-0 font-sans text-[10.5px] font-medium tracking-[0.02em] text-[#5F111E] hover:text-[#8E1E2B] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C49A52] rounded-[2px]"
+                className="inline-flex items-center gap-1 min-h-[34px] whitespace-nowrap shrink-0 font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#28231F] hover:text-[#651F2D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] rounded-[2px]"
               >
-                <span className="border-b border-[#C49A52]/80 pb-0.5">
+                <span className="border-b border-[#B49A70]/80 pb-0.5">
                   Discover
                 </span>
                 <ArrowRight className="w-2.5 h-2.5 shrink-0" strokeWidth={1.75} />
@@ -643,7 +643,7 @@ function HangingSpecimenPlate({
                 onClick={handleTurnBackClick}
                 {...liquidGlassPointerProps}
                 aria-label={`Flip ${product.name} back to front`}
-                className="ri-glass-control inline-flex items-center gap-1 min-h-[30px] px-2.5 rounded-full font-sans text-[10px] font-medium tracking-[0.02em] text-[#3C2522]/88 hover:text-[#6D1825] whitespace-nowrap shrink-0 cursor-pointer"
+                className="ri-glass-control inline-flex items-center gap-1 min-h-[30px] px-2.5 rounded-full font-sans text-[10px] font-medium tracking-[0.02em] text-[#28231F]/86 hover:text-[#651F2D] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-2.5 h-2.5 shrink-0" strokeWidth={1.7} />
                 <span>Front</span>
@@ -952,7 +952,7 @@ export function VintageHangingGallery({
       const p = clamp01(rawP);
       handoverProgressRef.current = p;
 
-      const settled = handoverSettledRef.current ? p >= 0.86 : p >= 0.89;
+      const settled = handoverSettledRef.current ? p >= 0.84 : p >= 0.88;
       if (settled !== handoverSettledRef.current) {
         handoverSettledRef.current = settled;
         setHandoverSettled(settled);
@@ -964,69 +964,83 @@ export function VintageHangingGallery({
         }
       }
 
-      const wPaper = smootherStep(0.50, 0.82, p);
+      // 1. Archival parchment wall texture blooms gently as hero recedes
+      const wPaper = smootherStep(0.10, 0.56, p);
       if (handoverPaperRef.current) {
         handoverPaperRef.current.style.opacity = (wPaper * 0.06).toFixed(4);
       }
 
-      const wFilament = smootherStep(0.54, 0.72, p);
+      // 2. Top vertical brass filament anchors the exhibition stage
+      const wFilament = smootherStep(0.20, 0.44, p);
       if (handoverFilamentRef.current) {
         handoverFilamentRef.current.style.opacity = wFilament.toFixed(3);
         handoverFilamentRef.current.style.transform = `translateX(-50%) scaleY(${(0.12 + 0.88 * wFilament).toFixed(4)})`;
       }
 
-      const wWireDraw = smootherStep(0.56, 0.76, p);
-      const wWireAlpha = smootherStep(0.54, 0.64, p);
+      // 3. Horizontal antique-brass hanging rail draws cleanly outward across the stage
+      const wWireDraw = smootherStep(0.24, 0.52, p);
+      const wWireAlpha = smootherStep(0.22, 0.36, p);
       if (handoverWireBarRef.current) {
         handoverWireBarRef.current.style.opacity = wWireAlpha.toFixed(3);
         handoverWireBarRef.current.style.transform = `scaleX(${wWireDraw.toFixed(4)})`;
       }
 
-      const wMounts = smootherStep(0.70, 0.80, p);
+      // 4. Left & right antique-brass wall tensioner mounts lock onto the rail ends
+      const wMounts = smootherStep(0.44, 0.58, p);
       if (handoverMountLeftRef.current) handoverMountLeftRef.current.style.opacity = wMounts.toFixed(3);
       if (handoverMountRightRef.current) handoverMountRightRef.current.style.opacity = wMounts.toFixed(3);
 
-      const wVignettes = smootherStep(0.72, 0.86, p);
+      // 5. Soft wall edge vignettes emerge before the exhibition settles
+      const wVignettes = smootherStep(0.62, 0.82, p);
       if (handoverVignetteLeftRef.current) handoverVignetteLeftRef.current.style.opacity = wVignettes.toFixed(3);
       if (handoverVignetteRightRef.current) handoverVignetteRightRef.current.style.opacity = wVignettes.toFixed(3);
 
-      const wHeader = smootherStep(0.78, 0.91, p);
+      // 6. Gallery heading & archival ledger reveal naturally as products settle into frames
+      const wHeader = smootherStep(0.66, 0.86, p);
       if (handoverHeaderRef.current) {
         handoverHeaderRef.current.style.opacity = wHeader.toFixed(3);
-        handoverHeaderRef.current.style.transform = `translate3d(0px, ${(22 * (1 - wHeader)).toFixed(2)}px, 0px)`;
+        handoverHeaderRef.current.style.transform = `translate3d(0px, ${(20 * (1 - wHeader)).toFixed(2)}px, 0px)`;
       }
-      const wHeadingMask = smootherStep(0.80, 0.92, p);
+      const wHeadingMask = smootherStep(0.68, 0.88, p);
       if (handoverHeadingMaskRef.current) {
-        handoverHeadingMaskRef.current.style.transform = `translate3d(0px, ${(104 * (1 - wHeadingMask)).toFixed(2)}%, 0px)`;
+        handoverHeadingMaskRef.current.style.transform = `translate3d(0px, ${(102 * (1 - wHeadingMask)).toFixed(2)}%, 0px)`;
       }
 
-      const wLedger = smootherStep(0.81, 0.92, p);
+      const wLedger = smootherStep(0.72, 0.89, p);
       if (handoverLedgerRef.current) {
         handoverLedgerRef.current.style.opacity = wLedger.toFixed(3);
-        handoverLedgerRef.current.style.transform = `translate3d(0px, ${(18 * (1 - wLedger)).toFixed(2)}px, 0px)`;
+        handoverLedgerRef.current.style.transform = `translate3d(0px, ${(16 * (1 - wLedger)).toFixed(2)}px, 0px)`;
       }
 
       const isMobileStage = (stageRef.current?.clientWidth || window.innerWidth) < 640;
       const mappedSet = isMobileStage ? HERO_MOBILE_MAPPED_GALLERY_IDS : HERO_MAPPED_GALLERY_IDS;
 
-      const wClip = smootherStep(0.60, 0.78, p);
-      const wGlass = smootherStep(0.70, 0.84, p);
-      const wSpecimenHero = smootherStep(0.80, 0.88, p);
-      const wSpecimenExtra = smootherStep(0.76, 0.91, p);
+      // 7. Progressive suspension hooks -> frosted glass frames -> seamless product lock-in
+      const wSpecimenHero = smootherStep(0.76, 0.86, p);
+      const wSpecimenExtra = smootherStep(0.70, 0.88, p);
 
       for (let i = 0; i < count; i++) {
         const prod = products[i];
         if (!prod) continue;
+
+        // Subtle center-out rhythm (0 = center slot, growing outward along the rail)
+        const distFromCenter = Math.min(i, count - i);
+        const slotStagger = distFromCenter * 0.018;
+
+        const wClip = smootherStep(0.38 + slotStagger, 0.58 + slotStagger, p);
         const clipEl = clipRefs.current[i];
         if (clipEl) {
           clipEl.style.opacity = wClip.toFixed(3);
-          clipEl.style.transform = `scaleY(${(0.28 + 0.72 * wClip).toFixed(4)})`;
+          clipEl.style.transform = `translate3d(0px, ${(-6 * (1 - wClip)).toFixed(2)}px, 0px) scaleY(${(0.24 + 0.76 * wClip).toFixed(4)})`;
         }
+
+        const wGlass = smootherStep(0.52 + slotStagger, 0.74 + slotStagger, p);
         const glassEl = glassShellRefs.current[i];
         if (glassEl) {
           glassEl.style.opacity = wGlass.toFixed(3);
-          glassEl.style.transform = `scale(${(0.93 + 0.07 * wGlass).toFixed(4)})`;
+          glassEl.style.transform = `translate3d(0px, ${(8 * (1 - wGlass)).toFixed(2)}px, 0px) scale(${(0.94 + 0.06 * wGlass).toFixed(4)})`;
         }
+
         const specimenEl = specimenContentRefs.current[i];
         if (specimenEl) {
           const isHeroMapped = mappedSet.has(prod.id);
@@ -1035,10 +1049,10 @@ export function VintageHangingGallery({
       }
 
       if (stageRef.current) {
-        stageRef.current.style.pointerEvents = p >= 0.89 ? 'auto' : 'none';
+        stageRef.current.style.pointerEvents = p >= 0.88 ? 'auto' : 'none';
       }
       if (sectionRef.current) {
-        sectionRef.current.style.pointerEvents = p >= 0.89 ? 'auto' : 'none';
+        sectionRef.current.style.pointerEvents = p >= 0.88 ? 'auto' : 'none';
       }
     };
 
@@ -1060,6 +1074,7 @@ export function VintageHangingGallery({
         const prod = products[i];
         const plateEl = platePerspectiveRefs.current[i];
         const wellEl = imageWellRefs.current[i];
+        const specimenEl = specimenContentRefs.current[i];
         if (!prod || !plateEl || !wellEl) continue;
 
         const dx0 = wrapSigned(i * currentLayout.slotStride, loopLength);
@@ -1069,8 +1084,12 @@ export function VintageHangingGallery({
         const slotScale = currentLayout.baseScale + focus * currentLayout.centerScaleBoost;
         const profile = HANGING_PROFILES[i % HANGING_PROFILES.length];
 
+        // Measure inner specimen box (excluding well padding px-1.5 pt-2 pb-1) for pixel-accurate lock-in
+        const innerW = specimenEl?.offsetWidth || Math.max(1, wellEl.offsetWidth - 12);
+        const innerH = specimenEl?.offsetHeight || Math.max(1, wellEl.offsetHeight - 12);
+        const innerOffsetTop = specimenEl ? specimenEl.offsetTop : 8;
         const unscaledWellCenterY =
-          plateEl.offsetTop + wellEl.offsetTop + wellEl.offsetHeight * 0.5;
+          plateEl.offsetTop + wellEl.offsetTop + innerOffsetTop + innerH * 0.5;
         const centerX = stageRect.left - containerRect.left + halfWidth + dx0;
         const centerY = stageRect.top - containerRect.top + WIRE_AXIS_Y + unscaledWellCenterY * slotScale;
 
@@ -1080,8 +1099,8 @@ export function VintageHangingGallery({
           dx0,
           centerX,
           centerY,
-          imageWellWidth: wellEl.offsetWidth * slotScale,
-          imageWellHeight: wellEl.offsetHeight * slotScale,
+          imageWellWidth: innerW * slotScale,
+          imageWellHeight: innerH * slotScale,
           slotScale,
           restTiltDeg: profile.restTiltDeg,
           isVisibleAtRest: absDx <= cullBoundary,
@@ -1488,19 +1507,19 @@ export function VintageHangingGallery({
   const ledgerInner = (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-        <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#5F111E] tabular-nums shrink-0">
+        <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#7A633E] tabular-nums shrink-0">
           {formatExhibitionIndex(spotlightIndex)} / {formatExhibitionIndex(count - 1)}
         </span>
 
-        <span aria-hidden="true" className="w-[1px] h-3.5 bg-[#C49A52]/48 shrink-0" />
+        <span aria-hidden="true" className="w-[1px] h-3.5 bg-[#B49A70]/48 shrink-0" />
 
-        <span className="font-sans text-[12px] font-medium tracking-[0.02em] text-[#8E1E2B] shrink-0">
+        <span className="font-sans text-[12px] font-medium tracking-[0.03em] text-[#651F2D] shrink-0">
           {activeProduct.brandName}
         </span>
 
-        <span aria-hidden="true" className="w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0" />
+        <span aria-hidden="true" className="w-[1px] h-3.5 bg-[#B49A70]/40 shrink-0" />
 
-        <span className="font-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#5F111E] truncate">
+        <span className="font-display text-[18px] sm:text-[19px] font-medium text-[#28231F] truncate">
           {activeProduct.name}
         </span>
 
@@ -1508,16 +1527,16 @@ export function VintageHangingGallery({
           <>
             <span
               aria-hidden="true"
-              className="hidden sm:inline-block w-[1px] h-3.5 bg-[#C49A52]/40 shrink-0"
+              className="hidden sm:inline-block w-[1px] h-3.5 bg-[#B49A70]/40 shrink-0"
             />
-            <span className="font-sans text-[12px] text-[#3C2522]/85 shrink-0">
+            <span className="font-sans text-[12px] text-[#645A52] shrink-0">
               {activeProduct.country}
             </span>
           </>
         )}
       </div>
 
-      <span className="font-sans text-[12px] text-[#3C2522]/82 shrink-0">
+      <span className="font-sans text-[12px] text-[#645A52] shrink-0">
         {flippedId
           ? 'Reverse view · Select frame or press Esc to resume'
           : 'Drag wire · Select any glass frame to inspect'}
@@ -1533,8 +1552,8 @@ export function VintageHangingGallery({
       className={`relative overflow-x-clip ${
         handoverActive
           ? 'min-h-[100svh] flex flex-col justify-center py-20 sm:py-22 lg:py-24 bg-transparent'
-          : 'pt-20 sm:pt-24 lg:pt-28 pb-20 sm:pb-24 lg:pb-28 bg-[linear-gradient(180deg,#F5EAD8_0%,#F2E6D5_48%,#ECE0CC_100%)]'
-      } text-[#3C2522] ${className}`}
+          : 'pt-20 sm:pt-24 lg:pt-28 pb-20 sm:pb-24 lg:pb-28 bg-[linear-gradient(180deg,#EAE1D1_0%,#EAE0CF_48%,#E7DDCC_100%)]'
+      } text-[#28231F] ${className}`}
     >
       {/* Continuous antique-brass vertical filament connecting the Hero directly into the Showroom */}
       {handoverActive ? (
@@ -1543,8 +1562,8 @@ export function VintageHangingGallery({
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-1/2 z-20 flex flex-col items-center origin-top will-change-transform"
         >
-          <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#C49A52]/85 via-[#B48A42]/65 to-[#C49A52]/25" />
-          <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_58%,#6B4D1E_100%)] border border-[#5F4318]/45 shadow-[0_2px_4px_rgba(60,37,34,0.22)]" />
+          <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#B49A70]/85 via-[#9A8058]/65 to-[#B49A70]/25" />
+          <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#E8DAC0_0%,#B49A70_58%,#5A482D_100%)] border border-[#544329]/45 shadow-[0_2px_4px_rgba(40,35,31,0.2)]" />
         </div>
       ) : (
         <motion.div
@@ -1561,8 +1580,8 @@ export function VintageHangingGallery({
           }
           className="pointer-events-none absolute top-0 left-1/2 z-20 flex flex-col items-center will-change-transform"
         >
-          <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#C49A52]/85 via-[#B48A42]/65 to-[#C49A52]/25" />
-          <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F7E5B4_0%,#C49A52_58%,#6B4D1E_100%)] border border-[#5F4318]/45 shadow-[0_2px_4px_rgba(60,37,34,0.22)]" />
+          <span className="w-[1.5px] h-10 sm:h-12 lg:h-14 bg-gradient-to-b from-[#B49A70]/85 via-[#9A8058]/65 to-[#B49A70]/25" />
+          <span className="w-2 h-2 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#E8DAC0_0%,#B49A70_58%,#5A482D_100%)] border border-[#544329]/45 shadow-[0_2px_4px_rgba(40,35,31,0.2)]" />
         </motion.div>
       )}
 
@@ -1575,16 +1594,16 @@ export function VintageHangingGallery({
         }`}
       />
 
-      {/* Warm amber-champagne atelier daylight continuation flowing down from the Hero */}
+      {/* Warm limestone atelier daylight continuation flowing down from the Hero */}
       {!handoverActive && (
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_28%_at_50%_0%,rgba(208,154,82,0.12)_0%,rgba(245,234,216,0)_78%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_28%_at_50%_0%,rgba(180,154,112,0.1)_0%,rgba(234,225,209,0)_78%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,rgba(255,251,245,0.34)_0%,rgba(242,230,213,0)_64%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,rgba(250,247,241,0.34)_0%,rgba(231,221,204,0)_64%)]"
           />
         </>
       )}
@@ -1600,13 +1619,13 @@ export function VintageHangingGallery({
           handoverActive ? 'mb-7 sm:mb-9 lg:mb-11' : 'mb-10 sm:mb-12 lg:mb-14'
         } will-change-transform`}
       >
-        <div className="pb-6 border-b border-[#C49A52]/32">
-          <div
-            ref={handoverActive ? handoverHeaderRef : undefined}
-            className="space-y-2 max-w-2xl will-change-transform"
-          >
+        <div
+          ref={handoverActive ? handoverHeaderRef : undefined}
+          className="pb-6 border-b border-[#B49A70]/34 will-change-transform"
+        >
+          <div className="space-y-2 max-w-2xl">
             {handoverActive ? (
-              <p className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]">
+              <p className="type-kicker text-[#7A633E]">
                 Confectionery Showroom
               </p>
             ) : (
@@ -1616,13 +1635,13 @@ export function VintageHangingGallery({
                     ? undefined
                     : { y: eyebrowY, opacity: eyebrowOpacity }
                 }
-                className="font-sans text-[12.5px] font-medium tracking-[0.04em] text-[#8E1E2B]"
+                className="type-kicker text-[#7A633E]"
               >
                 Confectionery Showroom
               </motion.p>
             )}
 
-            <h2 className="font-display font-semibold text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] tracking-[-0.02em] text-[#5F111E]">
+            <h2 className="font-display font-normal text-[clamp(2.1rem,3.8vw,3.15rem)] leading-[1.05] tracking-[-0.022em] text-[#28231F]">
               <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                 {handoverActive ? (
                   <span
@@ -1691,7 +1710,7 @@ export function VintageHangingGallery({
             className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 lg:w-24 z-40"
             style={{
               background:
-                'linear-gradient(90deg, #F2E6D5 0%, rgba(242,230,213,0.72) 28%, rgba(242,230,213,0.34) 60%, rgba(242,230,213,0) 100%)',
+                'linear-gradient(90deg, #E8DFCE 0%, rgba(232,223,206,0.74) 28%, rgba(232,223,206,0.34) 60%, rgba(232,223,206,0) 100%)',
             }}
           />
           <div
@@ -1700,7 +1719,7 @@ export function VintageHangingGallery({
             className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 lg:w-24 z-40"
             style={{
               background:
-                'linear-gradient(270deg, #F2E6D5 0%, rgba(242,230,213,0.72) 28%, rgba(242,230,213,0.34) 60%, rgba(242,230,213,0) 100%)',
+                'linear-gradient(270deg, #E8DFCE 0%, rgba(232,223,206,0.74) 28%, rgba(232,223,206,0.34) 60%, rgba(232,223,206,0) 100%)',
             }}
           />
 
@@ -1831,7 +1850,7 @@ export function VintageHangingGallery({
         {handoverActive ? (
           <div
             ref={handoverLedgerRef}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#C49A52]/32 will-change-transform"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#B49A70]/34 will-change-transform"
           >
             {ledgerInner}
           </div>
@@ -1840,7 +1859,7 @@ export function VintageHangingGallery({
             style={
               reducedMotion ? undefined : { y: ledgerY, opacity: ledgerOpacity }
             }
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#C49A52]/32"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#B49A70]/34"
           >
             {ledgerInner}
           </motion.div>

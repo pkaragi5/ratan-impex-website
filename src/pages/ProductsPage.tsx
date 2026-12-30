@@ -245,14 +245,14 @@ export function ProductsPage({
 
   const renderShortlistStickyBar = () =>
     enquiryItems.length > 0 ? (
-      <div className="sticky bottom-0 z-30 bg-[#280B12]/96 backdrop-blur-md text-[#FFF9F0] border-t border-[#C49A52]/45 shadow-[0_-12px_32px_-12px_rgba(18,6,9,0.45)] py-2.5 sm:py-3.5">
+      <div className="sticky bottom-0 z-30 bg-[#1D1916]/96 backdrop-blur-md text-[#FAF7F1] border-t border-[#B49A70]/42 shadow-[0_-12px_32px_-12px_rgba(16,13,11,0.48)] py-2.5 sm:py-3.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 type-body-sm tabular-nums">
-            <ClipboardList className="w-4 h-4 text-[#DFC28D] shrink-0" strokeWidth={1.6} />
+            <ClipboardList className="w-4 h-4 text-[#CDB994] shrink-0" strokeWidth={1.6} />
             <span>
-              <strong className="text-[#FFF9F0] font-semibold">{enquiryItems.length}</strong>{' '}
+              <strong className="text-[#FAF7F1] font-semibold">{enquiryItems.length}</strong>{' '}
               {enquiryItems.length === 1 ? 'Product' : 'Products'} shortlisted ·{' '}
-              <strong className="text-[#DFC28D] font-semibold">{totalEnquiryUnits}</strong>{' '}
+              <strong className="text-[#CDB994] font-semibold">{totalEnquiryUnits}</strong>{' '}
               {totalEnquiryUnits === 1 ? 'unit' : 'units'}
             </span>
           </div>
@@ -261,7 +261,7 @@ export function ProductsPage({
               <button
                 type="button"
                 onClick={onOpenShortlist}
-                className="min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] border border-[#DFC28D]/55 hover:border-[#DFC28D] hover:bg-[#FFF9F0]/10 text-[#FFF9F0] font-sans text-xs font-medium tracking-[0.03em] transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] border border-[#B49A70]/55 hover:border-[#CDB994] hover:bg-[#FAF7F1]/10 text-[#FAF7F1] font-sans text-xs font-medium tracking-[0.04em] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Review &amp; Export</span>
               </button>
@@ -269,7 +269,7 @@ export function ProductsPage({
             <button
               type="button"
               onClick={() => onNavigate('/contact/')}
-              className="min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[4px] bg-[#C49A52] hover:bg-[#DFC28D] text-[#231510] font-sans text-xs font-semibold tracking-[0.03em] transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[2px] bg-[#B49A70] hover:bg-[#CDB994] text-[#1D1916] font-sans text-xs font-semibold tracking-[0.04em] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Trade Enquiry</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.7} />
@@ -300,9 +300,9 @@ export function ProductsPage({
     return (
       <div className="ri-page">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 text-center space-y-5">
-          <p className="type-kicker text-[#7B1E2E]">Our Products</p>
-          <h1 className="type-subsection-title text-[#231510]">Brand Collection Not Found</h1>
-          <p className="type-body-sm text-[#5F5047]">
+          <p className="type-kicker text-[#7A633E]">Our Products</p>
+          <h1 className="type-subsection-title text-[#28231F]">Brand Collection Not Found</h1>
+          <p className="type-body-sm text-[#645A52]">
             We couldn&apos;t find that brand in our current portfolio. Choose from our{' '}
             {CATALOGUE_BRANDS.length} international brand ranges below.
           </p>
@@ -326,25 +326,25 @@ export function ProductsPage({
 
     return (
       <div className="ri-page">
-        {/* Deep Burgundy Architectural Brand Pavilion Header */}
+        {/* Deep Espresso Architectural Brand Pavilion Header */}
         <section
           data-morph-id="products-header-bg"
-          className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-26 sm:pt-32 lg:pt-34 pb-12 sm:pb-16 text-[#FFF9F0] overflow-hidden"
+          className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-26 sm:pt-32 lg:pt-34 pb-12 sm:pb-16 text-[#FAF7F1] overflow-hidden"
           style={{
             background:
-              'radial-gradient(ellipse 84% 72% at 68% 36%, #631929 0%, #4B101D 42%, #2B0911 80%, #1A050A 100%)',
+              'radial-gradient(ellipse 84% 72% at 68% 36%, #3A1A1E 0%, #28231F 46%, #1D1916 80%, #161311 100%)',
           }}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-22 sm:top-24 bottom-5 border border-[#C49A52]/20"
+            className="pointer-events-none absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-22 sm:top-24 bottom-5 border border-[#B49A70]/22"
           />
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#C49A52]/28">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#B49A70]/26">
               <nav
                 aria-label="Breadcrumb"
-                className="flex flex-wrap items-center gap-2 type-meta text-[#F6EFE4]/84"
+                className="flex flex-wrap items-center gap-2 type-meta text-[#F4EFE5]/84"
               >
                 <a
                   href="/"
@@ -352,7 +352,7 @@ export function ProductsPage({
                     e.preventDefault();
                     onNavigate('/');
                   }}
-                  className="hover:text-[#DFC28D] transition-colors"
+                  className="hover:text-[#CDB994] transition-colors"
                 >
                   Home
                 </a>
@@ -363,12 +363,12 @@ export function ProductsPage({
                     e.preventDefault();
                     returnToAllBrands();
                   }}
-                  className="hover:text-[#DFC28D] transition-colors"
+                  className="hover:text-[#CDB994] transition-colors"
                 >
                   Our Products
                 </a>
                 <span aria-hidden="true">/</span>
-                <span className="text-[#DFC28D] font-medium">{activeBrand.name}</span>
+                <span className="text-[#CDB994] font-medium">{activeBrand.name}</span>
               </nav>
 
               <a
@@ -377,7 +377,7 @@ export function ProductsPage({
                   e.preventDefault();
                   returnToAllBrands();
                 }}
-                className="inline-flex items-center gap-2 type-btn-sm text-[#DFC28D] hover:text-[#FFF9F0] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 type-btn-sm text-[#CDB994] hover:text-[#FAF7F1] transition-colors whitespace-nowrap"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
                 <span>All Brand Houses</span>
@@ -391,14 +391,14 @@ export function ProductsPage({
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
             >
               <div className="lg:col-span-8 flex flex-col md:flex-row md:items-center gap-7 sm:gap-9">
-                <div className="bg-[#FFFFFF] border border-[#C49A52]/60 rounded-[6px] w-44 sm:w-52 h-26 sm:h-30 px-5 py-3.5 flex items-center justify-center shrink-0 shadow-[0_18px_36px_-14px_rgba(16,4,8,0.58)]">
+                <div className="bg-[#FFFFFF] border border-[#B49A70]/55 rounded-[2px] w-44 sm:w-52 h-26 sm:h-30 px-5 py-3.5 flex items-center justify-center shrink-0 shadow-[0_18px_36px_-14px_rgba(16,13,11,0.55)]">
                   <BrandIdentityMark brand={activeBrand} compact />
                 </div>
 
                 <div className="space-y-3 max-w-2xl">
                   <p
                     data-morph-id="products-eyebrow"
-                    className="type-kicker text-[#DFC28D] tabular-nums"
+                    className="type-kicker text-[#CDB994] tabular-nums"
                   >
                     {activeBrand.country} · {activeBrand.categoryLabel}
                     {brandProducts.length > 0
@@ -406,11 +406,11 @@ export function ProductsPage({
                       : ''}
                   </p>
 
-                  <h1 data-morph-id="products-title" className="type-hero-page-title text-[#FFF9F0]">
+                  <h1 data-morph-id="products-title" className="type-hero-page-title text-[#FAF7F1]">
                     {activeBrand.name}
                   </h1>
 
-                  <p className="type-lead text-[#F6EFE4]/84 max-w-2xl">
+                  <p className="type-lead text-[#F4EFE5]/84 max-w-2xl">
                     {activeBrand.description}
                   </p>
                 </div>
@@ -426,7 +426,7 @@ export function ProductsPage({
                         type="button"
                         onClick={() => setQuickViewProduct(sample)}
                         aria-label={`Inspect ${sample.name}`}
-                        className={`relative rounded-[6px] bg-[#FFFFFF]/96 border border-[#C49A52]/45 p-3 cursor-pointer transition-transform duration-300 hover:-translate-y-1 shadow-[0_20px_40px_-14px_rgba(12,3,6,0.65)] ${
+                        className={`relative rounded-[2px] bg-[#FFFFFF]/96 border border-[#B49A70]/45 p-3 cursor-pointer transition-transform duration-300 hover:-translate-y-1 shadow-[0_20px_40px_-14px_rgba(14,11,9,0.62)] ${
                           sIdx === 0 ? 'w-36 h-36 -rotate-2' : 'w-32 h-32 rotate-3 translate-y-2'
                         }`}
                       >
@@ -450,20 +450,20 @@ export function ProductsPage({
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C49A52]/55 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#B49A70]/50 to-transparent"
           />
         </section>
 
         {/* Subcategory & Search Toolbar */}
         <section
           data-morph-id="products-toolbar-rule"
-          className="py-5 sm:py-6 bg-[#FFFDF9] border-b border-[#C49A52]/32"
+          className="py-5 sm:py-6 bg-[#FAF7F1] border-b border-[#B49A70]/30"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="relative w-full md:w-84 shrink-0">
                 <Search
-                  className="w-4 h-4 text-[#5F5047] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#645A52] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   strokeWidth={1.5}
                 />
                 <input
@@ -479,7 +479,7 @@ export function ProductsPage({
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search query"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-[4px] inline-flex items-center justify-center text-[#5F5047] hover:text-[#231510] hover:bg-[#F6EFE4] transition-colors cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-[2px] inline-flex items-center justify-center text-[#645A52] hover:text-[#28231F] hover:bg-[#F4EFE5] transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" strokeWidth={1.6} />
                   </button>
@@ -487,12 +487,12 @@ export function ProductsPage({
               </div>
 
               <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 type-meta">
-                <p className="text-[#5F5047] tabular-nums">
+                <p className="text-[#645A52] tabular-nums">
                   Showing{' '}
-                  <strong className="font-semibold text-[#231510]">
+                  <strong className="font-semibold text-[#28231F]">
                     {filteredBrandProducts.length}
                   </strong>{' '}
-                  of <strong className="font-medium text-[#231510]">{brandProducts.length}</strong>{' '}
+                  of <strong className="font-medium text-[#28231F]">{brandProducts.length}</strong>{' '}
                   {brandProducts.length === 1 ? 'product' : 'products'}
                 </p>
 
@@ -503,7 +503,7 @@ export function ProductsPage({
                       setSearchQuery('');
                       setSelectedSubcategory('All');
                     }}
-                    className="inline-flex items-center gap-1.5 type-btn-sm text-[#7B1E2E] hover:text-[#231510] cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 type-btn-sm text-[#651F2D] hover:text-[#28231F] cursor-pointer whitespace-nowrap"
                   >
                     <X className="w-3.5 h-3.5" strokeWidth={1.6} />
                     <span>Clear filters</span>
@@ -514,7 +514,7 @@ export function ProductsPage({
                   <button
                     type="button"
                     onClick={handleOpenShortlistOrForm}
-                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-[4px] bg-[#5A1522] hover:bg-[#3D0D16] text-[#FFF9F0] type-btn-sm transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-[2px] bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer whitespace-nowrap tabular-nums"
                   >
                     <ClipboardList className="w-3.5 h-3.5" strokeWidth={1.6} />
                     <span>Shortlist ({enquiryItems.length})</span>
@@ -538,17 +538,17 @@ export function ProductsPage({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedSubcategory(subcat)}
-                      className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[4px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[2px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         active
-                          ? 'border-[#C49A52] text-[#FFF9F0]'
-                          : 'bg-[#F6EFE4] border-[#C49A52]/40 text-[#231510] hover:border-[#C49A52] hover:bg-[#ECE0CE]'
+                          ? 'border-[#28231F] text-[#FAF7F1]'
+                          : 'bg-[#F4EFE5] border-[#B49A70]/38 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="active-brand-subcat-indicator"
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 rounded-[3px] bg-[#5A1522]"
+                          className="absolute inset-0 rounded-[1px] bg-[#28231F]"
                           aria-hidden="true"
                         />
                       )}
@@ -562,14 +562,14 @@ export function ProductsPage({
         </section>
 
         {/* Brand Products Grid */}
-        <section className="py-14 sm:py-20 bg-[#F6EFE4]">
+        <section className="py-14 sm:py-20 bg-[#F4EFE5]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             {filteredBrandProducts.length === 0 ? (
               <div className="text-center py-16 px-6 ri-panel space-y-4">
-                <h2 className="type-subsection-title text-[#231510]">
+                <h2 className="type-subsection-title text-[#28231F]">
                   No {activeBrand.name} products matched your filter
                 </h2>
-                <p className="type-body-sm text-[#5F5047] max-w-md mx-auto">
+                <p className="type-body-sm text-[#645A52] max-w-md mx-auto">
                   Try another keyword or clear the subcategory filter within {activeBrand.name}.
                 </p>
                 <button
@@ -606,17 +606,17 @@ export function ProductsPage({
             )}
 
             {/* Switch Brand Footer */}
-            <div className="pt-8 border-t border-[#C49A52]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="pt-8 border-t border-[#B49A70]/32 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={returnToAllBrands}
-                className="min-h-[44px] inline-flex items-center gap-2 type-btn text-[#5A1522] hover:text-[#231510] transition-colors cursor-pointer self-start"
+                className="min-h-[44px] inline-flex items-center gap-2 type-btn text-[#28231F] hover:text-[#651F2D] transition-colors cursor-pointer self-start"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
                 <span>Explore All {CATALOGUE_BRANDS.length} Brand Houses</span>
               </button>
 
-              <p className="type-meta text-[#5F5047]">
+              <p className="type-meta text-[#645A52]">
                 Combining multiple brands? Shortlisted products stay saved as you switch collections.
               </p>
             </div>
@@ -678,7 +678,7 @@ export function ProductsPage({
             ? 'All International Products Catalogue'
             : 'International Brand Houses'
         }
-        className="py-14 sm:py-20 bg-[#F6EFE4]"
+        className="py-14 sm:py-20 bg-[#F4EFE5]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <AnimatePresence mode="wait">
@@ -693,10 +693,10 @@ export function ProductsPage({
               >
                 {filteredAllProducts.length === 0 ? (
                   <div className="text-center py-16 px-6 ri-panel space-y-4">
-                    <h2 className="type-subsection-title text-[#231510]">
+                    <h2 className="type-subsection-title text-[#28231F]">
                       No products matched these filters
                     </h2>
-                    <p className="type-body-sm text-[#5F5047] max-w-md mx-auto">
+                    <p className="type-body-sm text-[#645A52] max-w-md mx-auto">
                       Adjust the brand house, category, origin country, or keyword to view available
                       products.
                     </p>
@@ -764,10 +764,10 @@ export function ProductsPage({
               >
                 {filteredBrands.length === 0 ? (
                   <div className="text-center py-16 px-6 ri-panel space-y-4">
-                    <h2 className="type-subsection-title text-[#231510]">
+                    <h2 className="type-subsection-title text-[#28231F]">
                       No brand houses matched these filters
                     </h2>
-                    <p className="type-body-sm text-[#5F5047] max-w-md mx-auto">
+                    <p className="type-body-sm text-[#645A52] max-w-md mx-auto">
                       Reset the origin country, category, or search term to view our complete
                       portfolio.
                     </p>

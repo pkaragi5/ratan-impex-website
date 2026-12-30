@@ -3,36 +3,38 @@
 @theme {
   --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-calligraphy: "Pinyon Script", "Cormorant Garamond", cursive;
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ivory: #F6EFE4;
-  --color-sand: #ECE0CE;
-  --color-cocoa: #231510;
-  --color-burgundy: #5A1522;
-  --color-burgundy-deep: #280B12;
-  --color-terracotta: #7B1E2E;
-  --color-espresso: #231510;
-  --color-espresso-muted: #5F5047;
-  --color-gold: #C49A52;
-  --color-white: #FFFDF9;
-  --color-border-warm: #D9C5A7;
+  --color-ivory: #F4EFE5;
+  --color-sand: #E7DDCC;
+  --color-cocoa: #28231F;
+  --color-burgundy: #651F2D;
+  --color-burgundy-deep: #1D1916;
+  --color-terracotta: #651F2D;
+  --color-espresso: #28231F;
+  --color-espresso-muted: #645A52;
+  --color-gold: #B49A70;
+  --color-white: #FAF7F1;
+  --color-border-warm: #D8CBB8;
 }
 
 :root {
-  --product-gradient: linear-gradient(135deg, #280B12 0%, #5A1522 100%);
-  --surface-ivory: #F6EFE4;
-  --surface-sand: #ECE0CE;
-  --surface-white: #FFFDF9;
-  --surface-burgundy-deep: #280B12;
-  --ink-heading: #231510;
-  --ink-burgundy: #5A1522;
-  --ink-primary: #2B1B15;
-  --ink-muted: #5F5047;
-  --accent-terracotta: #7B1E2E;
-  --accent-cocoa: #231510;
-  --accent-gold: #C49A52;
-  --border-subtle: rgba(196, 154, 82, 0.34);
+  --product-gradient: linear-gradient(135deg, #1D1916 0%, #28231F 56%, #441822 100%);
+  --surface-ivory: #F4EFE5;
+  --surface-sand: #E7DDCC;
+  --surface-white: #FAF7F1;
+  --surface-espresso-deep: #1D1916;
+  --surface-burgundy-deep: #28231F;
+  --ink-heading: #28231F;
+  --ink-burgundy: #651F2D;
+  --ink-primary: #28231F;
+  --ink-muted: #645A52;
+  --accent-terracotta: #651F2D;
+  --accent-cocoa: #28231F;
+  --accent-gold: #B49A70;
+  --accent-bronze: #7A633E;
+  --border-subtle: rgba(180, 154, 112, 0.34);
 }
 
 @layer base {
@@ -44,9 +46,9 @@
   html {
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.65;
-    color: #2B1B15;
-    background-color: #F6EFE4;
+    line-height: 1.68;
+    color: #28231F;
+    background-color: #F4EFE5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -54,8 +56,8 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    font-weight: 400;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -78,94 +80,94 @@
   }
 
   :focus-visible {
-    outline: 2px solid #C49A52;
+    outline: 2px solid #B49A70;
     outline-offset: 3px;
   }
 
   ::selection {
-    background-color: #5A1522;
-    color: #FFF9F0;
+    background-color: #651F2D;
+    color: #FAF7F1;
   }
 }
 
 @layer components {
   /* --------------------------------------------------------------------------
-   * Ratan Impex Luxury Editorial Typography System
-   * Coordinated with the homepage hero (Cormorant Garamond + Figtree + JetBrains Mono)
+   * Ratan Impex — European Luxury Editorial Typography System
+   * Cormorant Garamond (aristocratic serif) + DM Sans (refined body) + JetBrains Mono
    * -------------------------------------------------------------------------- */
   .type-hero-page-title {
     font-family: var(--font-display);
-    font-size: clamp(2.15rem, 3.85vw, 3.35rem);
-    font-weight: 500;
-    line-height: 1.06;
-    letter-spacing: -0.018em;
+    font-size: clamp(2.25rem, 4.1vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.024em;
     text-wrap: balance;
   }
 
   .type-section-title {
     font-family: var(--font-display);
-    font-size: clamp(1.9rem, 3.1vw, 2.8rem);
-    font-weight: 500;
-    line-height: 1.09;
-    letter-spacing: -0.016em;
+    font-size: clamp(1.95rem, 3.2vw, 2.95rem);
+    font-weight: 400;
+    line-height: 1.07;
+    letter-spacing: -0.022em;
     text-wrap: balance;
   }
 
   .type-subsection-title {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.2vw, 2.125rem);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.012em;
+    font-size: clamp(1.5rem, 2.25vw, 2.15rem);
+    font-weight: 400;
+    line-height: 1.14;
+    letter-spacing: -0.016em;
     text-wrap: balance;
   }
 
   .type-card-title {
     font-family: var(--font-display);
-    font-size: clamp(1.22rem, 1.4vw, 1.45rem);
-    font-weight: 600;
+    font-size: clamp(1.24rem, 1.45vw, 1.5rem);
+    font-weight: 500;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
     text-wrap: pretty;
   }
 
   .type-kicker {
     font-family: var(--font-sans);
     font-size: 0.6875rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.35;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.21em;
     text-transform: uppercase;
   }
 
   .type-kicker-sm {
     font-family: var(--font-sans);
     font-size: 0.6875rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.35;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
   .type-lead {
     font-family: var(--font-sans);
-    font-size: clamp(0.96875rem, 1.12vw, 1.0625rem);
+    font-size: clamp(0.96875rem, 1.1vw, 1.0625rem);
     font-weight: 400;
-    line-height: 1.72;
-    letter-spacing: 0.004em;
+    line-height: 1.76;
+    letter-spacing: 0.002em;
   }
 
   .type-body {
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     font-weight: 400;
-    line-height: 1.75;
-    letter-spacing: 0.004em;
+    line-height: 1.78;
+    letter-spacing: 0.002em;
   }
 
   @media (min-width: 640px) {
     .type-body {
-      font-size: 1rem;
+      font-size: 0.985rem;
     }
   }
 
@@ -173,8 +175,8 @@
     font-family: var(--font-sans);
     font-size: 0.875rem;
     font-weight: 400;
-    line-height: 1.66;
-    letter-spacing: 0.004em;
+    line-height: 1.68;
+    letter-spacing: 0.002em;
   }
 
   .type-meta {
@@ -187,17 +189,17 @@
 
   .type-nav-link {
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
     line-height: 1.25;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.045em;
   }
 
   .type-btn {
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.08em;
     white-space: nowrap;
   }
 
@@ -206,7 +208,7 @@
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.05em;
     white-space: nowrap;
   }
 
@@ -215,7 +217,7 @@
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.4;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.025em;
   }
 
   .type-mono-index {
@@ -223,7 +225,7 @@
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.3;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
     font-variant-numeric: tabular-nums slashed-zero;
     font-feature-settings: "zero" 1;
   }
@@ -235,47 +237,60 @@
 
   /* --------------------------------------------------------------------------
    * Shared Editorial Surfaces, Containers & Controls
-   * International Trade x Premium Product Showroom Palette:
-   *   Deep Burgundy #5A1522 · Architectural Walnut #280B12
-   *   Warm Ivory #F6EFE4    · Gallery White #FFFDF9
-   *   Antique Gold #C49A52
+   * Italian-Inspired European Luxury Palette:
+   *   Porcelain Ivory #F4EFE5 · Warm Limestone #E7DDCC · Alabaster #FAF7F1
+   *   Architectural Espresso #28231F · Selective Oxblood #651F2D
+   *   Patinated Antique Brass #B49A70
    * -------------------------------------------------------------------------- */
   .ri-page {
-    background-color: #F6EFE4;
-    color: #2B1B15;
+    background-color: #F4EFE5;
+    color: #28231F;
   }
 
   .ri-page-header {
-    background-color: #FBF7F0;
-    color: #2B1B15;
-    border-bottom: 1px solid rgba(196, 154, 82, 0.36);
+    background-color: #FAF7F1;
+    color: #28231F;
+    border-bottom: 1px solid rgba(180, 154, 112, 0.34);
   }
 
   .ri-page-header-dark {
     position: relative;
     background:
       radial-gradient(
-        ellipse 75% 65% at 50% 0%,
-        rgba(122, 30, 48, 0.36) 0%,
-        rgba(86, 20, 34, 0.56) 24%,
-        rgba(56, 14, 24, 0.82) 48%,
-        rgba(38, 10, 17, 0.96) 72%,
-        #1D080D 100%
+        ellipse 82% 70% at 50% 0%,
+        rgba(64, 52, 44, 0.42) 0%,
+        rgba(40, 35, 31, 0.88) 44%,
+        #1D1916 100%
       );
-    color: #FFF9F0;
-    border-bottom: 1px solid rgba(196, 154, 82, 0.36);
+    color: #F4EFE5;
+    border-bottom: 1px solid rgba(180, 154, 112, 0.32);
+  }
+
+  /* Selective dramatic Oxblood-to-Espresso signature surface (reserved for key editorial moments) */
+  .ri-section-oxblood {
+    position: relative;
+    background:
+      radial-gradient(
+        ellipse 72% 72% at 50% 24%,
+        rgba(101, 31, 45, 0.42) 0%,
+        rgba(56, 26, 30, 0.68) 40%,
+        rgba(34, 24, 22, 0.94) 74%,
+        #1F1816 100%
+      );
+    color: #F4EFE5;
   }
 
   .ri-panel {
-    background-color: #FFFDF9;
-    border: 1px solid rgba(196, 154, 82, 0.34);
-    border-radius: 4px;
+    background-color: #FAF7F1;
+    border: 1px solid rgba(180, 154, 112, 0.34);
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(40, 35, 31, 0.03);
   }
 
   .ri-panel-cream {
-    background-color: #EFE4D3;
-    border: 1px solid rgba(196, 154, 82, 0.42);
-    border-radius: 4px;
+    background-color: #E7DDCC;
+    border: 1px solid rgba(180, 154, 112, 0.4);
+    border-radius: 2px;
   }
 
   .ri-btn-primary {
@@ -284,35 +299,42 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 46px;
-    padding: 0.75rem 1.75rem;
-    border-radius: 4px;
-    background-color: #5A1522;
-    color: #FFF9F0;
+    padding: 0.78rem 1.85rem;
+    border-radius: 2px;
+    background-color: #28231F;
+    color: #F4EFE5;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: 0.71875rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+    transition:
+      background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ri-btn-primary:hover {
-    background-color: #3D0D16;
-    color: #FFFDF9;
+    background-color: #651F2D;
+    color: #FAF7F1;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -14px rgba(40, 35, 31, 0.45);
   }
 
   .ri-btn-primary:focus-visible {
-    outline: 2px solid #C49A52;
+    outline: 2px solid #B49A70;
     outline-offset: 4px;
   }
 
   .ri-btn-primary:disabled {
-    opacity: 0.58;
+    opacity: 0.56;
     cursor: not-allowed;
+    transform: none;
   }
 
   .ri-btn-secondary {
@@ -321,31 +343,36 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 46px;
-    padding: 0.75rem 1.5rem;
-    border-radius: 4px;
-    background-color: #FFFDF9;
-    border: 1px solid rgba(90, 21, 34, 0.28);
-    color: #3D0D16;
+    padding: 0.78rem 1.65rem;
+    border-radius: 2px;
+    background-color: #FAF7F1;
+    border: 1px solid rgba(40, 35, 31, 0.24);
+    color: #28231F;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: 0.71875rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+    transition:
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ri-btn-secondary:hover {
-    border-color: #5A1522;
-    background-color: #F6EFE4;
-    color: #5A1522;
+    border-color: #651F2D;
+    background-color: #E7DDCC;
+    color: #651F2D;
+    transform: translateY(-1px);
   }
 
   .ri-btn-secondary:focus-visible {
-    outline: 2px solid #C49A52;
+    outline: 2px solid #B49A70;
     outline-offset: 4px;
   }
 
@@ -355,31 +382,36 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 46px;
-    padding: 0.75rem 1.5rem;
-    border-radius: 4px;
+    padding: 0.78rem 1.65rem;
+    border-radius: 2px;
     background-color: transparent;
-    border: 1px solid rgba(223, 194, 141, 0.5);
-    color: #FFF9F0;
+    border: 1px solid rgba(180, 154, 112, 0.55);
+    color: #F4EFE5;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: 0.71875rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+    transition:
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ri-btn-gold-outline:hover {
-    border-color: #DFC28D;
-    background-color: rgba(223, 194, 141, 0.12);
-    color: #FFFDF9;
+    border-color: #B49A70;
+    background-color: rgba(180, 154, 112, 0.14);
+    color: #FAF7F1;
+    transform: translateY(-1px);
   }
 
   .ri-btn-gold-outline:focus-visible {
-    outline: 2px solid #DFC28D;
+    outline: 2px solid #B49A70;
     outline-offset: 4px;
   }
 
@@ -388,59 +420,54 @@
     align-items: center;
     gap: 0.5rem;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    font-size: 0.71875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #5A1522;
-    border-bottom: 1px solid rgba(196, 154, 82, 0.72);
-    padding-bottom: 0.2rem;
+    color: #28231F;
+    border-bottom: 1px solid rgba(180, 154, 112, 0.72);
+    padding-bottom: 0.24rem;
     white-space: nowrap;
-    transition: color 180ms ease, border-color 180ms ease;
+    transition: color 220ms ease, border-color 220ms ease;
   }
 
   .ri-link-editorial:hover {
-    color: #231510;
-    border-color: #5A1522;
+    color: #651F2D;
+    border-color: #651F2D;
   }
 
   .ri-input {
     width: 100%;
-    padding: 0.6875rem 0.875rem;
+    padding: 0.72rem 0.9rem;
     font-size: 0.875rem;
-    color: #231510;
-    background-color: #FFFDF9;
-    border: 1px solid rgba(196, 154, 82, 0.52);
-    border-radius: 4px;
-    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    color: #28231F;
+    background-color: #FAF7F1;
+    border: 1px solid rgba(180, 154, 112, 0.46);
+    border-radius: 2px;
+    transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
   }
 
   .ri-input::placeholder {
-    color: #7A6B62;
+    color: #7B7066;
   }
 
   .ri-input:focus {
-    border-color: #5A1522;
+    border-color: #28231F;
     background-color: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(90, 21, 34, 0.1);
+    box-shadow: 0 0 0 3px rgba(180, 154, 112, 0.18);
   }
 
   .ri-input:focus-visible {
-    outline: 2px solid #5A1522;
+    outline: 2px solid #B49A70;
     outline-offset: 2px;
   }
 
   /* --------------------------------------------------------------------------
-   * Ratan Impex — Champagne Liquid Glass Material System
-   * Authentic multi-layer optical glass: translucent refraction body,
-   * variable-opacity masked specular bevel rims, curved inner meniscus,
-   * and lightweight pointer-reactive warm caustics.
-   * Brand Palette Strictly Enforced:
-   *   Champagne Ivory #F2E6D5 · Deep Burgundy #6D1825
-   *   Antique Gold #C49A52    · Warm White #FFF9F0
+   * Ratan Impex — Porcelain & Antique Brass Liquid Glass Material System
+   * Subtle optical porcelain-glass surfaces tailored for European luxury
    * -------------------------------------------------------------------------- */
 
-  /* Floating Rounded Champagne Liquid Glass Navigation Bar */
+  /* Floating Rounded Porcelain Liquid Glass Navigation Bar */
   .ri-glass-nav {
     --lg-x: 50%;
     --lg-y: 0%;
@@ -450,27 +477,27 @@
     background:
       linear-gradient(
         180deg,
-        rgba(255, 250, 243, 0.92) 0%,
-        rgba(247, 238, 224, 0.87) 52%,
-        rgba(255, 249, 241, 0.91) 100%
+        rgba(250, 247, 241, 0.92) 0%,
+        rgba(244, 239, 229, 0.86) 54%,
+        rgba(250, 247, 241, 0.9) 100%
       ),
       linear-gradient(
         118deg,
-        rgba(255, 252, 246, 0.35) 0%,
-        rgba(196, 154, 82, 0.08) 50%,
-        rgba(255, 250, 243, 0.25) 100%
+        rgba(250, 247, 241, 0.34) 0%,
+        rgba(180, 154, 112, 0.06) 50%,
+        rgba(250, 247, 241, 0.24) 100%
       );
-    backdrop-filter: blur(18px) saturate(145%) contrast(1.03);
-    -webkit-backdrop-filter: blur(18px) saturate(145%) contrast(1.03);
+    backdrop-filter: blur(18px) saturate(132%) contrast(1.02);
+    -webkit-backdrop-filter: blur(18px) saturate(132%) contrast(1.02);
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 252, 247, 0.98),
-      inset 0 -1px 1.5px rgba(196, 154, 82, 0.32),
-      0 14px 36px -14px rgba(35, 21, 16, 0.3),
-      0 3px 10px -4px rgba(90, 21, 34, 0.12);
+      inset 0 1px 1px rgba(255, 253, 249, 0.95),
+      inset 0 -1px 1.5px rgba(180, 154, 112, 0.28),
+      0 14px 36px -18px rgba(40, 35, 31, 0.24),
+      0 2px 10px -4px rgba(40, 35, 31, 0.09);
     transition:
-      background 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      background 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Variable-opacity physical specular glass rim border */
@@ -480,16 +507,16 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    padding: 1.25px;
+    padding: 1px;
     pointer-events: none;
     background: linear-gradient(
       148deg,
-      rgba(255, 252, 246, 0.96) 0%,
-      rgba(255, 249, 240, 0.78) 20%,
-      rgba(196, 154, 82, 0.56) 46%,
-      rgba(109, 24, 37, 0.16) 70%,
-      rgba(196, 154, 82, 0.42) 88%,
-      rgba(255, 250, 242, 0.8) 100%
+      rgba(255, 253, 249, 0.95) 0%,
+      rgba(244, 239, 229, 0.72) 22%,
+      rgba(180, 154, 112, 0.5) 48%,
+      rgba(40, 35, 31, 0.14) 72%,
+      rgba(180, 154, 112, 0.38) 88%,
+      rgba(250, 247, 241, 0.82) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -501,7 +528,7 @@
     mask-composite: exclude;
   }
 
-  /* Upper glass meniscus reflection + pointer-reactive champagne caustic */
+  /* Upper glass meniscus reflection + pointer-reactive porcelain caustic */
   .ri-glass-nav::after {
     content: "";
     position: absolute;
@@ -512,16 +539,16 @@
     background:
       radial-gradient(
         260px circle at var(--lg-x) var(--lg-y),
-        rgba(255, 252, 246, calc(0.42 * var(--lg-active))) 0%,
-        rgba(196, 154, 82, calc(0.12 * var(--lg-active))) 38%,
+        rgba(255, 253, 249, calc(0.4 * var(--lg-active))) 0%,
+        rgba(180, 154, 112, calc(0.1 * var(--lg-active))) 38%,
         transparent 72%
       ),
       linear-gradient(
         180deg,
-        rgba(255, 252, 247, 0.48) 0%,
-        rgba(255, 249, 240, 0.1) 34%,
-        transparent 56%,
-        rgba(196, 154, 82, 0.05) 100%
+        rgba(255, 253, 249, 0.44) 0%,
+        rgba(250, 247, 241, 0.08) 36%,
+        transparent 58%,
+        rgba(180, 154, 112, 0.04) 100%
       );
     transition: opacity 220ms ease;
   }
@@ -535,17 +562,17 @@
     background:
       linear-gradient(
         180deg,
-        rgba(255, 251, 245, 0.95) 0%,
-        rgba(248, 240, 228, 0.92) 52%,
-        rgba(255, 250, 243, 0.95) 100%
+        rgba(250, 247, 241, 0.96) 0%,
+        rgba(244, 239, 229, 0.93) 54%,
+        rgba(250, 247, 241, 0.95) 100%
       );
-    backdrop-filter: blur(20px) saturate(145%) contrast(1.02);
-    -webkit-backdrop-filter: blur(20px) saturate(145%) contrast(1.02);
+    backdrop-filter: blur(20px) saturate(132%) contrast(1.02);
+    -webkit-backdrop-filter: blur(20px) saturate(132%) contrast(1.02);
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 252, 247, 0.98),
-      inset 0 -1px 1.5px rgba(196, 154, 82, 0.36),
-      0 16px 36px -14px rgba(34, 15, 12, 0.28),
-      0 4px 12px -4px rgba(34, 15, 12, 0.12);
+      inset 0 1px 1px rgba(255, 253, 249, 0.96),
+      inset 0 -1px 1.5px rgba(180, 154, 112, 0.34),
+      0 16px 36px -18px rgba(40, 35, 31, 0.24),
+      0 4px 12px -4px rgba(40, 35, 31, 0.1);
   }
 
   /* Floating Product Specimen Panel & Crisp Liquid Glass Label */
@@ -558,24 +585,24 @@
     background:
       linear-gradient(
         162deg,
-        rgba(255, 249, 240, 0.76) 0%,
-        rgba(242, 230, 213, 0.52) 52%,
-        rgba(255, 249, 240, 0.64) 100%
+        rgba(250, 247, 241, 0.84) 0%,
+        rgba(244, 239, 229, 0.64) 54%,
+        rgba(250, 247, 241, 0.76) 100%
       ),
       linear-gradient(
         120deg,
-        rgba(255, 249, 240, 0.28) 0%,
-        rgba(196, 154, 82, 0.1) 60%,
-        rgba(255, 249, 240, 0.18) 100%
+        rgba(250, 247, 241, 0.28) 0%,
+        rgba(180, 154, 112, 0.08) 60%,
+        rgba(250, 247, 241, 0.18) 100%
       );
-    backdrop-filter: blur(14px) saturate(155%) contrast(1.04) brightness(1.03);
-    -webkit-backdrop-filter: blur(14px) saturate(155%) contrast(1.04) brightness(1.03);
+    backdrop-filter: blur(14px) saturate(136%) contrast(1.02) brightness(1.02);
+    -webkit-backdrop-filter: blur(14px) saturate(136%) contrast(1.02) brightness(1.02);
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 249, 240, 0.96),
-      inset 0 -1.5px 2px rgba(196, 154, 82, 0.3),
-      inset 1px 0 1px rgba(255, 249, 240, 0.55),
-      0 18px 34px -14px rgba(56, 24, 20, 0.26),
-      0 4px 12px -4px rgba(56, 24, 20, 0.11);
+      inset 0 1px 1px rgba(255, 253, 249, 0.95),
+      inset 0 -1px 1.5px rgba(180, 154, 112, 0.28),
+      inset 1px 0 1px rgba(255, 253, 249, 0.5),
+      0 18px 34px -16px rgba(40, 35, 31, 0.22),
+      0 4px 12px -4px rgba(40, 35, 31, 0.09);
   }
 
   .ri-glass-plaque::before {
@@ -584,15 +611,15 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    padding: 1.25px;
+    padding: 1px;
     pointer-events: none;
     background: linear-gradient(
       142deg,
-      rgba(255, 249, 240, 0.98) 0%,
-      rgba(255, 249, 240, 0.72) 22%,
-      rgba(196, 154, 82, 0.58) 52%,
-      rgba(109, 24, 37, 0.14) 76%,
-      rgba(255, 249, 240, 0.78) 100%
+      rgba(255, 253, 249, 0.96) 0%,
+      rgba(244, 239, 229, 0.72) 24%,
+      rgba(180, 154, 112, 0.54) 54%,
+      rgba(40, 35, 31, 0.14) 76%,
+      rgba(250, 247, 241, 0.78) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -614,14 +641,14 @@
     background:
       radial-gradient(
         180px circle at var(--lg-x) var(--lg-y),
-        rgba(255, 249, 240, calc(0.45 * var(--lg-active))) 0%,
-        rgba(196, 154, 82, calc(0.14 * var(--lg-active))) 42%,
+        rgba(255, 253, 249, calc(0.42 * var(--lg-active))) 0%,
+        rgba(180, 154, 112, calc(0.12 * var(--lg-active))) 42%,
         transparent 74%
       ),
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.44) 0%,
-        rgba(255, 249, 240, 0.08) 38%,
+        rgba(255, 253, 249, 0.4) 0%,
+        rgba(250, 247, 241, 0.06) 38%,
         transparent 62%
       );
   }
@@ -631,7 +658,7 @@
     z-index: 2;
   }
 
-  /* Primary Deep Burgundy Liquid Glass CTA Button */
+  /* Primary Architectural Espresso Liquid Glass CTA Button (shifts to selective Oxblood on hover) */
   .ri-glass-btn-primary {
     --lg-x: 50%;
     --lg-y: 0%;
@@ -650,31 +677,32 @@
     background:
       linear-gradient(
         180deg,
-        rgba(138, 36, 53, 0.9) 0%,
-        rgba(109, 24, 37, 0.93) 48%,
-        rgba(84, 16, 28, 0.97) 100%
+        rgba(52, 45, 40, 0.94) 0%,
+        rgba(40, 35, 31, 0.96) 52%,
+        rgba(29, 25, 22, 0.98) 100%
       );
-    backdrop-filter: blur(12px) saturate(145%);
-    -webkit-backdrop-filter: blur(12px) saturate(145%);
-    color: #FFF9F0;
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    color: #F4EFE5;
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.035em;
+    letter-spacing: 0.08em;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 249, 240, 0.42),
-      inset 0 -2px 4px rgba(42, 6, 13, 0.46),
-      inset 0 -1px 0 rgba(196, 154, 82, 0.36),
-      0 12px 26px -12px rgba(72, 16, 25, 0.56),
-      0 2px 6px -1px rgba(56, 16, 22, 0.22);
+      inset 0 1px 1px rgba(250, 247, 241, 0.34),
+      inset 0 -2px 4px rgba(18, 15, 13, 0.48),
+      inset 0 -1px 0 rgba(180, 154, 112, 0.34),
+      0 12px 26px -12px rgba(40, 35, 31, 0.52),
+      0 2px 6px -1px rgba(40, 35, 31, 0.22);
     transition:
-      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ri-glass-btn-primary::before {
@@ -683,14 +711,14 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    padding: 1.25px;
+    padding: 1px;
     pointer-events: none;
     background: linear-gradient(
       146deg,
-      rgba(255, 249, 240, 0.78) 0%,
-      rgba(196, 154, 82, 0.74) 28%,
-      rgba(196, 154, 82, 0.24) 58%,
-      rgba(255, 249, 240, 0.46) 100%
+      rgba(250, 247, 241, 0.65) 0%,
+      rgba(180, 154, 112, 0.66) 28%,
+      rgba(180, 154, 112, 0.24) 58%,
+      rgba(250, 247, 241, 0.4) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -712,16 +740,16 @@
     background:
       radial-gradient(
         130px circle at var(--lg-x) var(--lg-y),
-        rgba(255, 249, 240, calc(0.32 * var(--lg-active))) 0%,
-        rgba(196, 154, 82, calc(0.18 * var(--lg-active))) 42%,
+        rgba(250, 247, 241, calc(0.26 * var(--lg-active))) 0%,
+        rgba(180, 154, 112, calc(0.16 * var(--lg-active))) 42%,
         transparent 74%
       ),
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.26) 0%,
-        rgba(255, 249, 240, 0.06) 40%,
+        rgba(250, 247, 241, 0.2) 0%,
+        rgba(250, 247, 241, 0.04) 40%,
         transparent 56%,
-        rgba(196, 154, 82, 0.1) 100%
+        rgba(180, 154, 112, 0.08) 100%
       );
   }
 
@@ -733,13 +761,19 @@
   @media (hover: hover) and (pointer: fine) {
     .ri-glass-btn-primary:hover {
       transform: translateY(-1.5px);
-      filter: brightness(1.05);
+      background:
+        linear-gradient(
+          180deg,
+          rgba(115, 37, 53, 0.95) 0%,
+          rgba(101, 31, 45, 0.97) 52%,
+          rgba(78, 22, 34, 0.98) 100%
+        );
       box-shadow:
-        inset 0 1.5px 1.5px rgba(255, 249, 240, 0.52),
-        inset 0 -2px 4px rgba(42, 6, 13, 0.42),
-        inset 0 -1px 0 rgba(196, 154, 82, 0.52),
-        0 16px 32px -12px rgba(72, 16, 25, 0.62),
-        0 4px 10px -2px rgba(56, 16, 22, 0.26);
+        inset 0 1px 1.5px rgba(250, 247, 241, 0.44),
+        inset 0 -2px 4px rgba(42, 12, 18, 0.44),
+        inset 0 -1px 0 rgba(180, 154, 112, 0.48),
+        0 16px 32px -12px rgba(64, 19, 28, 0.56),
+        0 4px 10px -2px rgba(40, 35, 31, 0.24);
     }
   }
 
@@ -747,17 +781,17 @@
     transform: translateY(0.5px) scale(0.978);
     filter: brightness(0.96);
     box-shadow:
-      inset 0 1.5px 2px rgba(255, 249, 240, 0.34),
-      inset 0 -1px 3px rgba(42, 6, 13, 0.52),
-      0 6px 14px -8px rgba(72, 16, 25, 0.5);
+      inset 0 1.5px 2px rgba(250, 247, 241, 0.3),
+      inset 0 -1px 3px rgba(18, 15, 13, 0.52),
+      0 6px 14px -8px rgba(40, 35, 31, 0.48);
   }
 
   .ri-glass-btn-primary:focus-visible {
-    outline: 2px solid #C49A52;
+    outline: 2px solid #B49A70;
     outline-offset: 4px;
   }
 
-  /* Secondary Champagne-Ivory Liquid Glass CTA Button */
+  /* Secondary Porcelain-Limestone Liquid Glass CTA Button */
   .ri-glass-btn-secondary {
     --lg-x: 50%;
     --lg-y: 0%;
@@ -776,32 +810,32 @@
     background:
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.62) 0%,
-        rgba(242, 230, 213, 0.34) 52%,
-        rgba(255, 249, 240, 0.46) 100%
+        rgba(250, 247, 241, 0.76) 0%,
+        rgba(231, 221, 204, 0.46) 52%,
+        rgba(250, 247, 241, 0.62) 100%
       );
-    backdrop-filter: blur(12px) saturate(152%) contrast(1.03) brightness(1.02);
-    -webkit-backdrop-filter: blur(12px) saturate(152%) contrast(1.03) brightness(1.02);
-    color: #6D1825;
+    backdrop-filter: blur(12px) saturate(136%) contrast(1.02) brightness(1.01);
+    -webkit-backdrop-filter: blur(12px) saturate(136%) contrast(1.02) brightness(1.01);
+    color: #28231F;
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.035em;
+    letter-spacing: 0.08em;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 249, 240, 0.95),
-      inset 0 -1.5px 2px rgba(196, 154, 82, 0.3),
-      inset 1px 0 1px rgba(255, 249, 240, 0.5),
-      0 10px 24px -14px rgba(56, 24, 20, 0.22),
-      0 2px 6px -2px rgba(56, 24, 20, 0.08);
+      inset 0 1px 1px rgba(255, 253, 249, 0.94),
+      inset 0 -1px 1.5px rgba(180, 154, 112, 0.3),
+      inset 1px 0 1px rgba(255, 253, 249, 0.48),
+      0 10px 24px -14px rgba(40, 35, 31, 0.2),
+      0 2px 6px -2px rgba(40, 35, 31, 0.08);
     transition:
-      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      background 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ri-glass-btn-secondary::before {
@@ -810,14 +844,14 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    padding: 1.25px;
+    padding: 1px;
     pointer-events: none;
     background: linear-gradient(
       146deg,
-      rgba(255, 249, 240, 0.98) 0%,
-      rgba(196, 154, 82, 0.62) 34%,
-      rgba(109, 24, 37, 0.28) 66%,
-      rgba(255, 249, 240, 0.78) 100%
+      rgba(255, 253, 249, 0.96) 0%,
+      rgba(180, 154, 112, 0.58) 34%,
+      rgba(40, 35, 31, 0.22) 66%,
+      rgba(250, 247, 241, 0.78) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -839,14 +873,14 @@
     background:
       radial-gradient(
         130px circle at var(--lg-x) var(--lg-y),
-        rgba(255, 249, 240, calc(0.56 * var(--lg-active))) 0%,
-        rgba(196, 154, 82, calc(0.18 * var(--lg-active))) 42%,
+        rgba(255, 253, 249, calc(0.52 * var(--lg-active))) 0%,
+        rgba(180, 154, 112, calc(0.16 * var(--lg-active))) 42%,
         transparent 74%
       ),
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.44) 0%,
-        rgba(255, 249, 240, 0.08) 40%,
+        rgba(255, 253, 249, 0.42) 0%,
+        rgba(250, 247, 241, 0.08) 40%,
         transparent 58%
       );
   }
@@ -859,19 +893,19 @@
   @media (hover: hover) and (pointer: fine) {
     .ri-glass-btn-secondary:hover {
       transform: translateY(-1.5px);
-      color: #530F1A;
+      color: #651F2D;
       background:
         linear-gradient(
           180deg,
-          rgba(255, 249, 240, 0.78) 0%,
-          rgba(242, 230, 213, 0.48) 52%,
-          rgba(255, 249, 240, 0.62) 100%
+          rgba(250, 247, 241, 0.88) 0%,
+          rgba(231, 221, 204, 0.6) 52%,
+          rgba(250, 247, 241, 0.74) 100%
         );
       box-shadow:
-        inset 0 1.5px 1.5px rgba(255, 249, 240, 0.98),
-        inset 0 -1.5px 2px rgba(196, 154, 82, 0.42),
-        0 14px 28px -14px rgba(56, 24, 20, 0.26),
-        0 4px 10px -3px rgba(56, 24, 20, 0.11);
+        inset 0 1px 1.5px rgba(255, 253, 249, 0.96),
+        inset 0 -1px 2px rgba(180, 154, 112, 0.4),
+        0 14px 28px -14px rgba(40, 35, 31, 0.24),
+        0 4px 10px -3px rgba(40, 35, 31, 0.1);
     }
   }
 
@@ -880,17 +914,17 @@
     background:
       linear-gradient(
         180deg,
-        rgba(242, 230, 213, 0.74) 0%,
-        rgba(255, 249, 240, 0.58) 100%
+        rgba(231, 221, 204, 0.76) 0%,
+        rgba(250, 247, 241, 0.6) 100%
       );
   }
 
   .ri-glass-btn-secondary:focus-visible {
-    outline: 2px solid #C49A52;
+    outline: 2px solid #B49A70;
     outline-offset: 4px;
   }
 
-  /* Secondary Champagne-Gold Liquid Glass CTA tailored for dark chocolate atelier stage */
+  /* Secondary Antique-Brass Liquid Glass CTA tailored for dark Espresso atelier stage */
   .ri-glass-btn-secondary-atelier {
     --lg-x: 50%;
     --lg-y: 0%;
@@ -909,30 +943,30 @@
     background:
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.22) 0%,
-        rgba(242, 230, 213, 0.11) 52%,
-        rgba(255, 249, 240, 0.16) 100%
+        rgba(244, 239, 229, 0.2) 0%,
+        rgba(231, 221, 204, 0.1) 52%,
+        rgba(244, 239, 229, 0.15) 100%
       );
-    backdrop-filter: blur(12px) saturate(145%) brightness(1.04);
-    -webkit-backdrop-filter: blur(12px) saturate(145%) brightness(1.04);
-    color: #FFF9F0;
+    backdrop-filter: blur(12px) saturate(136%) brightness(1.04);
+    -webkit-backdrop-filter: blur(12px) saturate(136%) brightness(1.04);
+    color: #F4EFE5;
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.035em;
+    letter-spacing: 0.08em;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
     box-shadow:
-      inset 0 1.5px 1px rgba(255, 249, 240, 0.54),
-      inset 0 -1.5px 2px rgba(196, 154, 82, 0.32),
-      0 12px 26px -12px rgba(28, 10, 12, 0.62),
-      0 2px 6px -2px rgba(28, 10, 12, 0.34);
+      inset 0 1px 1px rgba(250, 247, 241, 0.5),
+      inset 0 -1px 2px rgba(180, 154, 112, 0.3),
+      0 12px 26px -12px rgba(20, 17, 15, 0.6),
+      0 2px 6px -2px rgba(20, 17, 15, 0.32);
     transition:
-      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      background 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .ri-glass-btn-secondary-atelier::before {
@@ -941,14 +975,14 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    padding: 1.25px;
+    padding: 1px;
     pointer-events: none;
     background: linear-gradient(
       146deg,
-      rgba(255, 249, 240, 0.85) 0%,
-      rgba(226, 184, 110, 0.72) 34%,
-      rgba(196, 154, 82, 0.28) 66%,
-      rgba(255, 249, 240, 0.6) 100%
+      rgba(250, 247, 241, 0.8) 0%,
+      rgba(180, 154, 112, 0.72) 34%,
+      rgba(180, 154, 112, 0.28) 66%,
+      rgba(250, 247, 241, 0.56) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -970,14 +1004,14 @@
     background:
       radial-gradient(
         130px circle at var(--lg-x) var(--lg-y),
-        rgba(255, 249, 240, calc(0.36 * var(--lg-active))) 0%,
-        rgba(226, 184, 110, calc(0.18 * var(--lg-active))) 44%,
+        rgba(250, 247, 241, calc(0.32 * var(--lg-active))) 0%,
+        rgba(180, 154, 112, calc(0.16 * var(--lg-active))) 44%,
         transparent 74%
       ),
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.26) 0%,
-        rgba(255, 249, 240, 0.05) 42%,
+        rgba(250, 247, 241, 0.22) 0%,
+        rgba(250, 247, 241, 0.04) 42%,
         transparent 60%
       );
   }
@@ -993,15 +1027,15 @@
       background:
         linear-gradient(
           180deg,
-          rgba(255, 249, 240, 0.32) 0%,
-          rgba(242, 230, 213, 0.18) 52%,
-          rgba(255, 249, 240, 0.24) 100%
+          rgba(244, 239, 229, 0.3) 0%,
+          rgba(231, 221, 204, 0.16) 52%,
+          rgba(244, 239, 229, 0.22) 100%
         );
       box-shadow:
-        inset 0 1.5px 1.5px rgba(255, 249, 240, 0.68),
-        inset 0 -1.5px 2px rgba(226, 184, 110, 0.45),
-        0 16px 32px -12px rgba(28, 10, 12, 0.7),
-        0 4px 10px -2px rgba(28, 10, 12, 0.38);
+        inset 0 1px 1.5px rgba(250, 247, 241, 0.64),
+        inset 0 -1px 2px rgba(180, 154, 112, 0.42),
+        0 16px 32px -12px rgba(20, 17, 15, 0.68),
+        0 4px 10px -2px rgba(20, 17, 15, 0.36);
     }
   }
 
@@ -1010,7 +1044,7 @@
   }
 
   .ri-glass-btn-secondary-atelier:focus-visible {
-    outline: 2px solid #C49A52;
+    outline: 2px solid #B49A70;
     outline-offset: 4px;
   }
 
@@ -1026,21 +1060,21 @@
     background:
       linear-gradient(
         172deg,
-        rgba(255, 249, 240, 0.64) 0%,
-        rgba(242, 230, 213, 0.34) 54%,
-        rgba(255, 249, 240, 0.48) 100%
+        rgba(250, 247, 241, 0.76) 0%,
+        rgba(231, 221, 204, 0.44) 54%,
+        rgba(250, 247, 241, 0.6) 100%
       );
-    backdrop-filter: blur(11px) saturate(150%) brightness(1.02);
-    -webkit-backdrop-filter: blur(11px) saturate(150%) brightness(1.02);
+    backdrop-filter: blur(11px) saturate(134%) brightness(1.01);
+    -webkit-backdrop-filter: blur(11px) saturate(134%) brightness(1.01);
     box-shadow:
-      inset 0 1.25px 1px rgba(255, 249, 240, 0.94),
-      inset 0 -1.25px 1.5px rgba(196, 154, 82, 0.3),
-      0 8px 20px -12px rgba(56, 24, 20, 0.24),
-      0 2px 5px -2px rgba(56, 24, 20, 0.09);
+      inset 0 1px 1px rgba(255, 253, 249, 0.94),
+      inset 0 -1px 1.5px rgba(180, 154, 112, 0.28),
+      0 8px 20px -12px rgba(40, 35, 31, 0.22),
+      0 2px 5px -2px rgba(40, 35, 31, 0.08);
     transition:
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      background 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
       color 180ms ease;
   }
 
@@ -1050,14 +1084,14 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    padding: 1.15px;
+    padding: 1px;
     pointer-events: none;
     background: linear-gradient(
       145deg,
-      rgba(255, 249, 240, 0.96) 0%,
-      rgba(196, 154, 82, 0.6) 42%,
-      rgba(109, 24, 37, 0.18) 72%,
-      rgba(255, 249, 240, 0.72) 100%
+      rgba(255, 253, 249, 0.95) 0%,
+      rgba(180, 154, 112, 0.56) 42%,
+      rgba(40, 35, 31, 0.16) 72%,
+      rgba(250, 247, 241, 0.72) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -1079,13 +1113,13 @@
     background:
       radial-gradient(
         64px circle at var(--lg-x) var(--lg-y),
-        rgba(255, 249, 240, calc(0.62 * var(--lg-active))) 0%,
-        rgba(196, 154, 82, calc(0.2 * var(--lg-active))) 45%,
+        rgba(255, 253, 249, calc(0.58 * var(--lg-active))) 0%,
+        rgba(180, 154, 112, calc(0.18 * var(--lg-active))) 45%,
         transparent 75%
       ),
       linear-gradient(
         180deg,
-        rgba(255, 249, 240, 0.44) 0%,
+        rgba(255, 253, 249, 0.4) 0%,
         transparent 52%
       );
   }
@@ -1101,15 +1135,15 @@
       background:
         linear-gradient(
           172deg,
-          rgba(255, 249, 240, 0.82) 0%,
-          rgba(242, 230, 213, 0.5) 54%,
-          rgba(255, 249, 240, 0.66) 100%
+          rgba(250, 247, 241, 0.88) 0%,
+          rgba(231, 221, 204, 0.58) 54%,
+          rgba(250, 247, 241, 0.74) 100%
         );
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 249, 240, 0.98),
-        inset 0 -1.5px 2px rgba(196, 154, 82, 0.42),
-        0 12px 24px -12px rgba(56, 24, 20, 0.28),
-        0 3px 8px -3px rgba(56, 24, 20, 0.12);
+        inset 0 1px 1px rgba(255, 253, 249, 0.96),
+        inset 0 -1px 2px rgba(180, 154, 112, 0.38),
+        0 12px 24px -12px rgba(40, 35, 31, 0.24),
+        0 3px 8px -3px rgba(40, 35, 31, 0.1);
     }
   }
 
@@ -1118,33 +1152,33 @@
     background:
       linear-gradient(
         172deg,
-        rgba(242, 230, 213, 0.76) 0%,
-        rgba(255, 249, 240, 0.6) 100%
+        rgba(231, 221, 204, 0.78) 0%,
+        rgba(250, 247, 241, 0.62) 100%
       );
   }
 
   .ri-glass-control:focus-visible {
-    outline: 2px solid #C49A52;
+    outline: 2px solid #B49A70;
     outline-offset: 3px;
   }
 
   /* Graceful cross-browser fallback when backdrop-filter is unavailable */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .ri-glass-nav {
-      background: linear-gradient(180deg, rgba(255, 249, 240, 0.94) 0%, rgba(242, 230, 213, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(250, 247, 241, 0.95) 0%, rgba(244, 239, 229, 0.93) 100%);
     }
     .ri-glass-nav-scrolled {
-      background: linear-gradient(180deg, rgba(255, 249, 240, 0.97) 0%, rgba(242, 230, 213, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(250, 247, 241, 0.97) 0%, rgba(244, 239, 229, 0.96) 100%);
     }
     .ri-glass-plaque {
-      background: linear-gradient(162deg, rgba(255, 249, 240, 0.97) 0%, rgba(242, 230, 213, 0.95) 100%);
+      background: linear-gradient(162deg, rgba(250, 247, 241, 0.97) 0%, rgba(244, 239, 229, 0.95) 100%);
     }
     .ri-glass-btn-secondary,
     .ri-glass-control {
-      background: linear-gradient(180deg, rgba(255, 249, 240, 0.95) 0%, rgba(242, 230, 213, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(250, 247, 241, 0.96) 0%, rgba(231, 221, 204, 0.92) 100%);
     }
     .ri-glass-btn-secondary-atelier {
-      background: linear-gradient(180deg, rgba(64, 29, 17, 0.92) 0%, rgba(44, 18, 10, 0.9) 100%);
+      background: linear-gradient(180deg, rgba(40, 35, 31, 0.94) 0%, rgba(29, 25, 22, 0.92) 100%);
     }
   }
 
@@ -1198,12 +1232,12 @@ samp {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(84, 37, 31, 0.26);
+  background: rgba(40, 35, 31, 0.24);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(84, 37, 31, 0.46);
+  background: rgba(101, 31, 45, 0.48);
 }
 
 .no-scrollbar {
@@ -1370,25 +1404,25 @@ samp {
 }
 
 .ri-brass-wire {
-  height: 3px;
+  height: 2.5px;
   background: linear-gradient(
     180deg,
-    #F3DEA5 0%,
-    #CFA458 34%,
-    #9C7332 72%,
-    #644619 100%
+    #D6C29F 0%,
+    #B49A70 36%,
+    #8C734B 72%,
+    #5A482D 100%
   );
   box-shadow:
-    inset 0 0.5px 0 rgba(255, 252, 244, 0.8),
-    0 2px 5px rgba(60, 37, 34, 0.24);
+    inset 0 0.5px 0 rgba(250, 247, 241, 0.72),
+    0 2px 5px rgba(40, 35, 31, 0.2);
 }
 
 .ri-brass-wire-shadow {
   height: 2px;
   background: linear-gradient(
     180deg,
-    rgba(60, 37, 34, 0.14) 0%,
-    rgba(60, 37, 34, 0) 100%
+    rgba(40, 35, 31, 0.14) 0%,
+    rgba(40, 35, 31, 0) 100%
   );
   filter: blur(2.5px);
 }
@@ -1424,29 +1458,29 @@ samp {
   background:
     linear-gradient(
       154deg,
-      rgba(255, 249, 240, 0.54) 0%,
-      rgba(242, 230, 213, 0.22) 48%,
-      rgba(242, 230, 213, 0.16) 76%,
-      rgba(255, 249, 240, 0.34) 100%
+      rgba(250, 247, 241, 0.62) 0%,
+      rgba(244, 239, 229, 0.28) 48%,
+      rgba(231, 221, 204, 0.22) 76%,
+      rgba(250, 247, 241, 0.42) 100%
     ),
     linear-gradient(
       112deg,
-      rgba(255, 249, 240, 0.18) 0%,
-      rgba(196, 154, 82, 0.08) 54%,
-      rgba(255, 249, 240, 0.14) 100%
+      rgba(250, 247, 241, 0.18) 0%,
+      rgba(180, 154, 112, 0.08) 54%,
+      rgba(250, 247, 241, 0.14) 100%
     );
-  backdrop-filter: blur(9px) saturate(142%) contrast(1.03) brightness(1.02);
-  -webkit-backdrop-filter: blur(9px) saturate(142%) contrast(1.03) brightness(1.02);
+  backdrop-filter: blur(9px) saturate(132%) contrast(1.02) brightness(1.01);
+  -webkit-backdrop-filter: blur(9px) saturate(132%) contrast(1.02) brightness(1.01);
   border: 0;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 249, 240, 0.94),
-    inset 1.5px 0 1px rgba(255, 249, 240, 0.52),
-    inset -1px -1.5px 2px rgba(196, 154, 82, 0.34),
-    0 18px 32px -15px rgba(56, 24, 20, 0.24),
-    0 4px 10px -5px rgba(56, 24, 20, 0.11);
+    inset 0 1px 1px rgba(255, 253, 249, 0.94),
+    inset 1px 0 1px rgba(255, 253, 249, 0.48),
+    inset -1px -1.5px 2px rgba(180, 154, 112, 0.3),
+    0 18px 32px -16px rgba(40, 35, 31, 0.2),
+    0 4px 10px -5px rgba(40, 35, 31, 0.09);
   transition:
-    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    background 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ri-vintage-glass-front::before {
@@ -1455,16 +1489,16 @@ samp {
   inset: 0;
   z-index: 20;
   border-radius: inherit;
-  padding: 1.25px;
+  padding: 1px;
   pointer-events: none;
   background: linear-gradient(
     144deg,
-    rgba(255, 249, 240, 0.96) 0%,
-    rgba(255, 249, 240, 0.68) 20%,
-    rgba(196, 154, 82, 0.62) 48%,
-    rgba(109, 24, 37, 0.16) 74%,
-    rgba(196, 154, 82, 0.48) 90%,
-    rgba(255, 249, 240, 0.78) 100%
+    rgba(255, 253, 249, 0.95) 0%,
+    rgba(244, 239, 229, 0.68) 20%,
+    rgba(180, 154, 112, 0.56) 48%,
+    rgba(40, 35, 31, 0.15) 74%,
+    rgba(180, 154, 112, 0.44) 90%,
+    rgba(250, 247, 241, 0.78) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -1486,29 +1520,29 @@ samp {
   background:
     radial-gradient(
       170px circle at var(--lg-x) var(--lg-y),
-      rgba(255, 249, 240, calc(0.34 * var(--lg-active))) 0%,
-      rgba(196, 154, 82, calc(0.1 * var(--lg-active))) 42%,
+      rgba(255, 253, 249, calc(0.32 * var(--lg-active))) 0%,
+      rgba(180, 154, 112, calc(0.1 * var(--lg-active))) 42%,
       transparent 72%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 249, 240, 0.36) 0%,
-      rgba(255, 249, 240, 0.05) 30%,
+      rgba(255, 253, 249, 0.34) 0%,
+      rgba(250, 247, 241, 0.05) 30%,
       transparent 55%,
-      rgba(196, 154, 82, 0.07) 100%
+      rgba(180, 154, 112, 0.06) 100%
     );
 }
 
 .ri-vintage-glass-front:hover {
   box-shadow:
-    inset 0 1.5px 1.5px rgba(255, 249, 240, 0.98),
-    inset 1.5px 0 1.5px rgba(255, 249, 240, 0.62),
-    inset -1px -1.5px 2px rgba(196, 154, 82, 0.46),
-    0 22px 40px -15px rgba(56, 24, 20, 0.3),
-    0 6px 14px -7px rgba(56, 24, 20, 0.14);
+    inset 0 1px 1.5px rgba(255, 253, 249, 0.96),
+    inset 1px 0 1.5px rgba(255, 253, 249, 0.58),
+    inset -1px -1.5px 2px rgba(180, 154, 112, 0.44),
+    0 22px 40px -16px rgba(40, 35, 31, 0.25),
+    0 6px 14px -7px rgba(40, 35, 31, 0.12);
 }
 
-/* Archival Champagne Liquid Glass Panel (reverse) */
+/* Archival Porcelain Liquid Glass Panel (reverse) */
 .ri-vintage-glass-back {
   --lg-x: 50%;
   --lg-y: 0%;
@@ -1517,22 +1551,22 @@ samp {
   background:
     linear-gradient(
       158deg,
-      rgba(255, 249, 240, 0.92) 0%,
-      rgba(242, 230, 213, 0.84) 56%,
-      rgba(255, 249, 240, 0.9) 100%
+      rgba(250, 247, 241, 0.94) 0%,
+      rgba(231, 221, 204, 0.86) 56%,
+      rgba(250, 247, 241, 0.92) 100%
     );
   border: 0;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 249, 240, 0.98),
-    inset 0 -1.5px 2px rgba(196, 154, 82, 0.36),
-    inset 1px 0 1px rgba(255, 249, 240, 0.56),
-    0 20px 36px -15px rgba(56, 24, 20, 0.28),
-    0 6px 14px -7px rgba(56, 24, 20, 0.13);
+    inset 0 1px 1px rgba(255, 253, 249, 0.96),
+    inset 0 -1px 2px rgba(180, 154, 112, 0.34),
+    inset 1px 0 1px rgba(255, 253, 249, 0.52),
+    0 20px 36px -16px rgba(40, 35, 31, 0.24),
+    0 6px 14px -7px rgba(40, 35, 31, 0.11);
 }
 
 .ri-vintage-glass-back-active {
-  backdrop-filter: blur(14px) saturate(148%) contrast(1.03);
-  -webkit-backdrop-filter: blur(14px) saturate(148%) contrast(1.03);
+  backdrop-filter: blur(14px) saturate(134%) contrast(1.02);
+  -webkit-backdrop-filter: blur(14px) saturate(134%) contrast(1.02);
 }
 
 .ri-vintage-glass-back::before {
@@ -1541,14 +1575,14 @@ samp {
   inset: 0;
   z-index: 20;
   border-radius: inherit;
-  padding: 1.25px;
+  padding: 1px;
   pointer-events: none;
   background: linear-gradient(
     144deg,
-    rgba(255, 249, 240, 0.98) 0%,
-    rgba(196, 154, 82, 0.68) 42%,
-    rgba(109, 24, 37, 0.2) 72%,
-    rgba(255, 249, 240, 0.82) 100%
+    rgba(255, 253, 249, 0.96) 0%,
+    rgba(180, 154, 112, 0.64) 42%,
+    rgba(40, 35, 31, 0.18) 72%,
+    rgba(250, 247, 241, 0.82) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -1570,23 +1604,23 @@ samp {
   background:
     radial-gradient(
       170px circle at var(--lg-x) var(--lg-y),
-      rgba(255, 249, 240, calc(0.38 * var(--lg-active))) 0%,
-      rgba(196, 154, 82, calc(0.12 * var(--lg-active))) 42%,
+      rgba(255, 253, 249, calc(0.36 * var(--lg-active))) 0%,
+      rgba(180, 154, 112, calc(0.11 * var(--lg-active))) 42%,
       transparent 74%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 249, 240, 0.38) 0%,
+      rgba(255, 253, 249, 0.36) 0%,
       transparent 44%
     );
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ri-vintage-glass-front {
-    background: linear-gradient(154deg, rgba(255, 249, 240, 0.84) 0%, rgba(242, 230, 213, 0.78) 100%);
+    background: linear-gradient(154deg, rgba(250, 247, 241, 0.88) 0%, rgba(231, 221, 204, 0.82) 100%);
   }
   .ri-vintage-glass-back {
-    background: linear-gradient(158deg, rgba(255, 249, 240, 0.96) 0%, rgba(242, 230, 213, 0.95) 100%);
+    background: linear-gradient(158deg, rgba(250, 247, 241, 0.96) 0%, rgba(231, 221, 204, 0.95) 100%);
   }
 }
 

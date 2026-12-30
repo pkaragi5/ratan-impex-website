@@ -51,15 +51,15 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       <section
         ref={closingRef}
         aria-label="Closing Company Statement and Enquiries"
-        className="py-20 sm:py-28 lg:py-32 bg-[#F6EFE4] text-[#231510]"
+        className="py-20 sm:py-28 lg:py-32 bg-[#F4EFE5] text-[#28231F]"
       >
         <motion.div
           style={prefersReduced ? undefined : { y: quoteY, opacity: quoteOpacity }}
           className="max-w-4xl mx-auto px-6 sm:px-10 text-center space-y-10 sm:space-y-12"
         >
-          <div className="w-px h-14 bg-gradient-to-b from-[#C49A52] to-transparent mx-auto" aria-hidden="true" />
+          <div className="w-px h-14 bg-gradient-to-b from-[#B49A70] to-transparent mx-auto" aria-hidden="true" />
 
-          <blockquote className="font-display text-[1.75rem] sm:text-[2.35rem] lg:text-[2.7rem] font-medium tracking-[-0.015em] leading-[1.24] text-[#5A1522] ri-hanging-quote pl-[0.38em] -indent-[0.38em] text-balance">
+          <blockquote className="font-display text-[1.85rem] sm:text-[2.45rem] lg:text-[2.85rem] font-normal italic tracking-[-0.015em] leading-[1.24] text-[#651F2D] ri-hanging-quote pl-[0.38em] -indent-[0.38em] text-balance">
             &ldquo;Ratan Impex — Good Products. Good Partnerships. That&apos;s How We Grow.&rdquo;
           </blockquote>
 

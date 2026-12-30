@@ -67,9 +67,9 @@ export function ProductDetailPage({
     return (
       <div className="ri-page">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 text-center space-y-5">
-          <p className="type-kicker text-[#7B1E2E]">Our Products</p>
-          <h1 className="type-subsection-title text-[#231510]">Product Not Found</h1>
-          <p className="type-body-sm text-[#5F5047]">
+          <p className="type-kicker text-[#7A633E]">Our Products</p>
+          <h1 className="type-subsection-title text-[#28231F]">Product Not Found</h1>
+          <p className="type-body-sm text-[#645A52]">
             We couldn&apos;t find that product in our current catalogue.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -183,7 +183,7 @@ export function ProductDetailPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 type-meta text-[#F6EFE4]/84"
+            className="flex flex-wrap items-center gap-2 type-meta text-[#F4EFE5]/84"
           >
             <a
               href="/"
@@ -191,7 +191,7 @@ export function ProductDetailPage({
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#DFC28D] transition-colors"
+              className="hover:text-[#CDB994] transition-colors"
             >
               Home
             </a>
@@ -202,7 +202,7 @@ export function ProductDetailPage({
                 e.preventDefault();
                 onNavigate('/our-products/');
               }}
-              className="hover:text-[#DFC28D] transition-colors"
+              className="hover:text-[#CDB994] transition-colors"
             >
               Our Products
             </a>
@@ -213,12 +213,12 @@ export function ProductDetailPage({
                 e.preventDefault();
                 onNavigate(brandRoute);
               }}
-              className="hover:text-[#DFC28D] transition-colors"
+              className="hover:text-[#CDB994] transition-colors"
             >
               {brand.name}
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#DFC28D] font-medium truncate max-w-[220px] sm:max-w-none">
+            <span className="text-[#CDB994] font-medium truncate max-w-[220px] sm:max-w-none">
               {variant.name}
             </span>
           </nav>
@@ -229,7 +229,7 @@ export function ProductDetailPage({
               e.preventDefault();
               onNavigate(brandRoute);
             }}
-            className="inline-flex items-center gap-1.5 type-btn-sm text-[#DFC28D] hover:text-[#FFF9F0] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 type-btn-sm text-[#CDB994] hover:text-[#FAF7F1] transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.6} />
             <span>Back to {brand.name}</span>
@@ -238,11 +238,11 @@ export function ProductDetailPage({
       </section>
 
       {/* Main Contiguous Showroom Product Presentation */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-[#F6EFE4]">
+      <section className="py-12 sm:py-16 lg:py-20 bg-[#F4EFE5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Left: Sticky Pure White Packaging Stage */}
           <div className="lg:col-span-6 lg:sticky lg:top-24">
-            <div className="bg-[#FFFFFF] border border-[#C49A52]/38 rounded-[6px] overflow-hidden shadow-[0_18px_40px_-26px_rgba(35,21,16,0.22)]">
+            <div className="bg-[#FFFFFF] border border-[#B49A70]/36 rounded-[2px] overflow-hidden shadow-[0_18px_40px_-26px_rgba(29,25,22,0.2)]">
               {catalogueProduct ? (
                 <CatalogueProductImage
                   product={catalogueProduct}
@@ -276,33 +276,33 @@ export function ProductDetailPage({
           {/* Right: Contiguous B2B Specification & Shortlist Module */}
           <div className="lg:col-span-6 space-y-7">
             <div className="space-y-3">
-              <p className="type-kicker text-[#7B1E2E]">
+              <p className="type-kicker text-[#7A633E]">
                 {brand.name} · {catalogueProduct ? catalogueProduct.country : brand.country}
               </p>
-              <h1 className="type-hero-page-title text-[#231510]">
+              <h1 className="type-hero-page-title text-[#28231F]">
                 {variant.name}
               </h1>
-              <p className="type-lead text-[#2B1B15]/84">
+              <p className="type-lead text-[#28231F]/84">
                 {scrollyProduct ? scrollyProduct.detailsSection.description : variant.description}
               </p>
             </div>
 
             {/* Verified Specifications Ledger */}
-            <div className="bg-[#FFFDF9] border border-[#C49A52]/35 rounded-[6px] overflow-hidden">
-              <div className="px-5 py-3.5 bg-[#FBF7F0] border-b border-[#C49A52]/28 flex items-center justify-between gap-3">
-                <h2 className="font-display text-lg font-semibold text-[#231510]">
+            <div className="bg-[#FAF7F1] border border-[#B49A70]/34 rounded-[2px] overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#F4EFE5]/70 border-b border-[#B49A70]/26 flex items-center justify-between gap-3">
+                <h2 className="font-display text-lg font-medium text-[#28231F]">
                   Product Specifications
                 </h2>
-                <span className="type-meta text-[#5F5047]">B2B Trade Format</span>
+                <span className="type-meta text-[#645A52]">B2B Trade Format</span>
               </div>
-              <dl className="divide-y divide-[#C49A52]/22">
+              <dl className="divide-y divide-[#B49A70]/22">
                 {infoRows.map((row) => (
                   <div
                     key={row.label}
                     className="px-5 py-3 flex items-baseline justify-between gap-4 type-body-sm"
                   >
-                    <dt className="text-[#5F5047] shrink-0">{row.label}</dt>
-                    <dd className="font-medium text-[#231510] text-right tabular-nums">
+                    <dt className="text-[#645A52] shrink-0">{row.label}</dt>
+                    <dd className="font-medium text-[#28231F] text-right tabular-nums">
                       {row.value}
                     </dd>
                   </div>
@@ -311,10 +311,10 @@ export function ProductDetailPage({
             </div>
 
             {/* Contiguous B2B Shortlist & Direct Desk Actions */}
-            <div className="bg-[#FFFDF9] border border-[#C49A52]/38 rounded-[6px] p-6 space-y-5">
+            <div className="bg-[#FAF7F1] border border-[#B49A70]/36 rounded-[2px] p-6 space-y-5">
               <div className="space-y-1">
-                <p className="type-kicker-sm text-[#7B1E2E]">Wholesale &amp; Trade Desk</p>
-                <p className="type-body-sm text-[#5F5047]">
+                <p className="type-kicker-sm text-[#7A633E]">Wholesale &amp; Trade Desk</p>
+                <p className="type-body-sm text-[#645A52]">
                   Add this product to your consolidated enquiry shortlist, or contact our Hyderabad desk
                   directly for carton rates and dispatch terms.
                 </p>
@@ -322,12 +322,12 @@ export function ProductDetailPage({
 
               <div className="flex flex-wrap items-center gap-3">
                 {catalogueProduct && onAddToEnquiry && (
-                  <div className="inline-flex items-center bg-[#F6EFE4] border border-[#C49A52]/50 rounded-[4px]">
+                  <div className="inline-flex items-center bg-[#F4EFE5] border border-[#B49A70]/48 rounded-[2px]">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
                       onClick={() => setDesiredQty((q) => Math.max(1, q - 1))}
-                      className="w-11 h-[46px] inline-flex items-center justify-center text-[#231510] hover:bg-[#ECE0CE] transition-colors cursor-pointer"
+                      className="w-11 h-[46px] inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" strokeWidth={1.7} />
                     </button>
@@ -341,13 +341,13 @@ export function ProductDetailPage({
                         setDesiredQty(Number.isFinite(parsed) && parsed > 0 ? parsed : 1);
                       }}
                       aria-label="Enquiry quantity"
-                      className="w-14 h-[46px] text-center bg-transparent font-mono text-sm font-medium text-[#231510] focus-visible:outline-2 focus-visible:outline-[#5A1522] focus-visible:outline-offset-[-2px] tabular-nums"
+                      className="w-14 h-[46px] text-center bg-transparent font-mono text-sm font-medium text-[#28231F] focus-visible:outline-2 focus-visible:outline-[#28231F] focus-visible:outline-offset-[-2px] tabular-nums"
                     />
                     <button
                       type="button"
                       aria-label="Increase quantity"
                       onClick={() => setDesiredQty((q) => q + 1)}
-                      className="w-11 h-[46px] inline-flex items-center justify-center text-[#231510] hover:bg-[#ECE0CE] transition-colors cursor-pointer"
+                      className="w-11 h-[46px] inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" strokeWidth={1.7} />
                     </button>
@@ -383,12 +383,12 @@ export function ProductDetailPage({
                   }
                   className="ri-btn-secondary px-3"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#5A1522] shrink-0" strokeWidth={1.6} />
+                  <MessageCircle className="w-4 h-4 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                   <span>WhatsApp</span>
                 </a>
 
                 <a href={mailtoUrl} className="ri-btn-secondary px-3">
-                  <Mail className="w-4 h-4 text-[#5A1522] shrink-0" strokeWidth={1.6} />
+                  <Mail className="w-4 h-4 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                   <span>Email</span>
                 </a>
 
@@ -398,20 +398,20 @@ export function ProductDetailPage({
                   className="ri-btn-secondary px-3"
                 >
                   <span>Trade Form</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#5A1522] shrink-0" strokeWidth={1.6} />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                 </button>
               </div>
 
               {enquiryItems.length > 0 && onOpenShortlist && (
-                <div className="pt-3 border-t border-[#C49A52]/28 flex items-center justify-between gap-3">
-                  <span className="type-meta text-[#5F5047] tabular-nums">
+                <div className="pt-3 border-t border-[#B49A70]/26 flex items-center justify-between gap-3">
+                  <span className="type-meta text-[#645A52] tabular-nums">
                     {enquiryItems.length} {enquiryItems.length === 1 ? 'product' : 'products'} currently in
                     your shortlist
                   </span>
                   <button
                     type="button"
                     onClick={onOpenShortlist}
-                    className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#5A1522] hover:text-[#231510] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#651F2D] hover:text-[#28231F] cursor-pointer"
                   >
                     <ClipboardList className="w-3.5 h-3.5" strokeWidth={1.6} />
                     <span>Open Shortlist</span>
@@ -419,7 +419,7 @@ export function ProductDetailPage({
                 </div>
               )}
 
-              <p className="type-meta text-[#5F5047] pt-3 border-t border-[#C49A52]/28 tabular-nums">
+              <p className="type-meta text-[#645A52] pt-3 border-t border-[#B49A70]/26 tabular-nums">
                 Hyderabad Trade Desk: {COMPANY_INFO.phoneDisplay} · {COMPANY_INFO.businessHours}
               </p>
             </div>
@@ -429,12 +429,12 @@ export function ProductDetailPage({
 
       {/* Related Brand SKUs Visual Grid */}
       {siblingCatalogueProducts.length > 0 && (
-        <section className="py-16 sm:py-20 bg-[#FFFDF9] border-t border-[#C49A52]/32">
+        <section className="py-16 sm:py-20 bg-[#FAF7F1] border-t border-[#B49A70]/30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#C49A52]/28">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#B49A70]/26">
               <div className="space-y-1.5">
-                <p className="type-kicker text-[#7B1E2E]">Same Brand House</p>
-                <h2 className="type-subsection-title text-[#231510]">
+                <p className="type-kicker text-[#7A633E]">Same Brand House</p>
+                <h2 className="type-subsection-title text-[#28231F]">
                   More from {brand.name}
                 </h2>
               </div>
@@ -462,18 +462,18 @@ export function ProductDetailPage({
                       e.preventDefault();
                       onNavigate(sibUrl);
                     }}
-                    className="group bg-[#F6EFE4]/55 hover:bg-[#FFFDF9] border border-[#C49A52]/32 hover:border-[#C49A52]/80 rounded-[6px] overflow-hidden flex flex-col justify-between transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5"
+                    className="group bg-[#F4EFE5]/55 hover:bg-[#FAF7F1] border border-[#B49A70]/30 hover:border-[#B49A70]/80 rounded-[2px] overflow-hidden flex flex-col justify-between transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5"
                   >
-                    <div className="border-b border-[#C49A52]/22 bg-[#FFFFFF]">
+                    <div className="border-b border-[#B49A70]/20 bg-[#FFFFFF]">
                       <CatalogueProductImage product={sib} brand={catBrand} />
                     </div>
                     <div className="p-5 space-y-1.5">
-                      <p className="type-kicker-sm text-[#7B1E2E]">{sib.subcategory}</p>
-                      <h3 className="type-card-title text-[#231510] group-hover:text-[#5A1522] transition-colors">
+                      <p className="type-kicker-sm text-[#7A633E]">{sib.subcategory}</p>
+                      <h3 className="type-card-title text-[#28231F] group-hover:text-[#651F2D] transition-colors">
                         {sib.name}
                       </h3>
                       {(sib.netWeight || sib.packsPerCarton) && (
-                        <p className="type-meta text-[#5F5047] tabular-nums">
+                        <p className="type-meta text-[#645A52] tabular-nums">
                           {[sib.netWeight, sib.packsPerCarton].filter(Boolean).join(' · ')}
                         </p>
                       )}

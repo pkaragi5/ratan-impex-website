@@ -347,11 +347,11 @@ function RouteConvergenceLines({ box }: { box: RectBox }) {
           <g key={`${pt.id}-${HYDERABAD_DESTINATION.fullLabel}`}>
             <motion.path
               d={d}
-              stroke="#DFC28D"
-              strokeWidth="1.6"
+              stroke="#B49A70"
+              strokeWidth="1.4"
               strokeLinecap="round"
               initial={{ pathLength: 0, opacity: 0.25 }}
-              animate={{ pathLength: 1, opacity: [0.3, 0.95, 0.25] }}
+              animate={{ pathLength: 1, opacity: [0.3, 0.92, 0.25] }}
               transition={{
                 duration: 1.08,
                 delay: 0.12 + i * 0.05,
@@ -365,7 +365,7 @@ function RouteConvergenceLines({ box }: { box: RectBox }) {
         cx={cx}
         cy={cy}
         r="5"
-        fill="#DFC28D"
+        fill="#B49A70"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: [0.4, 1.3, 0.8], opacity: [0, 0.95, 0] }}
         transition={{ duration: 1.05, delay: 0.24, ease: MORPH_EASE_BEZIER }}
@@ -727,10 +727,10 @@ function buildContinuousPlan(
         key: `about-panel-to-prod-${idx}`,
         from: startBox,
         to: dest.rect,
-        fromBg: '#FFFDF9',
-        toBg: dest.bgColor && dest.bgColor !== 'rgba(0, 0, 0, 0)' ? dest.bgColor : '#FFFDF9',
-        fromBorder: src?.borderColor ?? 'rgba(196,154,82,0.45)',
-        toBorder: dest.borderColor && dest.borderColor !== 'rgba(0, 0, 0, 0)' ? dest.borderColor : 'rgba(196,154,82,0.35)',
+        fromBg: '#FAF7F1',
+        toBg: dest.bgColor && dest.bgColor !== 'rgba(0, 0, 0, 0)' ? dest.bgColor : '#FAF7F1',
+        fromBorder: src?.borderColor ?? 'rgba(180,154,112,0.42)',
+        toBorder: dest.borderColor && dest.borderColor !== 'rgba(0, 0, 0, 0)' ? dest.borderColor : 'rgba(180,154,112,0.34)',
         fromRadius: src?.radius ?? '6px',
         toRadius: dest.radius,
         fromImgSrc: idx === 0 && src?.imgSrc ? src.imgSrc : fallbackVisual,
@@ -782,11 +782,11 @@ function buildContinuousPlan(
         key: `prod-to-team-${idx}`,
         from: startBox,
         to: panel.rect,
-        fromRadius: src?.radius ?? '6px',
+        fromRadius: src?.radius ?? '2px',
         toRadius: panel.radius,
-        fromBg: src?.bgColor ?? '#FFFDF9',
+        fromBg: src?.bgColor ?? '#FAF7F1',
         toBg: panel.bgColor,
-        fromBorder: src?.borderColor ?? 'rgba(196,154,82,0.4)',
+        fromBorder: src?.borderColor ?? 'rgba(180,154,112,0.4)',
         toBorder: panel.borderColor,
         fromImgSrc: src?.imgSrc ?? null,
         toImgSrc: TEAM_TRANSITION_IMAGES[idx % TEAM_TRANSITION_IMAGES.length],
@@ -884,10 +884,10 @@ function buildContinuousPlan(
           width: Math.min(panel.rect.width * 0.24, 118),
           height: Math.min(panel.rect.height * 0.24, 78),
         },
-        fromBg: '#FFFDF9',
-        toBg: '#4B101D',
-        fromBorder: 'rgba(196,154,82,0.45)',
-        toBorder: '#DFC28D',
+        fromBg: '#FAF7F1',
+        toBg: '#28231F',
+        fromBorder: 'rgba(180,154,112,0.42)',
+        toBorder: '#B49A70',
         fromRadius: panel.radius,
         toRadius: '999px',
         fromImgSrc: TEAM_TRANSITION_IMAGES[idx % TEAM_TRANSITION_IMAGES.length],
@@ -952,9 +952,9 @@ function buildContinuousPlan(
         to: dest.rect,
         fromRadius: '96px',
         toRadius: dest.radius,
-        fromBg: '#3B0D18',
+        fromBg: '#28231F',
         toBg: dest.bgColor,
-        fromBorder: 'rgba(223,194,141,0.72)',
+        fromBorder: 'rgba(180,154,112,0.65)',
         toBorder: dest.borderColor,
         fromImgSrc: globeSnapUrl,
         toImgSrc: dest.imgSrc,
@@ -1369,8 +1369,8 @@ export function MorphChoreographer({
           style={{
             position: 'fixed',
             background:
-              'linear-gradient(135deg, rgba(40,10,17,0.45) 0%, rgba(75,16,29,0.35) 52%, rgba(90,21,34,0.25) 100%)',
-            borderBottom: '1.5px solid rgba(196, 154, 82, 0.65)',
+              'linear-gradient(135deg, rgba(29,25,22,0.48) 0%, rgba(40,35,31,0.36) 54%, rgba(101,31,45,0.22) 100%)',
+            borderBottom: '1px solid rgba(180, 154, 112, 0.55)',
           }}
           className="will-change-transform"
         />
@@ -1396,8 +1396,8 @@ export function MorphChoreographer({
           style={{
             position: 'fixed',
             background:
-              'linear-gradient(135deg, #280A11 0%, #4B101D 52%, #5A1522 100%)',
-            borderBottom: '1px solid rgba(196, 154, 82, 0.45)',
+              'linear-gradient(135deg, #1B1714 0%, #28231F 58%, #342B26 100%)',
+            borderBottom: '1px solid rgba(180, 154, 112, 0.42)',
           }}
           className="z-10 will-change-transform"
         />
@@ -1423,14 +1423,14 @@ export function MorphChoreographer({
           style={{
             position: 'fixed',
             background:
-              'linear-gradient(135deg, #280A11 0%, #4B101D 52%, #5A1522 100%)',
-            borderBottom: '1px solid rgba(196, 154, 82, 0.36)',
+              'linear-gradient(135deg, #1B1714 0%, #28231F 58%, #342B26 100%)',
+            borderBottom: '1px solid rgba(180, 154, 112, 0.34)',
           }}
           className="will-change-transform"
         />
       )}
 
-      {/* Architectural Gold Line Bridge (About -> Products Wire) */}
+      {/* Architectural Brass Line Bridge (About -> Products Wire) */}
       {plan?.lineBridge && (
         <motion.div
           initial={{
@@ -1455,13 +1455,13 @@ export function MorphChoreographer({
             position: 'fixed',
             height: '2px',
             background:
-              'linear-gradient(90deg, rgba(196,154,82,0.2) 0%, #C49A52 50%, rgba(196,154,82,0.2) 100%)',
+              'linear-gradient(90deg, rgba(180,154,112,0.2) 0%, #B49A70 50%, rgba(180,154,112,0.2) 100%)',
           }}
           className="pointer-events-none"
         />
       )}
 
-      {/* Central Opening Burgundy Threshold (Gallery -> Contact Us) */}
+      {/* Central Opening Espresso-Oxblood Threshold (Gallery -> Contact Us) */}
       {plan?.centralBurgundyPassage && (
         <motion.div
           initial={{
@@ -1482,9 +1482,9 @@ export function MorphChoreographer({
           style={{
             position: 'fixed',
             background:
-              'linear-gradient(90deg, rgba(75,16,29,0) 0%, rgba(75,16,29,0.82) 28%, rgba(40,10,17,0.88) 50%, rgba(75,16,29,0.82) 72%, rgba(75,16,29,0) 100%)',
-            borderLeft: '1px solid rgba(196,154,82,0.52)',
-            borderRight: '1px solid rgba(196,154,82,0.52)',
+              'linear-gradient(90deg, rgba(40,35,31,0) 0%, rgba(40,35,31,0.82) 28%, rgba(27,23,20,0.88) 50%, rgba(40,35,31,0.82) 72%, rgba(40,35,31,0) 100%)',
+            borderLeft: '1px solid rgba(180,154,112,0.48)',
+            borderRight: '1px solid rgba(180,154,112,0.48)',
           }}
           className="pointer-events-none"
         />

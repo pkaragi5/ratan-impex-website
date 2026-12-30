@@ -226,15 +226,15 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
 
   return (
     <div className="ri-page">
-      {/* Architectural Deep Burgundy Header */}
+      {/* Porcelain Ivory Museum Exhibition Archive Masthead */}
       <section
         data-morph-id="gallery-header-bg"
-        className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18"
+        className="relative bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 pt-12 sm:pt-16 lg:pt-20 pb-14 sm:pb-18"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#F6EFE4]/84"
+            className="flex items-center gap-2.5 type-meta text-[#645A52]"
           >
             <a
               href="/"
@@ -242,31 +242,48 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#DFC28D] transition-colors"
+              className="hover:text-[#651F2D] transition-colors"
             >
               Home
             </a>
-            <span aria-hidden="true">/</span>
-            <span className="text-[#DFC28D] font-medium">Gallery</span>
+            <span aria-hidden="true" className="text-[#B49A70]">/</span>
+            <span className="text-[#28231F] font-medium">Gallery</span>
           </nav>
 
-          <p data-morph-id="gallery-eyebrow" className="type-kicker text-[#DFC28D]">
-            Visual Archive · Packaging, Brands &amp; Operations
-          </p>
-          <h1 data-morph-id="gallery-title" className="type-hero-page-title text-[#FFF9F0] max-w-3xl">
-            Ratan Impex Portfolio Gallery.
-          </h1>
-          <p className="type-lead text-[#F6EFE4]/82 max-w-2xl">
-            Inspect authentic packaging photography, brand visuals, and distribution scenes
-            connecting international food houses with businesses across India.
-          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="flex items-center gap-3.5">
+                <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
+                <p data-morph-id="gallery-eyebrow" className="type-kicker text-[#7A633E]">
+                  Visual Archive · Packaging, Brands &amp; Operations
+                </p>
+              </div>
+              <h1
+                data-morph-id="gallery-title"
+                className="font-display font-normal text-[#28231F] text-[clamp(2.65rem,5.2vw,4.9rem)] leading-[0.94] tracking-[-0.028em]"
+              >
+                Ratan Impex{' '}
+                <span className="italic text-[#651F2D]">Portfolio Gallery.</span>
+              </h1>
+            </div>
+
+            <div className="lg:col-span-4 lg:border-l lg:border-[#28231F]/16 lg:pl-8 space-y-3">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E] tabular-nums">
+                {items.length} Archival Plates · Hyderabad
+              </p>
+              <p className="type-body-sm text-[#645A52]">
+                Inspect authentic packaging photography, brand visuals, and distribution scenes
+                connecting international food houses with businesses across India.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Filter Toolbar & Editorial Gallery Grid */}
-      <section className="py-14 sm:py-22 bg-[#F6EFE4]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#C49A52]/34">
+      {/* Filter Toolbar & Asymmetric Editorial Exhibition Plate Grid */}
+      <section className="py-14 sm:py-22 bg-[#F4EFE5]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10 sm:space-y-12">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#28231F]/16">
             <div
               className="flex flex-wrap items-center gap-2"
               role="tablist"
@@ -281,10 +298,10 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] px-4 py-2 rounded-[4px] type-btn-sm whitespace-nowrap border transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-[1px] font-sans text-[11px] uppercase tracking-[0.14em] whitespace-nowrap border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#5A1522] border-[#5A1522] text-[#FFF9F0]'
-                        : 'bg-[#FFFDF9] border-[#C49A52]/40 text-[#231510] hover:border-[#5A1522]'
+                        ? 'bg-[#28231F] border-[#28231F] text-[#FAF7F1] font-medium'
+                        : 'bg-[#FAF7F1] border-[#28231F]/18 text-[#28231F] hover:border-[#651F2D] hover:text-[#651F2D]'
                     }`}
                   >
                     {category}
@@ -293,75 +310,99 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
               })}
             </div>
 
-            <p className="type-meta text-[#5F5047] tabular-nums">
-              Showing {visibleItems.length} {visibleItems.length === 1 ? 'visual' : 'visuals'}
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#645A52] tabular-nums">
+              Showing {visibleItems.length} {visibleItems.length === 1 ? 'plate' : 'plates'}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {visibleItems.map((item, idx) => (
-              <article
-                key={item.id}
-                data-morph-id={idx < 6 ? `gallery-card-${idx}` : undefined}
-                className="group bg-[#FFFDF9] border border-[#C49A52]/32 hover:border-[#C49A52]/80 rounded-[6px] overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(35,21,16,0.24)]"
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveItem(item)}
-                  aria-label={`Inspect ${item.title}`}
-                  className={`relative w-full aspect-[4/3] overflow-hidden cursor-pointer ${
-                    item.surface === 'light'
-                      ? 'bg-[#FFFFFF]'
-                      : item.surface === 'cream'
-                        ? 'bg-[#F6EFE4]'
-                        : 'bg-[#231510]'
+            {visibleItems.map((item, idx) => {
+              const isLeadPlate = idx === 0 && visibleItems.length >= 3 && item.aspect === 'landscape';
+              const plateCode = `PL. ${String(idx + 1).padStart(2, '0')}`;
+              return (
+                <article
+                  key={item.id}
+                  data-morph-id={idx < 6 ? `gallery-card-${idx}` : undefined}
+                  className={`group bg-[#FAF7F1] border border-[#28231F]/14 hover:border-[#28231F]/45 rounded-[1px] overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(40,35,31,0.22)] ${
+                    isLeadPlate ? 'sm:col-span-2 lg:col-span-2' : ''
                   }`}
                 >
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    width={400}
-                    height={300}
-                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 390px"
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full transition-transform duration-400 ease-out group-hover:scale-[1.03] ${
+                  <button
+                    type="button"
+                    onClick={() => setActiveItem(item)}
+                    aria-label={`Inspect ${item.title}`}
+                    className={`relative w-full overflow-hidden cursor-pointer ${
+                      isLeadPlate ? 'aspect-[16/9]' : 'aspect-[4/3]'
+                    } ${
                       item.surface === 'light'
-                        ? 'object-contain p-5'
+                        ? 'bg-[#FFFFFF]'
                         : item.surface === 'cream'
-                          ? 'object-contain p-3'
-                          : 'object-cover'
+                          ? 'bg-[#F4EFE5]'
+                          : 'bg-[#1D1916]'
                     }`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-3 right-3 w-9 h-9 rounded-[4px] bg-[#FFFDF9]/94 border border-[#C49A52]/50 text-[#231510] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                   >
-                    <Expand className="w-3.5 h-3.5" strokeWidth={1.6} />
-                  </span>
-                </button>
-
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 border-t border-[#C49A52]/24">
-                  <div className="space-y-1.5">
-                    <p className="type-kicker-sm text-[#7B1E2E]">{item.category}</p>
-                    <h2 className="type-card-title text-[#231510]">{item.title}</h2>
-                    <p className="type-meta text-[#5F5047]">{item.subtitle}</p>
-                  </div>
-
-                  {item.linkPath && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(item.linkPath!)}
-                      className="inline-flex items-center gap-1.5 type-btn-sm whitespace-nowrap text-[#5A1522] hover:text-[#231510] transition-colors cursor-pointer self-start"
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      width={isLeadPlate ? 800 : 400}
+                      height={isLeadPlate ? 450 : 300}
+                      sizes={
+                        isLeadPlate
+                          ? '(max-width: 640px) 92vw, 64vw'
+                          : '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 390px'
+                      }
+                      loading={idx < 3 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
+                        item.surface === 'light'
+                          ? 'object-contain p-6'
+                          : item.surface === 'cream'
+                            ? 'object-contain p-4'
+                            : 'object-cover'
+                      }`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-3.5 left-3.5 px-2.5 py-1 bg-[#FAF7F1]/94 border border-[#28231F]/16 font-mono text-[10px] tracking-[0.14em] text-[#28231F] tabular-nums"
                     >
-                      <span>{item.linkLabel || 'Explore'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
+                      {plateCode}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-3.5 right-3.5 w-9 h-9 rounded-[1px] bg-[#FAF7F1]/94 border border-[#28231F]/22 text-[#28231F] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                    >
+                      <Expand className="w-3.5 h-3.5" strokeWidth={1.6} />
+                    </span>
+                  </button>
+
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 border-t border-[#28231F]/12">
+                    <div className="space-y-1.5">
+                      <p className="type-kicker-sm text-[#7A633E]">{item.category}</p>
+                      <h2
+                        className={`font-display font-normal text-[#28231F] leading-[1.15] ${
+                          isLeadPlate ? 'text-[1.65rem] sm:text-[1.9rem]' : 'type-card-title'
+                        }`}
+                      >
+                        {item.title}
+                      </h2>
+                      <p className="type-meta text-[#645A52]">{item.subtitle}</p>
+                    </div>
+
+                    {item.linkPath && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(item.linkPath!)}
+                        className="inline-flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-[0.15em] font-medium whitespace-nowrap text-[#28231F] hover:text-[#651F2D] transition-colors cursor-pointer self-start"
+                      >
+                        <span>{item.linkLabel || 'Explore'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -373,17 +414,17 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={() => setActiveItem(null)}
-          className="fixed inset-0 z-50 bg-[#1B090D]/80 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#161311]/82 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl bg-[#FFFDF9] rounded-[6px] overflow-hidden border border-[#C49A52]/65 shadow-[0_30px_70px_-20px_rgba(28,7,13,0.56)]"
+            className="relative w-full max-w-4xl bg-[#FAF7F1] rounded-[2px] overflow-hidden border border-[#B49A70]/60 shadow-[0_30px_70px_-20px_rgba(22,19,17,0.58)]"
           >
             <button
               type="button"
               onClick={() => setActiveItem(null)}
               aria-label="Close image preview"
-              className="absolute top-3.5 right-3.5 z-10 w-10 h-10 rounded-[4px] bg-[#5A1522] hover:bg-[#3D0D16] text-[#FFF9F0] flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-3.5 right-3.5 z-10 w-10 h-10 rounded-[2px] bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" strokeWidth={1.7} />
             </button>
@@ -393,8 +434,8 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
                 activeItem.surface === 'light'
                   ? 'bg-[#FFFFFF] p-6 sm:p-10'
                   : activeItem.surface === 'cream'
-                    ? 'bg-[#F6EFE4] p-4 sm:p-6'
-                    : 'bg-[#1D080D]'
+                    ? 'bg-[#F4EFE5] p-4 sm:p-6'
+                    : 'bg-[#1D1916]'
               }`}
             >
               <img
@@ -408,11 +449,11 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
               />
             </div>
 
-            <div className="p-5 sm:p-6 bg-[#F6EFE4] border-t border-[#C49A52]/36 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-[#F4EFE5] border-t border-[#B49A70]/36 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="type-kicker-sm text-[#7B1E2E]">{activeItem.category}</p>
-                <h3 className="type-subsection-title text-[#231510]">{activeItem.title}</h3>
-                <p className="type-meta text-[#5F5047]">{activeItem.subtitle}</p>
+                <p className="type-kicker-sm text-[#7A633E]">{activeItem.category}</p>
+                <h3 className="type-subsection-title text-[#28231F]">{activeItem.title}</h3>
+                <p className="type-meta text-[#645A52]">{activeItem.subtitle}</p>
               </div>
 
               {activeItem.linkPath && (

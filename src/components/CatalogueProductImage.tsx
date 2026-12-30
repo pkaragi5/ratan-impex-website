@@ -72,11 +72,11 @@ export function CatalogueProductImage({
 
   return (
     <div
-      className={`relative w-full ${aspectClass} overflow-hidden bg-[#F6EFE4] ${className} flex flex-col items-center justify-center p-6 text-center select-none`}
+      className={`relative w-full ${aspectClass} overflow-hidden bg-[#F4EFE5] ${className} flex flex-col items-center justify-center p-6 text-center select-none`}
     >
       <div
         aria-hidden="true"
-        className="absolute inset-3 border border-[#C49A52]/38 rounded-[2px] pointer-events-none"
+        className="absolute inset-3 border border-[#B49A70]/36 rounded-[2px] pointer-events-none"
       />
 
       <div className="relative z-10 flex flex-col items-center justify-center gap-3 max-w-[82%]">
@@ -89,17 +89,17 @@ export function CatalogueProductImage({
           />
         ) : (
           <div className="flex flex-col items-center gap-1.5">
-            <span className="inline-flex items-center justify-center w-12 h-12 rounded-[4px] font-display text-xl font-medium tracking-[0.04em] border border-[#C49A52]/45 bg-[#5A1522]/8 text-[#5A1522]">
+            <span className="inline-flex items-center justify-center w-12 h-12 rounded-[2px] font-display text-xl font-medium tracking-[0.04em] border border-[#B49A70]/42 bg-[#28231F]/6 text-[#28231F]">
               {getInitials(product.brandName)}
             </span>
-            <span className="font-display text-xl font-medium tracking-[0.02em] text-[#231510]">
+            <span className="font-display text-xl font-medium tracking-[0.02em] text-[#28231F]">
               {product.brandName}
             </span>
           </div>
         )}
 
         {showPendingCaption && (
-          <p className="type-kicker-sm text-[#5F5047]">
+          <p className="type-kicker-sm text-[#645A52]">
             {product.subcategory}
           </p>
         )}

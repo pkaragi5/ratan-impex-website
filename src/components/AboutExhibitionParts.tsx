@@ -15,6 +15,7 @@ import { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from '../data/company';
 import { EDITORIAL_IMAGES } from '../data/brands';
 import { EDITORIAL_SHOWCASE_PRODUCTS } from '../data/editorialShowcaseProducts';
 import { trackEmailClick, trackPhoneClick } from '../utils/analytics';
+import editorialTradeSalonImg from '../assets/images/editorial_trade_salon_1798637627353.jpg';
 
 /**
  * Curated subset of 6 genuine Ratan Impex product cutouts arranged asymmetrically
@@ -60,21 +61,21 @@ const HERO_EXHIBITION_ITEMS = [
   },
   {
     product: EDITORIAL_SHOWCASE_PRODUCTS[6], // Chiko Cream Fudge
-    desktopClass: 'hidden xl:block top-[44%] right-[18%] w-[118px]',
+    desktopClass: 'hidden xl:block top-[42%] right-[21%] w-[114px]',
     mobileClass: 'hidden',
     depth: 0.86,
     driftX: 95,
     driftY: 18,
-    baseRotate: 6,
+    baseRotate: 5,
   },
   {
     product: EDITORIAL_SHOWCASE_PRODUCTS[2], // Nabil Digestive
-    desktopClass: 'hidden lg:block bottom-[17%] left-[4%] lg:left-[5%] w-[148px] xl:w-[178px]',
+    desktopClass: 'hidden lg:block bottom-[14%] right-[30%] xl:right-[32%] w-[144px] xl:w-[168px]',
     mobileClass: 'hidden',
     depth: 0.72,
-    driftX: -115,
-    driftY: 70,
-    baseRotate: -4.5,
+    driftX: 64,
+    driftY: 74,
+    baseRotate: -3.5,
   },
 ] as const;
 
@@ -135,7 +136,7 @@ function FloatingProductLayer({
           draggable={false}
           className="w-full h-auto object-contain block"
           style={{
-            filter: 'drop-shadow(0 26px 34px rgba(10, 2, 4, 0.62))',
+            filter: 'drop-shadow(0 26px 34px rgba(14, 11, 9, 0.58))',
           }}
         />
       </motion.div>
@@ -180,7 +181,7 @@ function MobileFloatingProduct({
         draggable={false}
         className="w-full h-auto object-contain block"
         style={{
-          filter: 'drop-shadow(0 16px 22px rgba(10, 2, 4, 0.56))',
+          filter: 'drop-shadow(0 16px 22px rgba(14, 11, 9, 0.52))',
         }}
       />
     </motion.div>
@@ -239,58 +240,69 @@ export function AboutOpeningHero({
       ref={heroRef}
       data-morph-id="about-header-bg"
       aria-label="About Ratan Impex Opening"
-      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] min-h-[100svh] flex flex-col justify-between pt-28 sm:pt-34 lg:pt-36 pb-12 sm:pb-16 text-[#FFF9F0] overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(ellipse 82% 72% at 62% 38%, #631929 0%, #4B101D 42%, #2B0911 78%, #1A050A 100%)',
-        perspective: '1100px',
-      }}
+      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] min-h-[100svh] flex flex-col justify-between pt-28 sm:pt-34 lg:pt-36 pb-12 sm:pb-16 bg-[#1B1714] text-[#FAF7F1] overflow-hidden"
+      style={{ perspective: '1100px' }}
     >
-      {/* Subtle architectural champagne-gold perimeter framing */}
+      {/* Right-Hand Architectural Milanese Heritage Showroom Backdrop */}
       <motion.div
         aria-hidden="true"
         style={prefersReduced ? undefined : { scale: gridScale }}
-        className="pointer-events-none absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-22 sm:top-24 bottom-8 border border-[#C49A52]/20"
+        className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[54%] z-0 overflow-hidden will-change-transform"
       >
-        <span className="absolute top-0 left-0 w-3 h-3 border-t border-l border-[#C49A52]/70" />
-        <span className="absolute top-0 right-0 w-3 h-3 border-t border-r border-[#C49A52]/70" />
-        <span className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-[#C49A52]/70" />
-        <span className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-[#C49A52]/70" />
+        <img
+          src={editorialTradeSalonImg}
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          className="w-full h-full object-cover object-center opacity-55 md:opacity-75 select-none"
+        />
+        {/* Sculpted chiaroscuro veil blending seamlessly into Espresso left monograph */}
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#1B1714_0%,rgba(27,23,20,0.86)_24%,rgba(27,23,20,0.34)_68%,rgba(27,23,20,0.48)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(27,23,20,0.58)_0%,rgba(27,23,20,0.12)_38%,rgba(27,23,20,0.72)_100%)]" />
       </motion.div>
 
-      {/* Depth Product Ensemble */}
-      {HERO_EXHIBITION_ITEMS.map((item) => (
-        <FloatingProductLayer
-          key={`desktop-${item.product.id}`}
-          item={item}
-          scrollProgress={scrollYProgress}
-          mouseX={mouseX}
-          mouseY={mouseY}
-          reducedMotion={prefersReduced}
-        />
-      ))}
-      {HERO_EXHIBITION_ITEMS.map((item) => (
-        <MobileFloatingProduct
-          key={`mobile-${item.product.id}`}
-          item={item}
-          scrollProgress={scrollYProgress}
-          reducedMotion={prefersReduced}
-        />
-      ))}
+      {/* Architectural Vertical Divider Datum */}
+      <div
+        aria-hidden="true"
+        className="hidden md:block pointer-events-none absolute top-[68px] bottom-0 left-[46%] w-px bg-[#B49A70]/22 z-[2]"
+      />
 
-      {/* Editorial Foreground Typography */}
+      {/* Depth Product Ensemble staged in front of architectural showroom */}
+      <div className="absolute inset-0 z-[5] pointer-events-none">
+        {HERO_EXHIBITION_ITEMS.map((item) => (
+          <FloatingProductLayer
+            key={`desktop-${item.product.id}`}
+            item={item}
+            scrollProgress={scrollYProgress}
+            mouseX={mouseX}
+            mouseY={mouseY}
+            reducedMotion={prefersReduced}
+          />
+        ))}
+        {HERO_EXHIBITION_ITEMS.map((item) => (
+          <MobileFloatingProduct
+            key={`mobile-${item.product.id}`}
+            item={item}
+            scrollProgress={scrollYProgress}
+            reducedMotion={prefersReduced}
+          />
+        ))}
+      </div>
+
+      {/* Left Editorial Monograph Column */}
       <motion.div
         style={
           prefersReduced
             ? undefined
             : { y: headlineY, opacity: headlineOpacity }
         }
-        className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-14 my-auto pt-4 pb-24 sm:py-10"
+        className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 my-auto pt-4 pb-24 sm:py-10"
       >
-        <div className="max-w-2xl lg:max-w-[44rem] space-y-6 sm:space-y-7">
+        <div className="max-w-xl lg:max-w-[44%] space-y-6 sm:space-y-7">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 type-meta text-[#F6EFE4]/84"
+            className="flex items-center gap-2.5 type-meta text-[#F4EFE5]/78"
           >
             <a
               href="/"
@@ -298,30 +310,34 @@ export function AboutOpeningHero({
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#DFC28D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
+              className="hover:text-[#CDB994] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
             >
               Home
             </a>
-            <span aria-hidden="true">/</span>
-            <span className="text-[#DFC28D] font-medium">About Us</span>
+            <span aria-hidden="true" className="text-[#B49A70]/60">/</span>
+            <span className="text-[#CDB994] font-medium">About Us</span>
           </nav>
 
-          <p data-morph-id="about-eyebrow" className="type-kicker text-[#DFC28D]">
-            About Ratan Impex · Founded in {COMPANY_INFO.foundedYear}
-          </p>
+          <div className="flex items-center gap-3.5">
+            <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
+            <p data-morph-id="about-eyebrow" className="type-kicker text-[#CDB994]">
+              About Ratan Impex · Founded in {COMPANY_INFO.foundedYear}
+            </p>
+          </div>
 
           <h1
             data-morph-id="about-title"
-            className="font-display font-medium text-[#FFF9F0] text-[clamp(2.55rem,5.4vw,4.65rem)] leading-[1.03] tracking-[-0.02em] text-balance"
+            className="font-display font-normal text-[#FAF7F1] text-[clamp(2.7rem,5.4vw,5rem)] leading-[0.94] tracking-[-0.028em]"
           >
-            Bringing Global Brands Closer to India.
+            Bringing Global Brands{' '}
+            <span className="italic text-[#E4D5BA]">Closer to India.</span>
           </h1>
 
-          <div className="w-24 h-px bg-gradient-to-r from-[#C49A52] to-[#C49A52]/20" aria-hidden="true" />
+          <div className="w-full max-w-[260px] h-px bg-[#B49A70]/35" aria-hidden="true" />
 
           <p
             data-morph-id="about-lead"
-            className="type-lead text-[#F6EFE4]/90 max-w-[54ch]"
+            className="type-lead text-[#F4EFE5]/86 max-w-[46ch]"
           >
             Founded in {COMPANY_INFO.foundedYear}, {COMPANY_INFO.legalName} has built its business
             around bringing recognised international FMCG brands to the Indian market from our
@@ -331,26 +347,20 @@ export function AboutOpeningHero({
       </motion.div>
 
       {/* Bottom Exhibition Baseline + Scroll Cue */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-14 flex items-center justify-between gap-4 pt-4">
+      <div className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 pt-4 border-t border-[#B49A70]/22">
         <button
           type="button"
           onClick={onScrollToStory}
-          className="inline-flex items-center gap-3 type-kicker-sm text-[#DFC28D] hover:text-[#FFF9F0] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
+          className="inline-flex items-center gap-3 type-kicker-sm text-[#CDB994] hover:text-[#FAF7F1] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
         >
           <span>Scroll to explore</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" strokeWidth={1.6} aria-hidden="true" />
         </button>
 
-        <span className="hidden sm:inline type-meta text-[#F6EFE4]/75">
-          {COMPANY_INFO.city}, {COMPANY_INFO.country}
+        <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#F4EFE5]/72">
+          House Dossier · {COMPANY_INFO.city}, {COMPANY_INFO.country}
         </span>
       </div>
-
-      {/* Smooth non-banded bottom boundary line */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C49A52]/55 to-transparent"
-      />
     </section>
   );
 }
@@ -404,22 +414,22 @@ export function AboutStorySection() {
       id="our-story"
       ref={storyRef}
       aria-labelledby="about-story-heading"
-      className="relative pt-14 sm:pt-18 lg:pt-20 pb-20 sm:pb-26 lg:pb-32 bg-[#F6EFE4] text-[#231510] overflow-x-clip"
+      className="relative pt-14 sm:pt-18 lg:pt-20 pb-20 sm:pb-26 lg:pb-32 bg-[#F4EFE5] text-[#28231F] overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 space-y-16 sm:space-y-22">
         {/* Story Prologue: Editorial Heading + Portfolio Showcase Companion */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end pb-12 border-b border-[#C49A52]/38">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end pb-12 border-b border-[#B49A70]/34">
           <div className="lg:col-span-6 space-y-4">
-            <p className="type-kicker text-[#7B1E2E]">Our Story</p>
+            <p className="type-kicker text-[#7A633E]">Our Story</p>
             <h2
               id="about-story-heading"
-              className="type-section-title text-[#231510] max-w-[18ch]"
+              className="type-section-title text-[#28231F] max-w-[18ch]"
             >
               Built on lasting partnerships since {COMPANY_INFO.foundedYear}.
             </h2>
             <div
               data-morph-id="about-rule"
-              className="w-28 h-px bg-[#C49A52]/75"
+              className="w-28 h-px bg-[#B49A70]/75"
               aria-hidden="true"
             />
           </div>
@@ -430,7 +440,7 @@ export function AboutStorySection() {
           >
             <figure
               data-morph-id="about-portfolio-frame"
-              className="relative overflow-hidden rounded-[6px] border border-[#C49A52]/40 bg-[#FFFDF9] p-3"
+              className="relative overflow-hidden rounded-[2px] border border-[#B49A70]/36 bg-[#FAF7F1] p-3"
             >
               <img
                 src="/assets/aistudio/image_83756e52.webp"
@@ -442,7 +452,7 @@ export function AboutStorySection() {
                 loading="eager"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-full h-auto object-contain block rounded-[4px]"
+                className="w-full h-auto object-contain block rounded-[1px]"
               />
             </figure>
           </motion.div>
@@ -453,16 +463,16 @@ export function AboutStorySection() {
           {/* Left Typographic Milestone Column */}
           <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
             <div ref={yearAnchorRef} className="space-y-2">
-              <p className="type-kicker-sm text-[#7B1E2E]">Year Established</p>
+              <p className="type-kicker-sm text-[#7A633E]">Year Established</p>
               <p
                 aria-label={`Founded in ${COMPANY_INFO.foundedYear}`}
-                className="font-display font-medium text-[#5A1522] text-[clamp(4.4rem,8.5vw,6.85rem)] leading-[0.88] tracking-[-0.03em] tabular-nums"
+                className="font-display font-normal text-[#651F2D] text-[clamp(4.4rem,8.5vw,6.85rem)] leading-[0.88] tracking-[-0.03em] tabular-nums"
               >
                 {displayYear}
               </p>
               <div className="pt-3 flex items-center gap-3">
-                <span className="w-10 h-px bg-[#C49A52]" aria-hidden="true" />
-                <span className="type-meta text-[#5F5047]">
+                <span className="w-10 h-px bg-[#B49A70]" aria-hidden="true" />
+                <span className="type-meta text-[#645A52]">
                   {COMPANY_INFO.city} · {COMPANY_INFO.state}
                 </span>
               </div>
@@ -471,7 +481,7 @@ export function AboutStorySection() {
             {/* Secondary Brand & Supply Chain Companion */}
             <motion.figure
               style={prefersReduced ? undefined : { y: companionParallax }}
-              className="hidden lg:block overflow-hidden rounded-[4px] border border-[#C49A52]/32 bg-[#231510]"
+              className="hidden lg:block overflow-hidden rounded-[2px] border border-[#B49A70]/30 bg-[#28231F]"
             >
               <img
                 src={EDITORIAL_IMAGES.warehouseHero}
@@ -486,14 +496,14 @@ export function AboutStorySection() {
             </motion.figure>
           </div>
 
-          {/* Right Narrative Reading Column with Traveling Gold Line */}
+          {/* Right Narrative Reading Column with Traveling Brass Line */}
           <div className="lg:col-span-8 relative pl-6 sm:pl-10">
             {/* Background hairline track */}
             <div
               aria-hidden="true"
-              className="absolute left-0 top-2 bottom-2 w-px bg-[#C49A52]/22"
+              className="absolute left-0 top-2 bottom-2 w-px bg-[#B49A70]/22"
             />
-            {/* Active scroll-drawn champagne-gold line */}
+            {/* Active scroll-drawn antique-brass line */}
             <motion.div
               aria-hidden="true"
               style={
@@ -501,16 +511,16 @@ export function AboutStorySection() {
                   ? { scaleY: 1, transformOrigin: 'top' }
                   : { scaleY: goldRuleScaleY, transformOrigin: 'top' }
               }
-              className="absolute left-0 top-2 bottom-2 w-[1.5px] bg-[#C49A52]"
+              className="absolute left-0 top-2 bottom-2 w-[1.5px] bg-[#B49A70]"
             />
 
             <div className="space-y-12 sm:space-y-16">
               <motion.div
                 style={prefersReduced ? undefined : { opacity: p1Opacity, y: p1Y }}
-                className="space-y-4 pb-10 border-b border-[#C49A52]/24"
+                className="space-y-4 pb-10 border-b border-[#B49A70]/24"
               >
-                <p className="type-kicker-sm text-[#7B1E2E]">01 · Brand Portfolio &amp; Market</p>
-                <p className="font-display text-[1.45rem] sm:text-[1.72rem] leading-[1.42] tracking-[-0.008em] text-[#231510] max-w-[46ch]">
+                <p className="type-kicker-sm text-[#7A633E]">01 · Brand Portfolio &amp; Market</p>
+                <p className="font-display text-[1.45rem] sm:text-[1.72rem] leading-[1.42] tracking-[-0.008em] text-[#28231F] max-w-[46ch]">
                   Headquartered in Hyderabad, we specialise in the marketing, brand development, and
                   distribution of global confectionery, biscuits, and beverages. Over the years, we
                   have continued to strengthen our distribution capabilities and build lasting
@@ -520,18 +530,18 @@ export function AboutStorySection() {
 
               <motion.div
                 style={prefersReduced ? undefined : { opacity: p2Opacity, y: p2Y }}
-                className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-10 border-b border-[#C49A52]/24"
+                className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-10 border-b border-[#B49A70]/24"
               >
                 <div className="md:col-span-7 space-y-3">
-                  <p className="type-kicker-sm text-[#7B1E2E]">02 · Nationwide Operations</p>
-                  <p className="type-body text-[#2B1B15]/90 leading-[1.82] max-w-[56ch]">
+                  <p className="type-kicker-sm text-[#7A633E]">02 · Nationwide Operations</p>
+                  <p className="type-body text-[#28231F]/86 leading-[1.82] max-w-[56ch]">
                     Behind our operations is an experienced team working across sales, marketing,
                     supply chain, and logistics, ensuring that our products reach retail chains,
                     wholesalers, and regional trade partners across India.
                   </p>
                 </div>
                 <div className="md:col-span-5">
-                  <div className="overflow-hidden rounded-[4px] border border-[#C49A52]/32 bg-[#231510]">
+                  <div className="overflow-hidden rounded-[2px] border border-[#B49A70]/30 bg-[#28231F]">
                     <img
                       src={EDITORIAL_IMAGES.retailAisle}
                       alt="International packaged food retail presence across India"
@@ -550,8 +560,8 @@ export function AboutStorySection() {
                 style={prefersReduced ? undefined : { opacity: p3Opacity, y: p3Y }}
                 className="space-y-3"
               >
-                <p className="type-kicker-sm text-[#7B1E2E]">03 · Distribution Philosophy</p>
-                <p className="font-display text-[1.5rem] sm:text-[1.8rem] leading-[1.38] text-[#3D0D16] max-w-[44ch]">
+                <p className="type-kicker-sm text-[#7A633E]">03 · Distribution Philosophy</p>
+                <p className="font-display italic text-[1.55rem] sm:text-[1.88rem] leading-[1.38] text-[#651F2D] max-w-[44ch]">
                   We believe that good products deserve the right market, the right distribution, and
                   the right partnerships. That&apos;s what drives us forward.
                 </p>
@@ -583,7 +593,7 @@ export function AboutHeadquartersSection() {
     <section
       ref={hqRef}
       aria-labelledby="about-hq-heading"
-      className="py-18 sm:py-24 lg:py-28 bg-[#EFE5D6] border-y border-[#C49A52]/34 text-[#231510]"
+      className="py-18 sm:py-24 lg:py-28 bg-[#E7DDCC] border-y border-[#B49A70]/32 text-[#28231F]"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
         <motion.div
@@ -592,60 +602,60 @@ export function AboutHeadquartersSection() {
           className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
         >
           <div className="lg:col-span-4 space-y-4">
-            <p className="type-kicker text-[#7B1E2E]">National Headquarters</p>
-            <h2 id="about-hq-heading" className="type-section-title text-[#231510]">
+            <p className="type-kicker text-[#7A633E]">National Headquarters</p>
+            <h2 id="about-hq-heading" className="type-section-title text-[#28231F]">
               Hyderabad Office &amp; Trade Desk
             </h2>
-            <div className="w-20 h-px bg-[#C49A52]/75" aria-hidden="true" />
+            <div className="w-20 h-px bg-[#B49A70]/75" aria-hidden="true" />
           </div>
 
           <div className="lg:col-span-8">
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7">
-              <div className="pt-1 border-t border-[#C49A52]/32 space-y-2">
-                <div className="pt-4 flex items-center gap-2.5 text-[#5A1522]">
+              <div className="pt-1 border-t border-[#B49A70]/36 space-y-2">
+                <div className="pt-4 flex items-center gap-2.5 text-[#7A633E]">
                   <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="type-kicker-sm">Address</span>
                 </div>
-                <div className="type-body-sm text-[#2B1B15]/88 leading-[1.72]">
+                <div className="type-body-sm text-[#28231F]/86 leading-[1.72]">
                   <p>{COMPANY_INFO.addressLines[0]}</p>
                   <p>{COMPANY_INFO.addressLines[1]}</p>
                 </div>
               </div>
 
-              <div className="pt-1 border-t border-[#C49A52]/32 space-y-2">
-                <div className="pt-4 flex items-center gap-2.5 text-[#5A1522]">
+              <div className="pt-1 border-t border-[#B49A70]/36 space-y-2">
+                <div className="pt-4 flex items-center gap-2.5 text-[#7A633E]">
                   <Clock className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="type-kicker-sm">Business Hours</span>
                 </div>
-                <p className="type-body-sm text-[#2B1B15]/88 leading-[1.72]">
+                <p className="type-body-sm text-[#28231F]/86 leading-[1.72]">
                   {COMPANY_INFO.businessHours}
                 </p>
               </div>
 
-              <div className="pt-1 border-t border-[#C49A52]/32 space-y-2">
-                <div className="pt-4 flex items-center gap-2.5 text-[#5A1522]">
+              <div className="pt-1 border-t border-[#B49A70]/36 space-y-2">
+                <div className="pt-4 flex items-center gap-2.5 text-[#7A633E]">
                   <Phone className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="type-kicker-sm">Telephone</span>
                 </div>
                 <a
                   href={COMPANY_INFO.phoneHref}
                   onClick={() => trackPhoneClick('about_page')}
-                  className="inline-block font-display text-[1.35rem] font-medium text-[#231510] hover:text-[#5A1522] tabular-nums underline decoration-[#C49A52]/55 underline-offset-4 hover:decoration-[#5A1522] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
+                  className="inline-block font-display text-[1.35rem] font-medium text-[#28231F] hover:text-[#651F2D] tabular-nums underline decoration-[#B49A70]/55 underline-offset-4 hover:decoration-[#651F2D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[2px]"
                 >
                   {COMPANY_INFO.phoneDisplay}
                 </a>
               </div>
 
-              <div className="pt-1 border-t border-[#C49A52]/32 space-y-2">
-                <div className="pt-4 flex items-center gap-2.5 text-[#5A1522]">
+              <div className="pt-1 border-t border-[#B49A70]/36 space-y-2">
+                <div className="pt-4 flex items-center gap-2.5 text-[#7A633E]">
                   <Mail className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="type-kicker-sm">Email</span>
                 </div>
                 <a
                   href={COMPANY_INFO.emailHref}
                   onClick={() => trackEmailClick('about_page')}
-                  className="inline-block type-body text-[#231510] hover:text-[#5A1522] underline decoration-[#C49A52]/55 underline-offset-4 hover:decoration-[#5A1522] break-all transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C49A52] rounded-[2px]"
+                  className="inline-block type-body text-[#28231F] hover:text-[#651F2D] underline decoration-[#B49A70]/55 underline-offset-4 hover:decoration-[#651F2D] break-all transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[2px]"
                 >
                   {COMPANY_INFO.email}
                 </a>
@@ -698,14 +708,14 @@ function AnimatedStatDisplay({
 
   if (isFssai) {
     return (
-      <span className="font-mono text-[clamp(1.45rem,2.45vw,2.15rem)] font-medium tracking-[0.06em] text-[#FFF9F0] tabular-nums break-all">
+      <span className="font-mono text-[clamp(1.45rem,2.45vw,2.15rem)] font-medium tracking-[0.06em] text-[#FAF7F1] tabular-nums break-all">
         {value}
       </span>
     );
   }
 
   return (
-    <span className="font-display font-medium text-[clamp(3.3rem,6vw,5.25rem)] leading-[0.95] tracking-[-0.02em] text-[#FFF9F0] tabular-nums">
+    <span className="font-display font-normal text-[clamp(3.3rem,6vw,5.25rem)] leading-[0.95] tracking-[-0.02em] text-[#FAF7F1] tabular-nums">
       {count}
       {suffix}
     </span>
@@ -729,29 +739,29 @@ export function AboutStatutoryInstallation() {
       ref={sectionRef}
       data-morph-id="about-ledger"
       aria-labelledby="about-statutory-heading"
-      className="relative py-20 sm:py-28 lg:py-32 text-[#FFF9F0] overflow-hidden"
+      className="relative py-20 sm:py-28 lg:py-32 text-[#FAF7F1] overflow-hidden"
       style={{
         background:
-          'linear-gradient(180deg, #280A11 0%, #430F1A 48%, #260910 100%)',
+          'linear-gradient(180deg, #1D1916 0%, #28231F 50%, #1B1714 100%)',
       }}
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 space-y-14 sm:space-y-18">
         <motion.div
           style={prefersReduced ? undefined : { y: revealY, opacity: revealOpacity }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#C49A52]/34"
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#B49A70]/30"
         >
           <div className="space-y-3">
-            <p className="type-kicker text-[#DFC28D]">Statutory Record</p>
-            <h2 id="about-statutory-heading" className="type-section-title text-[#FFF9F0]">
+            <p className="type-kicker text-[#CDB994]">Statutory Record</p>
+            <h2 id="about-statutory-heading" className="type-section-title text-[#FAF7F1]">
               Regulatory &amp; Distribution Disclosures
             </h2>
           </div>
-          <p className="type-lead text-[#F6EFE4]/84 max-w-md">
+          <p className="type-lead text-[#F4EFE5]/82 max-w-md">
             Confirmed statutory registration and pan-India distribution scale.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#C49A52]/30">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#B49A70]/28">
           {MANDATORY_PLACEHOLDERS.map((item, idx) => {
             const isFssai = item.label === 'FSSAI Number';
             return (
@@ -771,8 +781,8 @@ export function AboutStatutoryInstallation() {
                 }`}
               >
                 <div className="space-y-1.5">
-                  <p className="type-kicker-sm text-[#DFC28D]">{item.label}</p>
-                  <p className="type-meta text-[#F6EFE4]/78">{item.scope}</p>
+                  <p className="type-kicker-sm text-[#CDB994]">{item.label}</p>
+                  <p className="type-meta text-[#F4EFE5]/76">{item.scope}</p>
                 </div>
 
                 <div className="pt-2">
@@ -789,10 +799,10 @@ export function AboutStatutoryInstallation() {
         </div>
       </div>
 
-      {/* Fine bottom champagne-gold accent */}
+      {/* Fine bottom antique-brass accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C49A52]/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#B49A70]/50 to-transparent"
       />
     </section>
   );

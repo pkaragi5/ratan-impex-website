@@ -123,7 +123,7 @@ function PortraitExhibitFrame({
         className="group relative"
       >
         <div
-          className="relative p-3 sm:p-4 bg-[#FFFDF9] border border-[#C49A52]/48 rounded-[5px] shadow-[0_30px_68px_-28px_rgba(35,21,16,0.34),0_8px_22px_-12px_rgba(90,21,34,0.16)] group-hover:border-[#C49A52]/85 group-hover:shadow-[0_38px_82px_-28px_rgba(35,21,16,0.42),0_12px_28px_-12px_rgba(90,21,34,0.2)] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+          className="relative p-3 sm:p-4 bg-[#FAF7F1] border border-[#B49A70]/44 rounded-[2px] shadow-[0_30px_68px_-28px_rgba(29,25,22,0.28),0_8px_22px_-12px_rgba(29,25,22,0.14)] group-hover:border-[#B49A70]/80 group-hover:shadow-[0_38px_82px_-28px_rgba(29,25,22,0.36),0_12px_28px_-12px_rgba(29,25,22,0.18)] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
           style={
             reducedMotion
               ? undefined
@@ -133,27 +133,27 @@ function PortraitExhibitFrame({
                 }
           }
         >
-          {/* Precision Champagne-Gold Corner Accents */}
+          {/* Precision Antique-Brass Corner Accents */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t border-l border-[#C49A52]/75"
+            className="pointer-events-none absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t border-l border-[#B49A70]/75"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t border-r border-[#C49A52]/75"
+            className="pointer-events-none absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t border-r border-[#B49A70]/75"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b border-l border-[#C49A52]/75"
+            className="pointer-events-none absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b border-l border-[#B49A70]/75"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b border-r border-[#C49A52]/75"
+            className="pointer-events-none absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b border-r border-[#B49A70]/75"
           />
 
           {/* Natural Aspect-Ratio Aperture — Zero Face Cropping */}
           <div
-            className={`relative w-full ${person.aspectClass} overflow-hidden rounded-[2px] bg-[#EFE4D3]`}
+            className={`relative w-full ${person.aspectClass} overflow-hidden rounded-[1px] bg-[#E7DDCC]`}
           >
             <img
               src={person.imageSrc}
@@ -170,7 +170,7 @@ function PortraitExhibitFrame({
             {/* Subtle Edge Vignette for Depth Without Altering Face */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 shadow-[inset_0_0_24px_rgba(29,8,13,0.12)]"
+              className="pointer-events-none absolute inset-0 shadow-[inset_0_0_24px_rgba(29,25,22,0.12)]"
             />
 
             {/* Restrained Natural Hover Light Sheen */}
@@ -180,7 +180,7 @@ function PortraitExhibitFrame({
                 className="pointer-events-none absolute inset-0 transition-opacity duration-300"
                 style={{
                   opacity: tilt.hovered ? 0.22 : 0,
-                  background: `radial-gradient(420px circle at ${tilt.lightX}% ${tilt.lightY}%, rgba(255, 249, 240, 0.55) 0%, rgba(196, 154, 82, 0.12) 42%, transparent 74%)`,
+                  background: `radial-gradient(420px circle at ${tilt.lightX}% ${tilt.lightY}%, rgba(250, 247, 241, 0.52) 0%, rgba(180, 154, 112, 0.12) 42%, transparent 74%)`,
                 }}
               />
             )}
@@ -201,12 +201,12 @@ function PortraitExhibitFrame({
           }}
           className="space-y-2.5"
         >
-          <h3 className="font-display font-medium text-[#231510] text-[1.85rem] sm:text-[2.25rem] leading-[1.08] tracking-[0.05em]">
+          <h3 className="font-display font-normal text-[#28231F] text-[1.95rem] sm:text-[2.35rem] leading-[1.06] tracking-[0.04em]">
             {person.displayName}
           </h3>
           <div
             aria-hidden="true"
-            className="w-12 h-px bg-gradient-to-r from-[#C49A52] to-[#C49A52]/20"
+            className="w-12 h-px bg-gradient-to-r from-[#B49A70] to-[#B49A70]/20"
           />
         </motion.div>
 
@@ -219,7 +219,7 @@ function PortraitExhibitFrame({
             delay: quoteRevealDelay,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="ri-hanging-quote font-display italic font-normal text-[#5F5047] text-[1.15rem] sm:text-[1.28rem] leading-[1.52] max-w-[34ch]"
+          className="ri-hanging-quote font-display italic font-normal text-[#645A52] text-[1.15rem] sm:text-[1.28rem] leading-[1.52] max-w-[34ch]"
         >
           {person.editorialQuote}
         </motion.p>
@@ -242,8 +242,7 @@ export function TeamPortraitExhibition() {
     offset: ['start end', 'end start'],
   });
 
-  // Smooth burgundy-to-ivory architectural transition opacity & champagne thread scale
-  const burgundyThresholdOpacity = useTransform(scrollYProgress, [0, 0.34, 0.72], [0.95, 0.52, 0.12]);
+  // Smooth champagne thread scale synced to scroll
   const bridgeScaleX = useTransform(scrollYProgress, [0.12, 0.45], [0.35, 1]);
   const bridgeOpacity = useTransform(scrollYProgress, [0.08, 0.38, 0.88], [0.2, 0.92, 0.35]);
 
@@ -253,24 +252,9 @@ export function TeamPortraitExhibition() {
     <section
       ref={sectionRef}
       aria-labelledby="people-behind-ratan-impex-heading"
-      className="relative overflow-hidden bg-[#F6EFE4] border-b border-[#C49A52]/32"
+      className="relative overflow-hidden bg-[#F4EFE5] border-b border-[#B49A70]/30"
     >
-      {/* Subtle Scroll-Linked Burgundy-to-Ivory Architectural Transition Curtain */}
-      <motion.div
-        aria-hidden="true"
-        style={prefersReduced ? undefined : { opacity: burgundyThresholdOpacity }}
-        className="pointer-events-none h-16 sm:h-24 w-full"
-      >
-        <div
-          className="w-full h-full"
-          style={{
-            background:
-              'linear-gradient(180deg, #1D080D 0%, #43111C 26%, rgba(90, 21, 34, 0.28) 58%, rgba(246, 239, 228, 0) 100%)',
-          }}
-        />
-      </motion.div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-16 sm:pb-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-16 sm:pb-24">
         {/* Editorial Section Opening */}
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, y: 18 }}
@@ -279,22 +263,22 @@ export function TeamPortraitExhibition() {
           transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-3xl space-y-3 pb-8 sm:pb-10 lg:pb-12"
         >
-          <p className="type-kicker text-[#7B1E2E]">The People Behind Ratan Impex</p>
+          <p className="type-kicker text-[#7A633E]">The People Behind Ratan Impex</p>
           <h2
             id="people-behind-ratan-impex-heading"
-            className="font-display font-medium text-[#231510] text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.06] tracking-[-0.016em] text-balance"
+            className="font-display font-normal text-[#28231F] text-[clamp(2.1rem,3.7vw,3.25rem)] leading-[1.06] tracking-[-0.018em] text-balance"
           >
             Stewardship Built on Partnership &amp; Trust.
           </h2>
           <div
             aria-hidden="true"
-            className="w-20 h-px bg-gradient-to-r from-[#C49A52] to-[#C49A52]/15"
+            className="w-20 h-px bg-gradient-to-r from-[#B49A70] to-[#B49A70]/15"
           />
         </motion.div>
 
         {/* Asymmetric Two-Person Editorial Exhibition */}
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-start">
-          {/* Desktop Champagne-Gold Visual Bridge Connecting Both Portraits */}
+          {/* Desktop Antique-Brass Visual Bridge Connecting Both Portraits */}
           <motion.div
             aria-hidden="true"
             style={
@@ -304,9 +288,9 @@ export function TeamPortraitExhibition() {
             }
             className="hidden lg:flex pointer-events-none absolute top-[36%] left-[28%] right-[24%] z-0 items-center justify-center origin-left"
           >
-            <span className="flex-1 h-px bg-gradient-to-r from-[#C49A52]/25 via-[#C49A52]/75 to-[#C49A52]/40" />
-            <span className="w-2 h-2 rotate-45 border border-[#C49A52] bg-[#F6EFE4] mx-2.5 shrink-0" />
-            <span className="flex-1 h-px bg-gradient-to-r from-[#C49A52]/40 via-[#C49A52]/75 to-[#C49A52]/25" />
+            <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/25 via-[#B49A70]/75 to-[#B49A70]/40" />
+            <span className="w-2 h-2 rotate-45 border border-[#B49A70] bg-[#F4EFE5] mx-2.5 shrink-0" />
+            <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/40 via-[#B49A70]/75 to-[#B49A70]/25" />
           </motion.div>
 
           {/* Left Feature Column — Tanish Jain (Larger & Elevated) */}
@@ -319,14 +303,14 @@ export function TeamPortraitExhibition() {
             />
           </div>
 
-          {/* Mobile Vertical Champagne-Gold Connector */}
+          {/* Mobile Vertical Antique-Brass Connector */}
           <div
             aria-hidden="true"
             className="lg:hidden flex flex-col items-center justify-center py-1"
           >
-            <span className="w-px h-7 bg-gradient-to-b from-[#C49A52]/20 to-[#C49A52]/75" />
-            <span className="w-2 h-2 rotate-45 border border-[#C49A52] bg-[#F6EFE4] my-1.5" />
-            <span className="w-px h-7 bg-gradient-to-b from-[#C49A52]/75 to-[#C49A52]/20" />
+            <span className="w-px h-7 bg-gradient-to-b from-[#B49A70]/20 to-[#B49A70]/75" />
+            <span className="w-2 h-2 rotate-45 border border-[#B49A70] bg-[#F4EFE5] my-1.5" />
+            <span className="w-px h-7 bg-gradient-to-b from-[#B49A70]/75 to-[#B49A70]/20" />
           </div>
 
           {/* Right Offset Column — Kamlesh Jain (Slightly Offset Downward & Distinct Proportions) */}

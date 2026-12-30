@@ -12,12 +12,12 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
   return (
     <div className="ri-page">
       {/* Dark Architectural Header Band */}
-      <section className="ri-page-header-dark py-16 sm:py-20">
+      <section className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl space-y-4">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-2 type-meta text-[#DFC28D]"
+              className="flex items-center gap-2 type-meta text-[#F4EFE5]/84"
             >
               <a
                 href="/"
@@ -25,23 +25,23 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                   e.preventDefault();
                   onNavigate('/');
                 }}
-                className="hover:text-[#FFF8EC] transition-colors"
+                className="hover:text-[#CDB994] transition-colors"
               >
                 Home
               </a>
               <span aria-hidden="true">/</span>
-              <span className="text-[#FFF8EC]">
+              <span className="text-[#CDB994] font-medium">
                 {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
               </span>
             </nav>
 
-            <p className="type-kicker text-[#DFC28D]">
+            <p className="type-kicker text-[#CDB994]">
               Corporate Governance &amp; Disclosures
             </p>
-            <h1 className="type-hero-page-title text-[#FFF8EC]">
+            <h1 className="type-hero-page-title text-[#FAF7F1]">
               {isPrivacy ? 'Privacy Policy' : 'Terms and Conditions'}
             </h1>
-            <p className="type-lead text-[#F6EFE4]/85 max-w-2xl">
+            <p className="type-lead text-[#F4EFE5]/84 max-w-2xl">
               {COMPANY_INFO.legalName} · {COMPANY_INFO.city}, {COMPANY_INFO.state},{' '}
               {COMPANY_INFO.country}
             </p>
@@ -50,13 +50,13 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
       </section>
 
       {/* Main Legal Body */}
-      <section className="py-16 sm:py-20 bg-[#F6EFE4]">
+      <section className="py-16 sm:py-20 bg-[#F4EFE5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl ri-panel p-7 sm:p-10 space-y-8 type-body text-[#2B1B15]/88">
+          <div className="max-w-4xl ri-panel p-7 sm:p-10 space-y-8 type-body text-[#28231F]/88">
             {isPrivacy ? (
               <>
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#231510]">
+                  <h2 className="type-subsection-title text-[#28231F]">
                     1. Information We Collect Through Enquiries
                   </h2>
                   <p>
@@ -68,7 +68,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#231510]">
+                  <h2 className="type-subsection-title text-[#28231F]">
                     2. How We Use Your Contact Details
                   </h2>
                   <p>
@@ -80,7 +80,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#231510]">
+                  <h2 className="type-subsection-title text-[#28231F]">
                     3. Data Retention &amp; Contact
                   </h2>
                   <p>
@@ -88,7 +88,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                     office, please email{' '}
                     <a
                       href={COMPANY_INFO.emailHref}
-                      className="font-medium text-[#5A1522] underline underline-offset-4 hover:text-[#231510] transition-colors"
+                      className="font-medium text-[#651F2D] underline underline-offset-4 hover:text-[#28231F] transition-colors"
                     >
                       {COMPANY_INFO.email}
                     </a>{' '}
@@ -99,7 +99,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
             ) : (
               <>
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#231510]">
+                  <h2 className="type-subsection-title text-[#28231F]">
                     1. Website Scope &amp; Trade Information
                   </h2>
                   <p>
@@ -111,7 +111,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#231510]">
+                  <h2 className="type-subsection-title text-[#28231F]">
                     2. Product Availability &amp; Specifications
                   </h2>
                   <p>
@@ -122,7 +122,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h2 className="type-subsection-title text-[#231510]">
+                  <h2 className="type-subsection-title text-[#28231F]">
                     3. Brand Ownership &amp; Statutory Disclosures
                   </h2>
                   <p>
@@ -135,7 +135,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
               </>
             )}
 
-            <div className="pt-6 border-t border-[#D8C5A8]">
+            <div className="pt-6 border-t border-[#B49A70]/34">
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
