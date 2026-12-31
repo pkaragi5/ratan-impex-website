@@ -123,7 +123,7 @@ function PortraitExhibitFrame({
         className="group relative"
       >
         <div
-          className="relative p-3 sm:p-4 bg-[#FAF7F1] border border-[#B49A70]/44 rounded-[2px] shadow-[0_30px_68px_-28px_rgba(29,25,22,0.28),0_8px_22px_-12px_rgba(29,25,22,0.14)] group-hover:border-[#B49A70]/80 group-hover:shadow-[0_38px_82px_-28px_rgba(29,25,22,0.36),0_12px_28px_-12px_rgba(29,25,22,0.18)] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+          className="relative p-3 sm:p-4 bg-[#FAF7F1] border border-[#B49A70]/55 rounded-[2px] shadow-[0_32px_72px_-24px_rgba(0,0,0,0.68),0_10px_24px_-12px_rgba(0,0,0,0.45)] group-hover:border-[#CDB994] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
           style={
             reducedMotion
               ? undefined
@@ -188,7 +188,7 @@ function PortraitExhibitFrame({
         </div>
       </motion.div>
 
-      {/* Editorial Name & Suggested Design Line */}
+      {/* Editorial Name & Leadership Quote */}
       <figcaption className="mt-6 sm:mt-7 space-y-3 px-0.5">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -201,12 +201,15 @@ function PortraitExhibitFrame({
           }}
           className="space-y-2.5"
         >
-          <h3 className="font-display font-normal text-[#28231F] text-[1.95rem] sm:text-[2.35rem] leading-[1.06] tracking-[0.04em]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CDB994]">
+            {isPrimary ? 'Portrait I · Leadership' : 'Portrait II · Leadership'}
+          </p>
+          <h3 className="font-display font-normal text-[#FAF7F1] text-[1.95rem] sm:text-[2.35rem] leading-[1.06] tracking-[0.04em]">
             {person.displayName}
           </h3>
           <div
             aria-hidden="true"
-            className="w-12 h-px bg-gradient-to-r from-[#B49A70] to-[#B49A70]/20"
+            className="w-12 h-px bg-gradient-to-r from-[#CDB994] to-[#B49A70]/25"
           />
         </motion.div>
 
@@ -219,7 +222,7 @@ function PortraitExhibitFrame({
             delay: quoteRevealDelay,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="ri-hanging-quote font-display italic font-normal text-[#645A52] text-[1.15rem] sm:text-[1.28rem] leading-[1.52] max-w-[34ch]"
+          className="ri-hanging-quote font-display italic font-normal text-[#E4D5BA] text-[1.15rem] sm:text-[1.28rem] leading-[1.52] max-w-[34ch]"
         >
           {person.editorialQuote}
         </motion.p>
@@ -252,27 +255,31 @@ export function TeamPortraitExhibition() {
     <section
       ref={sectionRef}
       aria-labelledby="people-behind-ratan-impex-heading"
-      className="relative overflow-hidden bg-[#F4EFE5] border-b border-[#B49A70]/30"
+      className="relative overflow-hidden bg-[#1D1916] text-[#FAF7F1] border-y border-[#B49A70]/30"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-16 sm:pb-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-20 sm:pb-28">
         {/* Editorial Section Opening */}
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-3xl space-y-3 pb-8 sm:pb-10 lg:pb-12"
+          className="max-w-3xl space-y-3 pb-10 sm:pb-12 lg:pb-14"
         >
-          <p className="type-kicker text-[#7A633E]">The People Behind Ratan Impex</p>
+          <div className="flex items-center gap-3.5">
+            <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
+            <p className="type-kicker text-[#CDB994]">The People Behind Ratan Impex</p>
+          </div>
           <h2
             id="people-behind-ratan-impex-heading"
-            className="font-display font-normal text-[#28231F] text-[clamp(2.1rem,3.7vw,3.25rem)] leading-[1.06] tracking-[-0.018em] text-balance"
+            className="font-display font-normal text-[#FAF7F1] text-[clamp(2.1rem,3.7vw,3.25rem)] leading-[1.06] tracking-[-0.018em] text-balance"
           >
-            Stewardship Built on Partnership &amp; Trust.
+            Stewardship Built on{' '}
+            <span className="italic text-[#E4D5BA]">Partnership &amp; Trust.</span>
           </h2>
           <div
             aria-hidden="true"
-            className="w-20 h-px bg-gradient-to-r from-[#B49A70] to-[#B49A70]/15"
+            className="w-20 h-px bg-gradient-to-r from-[#CDB994] to-[#B49A70]/15"
           />
         </motion.div>
 
@@ -288,9 +295,9 @@ export function TeamPortraitExhibition() {
             }
             className="hidden lg:flex pointer-events-none absolute top-[36%] left-[28%] right-[24%] z-0 items-center justify-center origin-left"
           >
-            <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/25 via-[#B49A70]/75 to-[#B49A70]/40" />
-            <span className="w-2 h-2 rotate-45 border border-[#B49A70] bg-[#F4EFE5] mx-2.5 shrink-0" />
-            <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/40 via-[#B49A70]/75 to-[#B49A70]/25" />
+            <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/25 via-[#CDB994]/75 to-[#B49A70]/40" />
+            <span className="w-2 h-2 rotate-45 border border-[#CDB994] bg-[#1D1916] mx-2.5 shrink-0" />
+            <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/40 via-[#CDB994]/75 to-[#B49A70]/25" />
           </motion.div>
 
           {/* Left Feature Column — Tanish Jain (Larger & Elevated) */}
@@ -308,9 +315,9 @@ export function TeamPortraitExhibition() {
             aria-hidden="true"
             className="lg:hidden flex flex-col items-center justify-center py-1"
           >
-            <span className="w-px h-7 bg-gradient-to-b from-[#B49A70]/20 to-[#B49A70]/75" />
-            <span className="w-2 h-2 rotate-45 border border-[#B49A70] bg-[#F4EFE5] my-1.5" />
-            <span className="w-px h-7 bg-gradient-to-b from-[#B49A70]/75 to-[#B49A70]/20" />
+            <span className="w-px h-7 bg-gradient-to-b from-[#B49A70]/20 to-[#CDB994]/75" />
+            <span className="w-2 h-2 rotate-45 border border-[#CDB994] bg-[#1D1916] my-1.5" />
+            <span className="w-px h-7 bg-gradient-to-b from-[#CDB994]/75 to-[#B49A70]/20" />
           </div>
 
           {/* Right Offset Column — Kamlesh Jain (Slightly Offset Downward & Distinct Proportions) */}

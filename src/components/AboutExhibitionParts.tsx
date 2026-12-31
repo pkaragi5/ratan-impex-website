@@ -10,8 +10,9 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import { ArrowDown, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowDown, ArrowRight, Building2, Clock, Globe2, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY_INFO, MANDATORY_PLACEHOLDERS } from '../data/company';
+import { TOTAL_CATALOGUE_SKU_COUNT } from '../data/catalogueSummary';
 import { EDITORIAL_IMAGES } from '../data/brands';
 import { EDITORIAL_SHOWCASE_PRODUCTS } from '../data/editorialShowcaseProducts';
 import { trackEmailClick, trackPhoneClick } from '../utils/analytics';
@@ -567,6 +568,151 @@ export function AboutStorySection() {
                 </p>
               </motion.div>
             </div>
+          </div>
+        </div>
+
+        {/* Verified Heritage & Scale Progression Ledger */}
+        <div className="pt-10 border-t border-[#28231F]/16 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#28231F]/14 bg-[#FAF7F1] border border-[#28231F]/12">
+          <div className="p-6 sm:p-7 space-y-2.5">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E]">
+              Foundation · {COMPANY_INFO.foundedYear}
+            </p>
+            <h3 className="font-display text-[24px] font-normal text-[#28231F] leading-snug">
+              Established in Hyderabad
+            </h3>
+            <p className="type-body-sm text-[#645A52]">
+              Built from Goshamahal, Hyderabad with a single focus on dependable international food
+              and beverage trade across India.
+            </p>
+          </div>
+
+          <div className="p-6 sm:p-7 space-y-2.5">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E] tabular-nums">
+              Curated Portfolio · 12 Houses
+            </p>
+            <h3 className="font-display text-[24px] font-normal text-[#28231F] leading-snug">
+              {TOTAL_CATALOGUE_SKU_COUNT} Authentic SKUs
+            </h3>
+            <p className="type-body-sm text-[#645A52]">
+              Spanning Poland, Ukraine, Oman, Dubai (UAE), Malaysia, Thailand, PRC, and India across
+              confectionery, biscuits, desserts, snacks, and beverages.
+            </p>
+          </div>
+
+          <div className="p-6 sm:p-7 space-y-2.5">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E]">
+              National Representation
+            </p>
+            <h3 className="font-display text-[24px] font-normal text-[#28231F] leading-snug">
+              HQ &amp; Regional Offices
+            </h3>
+            <p className="type-body-sm text-[#645A52]">
+              National headquarters in Hyderabad supported by regional trade offices in Ahmedabad,
+              Mumbai, and Bangalore serving 25+ states.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * CHAPTER 2B — MUTED BURGUNDY EDITORIAL BAND: FOR INTERNATIONAL BRAND PARTNERS
+ * Presents Ratan Impex's verified brand stewardship advantages to global FMCG principals.
+ */
+export function AboutInternationalPartnersBand({
+  onNavigate,
+}: {
+  onNavigate: (path: string) => void;
+}) {
+  return (
+    <section
+      aria-labelledby="about-brand-partners-heading"
+      className="relative py-20 sm:py-26 lg:py-28 bg-[#651F2D] text-[#FAF7F1] border-y border-[#4E1622] overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-9 border-b border-[#FAF7F1]/20">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex items-center gap-3.5">
+              <span aria-hidden="true" className="w-7 h-px bg-[#CDB994]" />
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#E4D5BA]">
+                For International Brand Partners
+              </p>
+            </div>
+            <h2
+              id="about-brand-partners-heading"
+              className="font-display font-normal text-[clamp(2.15rem,4vw,3.5rem)] leading-[0.98] tracking-[-0.022em] text-[#FAF7F1]"
+            >
+              Disciplined Stewardship for{' '}
+              <span className="italic text-[#E4D5BA]">Global FMCG Houses.</span>
+            </h2>
+          </div>
+
+          <div className="lg:col-span-5 space-y-4">
+            <p className="text-[15px] leading-[1.68] text-[#FAF7F1]/84">
+              Entering or scaling in India demands more than container clearance. We represent every
+              principal with structured category placement, transparent compliance, and enduring
+              channel partnerships.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('/contact/?buyerType=brand-partner')}
+              className="inline-flex items-center gap-2.5 min-h-[46px] px-6 py-3 bg-[#FAF7F1] hover:bg-[#EFE7DA] text-[#1D1916] font-sans text-[11px] font-semibold uppercase tracking-[0.17em] transition-colors cursor-pointer"
+            >
+              <span>Initiate Brand Partnership</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.7} />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="space-y-3 border-t border-[#FAF7F1]/20 pt-5">
+            <div className="flex items-center gap-2.5 text-[#E4D5BA]">
+              <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em]">
+                01 · Regulatory Governance
+              </span>
+            </div>
+            <h3 className="font-display text-[23px] font-normal text-[#FAF7F1]">
+              FSSAI-Licensed Import Discipline
+            </h3>
+            <p className="text-[13.5px] leading-[1.65] text-[#FAF7F1]/78">
+              Licensed under FSSAI {COMPANY_INFO.fssaiNumber}, managing compliant documentation,
+              labelling coordination, and structured inventory stewardship from arrival to shelf.
+            </p>
+          </div>
+
+          <div className="space-y-3 border-t border-[#FAF7F1]/20 pt-5">
+            <div className="flex items-center gap-2.5 text-[#E4D5BA]">
+              <Building2 className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em]">
+                02 · Multi-City Presence
+              </span>
+            </div>
+            <h3 className="font-display text-[23px] font-normal text-[#FAF7F1]">
+              Pan-India Channel Penetration
+            </h3>
+            <p className="text-[13.5px] leading-[1.65] text-[#FAF7F1]/78">
+              Coordinated from our Hyderabad headquarters alongside regional offices in Ahmedabad,
+              Mumbai, and Bangalore—reaching 150+ distributor partners across 25+ states.
+            </p>
+          </div>
+
+          <div className="space-y-3 border-t border-[#FAF7F1]/20 pt-5">
+            <div className="flex items-center gap-2.5 text-[#E4D5BA]">
+              <Globe2 className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em]">
+                03 · Brand Development
+              </span>
+            </div>
+            <h3 className="font-display text-[23px] font-normal text-[#FAF7F1]">
+              Long-Term Shelf Equity
+            </h3>
+            <p className="text-[13.5px] leading-[1.65] text-[#FAF7F1]/78">
+              Dedicated sales, marketing, and supply-chain teams placing international ranges across
+              modern supermarkets, gourmet stores, wholesale clusters, and HORECA accounts.
+            </p>
           </div>
         </div>
       </div>

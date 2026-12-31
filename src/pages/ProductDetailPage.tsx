@@ -240,36 +240,46 @@ export function ProductDetailPage({
       {/* Main Contiguous Showroom Product Presentation */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#F4EFE5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left: Sticky Pure White Packaging Stage */}
-          <div className="lg:col-span-6 lg:sticky lg:top-24">
-            <div className="bg-[#FFFFFF] border border-[#B49A70]/36 rounded-[2px] overflow-hidden shadow-[0_18px_40px_-26px_rgba(29,25,22,0.2)]">
-              {catalogueProduct ? (
-                <CatalogueProductImage
-                  product={catalogueProduct}
-                  brand={catBrand}
-                  aspectClass="aspect-[4/3]"
-                  priority
-                  interactiveHover={false}
-                />
-              ) : (
-                <CatalogueProductImage
-                  product={{
-                    name: variant.name,
-                    brandName: brand.name,
-                    category: 'Confectionery & Chocolates',
-                    subcategory: variant.subcategory || brand.categoryLabel,
-                    image:
-                      variant.keyframeSrc &&
-                      !variant.keyframeSrc.startsWith('/assets/aistudio/ezgif-frame-')
-                        ? variant.keyframeSrc
-                        : null,
-                  }}
-                  brand={catBrand}
-                  aspectClass="aspect-[4/3]"
-                  priority
-                  interactiveHover={false}
-                />
-              )}
+          {/* Left: Sticky Architectural Museum-Plinth Packaging Stage */}
+          <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-3">
+            <div className="p-3 sm:p-4 bg-[#FAF7F1] border border-[#28231F]/16 shadow-[0_22px_48px_-28px_rgba(29,25,22,0.24)]">
+              <div className="bg-[#FFFFFF] border border-[#B49A70]/30 rounded-[1px] overflow-hidden">
+                {catalogueProduct ? (
+                  <CatalogueProductImage
+                    product={catalogueProduct}
+                    brand={catBrand}
+                    aspectClass="aspect-[4/3]"
+                    priority
+                    interactiveHover={false}
+                  />
+                ) : (
+                  <CatalogueProductImage
+                    product={{
+                      name: variant.name,
+                      brandName: brand.name,
+                      category: 'Confectionery & Chocolates',
+                      subcategory: variant.subcategory || brand.categoryLabel,
+                      image:
+                        variant.keyframeSrc &&
+                        !variant.keyframeSrc.startsWith('/assets/aistudio/ezgif-frame-')
+                          ? variant.keyframeSrc
+                          : null,
+                    }}
+                    brand={catBrand}
+                    aspectClass="aspect-[4/3]"
+                    priority
+                    interactiveHover={false}
+                  />
+                )}
+              </div>
+              <div className="mt-3 pt-2.5 border-t border-[#28231F]/12 flex items-center justify-between gap-3 text-[10.5px] font-mono uppercase tracking-[0.15em] text-[#7A633E]">
+                <span className="truncate">
+                  {brand.name} · {catalogueProduct ? catalogueProduct.country : brand.country}
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  {catalogueProduct?.netWeight || 'Authentic Import Pack'}
+                </span>
+              </div>
             </div>
           </div>
 

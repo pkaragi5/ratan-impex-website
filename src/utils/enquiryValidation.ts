@@ -5,6 +5,7 @@ export const ALLOWED_BUYER_TYPES = [
   'Distributor / Wholesaler',
   'HORECA Buyer',
   'Institution (Applicability Verification)',
+  'International Brand Partner',
 ] as const;
 
 export const ALLOWED_BRAND_NAMES = [
@@ -98,7 +99,7 @@ export function validateEnquiryPayload(body: unknown): ValidationOutcome {
     return { ok: false, error: 'Please enter a contact person name (at least 2 characters).' };
   }
   if (cityState.length < 2) {
-    return { ok: false, error: 'Please provide your delivery city and state.' };
+    return { ok: false, error: 'Please provide your delivery city and state (or country).' };
   }
   if (companyName.length < 2) {
     return { ok: false, error: 'Please enter your registered business or store name.' };
@@ -115,7 +116,7 @@ export function validateEnquiryPayload(body: unknown): ValidationOutcome {
   if (!isValidEmail(email)) {
     return { ok: false, error: 'Please enter a valid business email address.' };
   }
-  if (brands.length === 0) {
+  if (brands.length === 0 && buyerType !== 'International Brand Partner') {
     return { ok: false, error: 'Please select at least one brand from our portfolio.' };
   }
 
@@ -165,6 +166,13 @@ export function buildWhatsAppEnquiryMessage(details: WhatsAppEnquiryDetails): st
   const requirementsText =
     details.notes && details.notes.trim() ? details.notes.trim() : 'Not specified';
 
+  const brandsText =
+    details.brands.length > 0
+      ? details.brands.join(', ')
+      : details.buyerType === 'International Brand Partner'
+        ? 'New International Brand Representation'
+        : 'General Portfolio';
+
   return [
     'Hello Team Ratan Impex,',
     '',
@@ -177,7 +185,7 @@ export function buildWhatsAppEnquiryMessage(details: WhatsAppEnquiryDetails): st
     `Business Type: ${details.buyerType}`,
     `Phone: ${details.phone}`,
     `Email: ${details.email}`,
-    `Selected Brands: ${details.brands.join(', ')}`,
+    `Selected Brands: ${brandsText}`,
     'Selected Products & Quantities:',
     productsBlock,
     `Monthly Volume: ${volumeText}`,

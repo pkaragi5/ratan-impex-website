@@ -226,21 +226,43 @@ export function OurTeamPage({ onNavigate }: OurTeamPageProps) {
         </div>
       </section>
 
-      {/* Direct Hyderabad Trade Desk Contact Band */}
-      <section className="py-18 sm:py-24 bg-[#F4EFE5] border-t border-[#B49A70]/30">
+      {/* Direct Hyderabad Trade Desk Salon — Muted Burgundy Editorial Band */}
+      <section className="py-20 sm:py-26 bg-[#651F2D] text-[#FAF7F1] border-t border-[#4E1622]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <p className="type-kicker text-[#7A633E]">Hyderabad Trade Desk</p>
-            <h2 className="type-section-title text-[#28231F]">
-              Reach Our Sales &amp; Distribution Team Directly.
+          <div className="lg:col-span-7 space-y-5">
+            <div className="flex items-center gap-3.5">
+              <span aria-hidden="true" className="w-7 h-px bg-[#CDB994]" />
+              <p className="type-kicker text-[#E4D5BA]">Hyderabad Trade Desk</p>
+            </div>
+            <h2 className="font-display font-normal text-[clamp(2.15rem,4vw,3.5rem)] leading-[0.98] tracking-[-0.022em] text-[#FAF7F1]">
+              Reach Our Sales &amp;{' '}
+              <span className="italic text-[#E4D5BA]">Distribution Team Directly.</span>
             </h2>
-            <p className="type-lead text-[#645A52] max-w-2xl">
+            <p className="type-lead text-[#FAF7F1]/84 max-w-2xl">
               Speak with our team in Goshamahal, Hyderabad for wholesale enquiries, catalogue
-              guidance, and regional supply coordination across India.
+              guidance, international brand partnerships, and regional supply coordination across
+              India.
             </p>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate('/contact/?buyerType=distributor')}
+                className="min-h-[46px] inline-flex items-center gap-2 px-5 py-3 bg-[#FAF7F1] hover:bg-[#EFE7DA] text-[#1D1916] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer"
+              >
+                <span>Trade &amp; Distributor Desk</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.7} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/contact/?buyerType=brand-partner')}
+                className="min-h-[46px] inline-flex items-center gap-2 px-5 py-3 border border-[#FAF7F1]/42 hover:border-[#E4D5BA] text-[#FAF7F1] font-sans text-[11px] font-medium uppercase tracking-[0.16em] transition-colors cursor-pointer"
+              >
+                <span>International Brand Partners</span>
+              </button>
+            </div>
           </div>
 
-          <div className="lg:col-span-5 ri-panel p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-5 bg-[#FAF7F1] text-[#28231F] border border-[#B49A70]/45 p-6 sm:p-8 space-y-6 shadow-[0_24px_56px_-26px_rgba(20,10,12,0.52)]">
             <div className="space-y-4 type-body-sm">
               <div className="flex items-start gap-3">
                 <Phone className="w-4 h-4 text-[#7A633E] mt-0.5 shrink-0" strokeWidth={1.6} />

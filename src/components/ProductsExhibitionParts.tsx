@@ -717,6 +717,10 @@ export function BrandExhibitionPanel({
   brand,
   productCount,
   showcaseProducts,
+  packHighlights,
+  subcategories = [],
+  isShortlisted = false,
+  onQuickShortlist,
   morphId,
   index,
   href,
@@ -725,6 +729,10 @@ export function BrandExhibitionPanel({
   brand: CatalogueBrand;
   productCount: number;
   showcaseProducts: CatalogueProduct[];
+  packHighlights?: string;
+  subcategories?: string[];
+  isShortlisted?: boolean;
+  onQuickShortlist?: (product: CatalogueProduct) => void;
   morphId?: string;
   index: number;
   href: string;
@@ -733,6 +741,7 @@ export function BrandExhibitionPanel({
   const prefersReduced = useReducedMotion() ?? false;
   const cardRef = useRef<HTMLElement | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [justAdded, setJustAdded] = useState(false);
 
   const primaryProduct = showcaseProducts[0];
   const secondaryProduct = showcaseProducts[1];
@@ -747,6 +756,15 @@ export function BrandExhibitionPanel({
   };
 
   const resetTilt = () => setTilt({ rx: 0, ry: 0 });
+
+  const handleQuickAddClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!primaryProduct || !onQuickShortlist) return;
+    onQuickShortlist(primaryProduct);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1500);
+  };
 
   return (
     <motion.article
@@ -770,7 +788,7 @@ export function BrandExhibitionPanel({
               transition: 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
             }
       }
-      className="group relative flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/34 hover:border-[#B49A70] rounded-[2px] overflow-hidden hover:shadow-[0_24px_48px_-24px_rgba(29,25,22,0.24)]"
+      className="group relative flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/36 hover:border-[#651F2D]/65 rounded-[2px] overflow-hidden hover:shadow-[0_24px_48px_-24px_rgba(29,25,22,0.24)]"
     >
       <a
         href={href}
@@ -781,24 +799,32 @@ export function BrandExhibitionPanel({
         className="flex flex-col flex-1 justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B49A70]"
       >
         <div>
-          {/* Architectural Header Strip: Origin & Real Product Count */}
-          <div className="px-6 py-3.5 border-b border-[#B49A70]/22 flex items-center justify-between gap-3 bg-[#F4EFE5]/70">
-            <span className="type-kicker-sm text-[#7A633E] truncate">{brand.country}</span>
-            <span className="type-mono-index text-[#645A52] shrink-0">
-              {productCount} {productCount === 1 ? 'Product' : 'Products'}
+          {/* Architectural Header Strip: Plate Number, Origin & Real Product Count */}
+          <div className="px-5 py-3.5 border-b border-[#B49A70]/22 flex items-center justify-between gap-3 bg-[#1D1916] text-[#FAF7F1]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="font-mono text-[10px] tracking-[0.16em] text-[#CDB994] tabular-nums shrink-0">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="h-3 w-px bg-[#B49A70]/35 shrink-0" aria-hidden="true" />
+              <span className="font-sans text-[10.5px] uppercase tracking-[0.15em] text-[#FAF7F1]/90 truncate">
+                {brand.country}
+              </span>
+            </div>
+            <span className="font-mono text-[10.5px] tracking-[0.1em] text-[#CDB994] shrink-0 tabular-nums">
+              {String(productCount).padStart(2, '0')} {productCount === 1 ? 'SKU' : 'SKUs'}
             </span>
           </div>
 
           {/* Dual Studio Stage: Brand Identity Logo + Actual Signature Product Photography */}
           <div className="relative bg-[#FFFFFF] border-b border-[#B49A70]/24 px-5 pt-5 pb-4 overflow-hidden">
-            <div className="grid grid-cols-12 gap-3 items-center min-h-[172px]">
+            <div className="grid grid-cols-12 gap-3 items-center min-h-[168px]">
               {/* Left: Official Brand Logo */}
               <div className="col-span-5 flex items-center justify-center pr-2 border-r border-[#B49A70]/18 h-full">
                 <BrandIdentityMark brand={brand} compact />
               </div>
 
               {/* Right: Genuine Catalogue Product Composition */}
-              <div className="col-span-7 relative h-[156px] flex items-center justify-center">
+              <div className="col-span-7 relative h-[152px] flex items-center justify-center">
                 {secondaryProduct?.image && (
                   <img
                     src={secondaryProduct.image}
@@ -838,29 +864,87 @@ export function BrandExhibitionPanel({
             </div>
           </div>
 
-          {/* Editorial Brand Copy */}
-          <div className="p-6 space-y-2.5">
-            <p className="type-kicker-sm text-[#645A52] truncate">{brand.categoryLabel}</p>
+          {/* Editorial Brand Dossier Copy & Verified Pack Specs */}
+          <div className="p-5 sm:p-6 space-y-3">
+            <p className="type-kicker-sm text-[#7A633E] truncate">{brand.categoryLabel}</p>
             <h2 className="font-display text-[1.72rem] font-normal leading-tight text-[#28231F] group-hover:text-[#651F2D] transition-colors">
               {brand.name}
             </h2>
-            <p className="type-body-sm text-[#28231F]/80 line-clamp-2 pt-0.5">
+            <p className="type-body-sm text-[#28231F]/80 line-clamp-2">
               {brand.description}
             </p>
+
+            {/* Verified Pack Format & Subcategory Dossier Strip */}
+            {(packHighlights || subcategories.length > 0) && (
+              <div className="pt-3 mt-1 border-t border-[#B49A70]/22 space-y-1.5 text-[11.5px]">
+                {packHighlights && (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#7A633E] shrink-0">
+                      Pack Sizes
+                    </span>
+                    <span className="text-[#28231F] font-medium text-right truncate">
+                      {packHighlights}
+                    </span>
+                  </div>
+                )}
+                {subcategories.length > 0 && (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#7A633E] shrink-0">
+                      Lines
+                    </span>
+                    <span className="text-[#645A52] text-right truncate">
+                      {subcategories.slice(0, 3).join(' · ')}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
-
-        {/* Pavilion Entry Footer */}
-        <div className="px-6 py-4 border-t border-[#B49A70]/22 flex items-center justify-between gap-3 bg-[#FAF7F1] group-hover:bg-[#F4EFE5]/65 transition-colors">
-          <span className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#28231F] group-hover:text-[#651F2D] transition-colors whitespace-nowrap">
-            Explore Range
-          </span>
-          <ArrowRight
-            className="w-4 h-4 text-[#B49A70] group-hover:text-[#651F2D] group-hover:translate-x-1 transition-[color,transform] duration-200 shrink-0"
-            strokeWidth={1.6}
-          />
-        </div>
       </a>
+
+      {/* Pavilion Dossier Action Footer: Explore Range + Quick Shortlist */}
+      <div className="px-5 sm:px-6 py-3.5 border-t border-[#B49A70]/24 flex items-center justify-between gap-3 bg-[#F4EFE5]/75">
+        <a
+          href={href}
+          onClick={(e) => {
+            e.preventDefault();
+            onOpenBrand(brand.slug);
+          }}
+          className="inline-flex items-center gap-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#28231F] hover:text-[#651F2D] transition-colors whitespace-nowrap py-1"
+        >
+          <span>Brand Dossier</span>
+          <ArrowRight
+            className="w-3.5 h-3.5 text-[#7A633E] group-hover:text-[#651F2D] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
+            strokeWidth={1.7}
+          />
+        </a>
+
+        {primaryProduct && onQuickShortlist && (
+          <button
+            type="button"
+            onClick={handleQuickAddClick}
+            aria-label={`Quick shortlist ${brand.name} flagship product`}
+            className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-[1px] border font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              isShortlisted || justAdded
+                ? 'bg-[#651F2D] border-[#651F2D] text-[#FAF7F1]'
+                : 'bg-[#FAF7F1] border-[#28231F]/26 text-[#28231F] hover:bg-[#28231F] hover:text-[#FAF7F1]'
+            }`}
+          >
+            {isShortlisted || justAdded ? (
+              <>
+                <Check className="w-3 h-3 shrink-0" strokeWidth={2} />
+                <span>{justAdded ? 'Added' : 'Shortlisted'}</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-3 h-3 shrink-0" strokeWidth={1.8} />
+                <span>Quick Shortlist</span>
+              </>
+            )}
+          </button>
+        )}
+      </div>
     </motion.article>
   );
 }

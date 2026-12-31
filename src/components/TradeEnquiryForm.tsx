@@ -33,10 +33,87 @@ export const BUYER_TYPE_OPTIONS = [
   { label: 'Distributor / Wholesaler', value: 'Distributor / Wholesaler' },
   { label: 'HORECA Buyer (Hotel / Café / Restaurant)', value: 'HORECA Buyer' },
   {
+    label: 'International Brand Partner (Principal / Exporter)',
+    value: 'International Brand Partner',
+  },
+  {
     label: 'Institution (Requires Applicability Verification)',
     value: 'Institution (Applicability Verification)',
   },
 ] as const;
+
+interface BuyerDeskTrack {
+  index: string;
+  slug: string;
+  value: string;
+  shortTitle: string;
+  subtitle: string;
+  deskHeadline: string;
+  deskNote: string;
+  accent: 'espresso' | 'burgundy';
+}
+
+const BUYER_DESK_TRACKS: readonly BuyerDeskTrack[] = [
+  {
+    index: '01',
+    slug: 'retailer',
+    value: 'Retailer / Supermarket',
+    shortTitle: 'Retailer & Modern Trade',
+    subtitle: 'Supermarkets, gourmet stores & specialty chains',
+    deskHeadline: 'Modern Trade & Retail Assortment Desk',
+    deskNote:
+      'Share your store count, city, and selected brands to receive wholesale price lists, shelf pack specs, and Hyderabad dispatch timelines.',
+    accent: 'espresso',
+  },
+  {
+    index: '02',
+    slug: 'distributor',
+    value: 'Distributor / Wholesaler',
+    shortTitle: 'Regional Distributor',
+    subtitle: 'State wholesalers & sub-distribution partners',
+    deskHeadline: 'Pan-India Wholesale & Distribution Desk',
+    deskNote:
+      'Join our 150+ distributor network across 25+ Indian states with master carton trade margins, multi-brand consolidation, and regional office support.',
+    accent: 'espresso',
+  },
+  {
+    index: '03',
+    slug: 'horeca',
+    value: 'HORECA Buyer',
+    shortTitle: 'HORECA & Hospitality',
+    subtitle: 'Hotels, cafés, bakeries & catering buyers',
+    deskHeadline: 'Hospitality & Foodservice Supply Desk',
+    deskNote:
+      'Request recurring case schedules across imported beverages, biscuits, waffles, and confectionery tailored to your property or café group.',
+    accent: 'espresso',
+  },
+  {
+    index: '04',
+    slug: 'brand-partner',
+    value: 'International Brand Partner',
+    shortTitle: 'International Brand Partner',
+    subtitle: 'Global manufacturers & export principals',
+    deskHeadline: 'Global Brand Entry & Representation Desk',
+    deskNote:
+      'Partner with Ratan Impex (Est. 2009 · FSSAI 10017047000778) for compliant Indian import clearance, warehousing, and structured distribution across 25+ states.',
+    accent: 'burgundy',
+  },
+] as const;
+
+function resolveInitialBuyerType(raw?: string | null): string {
+  if (!raw) return BUYER_TYPE_OPTIONS[0].value;
+  const normalized = raw.trim().toLowerCase();
+  const matchedTrack = BUYER_DESK_TRACKS.find(
+    (track) =>
+      track.slug === normalized || track.value.toLowerCase() === normalized,
+  );
+  if (matchedTrack) return matchedTrack.value;
+  if (normalized === 'institution') return 'Institution (Applicability Verification)';
+  const exactOption = BUYER_TYPE_OPTIONS.find(
+    (opt) => opt.value.toLowerCase() === normalized,
+  );
+  return exactOption ? exactOption.value : BUYER_TYPE_OPTIONS[0].value;
+}
 
 interface EmailDeliveryStatus {
   attempted: boolean;
@@ -76,6 +153,7 @@ interface TradeEnquiryFormProps {
   onRemoveEnquiryItem?: (productId: string) => void;
   initialBrand?: string | null;
   initialProduct?: string | null;
+  initialBuyerType?: string | null;
   sourceLabel?: string;
   compact?: boolean;
 }
@@ -96,12 +174,15 @@ export function TradeEnquiryForm({
   onRemoveEnquiryItem,
   initialBrand,
   initialProduct,
+  initialBuyerType,
   sourceLabel = 'enquire_form',
   compact = false,
 }: TradeEnquiryFormProps) {
   const [companyName, setCompanyName] = useState('');
   const [contactName, setContactName] = useState('');
-  const [buyerType, setBuyerType] = useState<string>(BUYER_TYPE_OPTIONS[0].value);
+  const [buyerType, setBuyerType] = useState<string>(() =>
+    resolveInitialBuyerType(initialBuyerType),
+  );
   const [cityState, setCityState] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -179,6 +260,16 @@ export function TradeEnquiryForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialBrand, initialProduct, enquiryItems.length]);
 
+  useEffect(() => {
+    if (initialBuyerType) {
+      setBuyerType(resolveInitialBuyerType(initialBuyerType));
+    }
+  }, [initialBuyerType]);
+
+  const isBrandPartnerTrack = buyerType === 'International Brand Partner';
+  const activeTrack =
+    BUYER_DESK_TRACKS.find((track) => track.value === buyerType) ?? BUYER_DESK_TRACKS[0];
+
   const matchingQuickAddProducts = useMemo(() => {
     const q = skuSearch.trim().toLowerCase();
     const cartIds = new Set(enquiryItems.map((i) => i.productId));
@@ -229,7 +320,9 @@ export function TradeEnquiryForm({
   };
 
   const whatsappPrefillUrl = `${COMPANY_INFO.whatsappHref}?text=${encodeURIComponent(
-    `Hello Ratan Impex Pvt. Ltd., I would like to enquire about wholesale trade for: ${combinedBrands.join(', ') || 'your brand portfolio'}${formattedProductsPayload.length > 0 ? ` | Products: ${formattedProductsPayload.join('; ')}` : ''}${cityState.trim() ? ` | City: ${cityState.trim()}` : ''}.`,
+    isBrandPartnerTrack
+      ? `Hello Ratan Impex Pvt. Ltd., I am reaching out as an International Brand Partner regarding Indian market distribution${companyName.trim() ? ` for ${companyName.trim()}` : ''}${cityState.trim() ? ` (${cityState.trim()})` : ''}.`
+      : `Hello Ratan Impex Pvt. Ltd., I would like to enquire as a ${buyerType} about wholesale trade for: ${combinedBrands.join(', ') || 'your brand portfolio'}${formattedProductsPayload.length > 0 ? ` | Products: ${formattedProductsPayload.join('; ')}` : ''}${cityState.trim() ? ` | City: ${cityState.trim()}` : ''}.`,
   )}`;
 
   const handleSubmit = async (e: FormEvent) => {
@@ -242,10 +335,14 @@ export function TradeEnquiryForm({
       nextFieldErrors.contactName = 'Enter a contact person name (at least 2 characters).';
     }
     if (cityState.trim().length < 2) {
-      nextFieldErrors.cityState = 'Enter your delivery city and state.';
+      nextFieldErrors.cityState = isBrandPartnerTrack
+        ? 'Enter your headquarters city and country.'
+        : 'Enter your delivery city and state.';
     }
     if (companyName.trim().length < 2) {
-      nextFieldErrors.companyName = 'Enter your registered business or store name.';
+      nextFieldErrors.companyName = isBrandPartnerTrack
+        ? 'Enter your brand or manufacturer company name.'
+        : 'Enter your registered business or store name.';
     }
     if (!isValidPhone(phone.trim())) {
       nextFieldErrors.phone =
@@ -255,7 +352,7 @@ export function TradeEnquiryForm({
       nextFieldErrors.email =
         'Enter a valid business email address (for example, buyer@company.com).';
     }
-    if (combinedBrands.length === 0) {
+    if (combinedBrands.length === 0 && !isBrandPartnerTrack) {
       nextFieldErrors.brands = 'Select at least one brand from our portfolio.';
     }
 
@@ -486,9 +583,15 @@ export function TradeEnquiryForm({
             </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-[#645A52]">Interested Brands</span>
+            <span className="text-[#645A52]">
+              {receipt.summary.buyerType === 'International Brand Partner'
+                ? 'Portfolio Benchmarks'
+                : 'Interested Brands'}
+            </span>
             <span className="font-medium text-[#28231F] text-right">
-              {receipt.summary.brands.join(', ')}
+              {receipt.summary.brands.length > 0
+                ? receipt.summary.brands.join(', ')
+                : 'New Brand Representation'}
             </span>
           </div>
           <div className="flex justify-between gap-4">
@@ -536,14 +639,83 @@ export function TradeEnquiryForm({
       onSubmit={handleSubmit}
       className="bg-[#FAF7F1] border border-[#B49A70]/36 rounded-[2px] p-6 sm:p-8 space-y-6"
     >
-      <div className="space-y-1.5 pb-4 border-b border-[#B49A70]/28">
-        <p className="type-kicker-sm text-[#7A633E]">Trade &amp; Wholesale Request</p>
-        <h3 className="type-subsection-title text-[#28231F]">
-          Send a Trade Enquiry
-        </h3>
-        <p className="type-body-sm text-[#645A52]">
-          Fields marked * help our Hyderabad desk share the right price list and dispatch options.
-        </p>
+      <div className="space-y-4 pb-5 border-b border-[#B49A70]/28">
+        <div className="space-y-1.5">
+          <p className="type-kicker-sm text-[#7A633E]">
+            {isBrandPartnerTrack
+              ? 'International Brand Principal Desk'
+              : 'Segmented Trade & Wholesale Desk'}
+          </p>
+          <h3 className="type-subsection-title text-[#28231F]">
+            {activeTrack.deskHeadline}
+          </h3>
+          <p className="type-body-sm text-[#645A52]">{activeTrack.deskNote}</p>
+        </div>
+
+        {/* 4-Track Architectural Buyer Segmentation Selector */}
+        {!compact && (
+          <div className="space-y-2 pt-1">
+            <span className="block type-meta uppercase tracking-[0.16em] text-[#7A633E]">
+              Select Your Trade Track
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {BUYER_DESK_TRACKS.map((track) => {
+                const isSelected = buyerType === track.value;
+                const activeClasses =
+                  track.accent === 'burgundy'
+                    ? 'bg-[#651F2D] text-[#FAF7F1] border-[#651F2D] shadow-[0_10px_24px_-16px_rgba(101,31,45,0.7)]'
+                    : 'bg-[#1D1916] text-[#FAF7F1] border-[#1D1916] shadow-[0_10px_24px_-16px_rgba(29,25,22,0.65)]';
+                return (
+                  <button
+                    key={track.slug}
+                    type="button"
+                    onClick={() => {
+                      setBuyerType(track.value);
+                      if (track.value === 'International Brand Partner') {
+                        clearFieldError('brands');
+                      }
+                    }}
+                    aria-pressed={isSelected}
+                    className={`text-left px-3.5 py-3 rounded-[2px] border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] ${
+                      isSelected
+                        ? activeClasses
+                        : 'bg-[#F4EFE5] text-[#28231F] border-[#B49A70]/42 hover:border-[#28231F] hover:bg-[#E7DDCC]/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[10px] font-mono tracking-[0.2em] ${
+                          isSelected ? 'text-[#CDB994]' : 'text-[#7A633E]'
+                        }`}
+                      >
+                        {track.index}
+                      </span>
+                      {isSelected && (
+                        <span className="text-[9.5px] font-mono uppercase tracking-[0.16em] text-[#CDB994]">
+                          Active Track
+                        </span>
+                      )}
+                    </div>
+                    <p
+                      className={`font-display text-[17px] leading-snug mt-1 ${
+                        isSelected ? 'text-[#FAF7F1]' : 'text-[#28231F]'
+                      }`}
+                    >
+                      {track.shortTitle}
+                    </p>
+                    <p
+                      className={`text-[11.5px] leading-snug mt-0.5 ${
+                        isSelected ? 'text-[#E7DDCC]/85' : 'text-[#645A52]'
+                      }`}
+                    >
+                      {track.subtitle}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {errorMsg && (
@@ -671,7 +843,9 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#28231F]">City *</span>
+          <span className="block type-label text-[#28231F]">
+            {isBrandPartnerTrack ? 'City & Country *' : 'City *'}
+          </span>
           <input
             type="text"
             required
@@ -682,7 +856,11 @@ export function TradeEnquiryForm({
               setCityState(e.target.value);
               clearFieldError('cityState');
             }}
-            placeholder="e.g. Hyderabad, Telangana"
+            placeholder={
+              isBrandPartnerTrack
+                ? 'e.g. Milan, Italy or Kuala Lumpur, Malaysia'
+                : 'e.g. Hyderabad, Telangana'
+            }
             className={`ri-input ${fieldErrors.cityState ? 'border-[#651F2D] bg-[#651F2D]/[0.03]' : ''}`}
           />
           {fieldErrors.cityState && (
@@ -693,7 +871,9 @@ export function TradeEnquiryForm({
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#28231F]">Business Name *</span>
+          <span className="block type-label text-[#28231F]">
+            {isBrandPartnerTrack ? 'Brand / Manufacturer Name *' : 'Business Name *'}
+          </span>
           <input
             type="text"
             required
@@ -704,7 +884,11 @@ export function TradeEnquiryForm({
               setCompanyName(e.target.value);
               clearFieldError('companyName');
             }}
-            placeholder="e.g. Deccan Gourmet Retail"
+            placeholder={
+              isBrandPartnerTrack
+                ? 'e.g. Heritage Confectionery Exports Ltd.'
+                : 'e.g. Deccan Gourmet Retail'
+            }
             className={`ri-input ${fieldErrors.companyName ? 'border-[#651F2D] bg-[#651F2D]/[0.03]' : ''}`}
           />
           {fieldErrors.companyName && (
@@ -776,7 +960,11 @@ export function TradeEnquiryForm({
 
       {/* Interested Brand Selector (All 12 Brands) */}
       <div className="space-y-2.5">
-        <span className="block type-label text-[#28231F]">Interested Brand(s) *</span>
+        <span className="block type-label text-[#28231F]">
+          {isBrandPartnerTrack
+            ? 'Adjacent Portfolio Benchmarks (Optional)'
+            : 'Interested Brand(s) *'}
+        </span>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {CATALOGUE_BRANDS.map((brand) => {
             const active = selectedBrands.includes(brand.name);
@@ -846,25 +1034,39 @@ export function TradeEnquiryForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <label className="block space-y-1.5">
-          <span className="block type-label text-[#28231F]">Monthly Volume (Optional)</span>
+          <span className="block type-label text-[#28231F]">
+            {isBrandPartnerTrack
+              ? 'Estimated Launch / Container Volume (Optional)'
+              : 'Monthly Volume (Optional)'}
+          </span>
           <input
             type="text"
             value={monthlyVolume}
             onChange={(e) => setMonthlyVolume(e.target.value)}
-            placeholder="e.g. 50 master cartons / monthly restock"
+            placeholder={
+              isBrandPartnerTrack
+                ? 'e.g. 20ft FCL trial shipment / quarterly container'
+                : 'e.g. 50 master cartons / monthly restock'
+            }
             className="ri-input"
           />
         </label>
 
         <label className="block space-y-1.5">
           <span className="block type-label text-[#28231F]">
-            Product Requirements (Optional)
+            {isBrandPartnerTrack
+              ? 'Brand Profile & Market Entry Notes (Optional)'
+              : 'Product Requirements (Optional)'}
           </span>
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Price list request, preferred products or store count..."
+            placeholder={
+              isBrandPartnerTrack
+                ? 'Origin country, SKU count, shelf life & export readiness...'
+                : 'Price list request, preferred products or store count...'
+            }
             className="ri-input"
           />
         </label>

@@ -1,12 +1,19 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ClipboardList,
+  Package,
+  Plus,
+} from 'lucide-react';
 import {
   CinematicOpeningHero,
   type HeroExhibitionBridge,
 } from '../components/CinematicOpeningHero';
 import { CurvedSectionTransition } from '../components/CurvedSectionTransition';
 import { HomepageIntroShowcase } from '../components/HomepageIntroShowcase';
+import { RetailReachExhibition } from '../components/RetailReachExhibition';
 import {
   VintageHangingGallery,
   type HangingGalleryHandoverBridge,
@@ -17,7 +24,7 @@ import {
   ScrollScrubMaskLine,
   usePrefersReducedMotion,
 } from '../components/ScrollReveal';
-import { trackQuoteRequestClick, trackWhatsAppClick } from '../utils/analytics';
+import { trackQuoteRequestClick } from '../utils/analytics';
 import {
   ALICAFE_LOGO_SRC,
   BIKA_LOGO_SRC,
@@ -28,12 +35,12 @@ import {
 } from '../components/BrandLogoImage';
 import { COMPANY_INFO } from '../data/company';
 import {
+  BRAND_HOUSE_SUMMARIES,
   TOTAL_CATALOGUE_SKU_COUNT,
   getBrandSkuCount,
 } from '../data/catalogueSummary';
 import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
 import editorialCacaoStillLifeImg from '../assets/images/editorial_cacao_stilllife_1798637625596.jpg';
-import editorialMilanPantryImg from '../assets/images/editorial_milan_pantry_1798637622899.jpg';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -55,103 +62,84 @@ const BRAND_PORTFOLIO = [
     slug: 'chiko',
     origin: 'Poland',
     logoSrc: '/assets/aistudio/image_eb966933.webp',
-    sizeClass: 'max-h-[82px] sm:max-h-[96px] max-w-[80%]',
+    sizeClass: 'max-h-[70px] sm:max-h-[82px] max-w-[80%]',
   },
   {
     name: 'Momelto',
     slug: 'momelto',
     origin: 'India',
     logoSrc: MOMELTO_LOGO_SRC,
-    sizeClass: 'max-h-[78px] sm:max-h-[92px] max-w-[80%]',
+    sizeClass: 'max-h-[68px] sm:max-h-[78px] max-w-[80%]',
   },
   {
     name: 'Roshen',
     slug: 'roshen',
     origin: 'Ukraine',
     logoSrc: '/assets/brands/roshen.webp',
-    sizeClass: 'max-h-[40px] sm:max-h-[48px] max-w-[82%]',
+    sizeClass: 'max-h-[36px] sm:max-h-[44px] max-w-[82%]',
   },
   {
     name: "Julie's",
     slug: 'julies',
     origin: 'Malaysia',
     logoSrc: '/assets/brands/julies.webp',
-    sizeClass: 'max-h-[52px] sm:max-h-[64px] max-w-[84%]',
+    sizeClass: 'max-h-[48px] sm:max-h-[58px] max-w-[84%]',
   },
   {
     name: 'Nabil',
     slug: 'nabil',
     origin: 'Oman',
     logoSrc: NABIL_LOGO_SRC,
-    sizeClass: 'max-h-[68px] sm:max-h-[80px] max-w-[80%]',
+    sizeClass: 'max-h-[60px] sm:max-h-[70px] max-w-[80%]',
   },
   {
     name: 'Koko Kraft',
     slug: 'koko-kraft',
     origin: 'Dubai (UAE)',
     logoSrc: KOKO_KRAFT_LOGO_SRC,
-    sizeClass: 'max-h-[70px] sm:max-h-[82px] max-w-[80%]',
+    sizeClass: 'max-h-[62px] sm:max-h-[72px] max-w-[80%]',
   },
   {
     name: 'Captain Dolphin',
     slug: 'captain-dolphin',
     origin: 'Malaysia',
     logoSrc: '/assets/brands/captain-dolphin.webp',
-    sizeClass: 'max-h-[76px] sm:max-h-[88px] max-w-[80%]',
+    sizeClass: 'max-h-[66px] sm:max-h-[76px] max-w-[80%]',
   },
   {
     name: 'Milami Fudge',
     slug: 'milami-fudge',
     origin: 'PRC',
     logoSrc: '/assets/brands/milami.webp',
-    sizeClass: 'max-h-[72px] sm:max-h-[84px] max-w-[80%]',
+    sizeClass: 'max-h-[62px] sm:max-h-[72px] max-w-[80%]',
   },
   {
     name: 'Bika',
     slug: 'bika',
     origin: 'Malaysia',
     logoSrc: BIKA_LOGO_SRC,
-    sizeClass: 'max-h-[70px] sm:max-h-[82px] max-w-[82%]',
+    sizeClass: 'max-h-[62px] sm:max-h-[72px] max-w-[82%]',
   },
   {
     name: 'Alicafé',
     slug: 'alicafe',
     origin: 'Malaysia',
     logoSrc: ALICAFE_LOGO_SRC,
-    sizeClass: 'max-h-[64px] sm:max-h-[76px] max-w-[80%]',
+    sizeClass: 'max-h-[56px] sm:max-h-[66px] max-w-[80%]',
   },
   {
     name: 'Coco Royal',
     slug: 'coco-royal',
     origin: 'Thailand',
     logoSrc: '/assets/brands/coco-royal.webp',
-    sizeClass: 'max-h-[72px] sm:max-h-[84px] max-w-[80%]',
+    sizeClass: 'max-h-[62px] sm:max-h-[72px] max-w-[80%]',
   },
   {
     name: 'Milami Jelly Drink',
     slug: 'milami-jelly-drink',
     origin: 'Thailand',
     logoSrc: '/assets/brands/milami.webp',
-    sizeClass: 'max-h-[72px] sm:max-h-[84px] max-w-[80%]',
-  },
-] as const;
-
-
-const TRADE_CAPABILITIES = [
-  {
-    index: '01',
-    title: 'Direct International Sourcing',
-    body: 'Import partnerships spanning Europe, the Middle East, and Southeast Asia bringing established confectionery, biscuit, dessert, and beverage ranges to India.',
-  },
-  {
-    index: '02',
-    title: 'India',
-    body: 'Managed warehousing, FSSAI-compliant import governance, and dependable nationwide dispatch schedules coordinated directly from Goshamahal, Hyderabad.',
-  },
-  {
-    index: '03',
-    title: 'Multi-Channel B2B Supply',
-    body: 'Structured trade assortments tailored for regional distributors, modern retail supermarkets, gourmet stores, and HORECA buyers nationwide.',
+    sizeClass: 'max-h-[62px] sm:max-h-[72px] max-w-[80%]',
   },
 ] as const;
 
@@ -165,17 +153,17 @@ function ScrollBrandCard({
   children: ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const colDelay = (index % 4) * 0.022;
+  const colDelay = (index % 3) * 0.024;
   const startThreshold = Number((0.98 - colDelay).toFixed(3));
-  const endThreshold = Number((0.68 - colDelay).toFixed(3));
+  const endThreshold = Number((0.7 - colDelay).toFixed(3));
 
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: [`start ${startThreshold}`, `start ${endThreshold}`],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [14, 0]);
-  const opacity = useTransform(scrollYProgress, [0, 0.4, 1], [0.22, 0.78, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [12, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 0.4, 1], [0.28, 0.82, 1]);
 
   return (
     <div
@@ -195,12 +183,17 @@ function ScrollBrandCard({
 export function HomePage({
   onNavigate,
   shortlistedBrands,
+  enquiryItems = [],
+  onAddToEnquiry,
+  onOpenShortlist,
   skipOpeningCurtain = false,
   onIntroNavbarVisibilityChange,
 }: HomePageProps) {
   const shortlistedBrandsRef = useRef(shortlistedBrands);
   shortlistedBrandsRef.current = shortlistedBrands;
   const reducedMotion = usePrefersReducedMotion();
+
+  const [activeBrandSlug, setActiveBrandSlug] = useState<string>(BRAND_PORTFOLIO[0].slug);
 
   const scrollTrackRef = useRef<HTMLDivElement | null>(null);
   const stickyStageRef = useRef<HTMLDivElement | null>(null);
@@ -238,7 +231,8 @@ export function HomePage({
         galleryCallbacksRef.current?.setHandoverProgress(p);
       },
       measureGalleryTargets: (containerEl: HTMLElement) =>
-        galleryCallbacksRef.current?.measureTargets(containerEl) ?? new Map<string, HangingSlotTarget>(),
+        galleryCallbacksRef.current?.measureTargets(containerEl) ??
+        new Map<string, HangingSlotTarget>(),
       galleryLayoutTick,
     }),
     [galleryLayoutTick],
@@ -246,8 +240,6 @@ export function HomePage({
 
   const brandsSectionRef = useRef<HTMLElement | null>(null);
   const brandsHeaderRef = useRef<HTMLDivElement | null>(null);
-  const capabilitiesBlockRef = useRef<HTMLDivElement | null>(null);
-  const tradeDeskRef = useRef<HTMLDivElement | null>(null);
 
   const { scrollYProgress: brandsHeaderProgress } = useScroll({
     target: brandsHeaderRef,
@@ -255,20 +247,11 @@ export function HomePage({
   });
   const { scrollYProgress: brandsExitProgress } = useScroll({
     target: brandsSectionRef,
-    offset: ['end 0.88', 'end 0.14'],
+    offset: ['end 0.9', 'end 0.14'],
   });
-  const brandsExitY = useTransform(brandsExitProgress, [0, 1], [0, -34]);
-  const brandsExitScale = useTransform(brandsExitProgress, [0, 1], [1, 0.965]);
-  const brandsExitOpacity = useTransform(brandsExitProgress, [0, 1], [1, 0.36]);
-
-  const { scrollYProgress: capabilitiesProgress } = useScroll({
-    target: capabilitiesBlockRef,
-    offset: ['start 0.94', 'start 0.24'],
-  });
-  const { scrollYProgress: tradeDeskProgress } = useScroll({
-    target: tradeDeskRef,
-    offset: ['start 0.96', 'start 0.16'],
-  });
+  const brandsExitY = useTransform(brandsExitProgress, [0, 1], [0, -28]);
+  const brandsExitScale = useTransform(brandsExitProgress, [0, 1], [1, 0.972]);
+  const brandsExitOpacity = useTransform(brandsExitProgress, [0, 1], [1, 0.42]);
 
   const brandSkuCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -277,6 +260,29 @@ export function HomePage({
     }
     return map;
   }, []);
+
+  const activeBrandIndex = useMemo(() => {
+    const idx = BRAND_PORTFOLIO.findIndex((b) => b.slug === activeBrandSlug);
+    return idx >= 0 ? idx : 0;
+  }, [activeBrandSlug]);
+
+  const activeBrand = BRAND_PORTFOLIO[activeBrandIndex];
+  const activeSummary = BRAND_HOUSE_SUMMARIES[activeBrand.slug];
+  const activeBrandSkuCount = brandSkuCounts.get(activeBrand.slug) ?? 0;
+
+  const isBrandInShortlist = useMemo(() => {
+    if (!activeSummary) return false;
+    return enquiryItems.some(
+      (item) =>
+        item.productId === activeSummary.representativeProduct.id ||
+        item.brandSlug === activeBrand.slug,
+    );
+  }, [activeBrand.slug, activeSummary, enquiryItems]);
+
+  const handleQuickShortlistBrand = useCallback(() => {
+    if (!activeSummary || !onAddToEnquiry) return;
+    onAddToEnquiry(activeSummary.representativeProduct, 1);
+  }, [activeSummary, onAddToEnquiry]);
 
   const handleExplorePortfolio = useCallback(() => {
     onNavigate('/our-products/');
@@ -343,7 +349,7 @@ export function HomePage({
       {/* CURVED GRADIENT BLEND 02 — HANGING GALLERY (#E7DDCC) -> BRAND PORTFOLIO (#F4EFE5) */}
       <CurvedSectionTransition variant="sand-to-ivory" direction="right" />
 
-      {/* SECTION 03 — ARCHITECTURAL BRAND HOUSE MATRIX */}
+      {/* SECTION 03 — MILANESE BRAND HOUSE DOSSIER & PORTFOLIO LEDGER */}
       <section
         ref={brandsSectionRef}
         id="our-brands"
@@ -386,7 +392,7 @@ export function HomePage({
                 >
                   <p className="type-kicker text-[#7A633E] tabular-nums">
                     International Brand Houses · {BRAND_PORTFOLIO.length} Ranges ·{' '}
-                    {TOTAL_CATALOGUE_SKU_COUNT} Products
+                    {TOTAL_CATALOGUE_SKU_COUNT} Authentic SKUs
                   </p>
                 </ScrollScrubItem>
                 <h2 className="font-display font-normal text-[#28231F] text-[clamp(2.2rem,3.9vw,3.55rem)] leading-[0.98] tracking-[-0.025em]">
@@ -395,7 +401,7 @@ export function HomePage({
                   </ScrollScrubMaskLine>
                   {' '}
                   <ScrollScrubMaskLine progress={brandsHeaderProgress} range={[0.24, 0.72]}>
-                    Beverage Brands.
+                    Beverage Houses.
                   </ScrollScrubMaskLine>
                 </h2>
               </div>
@@ -409,8 +415,8 @@ export function HomePage({
             >
               <div className="space-y-3.5 max-w-[38ch]">
                 <p className="type-body-sm text-[#645A52]">
-                  Select any brand house to inspect its imported trade range, or explore all{' '}
-                  {TOTAL_CATALOGUE_SKU_COUNT} products in one filterable showroom.
+                  Inspect any brand house dossier for origin, pack configurations, and quick trade
+                  shortlisting, or browse all {TOTAL_CATALOGUE_SKU_COUNT} SKUs together.
                 </p>
                 <a
                   href="/our-products/?view=all"
@@ -427,71 +433,249 @@ export function HomePage({
             </ScrollScrubItem>
           </div>
 
-          {/* Seamless Architectural Hairline Grid (Zero Floating Gaps / Museum Catalogue Matrix) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-t border-l border-[#28231F]/16 bg-[#FAF7F1]">
-            {BRAND_PORTFOLIO.map((brand, index) => {
-              const skuCount = brandSkuCounts.get(brand.slug) ?? 0;
-              const plateNumber = String(index + 1).padStart(2, '0');
-              return (
-                <ScrollBrandCard
-                  key={brand.slug}
-                  index={index}
-                  reducedMotion={reducedMotion}
-                >
-                  <a
-                    data-morph-id={index < 8 ? `home-brand-card-${index}` : undefined}
-                    href={`/our-products/${brand.slug}/`}
-                    aria-label={`${brand.name} — Explore product collection`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/our-products/${brand.slug}/`);
-                    }}
-                    className="flex-1 group flex flex-col justify-between p-5 sm:p-6 lg:p-7 bg-[#FAF7F1] hover:bg-[#EFE8DB] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#B49A70]"
-                  >
-                    {/* Plate Index + Country Metadata Rail */}
-                    <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#28231F]/10">
-                      <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#7A633E] tabular-nums">
-                        {plateNumber}
-                      </span>
-                      <span className="font-sans text-[10px] uppercase tracking-[0.16em] text-[#645A52] truncate">
-                        {brand.origin}
-                      </span>
-                    </div>
+          {/* Asymmetric 12-Column Brand Dossier Salon (5-col Dark Focal Plate + 7-col Architectural Matrix) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-9 items-start">
+            {/* Left 5 Columns: Deep Espresso Focal Brand House Dossier Plate */}
+            <aside
+              aria-label={`${activeBrand.name} Brand House Dossier`}
+              className="lg:col-span-5 lg:sticky lg:top-[100px] bg-[#1D1916] text-[#F4EFE5] border border-[#28231F]/24 shadow-[0_24px_56px_-36px_rgba(24,18,14,0.52)]"
+            >
+              {/* Top Champagne Brass Index Bar */}
+              <div className="px-6 py-4 border-b border-[#B49A70]/25 flex items-center justify-between gap-3">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#CDB994] tabular-nums">
+                  House {String(activeBrandIndex + 1).padStart(2, '0')} / {BRAND_PORTFOLIO.length}
+                </span>
+                <span className="font-sans text-[10.5px] uppercase tracking-[0.16em] text-[#F4EFE5]/72">
+                  Origin · {activeBrand.origin}
+                </span>
+              </div>
 
-                    {/* Centered Heritage Logo Stage */}
-                    <div className="h-24 sm:h-28 lg:h-32 w-full flex items-center justify-center my-4 sm:my-5">
+              {/* Sunlit Ivory Plinth + Authentic Packaging Showcase */}
+              <div className="p-6 pb-5 border-b border-[#B49A70]/18">
+                <div className="grid grid-cols-12 gap-4 items-center">
+                  <div className="col-span-7 relative aspect-[4/3] bg-[radial-gradient(circle_at_50%_42%,#FAF7F1_0%,#EFE7DA_72%,#E3D7C4_100%)] border border-[#B49A70]/35 flex items-center justify-center p-4 overflow-hidden">
+                    {activeSummary?.heroImage && (
+                      <img
+                        key={activeBrand.slug}
+                        src={activeSummary.heroImage}
+                        alt={`${activeBrand.name} — ${activeSummary.representativeProduct.name}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="max-h-full max-w-full w-auto h-auto object-contain drop-shadow-[0_14px_18px_rgba(29,25,22,0.22)] transition-opacity duration-300"
+                      />
+                    )}
+                  </div>
+
+                  <div className="col-span-5 flex flex-col justify-between h-full space-y-3">
+                    <div className="bg-[#FAF7F1] px-3 py-3.5 border border-[#B49A70]/30 flex items-center justify-center min-h-[72px]">
                       <BrandLogoImage
-                        src={brand.logoSrc}
-                        alt={`${brand.name} logo`}
-                        framedSizeClass={brand.sizeClass}
-                        imgClassName={`w-auto h-auto ${brand.sizeClass} object-contain select-none`}
-                        interactionClass="transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                        src={activeBrand.logoSrc}
+                        alt={`${activeBrand.name} crest`}
+                        framedSizeClass="max-h-[42px] max-w-[88%]"
+                        imgClassName="w-auto h-auto max-h-[42px] max-w-[88%] object-contain select-none"
                       />
                     </div>
+                    <div className="border-t border-[#B49A70]/22 pt-2.5">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#CDB994]">
+                        Portfolio Depth
+                      </p>
+                      <p className="mt-0.5 font-display text-[26px] leading-none text-[#FAF7F1] tabular-nums">
+                        {String(activeBrandSkuCount).padStart(2, '0')}{' '}
+                        <span className="text-[13px] font-sans uppercase tracking-[0.12em] text-[#F4EFE5]/65">
+                          {activeBrandSkuCount === 1 ? 'SKU' : 'SKUs'}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-                    {/* Editorial Brand Signature Footer */}
-                    <div className="pt-3.5 border-t border-[#28231F]/10 flex items-end justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="font-display text-[19px] sm:text-[22px] font-medium leading-tight text-[#28231F] group-hover:text-[#651F2D] transition-colors truncate">
-                          {brand.name}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[10.5px] tracking-[0.08em] text-[#645A52] tabular-nums">
-                          {skuCount > 0
-                            ? skuCount === 1
-                              ? '01 SKU'
-                              : `${String(skuCount).padStart(2, '0')} SKUs`
-                            : 'On Request'}
-                        </p>
-                      </div>
-                      <ArrowRight
-                        className="w-4 h-4 text-[#7A633E] group-hover:text-[#651F2D] group-hover:translate-x-1 transition-all duration-250 shrink-0 mb-0.5"
-                        strokeWidth={1.5}
-                      />
+              {/* Dossier Copy & Verified Pack Configurations */}
+              <div className="p-6 space-y-5">
+                <div className="space-y-2">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#CDB994]">
+                    {activeSummary?.categoryLabel}
+                  </p>
+                  <h3 className="font-display text-[30px] sm:text-[34px] font-normal leading-[1.02] text-[#FAF7F1]">
+                    {activeBrand.name}
+                  </h3>
+                  <p className="text-[14px] leading-[1.6] text-[#F4EFE5]/78">
+                    {activeSummary?.tagline}
+                  </p>
+                </div>
+
+                {/* Pack Format & Carton Ledger */}
+                {activeSummary && (
+                  <div className="border-y border-[#B49A70]/22 py-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-[12px]">
+                    <div className="space-y-1">
+                      <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#CDB994] flex items-center gap-1.5">
+                        <Package className="w-3 h-3" strokeWidth={1.6} />
+                        <span>Pack Formats</span>
+                      </p>
+                      <p className="text-[#FAF7F1]/90 leading-snug">
+                        {activeSummary.packHighlights}
+                      </p>
                     </div>
-                  </a>
-                </ScrollBrandCard>
-              );
-            })}
+                    <div className="space-y-1 sm:border-l sm:border-[#B49A70]/20 sm:pl-3.5">
+                      <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#CDB994]">
+                        Trade Packing
+                      </p>
+                      <p className="text-[#FAF7F1]/90 leading-snug">
+                        {activeSummary.cartonNote}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Commercial Dossier CTAs */}
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/our-products/${activeBrand.slug}/`)}
+                    className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#651F2D] hover:bg-[#7A2738] text-[#FAF7F1] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                  >
+                    <span>Explore {activeBrand.name}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
+                  </button>
+
+                  {onAddToEnquiry && activeSummary && (
+                    <button
+                      type="button"
+                      onClick={handleQuickShortlistBrand}
+                      className={`min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-3 border font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition-colors cursor-pointer whitespace-nowrap ${
+                        isBrandInShortlist
+                          ? 'border-[#B49A70] bg-[#B49A70]/16 text-[#E4D5BA]'
+                          : 'border-[#F4EFE5]/32 hover:border-[#CDB994] text-[#FAF7F1]'
+                      }`}
+                    >
+                      {isBrandInShortlist ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#CDB994]" strokeWidth={2} />
+                          <span>Shortlisted</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-3.5 h-3.5 text-[#CDB994]" strokeWidth={1.8} />
+                          <span>Quick Shortlist</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {enquiryItems.length > 0 && onOpenShortlist && (
+                  <button
+                    type="button"
+                    onClick={onOpenShortlist}
+                    className="w-full pt-2 border-t border-[#B49A70]/18 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.15em] text-[#CDB994] hover:text-[#FAF7F1] transition-colors cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <ClipboardList className="w-3.5 h-3.5" strokeWidth={1.6} />
+                      <span>
+                        Trade Shortlist ({enquiryItems.length}{' '}
+                        {enquiryItems.length === 1 ? 'SKU' : 'SKUs'})
+                      </span>
+                    </span>
+                    <span>Dispatch Quote →</span>
+                  </button>
+                )}
+              </div>
+            </aside>
+
+            {/* Right 7 Columns: Seamless Architectural Hairline Brand House Matrix */}
+            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 border-t border-l border-[#28231F]/16 bg-[#FAF7F1]">
+              {BRAND_PORTFOLIO.map((brand, index) => {
+                const skuCount = brandSkuCounts.get(brand.slug) ?? 0;
+                const plateNumber = String(index + 1).padStart(2, '0');
+                const isSelected = brand.slug === activeBrand.slug;
+
+                return (
+                  <ScrollBrandCard
+                    key={brand.slug}
+                    index={index}
+                    reducedMotion={reducedMotion}
+                  >
+                    <a
+                      data-morph-id={index < 8 ? `home-brand-card-${index}` : undefined}
+                      href={`/our-products/${brand.slug}/`}
+                      aria-label={`${brand.name} — Explore product collection`}
+                      onMouseEnter={() => setActiveBrandSlug(brand.slug)}
+                      onFocus={() => setActiveBrandSlug(brand.slug)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/our-products/${brand.slug}/`);
+                      }}
+                      className={`relative flex-1 group flex flex-col justify-between p-4 sm:p-5 lg:p-6 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#B49A70] ${
+                        isSelected
+                          ? 'bg-[#EFE8DB]'
+                          : 'bg-[#FAF7F1] hover:bg-[#EFE8DB]'
+                      }`}
+                    >
+                      {/* Active Burgundy Editorial Edge Marker */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-0 top-0 bottom-0 w-[3px] transition-opacity duration-250 ${
+                          isSelected
+                            ? 'bg-[#651F2D] opacity-100'
+                            : 'bg-[#651F2D] opacity-0 group-hover:opacity-60'
+                        }`}
+                      />
+
+                      {/* Plate Index + Country Metadata Rail */}
+                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#28231F]/10">
+                        <span className="font-mono text-[10px] tracking-[0.14em] text-[#7A633E] tabular-nums">
+                          {plateNumber}
+                        </span>
+                        <span className="font-sans text-[9.5px] uppercase tracking-[0.15em] text-[#645A52] truncate">
+                          {brand.origin}
+                        </span>
+                      </div>
+
+                      {/* Centered Heritage Logo Stage */}
+                      <div className="h-20 sm:h-24 w-full flex items-center justify-center my-3 sm:my-4">
+                        <BrandLogoImage
+                          src={brand.logoSrc}
+                          alt={`${brand.name} logo`}
+                          framedSizeClass={brand.sizeClass}
+                          imgClassName={`w-auto h-auto ${brand.sizeClass} object-contain select-none`}
+                          interactionClass="transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                        />
+                      </div>
+
+                      {/* Editorial Brand Signature Footer */}
+                      <div className="pt-3 border-t border-[#28231F]/10 flex items-end justify-between gap-2">
+                        <div className="min-w-0">
+                          <p
+                            className={`font-display text-[18px] sm:text-[20px] font-medium leading-tight transition-colors truncate ${
+                              isSelected
+                                ? 'text-[#651F2D]'
+                                : 'text-[#28231F] group-hover:text-[#651F2D]'
+                            }`}
+                          >
+                            {brand.name}
+                          </p>
+                          <p className="mt-0.5 font-mono text-[10px] tracking-[0.08em] text-[#645A52] tabular-nums">
+                            {skuCount > 0
+                              ? skuCount === 1
+                                ? '01 SKU'
+                                : `${String(skuCount).padStart(2, '0')} SKUs`
+                              : 'On Request'}
+                          </p>
+                        </div>
+                        <ArrowRight
+                          className={`w-3.5 h-3.5 transition-all duration-250 shrink-0 mb-0.5 ${
+                            isSelected
+                              ? 'text-[#651F2D] translate-x-0.5'
+                              : 'text-[#7A633E] group-hover:text-[#651F2D] group-hover:translate-x-1'
+                          }`}
+                          strokeWidth={1.6}
+                        />
+                      </div>
+                    </a>
+                  </ScrollBrandCard>
+                );
+              })}
+            </div>
           </div>
         </motion.div>
       </section>
@@ -502,51 +686,17 @@ export function HomePage({
       {/* SECTION 04 — ASYMMETRIC EDITORIAL HERITAGE SPREAD (7-COL MONOGRAPH + 5-COL STILL LIFE) */}
       <section
         aria-label="About Ratan Impex distribution"
-        className="relative overflow-x-clip py-24 sm:py-32 lg:py-36 bg-[#FAF7F1]"
+        className="relative overflow-x-clip py-20 sm:py-28 lg:py-32 bg-[#FAF7F1]"
       >
         <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left 7 Columns: Editorial Narrative + Ruled Capability Ledger */}
-            <div className="lg:col-span-7 space-y-14 sm:space-y-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Left 7 Columns: Editorial Narrative Monograph */}
+            <div className="lg:col-span-7">
               <HomepageIntroShowcase onNavigate={onNavigate} />
-
-              {/* Hairline-Ruled Architectural Capabilities Ledger */}
-              <div
-                ref={capabilitiesBlockRef}
-                className="border-t border-[#28231F]/18"
-              >
-                {TRADE_CAPABILITIES.map((cap, idx) => {
-                  const capStart = 0.04 + idx * 0.18;
-                  const capEnd = Math.min(0.94, capStart + 0.44);
-                  return (
-                    <ScrollScrubItem
-                      key={cap.index}
-                      progress={capabilitiesProgress}
-                      range={[capStart, capEnd]}
-                      yFrom={24}
-                      scaleFrom={0.98}
-                    >
-                      <div className="py-7 sm:py-8 border-b border-[#28231F]/14 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline">
-                        <div className="sm:col-span-5 flex items-baseline gap-4">
-                          <span className="font-mono text-[11px] tracking-[0.16em] text-[#7A633E] tabular-nums shrink-0">
-                            {cap.index}
-                          </span>
-                          <h3 className="font-display text-[23px] sm:text-[26px] font-normal text-[#28231F] leading-[1.15]">
-                            {cap.title}
-                          </h3>
-                        </div>
-                        <p className="sm:col-span-7 type-body-sm text-[#645A52]">
-                          {cap.body}
-                        </p>
-                      </div>
-                    </ScrollScrubItem>
-                  );
-                })}
-              </div>
             </div>
 
             {/* Right 5 Columns: Art-Directed Vertical Chiaroscuro Still-Life Plate */}
-            <div className="lg:col-span-5 lg:sticky lg:top-[104px]">
+            <div className="lg:col-span-5">
               <figure className="space-y-3.5">
                 <div className="p-2.5 sm:p-3.5 bg-[#F4EFE5] border border-[#28231F]/14">
                   <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#1D1916]">
@@ -569,97 +719,9 @@ export function HomePage({
         </div>
       </section>
 
-      {/* SECTION 05 — FULL-BLEED PHOTOGRAPHIC MILANESE PANTRY TRADE DESK SALON */}
-      <section
-        aria-label="Hyderabad Trade Desk"
-        className="relative overflow-hidden bg-[#1D1916] text-[#F4EFE5] py-24 sm:py-32 lg:py-36 border-t border-[#28231F]/18"
-      >
-        {/* Full-Bleed Art-Directed Culinary Still-Life Backdrop */}
-        <div aria-hidden="true" className="absolute inset-0 z-0">
-          <img
-            src={editorialMilanPantryImg}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover object-center scale-[1.01]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(22,17,15,0.88)_0%,rgba(29,23,20,0.74)_50%,rgba(58,20,28,0.62)_100%)]" />
-        </div>
-
-        <div
-          ref={tradeDeskRef}
-          className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12"
-        >
-          <div className="border-y border-[#B49A70]/40 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
-            <div className="lg:col-span-7 space-y-5">
-              <ScrollScrubItem
-                progress={tradeDeskProgress}
-                range={[0.02, 0.42]}
-                yFrom={14}
-              >
-                <div className="flex items-center gap-3.5">
-                  <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
-                  <p className="type-kicker text-[#CDB994]">
-                    Hyderabad Trade Desk · FSSAI Lic. {COMPANY_INFO.fssaiNumber}
-                  </p>
-                </div>
-              </ScrollScrubItem>
-              <h2 className="font-display font-normal text-[#FAF7F1] text-[clamp(2.35rem,4.4vw,4.1rem)] leading-[0.96] tracking-[-0.024em]">
-                <ScrollScrubMaskLine progress={tradeDeskProgress} range={[0.14, 0.56]}>
-                  Ready to source international
-                </ScrollScrubMaskLine>
-                {' '}
-                <ScrollScrubMaskLine progress={tradeDeskProgress} range={[0.26, 0.68]}>
-                  <span className="italic text-[#E4D5BA]">brands</span> for your business?
-                </ScrollScrubMaskLine>
-              </h2>
-              <ScrollScrubItem
-                progress={tradeDeskProgress}
-                range={[0.38, 0.8]}
-                yFrom={18}
-              >
-                <p className="type-lead text-[#F4EFE5]/86 max-w-[54ch]">
-                  Speak directly with our Goshamahal, Hyderabad team for wholesale case rates,
-                  brand portfolios, and nationwide dispatch schedules.
-                </p>
-              </ScrollScrubItem>
-            </div>
-
-            <ScrollScrubItem
-              progress={tradeDeskProgress}
-              range={[0.52, 0.94]}
-              yFrom={20}
-              scaleFrom={0.97}
-              className="lg:col-span-5 lg:flex lg:justify-end"
-            >
-              <div className="flex flex-wrap lg:flex-col xl:flex-row items-stretch sm:items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackQuoteRequestClick('homepage_trade_enquiry', shortlistedBrands);
-                    onNavigate('/contact/');
-                  }}
-                  className="min-h-[50px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[1px] bg-[#B49A70] hover:bg-[#CDB994] text-[#1D1916] font-sans text-[11.5px] font-semibold uppercase tracking-[0.17em] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span>Request Trade Price List</span>
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.7} />
-                </button>
-
-                <a
-                  href={COMPANY_INFO.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick('homepage_footer_cta', 'trade_desk')}
-                  className="min-h-[50px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[1px] border border-[#F4EFE5]/48 hover:border-[#CDB994] bg-[#1D1916]/52 hover:bg-[#1D1916]/78 text-[#FAF7F1] font-sans text-[11.5px] font-medium uppercase tracking-[0.17em] transition-colors whitespace-nowrap"
-                >
-                  <MessageCircle className="w-4 h-4 text-[#CDB994]" strokeWidth={1.6} />
-                  <span>WhatsApp Trade Desk</span>
-                </a>
-              </div>
-            </ScrollScrubItem>
-          </div>
-        </div>
-      </section>
+      {/* SECTION 04B — FROM OUR CARTONS TO INDIA'S CARTS (SCROLL-DRIVEN MINIATURE RETAIL EXHIBITION) */}
+      <RetailReachExhibition />
     </div>
   );
 }
+

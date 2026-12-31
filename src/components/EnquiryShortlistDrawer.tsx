@@ -1,7 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Check,
   ClipboardList,
+  Copy,
   Mail,
   MessageCircle,
   Minus,
@@ -34,8 +36,13 @@ export function EnquiryShortlistDrawer({
   onClearAll,
   onNavigate,
 }: EnquiryShortlistDrawerProps) {
+  const [copiedQuote, setCopiedQuote] = useState(false);
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setCopiedQuote(false);
+      return;
+    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -61,26 +68,52 @@ export function EnquiryShortlistDrawer({
 
   const consolidatedMessage = useMemo(() => {
     const lines = [
-      'Hello Ratan Impex Pvt. Ltd.,',
-      'I would like to request wholesale pricing, MOQs, and stock availability for the following trade shortlist:',
+      `RATAN IMPEX PVT. LTD. — B2B TRADE QUOTE REQUEST`,
+      `FSSAI Lic. ${COMPANY_INFO.fssaiNumber} · Hyderabad National HQ`,
+      '--------------------------------------------------',
+      'Requested Assortment:',
       '',
       ...items.map((item, idx) => {
         const prod = PRODUCT_BY_ID.get(item.productId);
+        const originBit = prod?.country ? `[${prod.country}] ` : '';
         const specBits = [prod?.netWeight, prod?.packsPerCarton].filter(Boolean).join(' · ');
-        return `${idx + 1}. ${item.brandName} — ${item.productName}${specBits ? ` (${specBits})` : ''} — Qty: ${item.quantity}`;
+        return `${String(idx + 1).padStart(2, '0')}. ${originBit}${item.brandName} — ${item.productName}${specBits ? ` (${specBits})` : ''} × ${item.quantity} ${item.quantity === 1 ? 'case/unit' : 'cases/units'}`;
       }),
       '',
-      `Total Products: ${items.length} | Total Units/Cartons: ${totalUnits}`,
-      'Please share trade terms and dispatch timelines from Hyderabad.',
+      '--------------------------------------------------',
+      `Summary: ${items.length} ${items.length === 1 ? 'SKU' : 'SKUs'} · ${totalUnits} Total Units/Cartons · ${uniqueBrands.length} Brand ${uniqueBrands.length === 1 ? 'House' : 'Houses'}`,
+      'Please share wholesale carton rates, MOQs, and nationwide dispatch schedules from Hyderabad.',
     ];
     return lines.join('\n');
-  }, [items, totalUnits]);
+  }, [items, totalUnits, uniqueBrands.length]);
 
   const whatsappUrl = `${COMPANY_INFO.whatsappHref}?text=${encodeURIComponent(consolidatedMessage)}`;
 
   const emailUrl = `${COMPANY_INFO.emailHref}?subject=${encodeURIComponent(
     `Wholesale Trade Shortlist (${items.length} ${items.length === 1 ? 'Product' : 'Products'}) — ${uniqueBrands.slice(0, 3).join(', ')}`,
   )}&body=${encodeURIComponent(consolidatedMessage)}`;
+
+  const handleCopyFormalQuote = async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(consolidatedMessage);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = consolidatedMessage;
+        ta.setAttribute('readonly', 'true');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopiedQuote(true);
+      window.setTimeout(() => setCopiedQuote(false), 2400);
+    } catch {
+      // Clipboard blocked in restricted context; fall back silently
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -99,7 +132,7 @@ export function EnquiryShortlistDrawer({
         {/* Drawer Header */}
         <div className="px-6 py-5 bg-[#1D1916] text-[#FAF7F1] border-b border-[#B49A70]/32 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <p className="type-kicker-sm text-[#CDB994]">Consolidated B2B Enquiry</p>
+            <p className="type-kicker-sm text-[#CDB994]">Consolidated B2B Quote</p>
             <h2 className="font-display text-2xl font-medium leading-tight text-[#FAF7F1]">
               Enquiry Shortlist
             </h2>
@@ -120,11 +153,11 @@ export function EnquiryShortlistDrawer({
           <div className="px-6 py-3 bg-[#F4EFE5] border-b border-[#B49A70]/30 flex items-center justify-between gap-3 type-meta text-[#645A52]">
             <span className="tabular-nums">
               <strong className="text-[#28231F] font-semibold">{items.length}</strong>{' '}
-              {items.length === 1 ? 'Product' : 'Products'} ·{' '}
+              {items.length === 1 ? 'SKU' : 'SKUs'} ·{' '}
               <strong className="text-[#651F2D] font-semibold">{totalUnits}</strong>{' '}
-              {totalUnits === 1 ? 'unit' : 'units'} across{' '}
+              {totalUnits === 1 ? 'unit' : 'units'} ·{' '}
               <strong className="text-[#28231F] font-semibold">{uniqueBrands.length}</strong>{' '}
-              {uniqueBrands.length === 1 ? 'brand' : 'brands'}
+              {uniqueBrands.length === 1 ? 'house' : 'houses'}
             </span>
             <button
               type="button"
@@ -148,8 +181,8 @@ export function EnquiryShortlistDrawer({
                   Your shortlist is empty
                 </h3>
                 <p className="type-body-sm text-[#645A52]">
-                  Add products across any of our 12 international brand ranges to request wholesale
-                  case pricing and dispatch schedules in one enquiry.
+                  Add products across any of our 12 international brand ranges to export a formal
+                  quote or dispatch directly to our Hyderabad WhatsApp Trade Desk.
                 </p>
               </div>
               <button
@@ -206,6 +239,7 @@ export function EnquiryShortlistDrawer({
                         <div className="min-w-0">
                           <p className="type-kicker-sm text-[#7A633E] truncate">
                             {item.brandName}
+                            {prod?.country ? ` · ${prod.country}` : ''}
                           </p>
                           <p className="font-display text-[17px] font-semibold leading-snug text-[#28231F] truncate">
                             {item.productName}
@@ -270,33 +304,51 @@ export function EnquiryShortlistDrawer({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick('shortlist_drawer', uniqueBrands.join(', '))}
-              className="ri-btn-primary w-full"
+              className="min-h-[46px] w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-[1px] bg-[#651F2D] hover:bg-[#4E1622] text-[#FAF7F1] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors"
             >
-              <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-              <span>Export Shortlist to WhatsApp</span>
+              <MessageCircle className="w-4 h-4 text-[#E4D5BA] shrink-0" strokeWidth={1.7} />
+              <span>One-Click WhatsApp Quote</span>
             </a>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <a
-                href={emailUrl}
-                className="ri-btn-secondary px-3 py-2 text-[11px]"
-              >
-                <Mail className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
-                <span>Email Enquiry</span>
-              </a>
-
               <button
                 type="button"
-                onClick={() => {
-                  onClose();
-                  onNavigate('/contact/');
-                }}
-                className="ri-btn-secondary px-3 py-2 text-[11px]"
+                onClick={handleCopyFormalQuote}
+                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[1px] border border-[#28231F]/28 hover:border-[#651F2D] bg-[#FAF7F1] text-[#28231F] font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
               >
-                <span>Trade Form</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
+                {copiedQuote ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#651F2D] shrink-0" strokeWidth={2} />
+                    <span className="text-[#651F2D]">Quote Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
+                    <span>Copy Quote</span>
+                  </>
+                )}
               </button>
+
+              <a
+                href={emailUrl}
+                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[1px] border border-[#28231F]/28 hover:border-[#651F2D] bg-[#FAF7F1] text-[#28231F] font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
+                <span>Email Quote</span>
+              </a>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onNavigate('/contact/');
+              }}
+              className="min-h-[42px] w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[1px] bg-[#1D1916] hover:bg-[#2E2722] text-[#FAF7F1] font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition-colors cursor-pointer"
+            >
+              <span>Submit via Formal Trade Desk</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#CDB994] shrink-0" strokeWidth={1.6} />
+            </button>
           </div>
         )}
       </div>

@@ -525,7 +525,13 @@ export default function App() {
     }
 
     if (path === '/gallery') {
-      return <GalleryPage onNavigate={navigate} />;
+      return (
+        <GalleryPage
+          onNavigate={navigate}
+          enquiryItems={enquiryItems}
+          onAddToEnquiry={addToEnquiry}
+        />
+      );
     }
 
     if (path === '/enquire' || path === '/contact') {
@@ -541,6 +547,7 @@ export default function App() {
           onNavigate={navigate}
           initialBrand={params.get('brand')}
           initialProduct={params.get('product')}
+          initialBuyerType={params.get('buyerType')}
         />
       );
     }

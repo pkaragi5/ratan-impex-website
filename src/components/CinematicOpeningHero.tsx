@@ -28,29 +28,53 @@ export interface CinematicOpeningHeroProps {
 }
 
 const DEPTH_IMAGE_STYLE: Record<ShowcaseDepthTier, string> = {
-  back: '[filter:brightness(0.985)_contrast(0.985)_saturate(0.97)_drop-shadow(5px_4px_7px_rgba(38,28,20,0.16))]',
-  mid: '[filter:brightness(0.995)_drop-shadow(6px_5px_9px_rgba(34,24,18,0.19))]',
-  front: '[filter:drop-shadow(8px_6px_11px_rgba(30,21,15,0.22))]',
+  back: '[filter:brightness(0.98)_contrast(1.01)_saturate(0.97)_drop-shadow(3px_2px_3px_rgba(26,18,12,0.18))_drop-shadow(9px_7px_11px_rgba(32,22,14,0.16))]',
+  mid: '[filter:brightness(0.995)_contrast(1.02)_drop-shadow(4px_3px_4px_rgba(24,16,10,0.22))_drop-shadow(11px_8px_14px_rgba(30,20,13,0.19))]',
+  front: '[filter:contrast(1.025)_drop-shadow(5px_4px_5px_rgba(20,14,9,0.25))_drop-shadow(14px_10px_18px_rgba(26,18,12,0.24))]',
 };
 
 const FOOTPRINT_SHADOW_CLASSES: Record<
   ShowcaseFootprint,
-  { cast: string; ambient: string; contact: string }
+  { rakingCast: string; ambient: string; contact: string; bounce: string }
 > = {
   wide: {
-    cast: '-bottom-[5px] left-[6%] -right-[11%] h-[10px]',
-    ambient: '-bottom-[2.5px] inset-x-[3%] h-[6.5px]',
-    contact: '-bottom-[0.5px] inset-x-[7%] h-[3px]',
+    rakingCast: '-bottom-[7px] left-[8%] -right-[16%] h-[13px]',
+    ambient: '-bottom-[3px] inset-x-[2%] h-[8px]',
+    contact: '-bottom-[1px] inset-x-[5.5%] h-[3.5px]',
+    bounce: '-bottom-[2px] left-[2%] right-[52%] h-[4.5px]',
   },
   medium: {
-    cast: '-bottom-[5px] left-[12%] -right-[13%] h-[10px]',
-    ambient: '-bottom-[2.5px] inset-x-[10%] h-[6.5px]',
-    contact: '-bottom-[0.5px] inset-x-[15%] h-[3px]',
+    rakingCast: '-bottom-[7px] left-[13%] -right-[19%] h-[13px]',
+    ambient: '-bottom-[3px] inset-x-[8%] h-[8px]',
+    contact: '-bottom-[1px] inset-x-[13%] h-[3.5px]',
+    bounce: '-bottom-[2px] left-[8%] right-[50%] h-[4.5px]',
   },
   narrow: {
-    cast: '-bottom-[5px] left-[22%] -right-[8%] h-[9px]',
-    ambient: '-bottom-[2.5px] inset-x-[19%] h-[6px]',
-    contact: '-bottom-[0.5px] inset-x-[24%] h-[3px]',
+    rakingCast: '-bottom-[6.5px] left-[22%] -right-[16%] h-[11.5px]',
+    ambient: '-bottom-[3px] inset-x-[17%] h-[7px]',
+    contact: '-bottom-[1px] inset-x-[22%] h-[3.5px]',
+    bounce: '-bottom-[2px] left-[18%] right-[52%] h-[4px]',
+  },
+};
+
+const DEPTH_SHADOW_INTENSITY: Record<
+  ShowcaseDepthTier,
+  { castOpacity: string; ambientOpacity: string; contactOpacity: string }
+> = {
+  back: {
+    castOpacity: 'bg-[#2E1F15]/24',
+    ambientOpacity: 'bg-[#22160F]/38',
+    contactOpacity: 'bg-[#160E09]/56',
+  },
+  mid: {
+    castOpacity: 'bg-[#2A1C12]/28',
+    ambientOpacity: 'bg-[#1E140D]/44',
+    contactOpacity: 'bg-[#140C08]/64',
+  },
+  front: {
+    castOpacity: 'bg-[#24170E]/33',
+    ambientOpacity: 'bg-[#1A110B]/50',
+    contactOpacity: 'bg-[#110A06]/72',
   },
 };
 
@@ -63,14 +87,14 @@ interface TravertineTierProps {
   riserHeightPct: number;
   insetXClass: string;
   veinShiftX: string;
+  lightIntensity?: 'high' | 'mid' | 'base';
   isBasePlinth?: boolean;
 }
 
 /**
  * Monolithic honed Roman travertine display tier with pure sedimentary stone
- * veining (no room-corner artifacts), foreshortened sunlit top plane, subtle
- * warm chamfer catchlight, honed stone front fascia, and soft architectural
- * underside overhang shadow.
+ * veining, raking Milanese upper-left skylight highlights, sculpted chamfer
+ * catchlight, warm carved fascia rolloff, and two-stage architectural overhang shadows.
  */
 function TravertineDisplayTier({
   deckBottomPct,
@@ -78,6 +102,7 @@ function TravertineDisplayTier({
   riserHeightPct,
   insetXClass,
   veinShiftX,
+  lightIntensity = 'mid',
   isBasePlinth = false,
 }: TravertineTierProps) {
   const actualRiserPct = isBasePlinth ? deckBottomPct : riserHeightPct;
@@ -85,6 +110,18 @@ function TravertineDisplayTier({
   const bottomPct = isBasePlinth ? 0 : deckBottomPct - actualRiserPct;
   const topDeckRelPct = (deckHeightPct / totalHeightPct) * 100;
   const riserRelPct = (actualRiserPct / totalHeightPct) * 100;
+
+  const topDeckGradient =
+    lightIntensity === 'high'
+      ? 'linear-gradient(104deg, #F6EFE3 0%, #E7DAC6 46%, #D0BEA5 100%)'
+      : lightIntensity === 'base'
+        ? 'linear-gradient(104deg, #F1E8DA 0%, #E2D4BF 48%, #C9B69C 100%)'
+        : 'linear-gradient(104deg, #F3EBDE 0%, #E4D6C1 47%, #CCB99F 100%)';
+
+  const rakingSheenGradient =
+    lightIntensity === 'high'
+      ? 'linear-gradient(112deg, rgba(255,251,242,0.56) 0%, rgba(255,248,234,0.22) 34%, rgba(255,248,234,0.03) 64%, rgba(36,25,17,0.08) 100%)'
+      : 'linear-gradient(112deg, rgba(255,250,240,0.44) 0%, rgba(255,247,232,0.16) 36%, rgba(255,247,232,0.02) 66%, rgba(34,24,16,0.11) 100%)';
 
   return (
     <div
@@ -94,7 +131,7 @@ function TravertineDisplayTier({
         height: `${totalHeightPct}%`,
       }}
     >
-      {/* Foreshortened sunlit top Roman travertine deck (lit from upper-left daylight) */}
+      {/* Foreshortened sunlit top Roman travertine deck (raking upper-left showroom daylight) */}
       <div
         className="relative w-full overflow-hidden"
         style={{
@@ -107,115 +144,155 @@ function TravertineDisplayTier({
         <div
           className="absolute inset-0"
           style={{
-            background:
-              'linear-gradient(104deg, #EDE4D6 0%, #E3D6C3 48%, #D6C6B0 100%)',
+            background: topDeckGradient,
           }}
         />
         {/* Natural sedimentary horizontal travertine mineral bands */}
         <div
-          className="absolute inset-0 opacity-[0.42]"
+          className="absolute inset-0 opacity-[0.44]"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(180deg, rgba(132,108,82,0.06) 0px, rgba(132,108,82,0.06) 2px, transparent 2px, transparent 6px, rgba(255,250,242,0.14) 6px, rgba(255,250,242,0.14) 8px, transparent 8px, transparent 15px)',
+              'repeating-linear-gradient(180deg, rgba(126,100,74,0.07) 0px, rgba(126,100,74,0.07) 2px, transparent 2px, transparent 6px, rgba(255,250,242,0.18) 6px, rgba(255,250,242,0.18) 8px, transparent 8px, transparent 15px)',
           }}
         />
         <div
-          className="absolute inset-0 mix-blend-multiply opacity-[0.52]"
+          className="absolute inset-0 mix-blend-multiply opacity-[0.54]"
           style={{
             backgroundImage: TRAVERTINE_MINERAL_GRAIN_SVG,
             backgroundSize: '260px 100%',
             backgroundPosition: `${veinShiftX} 0%`,
           }}
         />
-        {/* Subtle rear wall ambient occlusion where stone platform meets vertical gallery wall */}
+        {/* Raking Italian skylight specular sheen sweeping across the honed stone top */}
         <div
-          className="absolute inset-x-0 top-0 h-[48%]"
+          className="absolute inset-0"
           style={{
-            background:
-              'linear-gradient(180deg, rgba(64,49,36,0.18) 0%, rgba(64,49,36,0.04) 55%, rgba(64,49,36,0) 100%)',
+            background: rakingSheenGradient,
           }}
         />
-        {/* Soft sunlit stone chamfer catchlight along the leading edge */}
+        {/* Deep rear architectural wall-seam ambient occlusion crevice */}
+        <div
+          className="absolute inset-x-0 top-0 h-[56%]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(46,34,23,0.30) 0%, rgba(46,34,23,0.11) 38%, rgba(46,34,23,0) 100%)',
+          }}
+        />
+        {/* Sculpted directional chamfer highlight catching warm showroom light along front arris */}
+        <div
+          className="absolute inset-x-0 bottom-[1px] h-[2px]"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(255,251,243,0.72) 0%, rgba(255,249,238,0.44) 44%, rgba(235,221,200,0.14) 82%, rgba(212,196,174,0.04) 100%)',
+          }}
+        />
         <div
           className="absolute inset-x-0 bottom-0 h-[1px]"
           style={{
             background:
-              'linear-gradient(90deg, rgba(252,248,240,0.78) 0%, rgba(246,238,224,0.62) 55%, rgba(226,213,194,0.34) 100%)',
+              'linear-gradient(90deg, rgba(255,252,246,0.96) 0%, rgba(250,243,230,0.82) 48%, rgba(224,209,188,0.44) 84%, rgba(196,178,154,0.22) 100%)',
           }}
         />
       </div>
 
       {/* Solid monolithic honed travertine front fascia riser */}
       <div
-        className="relative w-full overflow-hidden border-t border-[#F7F1E6]/50"
+        className="relative w-full overflow-hidden border-t border-[#FAF4E8]/60"
         style={{
           height: `${riserRelPct}%`,
           boxShadow: isBasePlinth
-            ? 'inset 0 1px 0 rgba(255,250,242,0.42)'
-            : '0 16px 26px -8px rgba(34,24,16,0.32), 0 4px 10px -3px rgba(34,24,16,0.18)',
+            ? 'inset 0 1px 0 rgba(255,251,244,0.56), inset 0 6px 14px -8px rgba(255,249,236,0.35)'
+            : 'inset 0 1px 0 rgba(255,251,244,0.54), 0 18px 32px -8px rgba(26,18,12,0.40), 0 6px 14px -4px rgba(26,18,12,0.26)',
         }}
       >
         <div
           className="absolute inset-0"
           style={{
             background: isBasePlinth
-              ? 'linear-gradient(100deg, #D5C5AE 0%, #C7B59C 52%, #B6A288 100%)'
-              : 'linear-gradient(100deg, #D8C9B3 0%, #CAB89F 52%, #B8A48A 100%)',
+              ? 'linear-gradient(100deg, #DCCBB4 0%, #C8B49A 48%, #AE987C 100%)'
+              : 'linear-gradient(100deg, #DFCFBA 0%, #CCB99F 48%, #B29C80 100%)',
           }}
         />
         {/* Organic sedimentary travertine veins across the carved stone face */}
         <div
-          className="absolute inset-0 opacity-[0.46]"
+          className="absolute inset-0 opacity-[0.5]"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(180deg, rgba(96,76,55,0.09) 0px, rgba(96,76,55,0.09) 1.5px, transparent 1.5px, transparent 7px, rgba(252,246,236,0.12) 7px, rgba(252,246,236,0.12) 9px, transparent 9px, transparent 18px)',
+              'repeating-linear-gradient(180deg, rgba(92,71,50,0.10) 0px, rgba(92,71,50,0.10) 1.5px, transparent 1.5px, transparent 7px, rgba(255,249,239,0.15) 7px, rgba(255,249,239,0.15) 9px, transparent 9px, transparent 18px)',
           }}
         />
         <div
-          className="absolute inset-0 mix-blend-multiply opacity-[0.62]"
+          className="absolute inset-0 mix-blend-multiply opacity-[0.65]"
           style={{
             backgroundImage: TRAVERTINE_MINERAL_GRAIN_SVG,
             backgroundSize: '280px 100%',
             backgroundPosition: `${veinShiftX} 40%`,
           }}
         />
-        {/* Architectural directional shading (brighter upper-left, deeper lower-right) */}
+        {/* Directional sculptural modeling: sunlit upper-left bevel rolling into deep warm underside */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(250,244,234,0.10) 0%, rgba(44,33,24,0.04) 46%, rgba(34,25,18,0.20) 100%)',
+              'linear-gradient(180deg, rgba(255,249,238,0.18) 0%, rgba(255,249,238,0.04) 24%, rgba(42,30,20,0.08) 62%, rgba(26,18,12,0.30) 100%)',
           }}
         />
-        {/* Subtle stone end-bevel depth returns on floating ledges */}
+        {/* Soft grazing light bloom on the sunlit left shoulder of the stone fascia */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(105deg, rgba(255,250,240,0.22) 0%, rgba(255,250,240,0.04) 32%, rgba(28,19,13,0.16) 100%)',
+          }}
+        />
+        {/* Architectural side end-returns with sunlit left chamfer & shaded right return */}
         {!isBasePlinth && (
           <>
             <span
               aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#FAF4E8]/26 to-transparent"
+              className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#FFF9EE]/38 via-[#FFF9EE]/10 to-transparent"
             />
             <span
               aria-hidden="true"
-              className="absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#3A2B1E]/18 to-transparent"
+              className="absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-[#2A1D13]/28 via-[#2A1D13]/10 to-transparent"
             />
           </>
         )}
-        {/* Hairline recessed bronze architectural reveal along bottom arris */}
+        {/* Hairline recessed antique-bronze architectural reveal along bottom arris */}
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#7B6445]/12 via-[#7B6445]/34 to-[#7B6445]/12"
+          className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#A58962]/24 via-[#6B5439]/45 to-[#3A2B1D]/48"
         />
       </div>
 
-      {/* Realistic architectural shadow cast directly beneath elevated stone overhangs */}
+      {/* Two-stage architectural shadow cast on travertine wall beneath cantilevered slabs */}
       {!isBasePlinth && (
-        <div
-          className="w-full h-6"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(36,26,18,0.24) 0%, rgba(36,26,18,0.09) 42%, rgba(36,26,18,0) 100%)',
-          }}
-        />
+        <div className="relative w-full">
+          {/* Tight dark soffit contact crevice directly under the stone overhang */}
+          <div
+            className="w-full h-3"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(22,15,9,0.46) 0%, rgba(26,18,12,0.20) 52%, rgba(26,18,12,0) 100%)',
+              maskImage:
+                'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.85) 2.5%, black 8%, black 93%, rgba(0,0,0,0.85) 97.5%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.85) 2.5%, black 8%, black 93%, rgba(0,0,0,0.85) 97.5%, transparent 100%)',
+            }}
+          />
+          {/* Longer feathered directional raking shadow drifting down-right across the travertine wall */}
+          <div
+            className="w-[103%] -mt-2.5 -ml-[0.5%] h-12 blur-[5px]"
+            style={{
+              background:
+                'linear-gradient(175deg, rgba(28,19,12,0.26) 0%, rgba(30,20,13,0.12) 42%, rgba(30,20,13,0.03) 76%, rgba(30,20,13,0) 100%)',
+              maskImage:
+                'linear-gradient(90deg, transparent 0%, black 7%, black 90%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(90deg, transparent 0%, black 7%, black 90%, transparent 100%)',
+            }}
+          />
+        </div>
       )}
     </div>
   );
@@ -1061,24 +1138,40 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             draggable={false}
             className="w-full h-full object-cover object-center select-none scale-[1.02]"
           />
-          {/* Consistent upper-left Milanese morning sunlight atmospheric wash */}
+          {/* Cinematic raking Milanese morning sunlight chiaroscuro across gallery wall */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(132deg, rgba(252,248,240,0.22) 0%, rgba(244,239,229,0.06) 46%, rgba(42,32,23,0.16) 100%)',
+                'linear-gradient(128deg, rgba(255,250,240,0.34) 0%, rgba(252,245,233,0.12) 34%, rgba(56,41,28,0.05) 64%, rgba(30,20,13,0.28) 100%)',
             }}
           />
-          {/* Subtle architectural vignette anchoring the right gallery corner */}
+          {/* Focused warm skylight sunbeam shaft grazing the upper-left stone architecture */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 92% 76% at 32% 18%, rgba(255,251,244,0.16) 0%, rgba(44,33,24,0.08) 100%)',
+                'radial-gradient(ellipse 76% 62% at 22% 14%, rgba(255,251,242,0.26) 0%, rgba(255,248,234,0.08) 44%, rgba(32,22,14,0.16) 100%)',
+            }}
+          />
+          {/* Subtle raking architectural sunbeam falling diagonally across the showroom */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(122deg, rgba(255,251,242,0) 4%, rgba(255,250,238,0.16) 22%, rgba(255,249,236,0.04) 40%, rgba(255,249,236,0) 56%)',
+            }}
+          />
+          {/* Subtle recessed shadow framing along the far right architectural alcove edge */}
+          <div
+            className="absolute inset-y-0 right-0 w-[18%]"
+            style={{
+              background:
+                'linear-gradient(270deg, rgba(28,19,12,0.20) 0%, rgba(28,19,12,0.06) 46%, rgba(28,19,12,0) 100%)',
             }}
           />
           {/* Delicate horizontal architectural plinth datum */}
-          <div className="hidden sm:flex items-center justify-between absolute inset-x-6 lg:inset-x-9 top-[82px] border-b border-[#28231F]/14 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#28231F]/65">
+          <div className="hidden sm:flex items-center justify-between absolute inset-x-6 lg:inset-x-9 top-[82px] border-b border-[#28231F]/16 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#28231F]/72">
             <span>Campaign Plate I</span>
             <span>6 Sourcing Origins · 12 Houses</span>
           </div>
@@ -1093,6 +1186,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             riserHeightPct={2.9}
             insetXClass="inset-x-[5.5%]"
             veinShiftX="12%"
+            lightIntensity="high"
           />
           {/* Tier 2 — Middle Row Balanced Travertine Terrace (supports Coco Royal, Chiko, Bika at bottom 41.0%) */}
           <TravertineDisplayTier
@@ -1101,6 +1195,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             riserHeightPct={3.2}
             insetXClass="inset-x-[3%]"
             veinShiftX="48%"
+            lightIntensity="mid"
           />
           {/* Tier 3 — Front Row Wide Monolithic Hero Plinth (supports Nabil, Roshen Konafetto, Roshen 56% at bottom 10.2%) */}
           <TravertineDisplayTier
@@ -1109,6 +1204,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             riserHeightPct={8.4}
             insetXClass="inset-x-0"
             veinShiftX="78%"
+            lightIntensity="base"
             isBasePlinth
           />
         </div>
@@ -1122,6 +1218,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             riserHeightPct={2.2}
             insetXClass="inset-x-[3.5%]"
             veinShiftX="24%"
+            lightIntensity="high"
           />
           {/* Foreground Mobile Travertine Plinth (supports Coco Royal, Konafetto, Nabil at bottom 7.5%) */}
           <TravertineDisplayTier
@@ -1130,6 +1227,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             riserHeightPct={6.2}
             insetXClass="inset-x-0"
             veinShiftX="64%"
+            lightIntensity="base"
             isBasePlinth
           />
         </div>
@@ -1268,23 +1366,27 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
                       aria-label={`${item.brandName} ${item.productName} (${item.country}) — View product`}
                       className="relative pointer-events-auto group block w-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] transition-transform duration-300 ease-out hover:scale-[1.035] hover:-translate-y-[2px]"
                     >
-                      {/* Realistic Grounded Contact Shadow & Directional Cast Shadow on Travertine */}
+                      {/* Multi-Layered Optical Contact Shadow & Raking Showroom Cast Shadow on Travertine */}
                       <div
                         ref={(node) => setShadowRef(item.id, node)}
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 will-change-opacity"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 will-change-opacity transition-transform duration-300 ease-out group-hover:scale-x-[1.06] group-hover:translate-y-[2px]"
                       >
-                        {/* Directional upper-left daylight cast shadow extending gently down-right */}
+                        {/* Long directional raking cast shadow extending down-right from upper-left skylight */}
                         <span
-                          className={`block absolute ${FOOTPRINT_SHADOW_CLASSES[item.footprint].cast} rounded-[100%] bg-[#32241A]/20 blur-[7px]`}
+                          className={`block absolute ${FOOTPRINT_SHADOW_CLASSES[item.footprint].rakingCast} rounded-[100%] ${DEPTH_SHADOW_INTENSITY[item.depthTier].castOpacity} blur-[8.5px]`}
                         />
-                        {/* Soft ambient occlusion base penumbra */}
+                        {/* Warm travertine indirect bounce highlight along the sunlit front-left edge */}
                         <span
-                          className={`block absolute ${FOOTPRINT_SHADOW_CLASSES[item.footprint].ambient} rounded-[100%] bg-[#281D15]/30 blur-[3.5px]`}
+                          className={`block absolute ${FOOTPRINT_SHADOW_CLASSES[item.footprint].bounce} rounded-[100%] bg-[#FFF4DF]/24 blur-[3px]`}
                         />
-                        {/* Tight physical contact seam where packaging rests on honed stone */}
+                        {/* Deep ambient occlusion penumbra hugging the base silhouette */}
                         <span
-                          className={`block absolute ${FOOTPRINT_SHADOW_CLASSES[item.footprint].contact} rounded-[100%] bg-[#1E150F]/46 blur-[1.1px]`}
+                          className={`block absolute ${FOOTPRINT_SHADOW_CLASSES[item.footprint].ambient} rounded-[100%] ${DEPTH_SHADOW_INTENSITY[item.depthTier].ambientOpacity} blur-[3.8px]`}
+                        />
+                        {/* Crisp physical contact crevice where packaging presses onto honed stone */}
+                        <span
+                          className={`block absolute ${FOOTPRINT_SHADOW_CLASSES[item.footprint].contact} rounded-[100%] ${DEPTH_SHADOW_INTENSITY[item.depthTier].contactOpacity} blur-[1px]`}
                         />
                       </div>
 

@@ -4,9 +4,12 @@ import {
   ArrowLeft,
   ArrowRight,
   ClipboardList,
+  MessageCircle,
   Search,
   X,
 } from 'lucide-react';
+import { COMPANY_INFO } from '../data/company';
+import { trackWhatsAppClick } from '../utils/analytics';
 import {
   CATALOGUE_BRANDS,
   CATALOGUE_PRODUCTS,
@@ -90,13 +93,25 @@ export function ProductsPage({
     setVisibleSkuLimit(INITIAL_SKU_BATCH);
   }, [selectedCountry, selectedCategory, selectedBrandFilter, searchQuery, viewMode]);
 
-  const { brandCounts, brandShowcaseMap } = useMemo(() => {
+  const { brandCounts, brandShowcaseMap, brandPackSummaryMap, brandSubcatMap } = useMemo(() => {
     const counts = new Map<string, number>();
     const showcases = new Map<string, CatalogueProduct[]>();
+    const packSummaries = new Map<string, string>();
+    const subcatMap = new Map<string, string[]>();
 
     for (const brand of CATALOGUE_BRANDS) {
       const items = getProductsByBrandSlug(brand.slug);
       counts.set(brand.slug, items.length);
+
+      const uniqueWeights = Array.from(
+        new Set(items.map((i) => i.netWeight).filter((w): w is string => Boolean(w))),
+      );
+      if (uniqueWeights.length > 0) {
+        packSummaries.set(brand.slug, uniqueWeights.slice(0, 2).join(' · '));
+      }
+
+      const uniqueSubcats = Array.from(new Set(items.map((i) => i.subcategory)));
+      subcatMap.set(brand.slug, uniqueSubcats);
 
       // Pick up to 2 distinct authentic product images for the Brand Pavilion composition
       const seenImages = new Set<string>();
@@ -110,7 +125,12 @@ export function ProductsPage({
       }
       showcases.set(brand.slug, featured);
     }
-    return { brandCounts: counts, brandShowcaseMap: showcases };
+    return {
+      brandCounts: counts,
+      brandShowcaseMap: showcases,
+      brandPackSummaryMap: packSummaries,
+      brandSubcatMap: subcatMap,
+    };
   }, []);
 
   const brandProducts = useMemo(() => {
@@ -413,6 +433,31 @@ export function ProductsPage({
                   <p className="type-lead text-[#F4EFE5]/84 max-w-2xl">
                     {activeBrand.description}
                   </p>
+
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                    <a
+                      href={`${COMPANY_INFO.whatsappHref}?text=${encodeURIComponent(
+                        `Hello Ratan Impex Pvt. Ltd., I would like the wholesale trade price list and carton details for the ${activeBrand.name} (${activeBrand.country}) range.`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackWhatsAppClick('brand_pavilion_header', activeBrand.name)}
+                      className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-[1px] bg-[#651F2D] hover:bg-[#7A2738] text-[#FAF7F1] font-sans text-[11px] font-semibold uppercase tracking-[0.15em] transition-colors whitespace-nowrap"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 text-[#E4D5BA]" strokeWidth={1.7} />
+                      <span>WhatsApp {activeBrand.name} Price List</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate(`/contact/?brand=${encodeURIComponent(activeBrand.name)}`)
+                      }
+                      className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-[1px] border border-[#B49A70]/50 hover:border-[#CDB994] text-[#E4D5BA] hover:text-[#FAF7F1] font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Formal Trade Quote</span>
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -781,18 +826,27 @@ export function ProductsPage({
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-                    {filteredBrands.map((brand, idx) => (
-                      <BrandExhibitionPanel
-                        key={brand.slug}
-                        brand={brand}
-                        productCount={brandCounts.get(brand.slug) ?? 0}
-                        showcaseProducts={brandShowcaseMap.get(brand.slug) ?? []}
-                        morphId={idx < 8 ? `products-card-${idx}` : undefined}
-                        index={idx}
-                        href={`${basePath}/${brand.slug}/`}
-                        onOpenBrand={openBrandCollection}
-                      />
-                    ))}
+                    {filteredBrands.map((brand, idx) => {
+                      const brandShortlisted = enquiryItems.some(
+                        (item) => item.brandSlug === brand.slug,
+                      );
+                      return (
+                        <BrandExhibitionPanel
+                          key={brand.slug}
+                          brand={brand}
+                          productCount={brandCounts.get(brand.slug) ?? 0}
+                          showcaseProducts={brandShowcaseMap.get(brand.slug) ?? []}
+                          packHighlights={brandPackSummaryMap.get(brand.slug)}
+                          subcategories={brandSubcatMap.get(brand.slug) ?? []}
+                          isShortlisted={brandShortlisted}
+                          onQuickShortlist={(product) => onAddToEnquiry(product, 1)}
+                          morphId={idx < 8 ? `products-card-${idx}` : undefined}
+                          index={idx}
+                          href={`${basePath}/${brand.slug}/`}
+                          onOpenBrand={openBrandCollection}
+                        />
+                      );
+                    })}
                   </div>
                 )}
               </motion.div>

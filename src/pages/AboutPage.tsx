@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight } from 'lucide-react';
 import {
   AboutHeadquartersSection,
+  AboutInternationalPartnersBand,
   AboutOpeningHero,
   AboutStatutoryInstallation,
   AboutStorySection,
@@ -40,6 +41,9 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
       {/* Chapter 2 — Editorial Brand Story Since 2009 */}
       <AboutStorySection />
+
+      {/* Chapter 2B — Muted Burgundy Editorial Band for International Brand Partners */}
+      <AboutInternationalPartnersBand onNavigate={onNavigate} />
 
       {/* Chapter 3 — Architectural Hyderabad Headquarters & Trade Desk */}
       <AboutHeadquartersSection />
