@@ -81,15 +81,12 @@ export function FaqSection({
     <section
       id={id}
       aria-label="Frequently Asked Questions"
-      className={`py-18 sm:py-26 ${bgClass} border-t border-[#B49A70]/32`}
+      className={`ri-section-compact ${bgClass} border-t border-[#B49A70]/32`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="ri-container grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {/* Left Sticky Editorial Intro */}
         <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
           <div className="space-y-3">
-            <p className="type-kicker text-[#7A633E]">
-              Trade &amp; Partnership Guide
-            </p>
             <h2 className="type-section-title text-[#28231F]">
               Frequently Asked Questions
             </h2>
@@ -121,26 +118,21 @@ export function FaqSection({
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.index)}
-                    className="w-full py-6 sm:py-7 flex items-start justify-between gap-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] rounded-[2px]"
+                    className="w-full py-6 sm:py-7 flex items-start justify-between gap-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] rounded-xl"
                   >
-                    <span className="flex items-baseline gap-3.5 sm:gap-5 pr-2">
-                      <span className="type-mono-index text-[#7A633E] shrink-0">
-                        {item.index}
-                      </span>
-                      <span
-                        className={`type-card-title transition-colors duration-200 ${
-                          isOpen
-                            ? 'text-[#651F2D]'
-                            : 'text-[#28231F] group-hover:text-[#651F2D]'
-                        }`}
-                      >
-                        {item.question}
-                      </span>
+                    <span
+                      className={`type-card-title pr-2 transition-colors duration-200 ${
+                        isOpen
+                          ? 'text-[#651F2D]'
+                          : 'text-[#28231F] group-hover:text-[#651F2D]'
+                      }`}
+                    >
+                      {item.question}
                     </span>
 
                     <span
                       aria-hidden="true"
-                      className={`mt-1 w-8 h-8 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                      className={`mt-1 w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors duration-200 ${
                         isOpen
                           ? 'bg-[#28231F] border-[#28231F] text-[#FAF7F1]'
                           : 'bg-transparent border-[#B49A70]/55 text-[#645A52] group-hover:border-[#28231F] group-hover:text-[#28231F]'
@@ -160,7 +152,7 @@ export function FaqSection({
                   role="region"
                   aria-labelledby={buttonId}
                   hidden={!isOpen}
-                  className={isOpen ? 'pb-7 pl-8 sm:pl-10 pr-4 sm:pr-12' : ''}
+                  className={isOpen ? 'pb-7 pr-4 sm:pr-12' : ''}
                 >
                   <p className="type-body text-[#28231F]/85 max-w-[65ch]">
                     {item.answer}

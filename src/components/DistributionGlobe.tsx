@@ -1183,7 +1183,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
   // Graceful non-WebGL fallback
   if (webglUnavailable) {
     return (
-      <div className="w-full max-w-3xl mx-auto rounded-[8px] bg-[#20080E]/80 border border-[#C49A52]/35 p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-3xl mx-auto rounded-2xl bg-[#20080E]/85 border border-[#C49A52]/38 p-6 sm:p-8 space-y-6 shadow-[0_24px_56px_-24px_rgba(12,4,6,0.72)]">
         <div className="flex items-center justify-center gap-2 text-[#DFC28D] type-kicker-sm">
           <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.6} />
           <span>Central Hub: {HYDERABAD_DESTINATION.fullLabel}</span>
@@ -1198,7 +1198,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                 onClick={() =>
                   applyActiveOrigin(selected ? null : origin.id, !selected)
                 }
-                className={`p-3.5 rounded-[6px] border text-left transition-colors cursor-pointer ${
+                className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                   selected
                     ? 'bg-[#5A1522] border-[#DFC28D] text-[#FFF9F0]'
                     : 'bg-[#2A0C14] border-[#C49A52]/30 text-[#F6EFE4] hover:border-[#DFC28D]/70'
@@ -1219,7 +1219,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
           })}
         </div>
         {activeOrigin && (
-          <div className="rounded-[6px] bg-[#FFFDF9] text-[#231510] p-5 border border-[#C49A52]/55 space-y-3">
+          <div className="ri-hud-ivory rounded-2xl text-[#231510] p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <CountryFlag
@@ -1249,11 +1249,11 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                     e.preventDefault();
                     onNavigate(`/our-products/${brand.slug}/`);
                   }}
-                  className="flex items-center justify-between gap-2.5 p-2.5 rounded-[4px] bg-[#F6EFE4] border border-[#C49A52]/30 hover:border-[#5A1522]"
+                  className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#F6EFE4] border border-[#C49A52]/30 hover:border-[#5A1522]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     {brand.logo && (
-                      <div className="w-10 h-7 bg-[#FFFFFF] rounded-[3px] px-1 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-7 bg-[#FFFFFF] rounded-lg px-1 flex items-center justify-center shrink-0">
                         <BrandLogoImage
                           src={brand.logo}
                           alt={`${brand.name} logo`}
@@ -1317,7 +1317,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
           style={{ opacity: 0 }}
           className="pointer-events-none absolute top-0 left-0 z-20 transition-opacity duration-200"
         >
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#1F080E]/92 border border-[#DFC28D]/70 shadow-[0_8px_20px_rgba(24,6,10,0.54)] whitespace-nowrap">
+          <div className="ri-hud-espresso flex items-center gap-1.5 px-3 py-1 rounded-full whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F2D184] shrink-0" />
             <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.15em] text-[#FFF4DC]">
               Hyderabad Hub
@@ -1351,7 +1351,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
             }`}
         >
           {displayedOrigin && (
-            <div className="rounded-[6px] bg-[#FFFDF9] text-[#231510] border border-[#C49A52]/70 shadow-[0_24px_48px_-14px_rgba(12,4,6,0.72)] overflow-hidden">
+            <div className="ri-hud-ivory rounded-2xl text-[#231510] overflow-hidden">
               {/* Top Country Accent Rule */}
               <div
                 className="h-1 w-full"
@@ -1403,11 +1403,11 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                             e.preventDefault();
                             onNavigate(`/our-products/${brand.slug}/`);
                           }}
-                          className="group flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-[4px] bg-[#F6EFE4]/80 hover:bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
+                          className="group flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl bg-[#F6EFE4]/80 hover:bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             {brand.logo ? (
-                              <div className="w-11 h-7 rounded-[3px] bg-[#FFFFFF] border border-[#C49A52]/25 px-1 flex items-center justify-center shrink-0">
+                              <div className="w-11 h-7 rounded-lg bg-[#FFFFFF] border border-[#C49A52]/25 px-1 flex items-center justify-center shrink-0">
                                 <BrandLogoImage
                                   src={brand.logo}
                                   alt={`${brand.name} logo`}

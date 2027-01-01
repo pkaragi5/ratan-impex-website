@@ -1,5 +1,6 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ClipboardList, Menu, X } from 'lucide-react';
+import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 
 interface NavbarProps {
   currentPath: string;
@@ -30,6 +31,7 @@ export const Navbar = memo(function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isRevealed) setMobileOpen(false);
@@ -56,13 +58,20 @@ export const Navbar = memo(function Navbar({
     const onResize = () => {
       if (window.innerWidth >= 1024) setMobileOpen(false);
     };
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
+    window.addEventListener('pointerdown', onPointerDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointerdown', onPointerDown);
     };
   }, [mobileOpen]);
 
@@ -97,24 +106,24 @@ export const Navbar = memo(function Navbar({
 
   return (
     <header
+      ref={headerRef}
       aria-hidden={!isRevealed || undefined}
-      className={`fixed top-0 inset-x-0 z-40 transition-[opacity,translate,transform] motion-reduce:transition-none ${
+      className={`fixed top-2.5 sm:top-3.5 lg:top-4 inset-x-0 z-40 px-3 sm:px-6 lg:px-8 pointer-events-none transition-[opacity,translate,transform] motion-reduce:transition-none ${
         isRevealed
-          ? 'opacity-100 translate-y-0 visible duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-auto'
-          : 'opacity-0 -translate-y-4 invisible duration-200 ease-out select-none pointer-events-none'
+          ? 'opacity-100 translate-y-0 visible duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+          : 'opacity-0 -translate-y-4 invisible duration-200 ease-out select-none'
       }`}
     >
-      {/* Full-Width Flush Italian Maison Architectural Masthead */}
+      {/* Floating Apple-Inspired Warm Ivory Glass Navigation Panel */}
       <div
-        className={`w-full border-b transition-[background-color,border-color,box-shadow] duration-300 ${
-          scrolled
-            ? 'bg-[#F4EFE5]/97 backdrop-blur-md border-[#28231F]/16 shadow-[0_12px_30px_-24px_rgba(40,35,31,0.32)]'
-            : 'bg-[#F4EFE5]/94 backdrop-blur-md border-[#28231F]/12'
+        {...liquidGlassPointerProps}
+        className={`pointer-events-auto mx-auto w-full max-w-[1380px] rounded-2xl ri-glass-nav ${
+          scrolled ? 'ri-glass-nav-scrolled' : ''
         }`}
       >
-        <div className="max-w-[1440px] mx-auto h-[62px] sm:h-[68px] flex items-stretch justify-between">
+        <div className="h-[52px] sm:h-[58px] px-3.5 sm:px-5 lg:px-6 flex items-center justify-between gap-3 lg:gap-5">
           {/* Zone 1: Official Ratan Impex Wordmark */}
-          <div className="flex items-center px-4 sm:px-7 lg:px-8 lg:border-r lg:border-[#28231F]/12 shrink-0">
+          <div className="flex items-center pr-2 lg:pr-5 lg:border-r lg:border-[#28231F]/10 shrink-0">
             <a
               href="/"
               aria-label="Ratan Impex Pvt. Ltd. — Home"
@@ -122,12 +131,12 @@ export const Navbar = memo(function Navbar({
                 e.preventDefault();
                 handleLinkClick('/');
               }}
-              className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
+              className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-lg"
             >
               <img
                 src="/assets/ratan-impex-logo.webp"
                 srcSet="/assets/ratan-impex-logo-320w.webp 320w, /assets/ratan-impex-logo.webp 720w"
-                sizes="(max-width: 640px) 118px, 146px"
+                sizes="(max-width: 640px) 114px, 142px"
                 alt="Ratan Impex Pvt. Ltd."
                 width={720}
                 height={191}
@@ -135,15 +144,15 @@ export const Navbar = memo(function Navbar({
                 fetchPriority="high"
                 decoding="async"
                 draggable={false}
-                className="w-[118px] sm:w-[136px] lg:w-[144px] h-auto object-contain block select-none"
+                className="w-[114px] sm:w-[130px] lg:w-[136px] xl:w-[142px] h-auto object-contain block select-none"
               />
             </a>
           </div>
 
-          {/* Zone 2: Architectural Uppercase Editorial Navigation */}
+          {/* Zone 2: Clean Single-Line Editorial Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-stretch justify-center gap-6 xl:gap-8 px-6"
+            className="hidden lg:flex items-center justify-center gap-4 xl:gap-7 min-w-0"
           >
             {NAV_LINKS.map((link) => {
               const isActive = isLinkActive(link.path);
@@ -157,19 +166,19 @@ export const Navbar = memo(function Navbar({
                     e.preventDefault();
                     handleLinkClick(link.path);
                   }}
-                  className={`group relative inline-flex items-center font-sans text-[11px] uppercase tracking-[0.17em] whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#B49A70] ${
+                  className={`group relative inline-flex items-center h-9 px-0.5 type-nav-link !tracking-[0.11em] xl:!tracking-[0.14em] shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-md ${
                     isActive
                       ? 'text-[#651F2D] font-semibold'
-                      : 'text-[#28231F]/84 font-medium hover:text-[#651F2D]'
+                      : 'text-[#28231F]/82 font-medium hover:text-[#651F2D]'
                   }`}
                 >
                   <span>{link.label}</span>
                   <span
                     aria-hidden="true"
-                    className={`absolute left-0 right-0 bottom-0 h-[1.5px] transition-transform duration-250 origin-left ${
+                    className={`absolute left-0 right-0 bottom-0.5 h-[1.5px] rounded-full transition-[transform,opacity] duration-250 origin-center ${
                       isActive
-                        ? 'bg-[#651F2D] scale-x-100'
-                        : 'bg-[#B49A70] scale-x-0 group-hover:scale-x-100'
+                        ? 'bg-[#651F2D] scale-x-100 opacity-100'
+                        : 'bg-[#B49A70] scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
                     }`}
                   />
                 </a>
@@ -177,8 +186,8 @@ export const Navbar = memo(function Navbar({
             })}
           </nav>
 
-          {/* Zone 3: Architectural Ledger Actions */}
-          <div className="flex items-center gap-2.5 px-4 sm:px-7 lg:px-8 lg:border-l lg:border-[#28231F]/12 shrink-0">
+          {/* Zone 3: Glass-Integrated Shortlist & Compact Mobile Trigger */}
+          <div className="flex items-center gap-2 sm:gap-2.5 pl-2 lg:pl-5 lg:border-l lg:border-[#28231F]/10 shrink-0">
             {onOpenShortlist && (
               <button
                 type="button"
@@ -191,16 +200,16 @@ export const Navbar = memo(function Navbar({
                     ? `Open enquiry shortlist (${shortlistCount} ${shortlistCount === 1 ? 'product' : 'products'})`
                     : 'Open enquiry shortlist'
                 }
-                className={`inline-flex items-center justify-center gap-2 min-h-[38px] sm:min-h-[40px] px-3 sm:px-4 rounded-[1px] font-sans text-[10.5px] font-medium uppercase tracking-[0.17em] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] ${
+                className={`inline-flex items-center justify-center gap-2 min-h-[38px] sm:min-h-[40px] px-3 sm:px-4 rounded-xl type-btn transition-[background-color,border-color,color,box-shadow,transform] duration-200 cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] ${
                   shortlistCount > 0
-                    ? 'bg-[#28231F] hover:bg-[#651F2D] text-[#F4EFE5]'
-                    : 'border border-[#28231F]/24 bg-transparent hover:bg-[#28231F] hover:border-[#28231F] hover:text-[#F4EFE5] text-[#28231F]'
+                    ? 'bg-[#28231F]/92 hover:bg-[#651F2D] text-[#FAF7F1] border border-[#FAF7F1]/18 shadow-[inset_0_1px_0_rgba(255,253,249,0.22),0_6px_16px_-8px_rgba(40,35,31,0.45)]'
+                    : 'bg-[#FAF7F1]/55 hover:bg-[#28231F] border border-[#28231F]/14 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] shadow-[inset_0_1px_0_rgba(255,253,249,0.8)]'
                 }`}
               >
-                <ClipboardList className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                <ClipboardList className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 <span className="hidden sm:inline">Shortlist</span>
                 {shortlistCount > 0 && (
-                  <span className="font-mono text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-[1px] bg-[#B49A70]/28 text-[#FAF7F1] leading-none">
+                  <span className="type-mono-index font-semibold px-1.5 py-0.5 rounded-md bg-[#B49A70]/30 text-[#FAF7F1] leading-none tabular-nums">
                     {shortlistCount}
                   </span>
                 )}
@@ -213,7 +222,11 @@ export const Navbar = memo(function Navbar({
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation-drawer"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[1px] border border-[#28231F]/22 bg-[#FAF7F1] text-[#28231F] hover:border-[#651F2D] hover:text-[#651F2D] transition-colors cursor-pointer shrink-0"
+              className={`lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border transition-[background-color,border-color,color,transform] duration-200 cursor-pointer shrink-0 active:scale-95 ${
+                mobileOpen
+                  ? 'bg-[#28231F] border-[#28231F] text-[#FAF7F1] shadow-[inset_0_1px_0_rgba(255,253,249,0.2)]'
+                  : 'bg-[#FAF7F1]/60 border-[#28231F]/14 text-[#28231F] hover:border-[#651F2D]/40 hover:text-[#651F2D] shadow-[inset_0_1px_0_rgba(255,253,249,0.82)]'
+              }`}
             >
               {mobileOpen ? (
                 <X className="w-4.5 h-4.5" strokeWidth={1.6} />
@@ -225,16 +238,16 @@ export const Navbar = memo(function Navbar({
         </div>
       </div>
 
-      {/* Architectural Full-Width Mobile Drop Ledger */}
+      {/* Floating Glass Mobile Navigation Panel */}
       {isRevealed && mobileOpen && (
         <div
           id="mobile-navigation-drawer"
           role="dialog"
           aria-label="Mobile navigation"
-          className="lg:hidden w-full bg-[#F4EFE5]/98 backdrop-blur-md border-b border-[#28231F]/18 shadow-[0_20px_40px_-20px_rgba(40,35,31,0.3)] max-h-[calc(100dvh-4.25rem)] overflow-y-auto"
+          className="lg:hidden pointer-events-auto mx-auto mt-2.5 w-full max-w-[1380px] rounded-2xl ri-glass-nav ri-glass-nav-scrolled max-h-[calc(100dvh-5.25rem)] overflow-y-auto"
         >
-          <div className="divide-y divide-[#28231F]/10 px-4 sm:px-7 py-2">
-            {NAV_LINKS.map((link, idx) => {
+          <div className="divide-y divide-[#28231F]/10 px-4 sm:px-6 py-2">
+            {NAV_LINKS.map((link) => {
               const isActive = isLinkActive(link.path);
               return (
                 <a
@@ -245,22 +258,17 @@ export const Navbar = memo(function Navbar({
                     e.preventDefault();
                     handleLinkClick(link.path);
                   }}
-                  className={`flex items-center justify-between min-h-[50px] py-3 transition-colors ${
+                  className={`flex items-center justify-between min-h-[48px] py-2.5 transition-colors ${
                     isActive
                       ? 'text-[#651F2D] font-semibold'
                       : 'text-[#28231F] font-medium hover:text-[#651F2D]'
                   }`}
                 >
-                  <span className="flex items-center gap-4">
-                    <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#7A633E] tabular-nums">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-sans text-[12px] uppercase tracking-[0.18em]">
-                      {link.label}
-                    </span>
+                  <span className="type-nav-link">
+                    {link.label}
                   </span>
                   {isActive && (
-                    <span className="w-5 h-px bg-[#651F2D]" aria-hidden="true" />
+                    <span className="w-5 h-[1.5px] rounded-full bg-[#651F2D]" aria-hidden="true" />
                   )}
                 </a>
               );
@@ -271,3 +279,4 @@ export const Navbar = memo(function Navbar({
     </header>
   );
 });
+

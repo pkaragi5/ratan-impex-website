@@ -137,7 +137,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const [hasTriggered, setHasTriggered] = useState<boolean>(() => reducedMotion);
-  const [eyebrowVisible, setEyebrowVisible] = useState<boolean>(() => reducedMotion);
   const [headlineCount, setHeadlineCount] = useState<number>(() =>
     reducedMotion ? HEADLINE_TEXT.length : 0,
   );
@@ -152,7 +151,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
   useEffect(() => {
     if (!reducedMotion) return;
     setHasTriggered(true);
-    setEyebrowVisible(true);
     setHeadlineCount(HEADLINE_TEXT.length);
     setHeadlineActive(false);
     setParaCount(SUPPORT_PARAGRAPH_TEXT.length);
@@ -202,8 +200,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
     let lastPara = -1;
     let lastParaActive = false;
     let lastCta = false;
-
-    setEyebrowVisible(true);
 
     const tick = (now: number) => {
       if (!startTs) startTs = now;
@@ -264,30 +260,7 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
 
   return (
     <div ref={containerRef} className="max-w-3xl space-y-6">
-      <div
-        style={
-          reducedMotion
-            ? undefined
-            : {
-                opacity: eyebrowVisible ? 1 : 0,
-                transform: eyebrowVisible
-                  ? 'translate3d(0, 0, 0)'
-                  : 'translate3d(0, 12px, 0)',
-                transitionProperty: 'opacity, transform',
-                transitionDuration: '420ms',
-                transitionTimingFunction: EDITORIAL_EASE,
-              }
-        }
-      >
-        <div className="flex items-center gap-3.5">
-          <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
-          <p className="type-kicker text-[#7A633E]">
-            International Import &amp; National Distribution
-          </p>
-        </div>
-      </div>
-
-      <h2 className="font-display font-normal text-[#28231F] text-[clamp(2.25rem,4vw,3.75rem)] leading-[0.98] tracking-[-0.026em] max-w-[19ch]">
+      <h2 className="type-section-title text-[#28231F] max-w-[20ch]">
         <SpaceReservedTypewriter
           text={HEADLINE_TEXT}
           visibleCount={headlineCount}
@@ -297,7 +270,7 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
         />
       </h2>
 
-      <p className="type-body text-[#28231F]/80 max-w-[56ch]">
+      <p className="type-lead text-[#28231F]/80 max-w-[58ch]">
         <SpaceReservedTypewriter
           text={SUPPORT_PARAGRAPH_TEXT}
           visibleCount={paraCount}

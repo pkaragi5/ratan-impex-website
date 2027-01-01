@@ -265,8 +265,8 @@ export function ProductsPage({
 
   const renderShortlistStickyBar = () =>
     enquiryItems.length > 0 ? (
-      <div className="sticky bottom-0 z-30 bg-[#1D1916]/96 backdrop-blur-md text-[#FAF7F1] border-t border-[#B49A70]/42 shadow-[0_-12px_32px_-12px_rgba(16,13,11,0.48)] py-2.5 sm:py-3.5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="sticky bottom-0 z-30 bg-[#1D1916]/90 backdrop-blur-xl text-[#FAF7F1] border-t border-[#B49A70]/42 shadow-[0_-14px_34px_-12px_rgba(16,13,11,0.52)] py-2.5 sm:py-3.5">
+        <div className="ri-container flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 type-body-sm tabular-nums">
             <ClipboardList className="w-4 h-4 text-[#CDB994] shrink-0" strokeWidth={1.6} />
             <span>
@@ -281,7 +281,7 @@ export function ProductsPage({
               <button
                 type="button"
                 onClick={onOpenShortlist}
-                className="min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] border border-[#B49A70]/55 hover:border-[#CDB994] hover:bg-[#FAF7F1]/10 text-[#FAF7F1] font-sans text-xs font-medium tracking-[0.04em] transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#B49A70]/55 hover:border-[#CDB994] hover:bg-[#FAF7F1]/12 text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer"
               >
                 <span>Review &amp; Export</span>
               </button>
@@ -289,7 +289,7 @@ export function ProductsPage({
             <button
               type="button"
               onClick={() => onNavigate('/contact/')}
-              className="min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[2px] bg-[#B49A70] hover:bg-[#CDB994] text-[#1D1916] font-sans text-xs font-semibold tracking-[0.04em] transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[linear-gradient(180deg,#CDB994_0%,#B49A70_100%)] hover:brightness-105 text-[#1D1916] type-btn-sm font-semibold shadow-sm transition-all cursor-pointer"
             >
               <span>Trade Enquiry</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.7} />
@@ -319,10 +319,10 @@ export function ProductsPage({
   if (isUnknownBrandSlug) {
     return (
       <div className="ri-page">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 text-center space-y-5">
+        <div className="ri-container ri-section text-center space-y-5">
           <p className="type-kicker text-[#7A633E]">Our Products</p>
           <h1 className="type-subsection-title text-[#28231F]">Brand Collection Not Found</h1>
-          <p className="type-body-sm text-[#645A52]">
+          <p className="type-body-sm text-[#645A52] max-w-[54ch] mx-auto">
             We couldn&apos;t find that brand in our current portfolio. Choose from our{' '}
             {CATALOGUE_BRANDS.length} international brand ranges below.
           </p>
@@ -349,7 +349,7 @@ export function ProductsPage({
         {/* Deep Espresso Architectural Brand Pavilion Header */}
         <section
           data-morph-id="products-header-bg"
-          className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-26 sm:pt-32 lg:pt-34 pb-12 sm:pb-16 text-[#FAF7F1] overflow-hidden"
+          className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-14 text-[#FAF7F1] overflow-hidden"
           style={{
             background:
               'radial-gradient(ellipse 84% 72% at 68% 36%, #3A1A1E 0%, #28231F 46%, #1D1916 80%, #161311 100%)',
@@ -360,7 +360,7 @@ export function ProductsPage({
             className="pointer-events-none absolute inset-x-4 sm:inset-x-8 lg:inset-x-12 top-22 sm:top-24 bottom-5 border border-[#B49A70]/22"
           />
 
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="relative z-10 ri-container space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#B49A70]/26">
               <nav
                 aria-label="Breadcrumb"
@@ -411,7 +411,7 @@ export function ProductsPage({
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
             >
               <div className="lg:col-span-8 flex flex-col md:flex-row md:items-center gap-7 sm:gap-9">
-                <div className="bg-[#FFFFFF] border border-[#B49A70]/55 rounded-[2px] w-44 sm:w-52 h-26 sm:h-30 px-5 py-3.5 flex items-center justify-center shrink-0 shadow-[0_18px_36px_-14px_rgba(16,13,11,0.55)]">
+                <div className="bg-[#FFFFFF] border border-[#B49A70]/55 rounded-2xl w-44 sm:w-52 h-26 sm:h-30 px-5 py-3.5 flex items-center justify-center shrink-0 shadow-[0_18px_36px_-14px_rgba(16,13,11,0.55)]">
                   <BrandIdentityMark brand={activeBrand} compact />
                 </div>
 
@@ -442,7 +442,7 @@ export function ProductsPage({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackWhatsAppClick('brand_pavilion_header', activeBrand.name)}
-                      className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-[1px] bg-[#651F2D] hover:bg-[#7A2738] text-[#FAF7F1] font-sans text-[11px] font-semibold uppercase tracking-[0.15em] transition-colors whitespace-nowrap"
+                      className="min-h-[46px] inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-[linear-gradient(180deg,#752536_0%,#651F2D_54%,#501723_100%)] hover:brightness-105 text-[#FAF7F1] border border-[#B49A70]/35 type-btn font-semibold shadow-sm transition-all"
                     >
                       <MessageCircle className="w-3.5 h-3.5 text-[#E4D5BA]" strokeWidth={1.7} />
                       <span>WhatsApp {activeBrand.name} Price List</span>
@@ -452,7 +452,7 @@ export function ProductsPage({
                       onClick={() =>
                         onNavigate(`/contact/?brand=${encodeURIComponent(activeBrand.name)}`)
                       }
-                      className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-[1px] border border-[#B49A70]/50 hover:border-[#CDB994] text-[#E4D5BA] hover:text-[#FAF7F1] font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition-colors cursor-pointer whitespace-nowrap"
+                      className="ri-btn-gold-outline"
                     >
                       <span>Formal Trade Quote</span>
                       <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
@@ -471,7 +471,7 @@ export function ProductsPage({
                         type="button"
                         onClick={() => setQuickViewProduct(sample)}
                         aria-label={`Inspect ${sample.name}`}
-                        className={`relative rounded-[2px] bg-[#FFFFFF]/96 border border-[#B49A70]/45 p-3 cursor-pointer transition-transform duration-300 hover:-translate-y-1 shadow-[0_20px_40px_-14px_rgba(14,11,9,0.62)] ${
+                        className={`relative rounded-2xl bg-[#FFFFFF]/96 border border-[#B49A70]/45 p-3 cursor-pointer transition-transform duration-300 hover:-translate-y-1 shadow-[0_20px_40px_-14px_rgba(14,11,9,0.62)] ${
                           sIdx === 0 ? 'w-36 h-36 -rotate-2' : 'w-32 h-32 rotate-3 translate-y-2'
                         }`}
                       >
@@ -504,7 +504,7 @@ export function ProductsPage({
           data-morph-id="products-toolbar-rule"
           className="py-5 sm:py-6 bg-[#FAF7F1] border-b border-[#B49A70]/30"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="ri-container space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="relative w-full md:w-84 shrink-0">
                 <Search
@@ -559,7 +559,7 @@ export function ProductsPage({
                   <button
                     type="button"
                     onClick={handleOpenShortlistOrForm}
-                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-[2px] bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer tabular-nums"
                   >
                     <ClipboardList className="w-3.5 h-3.5" strokeWidth={1.6} />
                     <span>Shortlist ({enquiryItems.length})</span>
@@ -583,7 +583,7 @@ export function ProductsPage({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedSubcategory(subcat)}
-                      className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[2px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`relative min-h-[44px] px-3.5 py-2 rounded-xl type-btn-sm border transition-colors cursor-pointer shrink-0 ${
                         active
                           ? 'border-[#28231F] text-[#FAF7F1]'
                           : 'bg-[#F4EFE5] border-[#B49A70]/38 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
@@ -593,7 +593,7 @@ export function ProductsPage({
                         <motion.span
                           layoutId="active-brand-subcat-indicator"
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 rounded-[1px] bg-[#28231F]"
+                          className="absolute inset-0 rounded-xl bg-[#28231F]"
                           aria-hidden="true"
                         />
                       )}
@@ -607,8 +607,8 @@ export function ProductsPage({
         </section>
 
         {/* Brand Products Grid */}
-        <section className="py-14 sm:py-20 bg-[#F4EFE5]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <section className="ri-section bg-[#F4EFE5]">
+          <div className="ri-container space-y-12">
             {filteredBrandProducts.length === 0 ? (
               <div className="text-center py-16 px-6 ri-panel space-y-4">
                 <h2 className="type-subsection-title text-[#28231F]">
@@ -723,9 +723,9 @@ export function ProductsPage({
             ? 'All International Products Catalogue'
             : 'International Brand Houses'
         }
-        className="py-14 sm:py-20 bg-[#F4EFE5]"
+        className="ri-section bg-[#F4EFE5]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div className="ri-container space-y-10">
           <AnimatePresence mode="wait">
             {viewMode === 'products' ? (
               <motion.div

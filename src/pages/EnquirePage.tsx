@@ -94,7 +94,7 @@ export function EnquirePage({
       >
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
           {/* Left 7 Columns: Porcelain Ivory Editorial Masthead */}
-          <div className="lg:col-span-7 px-5 sm:px-8 lg:px-12 pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 lg:pb-20 space-y-6 flex flex-col justify-center">
+          <div className="lg:col-span-7 px-5 sm:px-8 lg:px-12 ri-page-hero space-y-6 flex flex-col justify-center">
             <nav
               aria-label="Breadcrumb"
               className="flex items-center gap-2.5 type-meta text-[#645A52]"
@@ -115,16 +115,9 @@ export function EnquirePage({
               <span className="text-[#28231F] font-medium">Contact Us</span>
             </nav>
 
-            <div className="flex items-center gap-3.5">
-              <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
-              <p data-morph-id="contact-eyebrow" className="type-kicker text-[#7A633E]">
-                Hyderabad Trade Desk · Delivering Across India
-              </p>
-            </div>
-
             <h1
               data-morph-id="contact-title"
-              className="font-display font-normal text-[#28231F] text-[clamp(2.6rem,5vw,4.75rem)] leading-[0.94] tracking-[-0.028em] max-w-[16ch]"
+              className="type-display-hero text-[#28231F] max-w-[16ch]"
             >
               Let&apos;s Build a Lasting{' '}
               <span className="italic text-[#651F2D]">Trade Partnership.</span>
@@ -147,16 +140,12 @@ export function EnquirePage({
               className="w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(29,25,22,0.08)_0%,rgba(29,25,22,0.52)_100%)]" />
-            <div className="absolute inset-x-5 bottom-4 flex items-center justify-between gap-3 text-[10px] font-mono uppercase tracking-[0.18em] text-[#FAF7F1]/90">
-              <span>Trade Salon · Hyderabad</span>
-              <span>Mon–Sat · 10 AM – 6 PM</span>
-            </div>
           </div>
         </div>
       </section>
 
-      <section id="enquire-form-section" className="py-16 sm:py-22 bg-[#F4EFE5]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <section id="enquire-form-section" className="ri-section-compact bg-[#F4EFE5]">
+        <div className="ri-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Form Column */}
           <div data-morph-id="contact-form-panel" className="lg:col-span-7">
             <TradeEnquiryForm
@@ -178,13 +167,10 @@ export function EnquirePage({
             {/* Deep Espresso Direct Trade Desk Plate */}
             <div
               data-morph-id="contact-sidebar-panel"
-              className="bg-[#1D1916] text-[#FAF7F1] border border-[#B49A70]/36 rounded-[2px] p-6 sm:p-8 space-y-6 shadow-[0_24px_48px_-32px_rgba(29,25,22,0.7)]"
+              className="bg-[linear-gradient(165deg,#241F1B_0%,#1D1916_62%,#161311_100%)] text-[#FAF7F1] border border-[#B49A70]/40 rounded-2xl p-6 sm:p-8 space-y-6 shadow-[0_24px_52px_-28px_rgba(29,25,22,0.72)]"
             >
               <div>
-                <p className="text-[10.5px] font-mono uppercase tracking-[0.22em] text-[#CDB994]">
-                  Direct Trade Desk · Est. 2009
-                </p>
-                <h2 className="font-display font-normal text-[28px] sm:text-[32px] leading-[1.08] tracking-[-0.018em] text-[#FAF7F1] mt-2">
+                <h2 className="type-subsection-title text-[#FAF7F1]">
                   Speak Directly With Our Team
                 </h2>
                 <p className="type-body-sm text-[#E7DDCC]/80 mt-2">
@@ -262,7 +248,7 @@ export function EnquirePage({
                       shortlistedBrands.join(', ') || initialBrand || 'portfolio',
                     )
                   }
-                  className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-[2px] bg-[#FAF7F1] text-[#1D1916] hover:bg-[#E7DDCC] type-btn-sm font-medium transition-colors"
+                  className="inline-flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F6F0E6_100%)] text-[#1D1916] hover:brightness-105 border border-[#FAF7F1]/80 type-btn-sm font-medium shadow-xs transition-all"
                 >
                   <MessageCircle className="w-4 h-4 text-[#651F2D] shrink-0" strokeWidth={1.7} />
                   <span>Message Us on WhatsApp</span>
@@ -271,7 +257,7 @@ export function EnquirePage({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <a
                     href={emailUrl}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[2px] border border-[#B49A70]/45 text-[#FAF7F1] hover:border-[#CDB994] hover:bg-[#FAF7F1]/[0.06] type-btn-sm transition-colors"
+                    className="ri-btn-gold-outline px-4 py-3 text-xs"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#CDB994] shrink-0" strokeWidth={1.6} />
                     <span>Direct Email</span>
@@ -280,7 +266,7 @@ export function EnquirePage({
                   <button
                     type="button"
                     onClick={handleCopyQuote}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[2px] border border-[#B49A70]/45 text-[#FAF7F1] hover:border-[#CDB994] hover:bg-[#FAF7F1]/[0.06] type-btn-sm transition-colors cursor-pointer"
+                    className="ri-btn-gold-outline px-4 py-3 text-xs"
                   >
                     {copiedQuote ? (
                       <>
@@ -299,7 +285,7 @@ export function EnquirePage({
             </div>
 
             {/* Muted Burgundy Global Principals & Institutional Advisory Plate */}
-            <div className="bg-[#651F2D] text-[#FAF7F1] border border-[#B49A70]/35 rounded-[2px] p-6 sm:p-7 space-y-4">
+            <div className="bg-[linear-gradient(165deg,#732435_0%,#651F2D_64%,#4E1622_100%)] text-[#FAF7F1] border border-[#B49A70]/38 rounded-2xl p-6 sm:p-7 space-y-4 shadow-[0_22px_48px_-28px_rgba(40,12,18,0.65)]">
               <div className="flex items-center gap-2.5">
                 <Globe2 className="w-4 h-4 text-[#CDB994] shrink-0" strokeWidth={1.6} />
                 <p className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-[#CDB994]">
@@ -308,17 +294,17 @@ export function EnquirePage({
               </div>
               <div className="space-y-3">
                 <div>
-                  <p className="font-display text-[20px] leading-snug text-[#FAF7F1]">
+                  <p className="type-card-title text-[#FAF7F1]">
                     International Brand Representation
                   </p>
                   <p className="type-body-sm text-[#FAF7F1]/82 mt-1">
                     Export directors and manufacturers seeking structured entry across 25+ Indian
-                    states can select Track 04 above for direct principal review by our Hyderabad
-                    leadership.
+                    states can select International Brand Partner above for direct review by our
+                    Hyderabad leadership.
                   </p>
                 </div>
                 <div className="pt-3 border-t border-[#FAF7F1]/18">
-                  <p className="font-display text-[18px] leading-snug text-[#FAF7F1]">
+                  <p className="type-card-title text-[#FAF7F1]">
                     Institutional &amp; HORECA Supply
                   </p>
                   <p className="type-body-sm text-[#FAF7F1]/82 mt-1">

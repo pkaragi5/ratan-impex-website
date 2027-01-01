@@ -196,7 +196,6 @@ export function captureFrozenOutgoingPage(mainEl: HTMLElement): FrozenOutgoingCa
   cloneRoot.style.pointerEvents = 'none';
   cloneRoot.style.transform = 'none';
   cloneRoot.style.opacity = '1';
-  cloneRoot.querySelector('[aria-label="Ratan Impex Opening Title"]')?.remove();
 
   const clonedAllEls = Array.from(cloneRoot.querySelectorAll<HTMLElement>('*'));
 

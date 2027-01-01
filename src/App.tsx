@@ -136,14 +136,6 @@ export default function App() {
   );
   const [shortlistOpen, setShortlistOpen] = useState(false);
   const [hasOpenedShortlist, setHasOpenedShortlist] = useState(false);
-
-  const [hasNavigatedInSession, setHasNavigatedInSession] = useState(false);
-  const [homeNavbarRevealed, setHomeNavbarRevealed] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    const initialPath = readLocation().pathname;
-    if (initialPath !== '/') return true;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
   const [morphSession, setMorphSession] = useState<ActiveMorphSession | null>(null);
 
   const mainRef = useRef<HTMLElement | null>(null);
@@ -195,8 +187,6 @@ export default function App() {
         }
         setMorphSession(null);
         transitionLockRef.current.active = false;
-        setHasNavigatedInSession(true);
-        setHomeNavbarRevealed(true);
         setLocation({ pathname: nextPath, search: nextSearch });
         window.scrollTo({ top: 0, behavior: 'auto' });
         return;
@@ -218,8 +208,6 @@ export default function App() {
         const mainEl = mainRef.current;
         if (!mainEl) {
           transitionLockRef.current.active = false;
-          setHasNavigatedInSession(true);
-          setHomeNavbarRevealed(true);
           setLocation({ pathname: nextPath, search: nextSearch });
           window.scrollTo({ top: 0, behavior: 'auto' });
           return;
@@ -236,8 +224,6 @@ export default function App() {
           toSnapshots: null,
         });
 
-        setHasNavigatedInSession(true);
-        setHomeNavbarRevealed(true);
         window.scrollTo({ top: 0, behavior: 'auto' });
         setLocation({ pathname: nextPath, search: nextSearch });
       });
@@ -405,8 +391,6 @@ export default function App() {
           onUpdateEnquiryQty={updateEnquiryQty}
           onRemoveEnquiryItem={removeEnquiryItem}
           onOpenShortlist={openShortlist}
-          skipOpeningCurtain={hasNavigatedInSession}
-          onIntroNavbarVisibilityChange={setHomeNavbarRevealed}
         />
       );
     }
@@ -571,13 +555,9 @@ export default function App() {
         onUpdateEnquiryQty={updateEnquiryQty}
         onRemoveEnquiryItem={removeEnquiryItem}
         onOpenShortlist={openShortlist}
-        skipOpeningCurtain={hasNavigatedInSession}
-        onIntroNavbarVisibilityChange={setHomeNavbarRevealed}
       />
     );
   };
-
-  const isNavbarRevealed = path !== '/' || homeNavbarRevealed;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4EFE5] text-[#28231F] overflow-x-clip">
@@ -587,7 +567,7 @@ export default function App() {
         shortlistCount={enquiryItems.length}
         onOpenShortlist={openShortlist}
         isTransitioning={Boolean(morphSession)}
-        isRevealed={isNavbarRevealed}
+        isRevealed
       />
       <main
         ref={mainRef}

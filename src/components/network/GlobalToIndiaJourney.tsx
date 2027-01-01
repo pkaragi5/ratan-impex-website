@@ -41,10 +41,8 @@ interface FloatingAnchor {
 
 interface ChapterStep {
   id: 'origins' | 'shipping' | 'india-map' | 'offices' | 'fleet';
-  num: string;
   label: string;
   shortLabel: string;
-  kicker: string;
   headline: string;
   caption: string;
   targetProgress: number;
@@ -53,10 +51,8 @@ interface ChapterStep {
 const CHAPTER_STEPS: readonly ChapterStep[] = [
   {
     id: 'origins',
-    num: '01',
     label: 'Global Origins',
     shortLabel: 'Origins',
-    kicker: 'INTERNATIONAL SOURCING NETWORK',
     headline: 'Global Sourcing. One Indian Destination.',
     caption:
       'Six sourcing locations across Europe, the Middle East, and Southeast Asia converging toward India.',
@@ -64,10 +60,8 @@ const CHAPTER_STEPS: readonly ChapterStep[] = [
   },
   {
     id: 'shipping',
-    num: '02',
     label: 'Maritime Corridors',
     shortLabel: 'Shipping',
-    kicker: 'SCROLL-CONTROLLED OCEAN TRANSIT',
     headline: 'Six Trade Routes Converging on India.',
     caption:
       'Cargo vessels sailing from Poland, Ukraine, Dubai (UAE), Oman, Thailand, and Malaysia along international sea lanes toward Indian coasts.',
@@ -75,21 +69,17 @@ const CHAPTER_STEPS: readonly ChapterStep[] = [
   },
   {
     id: 'india-map',
-    num: '03',
     label: 'India Map',
     shortLabel: 'India',
-    kicker: 'NATIONAL CARTOGRAPHIC FOCUS',
-    headline: 'Seamless Arrival Into the Indian Subcontinent.',
+    headline: 'Seamless Arrival Into India.',
     caption:
-      'Continuous orbital transition from global ocean lanes onto India’s state topography and domestic logistics footprint.',
+      'Transitioning from international shipping lanes to our Indian warehousing and logistics network.',
     targetProgress: 0.56,
   },
   {
     id: 'offices',
-    num: '04',
     label: 'Four Offices',
     shortLabel: 'Offices',
-    kicker: 'VERIFIED INDIAN PRESENCE',
     headline: 'Anchored in Hyderabad. Connected Across Key Offices.',
     caption:
       'Coordinated from our National Headquarters in Hyderabad alongside regional distribution offices in Ahmedabad, Mumbai, and Bangalore.',
@@ -97,13 +87,11 @@ const CHAPTER_STEPS: readonly ChapterStep[] = [
   },
   {
     id: 'fleet',
-    num: '05',
-    label: 'Logistics Fleet',
+    label: 'Distribution Network',
     shortLabel: 'Distribution',
-    kicker: 'PAN-INDIA DISTRIBUTION REPRESENTATION',
     headline: 'Nationwide Road Distribution in Motion.',
     caption:
-      'Illustrative freight dispatches radiating from Hyderabad HQ and our three regional offices along India’s national highway corridors.',
+      'Regional freight dispatches from Hyderabad HQ and our three regional offices across India.',
     targetProgress: 0.92,
   },
 ] as const;
@@ -473,8 +461,6 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
 
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState<ChapterStep['id']>('origins');
-  const [editorialEntered, setEditorialEntered] = useState(false);
-  const [originCountDisplay, setOriginCountDisplay] = useState(0);
 
   // International origin inspection state
   const [activeOriginId, setActiveOriginId] = useState<string | null>(null);
@@ -487,39 +473,6 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
 
   // Verified Indian office inspection state
   const [activeIndiaHubId, setActiveIndiaHubId] = useState<VerifiedIndiaHub['id'] | null>(null);
-
-  // Subtle staggered editorial entrance + smooth 00 -> 06 numeral count on load
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setEditorialEntered(true);
-      setOriginCountDisplay(6);
-      return;
-    }
-    const enterTimer = window.setTimeout(() => setEditorialEntered(true), 80);
-    let raf = 0;
-    const duration = 950;
-    const start = performance.now() + 180;
-    const step = (now: number) => {
-      if (now < start) {
-        raf = window.requestAnimationFrame(step);
-        return;
-      }
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setOriginCountDisplay(Math.min(6, Math.round(eased * 6)));
-      if (t < 1) {
-        raf = window.requestAnimationFrame(step);
-      }
-    };
-    raf = window.requestAnimationFrame(step);
-    return () => {
-      window.clearTimeout(enterTimer);
-      window.cancelAnimationFrame(raf);
-    };
-  }, []);
 
   // Mutable animation & pointer refs
   const targetScrollProgressRef = useRef(0);
@@ -659,9 +612,11 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
     const scene = new THREE.Scene();
     const width = Math.max(280, mountEl.clientWidth);
     const height = Math.max(280, mountEl.clientHeight);
+    const initialAspect = width / height;
+    const initialFov = initialAspect < 0.72 ? 44 : initialAspect < 1 ? 42 : 40;
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.08, 45);
-    evaluateOrbitalCamera(0, width / height, _vA, _vB);
+    const camera = new THREE.PerspectiveCamera(initialFov, initialAspect, 0.08, 45);
+    evaluateOrbitalCamera(0, initialAspect, _vA, _vB);
     camera.position.copy(_vA);
     camera.lookAt(_vB);
     cameraRef.current = camera;
@@ -1828,8 +1783,16 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
       if (!entry) return;
       const w = Math.max(260, Math.round(entry.contentRect.width));
       const h = Math.max(260, Math.round(entry.contentRect.height));
-      camera.aspect = w / h;
+      const nextAspect = w / h;
+      const nextFov = nextAspect < 0.72 ? 44 : nextAspect < 1 ? 42 : 40;
+      if (camera.fov !== nextFov) {
+        camera.fov = nextFov;
+      }
+      camera.aspect = nextAspect;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2),
+      );
       renderer.setSize(w, h);
     });
     resizeObserver.observe(mountEl);
@@ -2512,11 +2475,8 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
         data-morph-id="network-header-bg"
         className="-mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-28 lg:pt-32 pb-16 bg-[#340A13] text-[#F4EBDD]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="ri-container space-y-12">
           <header className="max-w-3xl mx-auto text-center space-y-4">
-            <p data-morph-id="network-eyebrow" className="type-kicker text-[#DFC28D]">
-              INTERNATIONAL SOURCING &amp; DISTRIBUTION
-            </p>
             <h1 data-morph-id="network-title" className="type-hero-page-title text-[#FFF9F0]">
               Global Sourcing. One Indian Destination.
             </h1>
@@ -2537,7 +2497,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                 onClick={() =>
                   applyActiveOrigin(activeOriginId === origin.id ? null : origin.id, true)
                 }
-                className="p-3.5 rounded-[6px] border border-[#C49A52]/35 bg-[#2A0C14] text-left cursor-pointer"
+                className="p-3.5 rounded-xl border border-[#C49A52]/35 bg-[#2A0C14] text-left cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
                   <CountryFlag
@@ -2617,7 +2577,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
         {/* OPENING STAGE 1 HERO HEADER (Desktop: Top-Left Column beside Oversized Earth; Mobile: Compact Top) */}
         <div
           ref={heroHeaderRef}
-          className="absolute top-0 inset-x-0 md:right-auto md:left-0 z-20 pt-20 sm:pt-24 md:pt-24 lg:pt-28 px-4 sm:px-8 lg:px-10 md:max-w-[300px] lg:max-w-[320px] pointer-events-auto"
+          className="absolute top-0 inset-x-0 md:right-auto md:left-0 z-20 pt-20 sm:pt-24 md:pt-24 lg:pt-28 px-4 sm:px-8 lg:px-10 md:max-w-[310px] lg:max-w-[330px] pointer-events-auto"
         >
           <div className="max-w-xl mx-auto md:mx-0 text-center md:text-left space-y-2 sm:space-y-2.5 [text-shadow:0_2px_18px_rgba(24,5,10,0.92)]">
             <nav
@@ -2638,16 +2598,13 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
               <span className="text-[#DFC28D] font-medium">Our Network</span>
             </nav>
 
-            <p data-morph-id="network-eyebrow" className="type-kicker text-[#DFC28D]">
-              INTERNATIONAL SOURCING &amp; DISTRIBUTION
-            </p>
             <h1
               data-morph-id="network-title"
-              className="font-display text-[clamp(1.55rem,2.45vw,2.4rem)] leading-[1.06] tracking-[-0.015em] text-[#FFF9F0]"
+              className="type-subsection-title text-[#FFF9F0]"
             >
               Global Sourcing. One Indian Destination.
             </h1>
-            <p className="hidden sm:block font-sans text-[13px] leading-relaxed text-[#F4EBDD]/90 max-w-[244px] md:mx-0 mx-auto">
+            <p className="hidden sm:block type-meta text-[#F4EBDD]/90 max-w-[260px] md:mx-0 mx-auto">
               Six sourcing origins across Europe, the Middle East, and Southeast Asia shipping
               directly into India.
             </p>
@@ -2658,7 +2615,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
         <div
           ref={chapterBannerRef}
           style={{ opacity: 0 }}
-          className="pointer-events-none absolute top-20 sm:top-24 left-4 sm:left-8 lg:left-10 z-20 max-w-[300px] sm:max-w-[325px] [text-shadow:0_2px_20px_rgba(20,4,8,0.96)]"
+          className="pointer-events-none absolute top-20 sm:top-24 left-4 sm:left-8 lg:left-10 z-20 max-w-[300px] sm:max-w-[330px] [text-shadow:0_2px_20px_rgba(20,4,8,0.96)]"
         >
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -2671,181 +2628,17 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
               ) : (
                 <Compass className="w-3.5 h-3.5 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
               )}
-              <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E8CD96]">
-                {activeChapter.num} · {activeChapter.kicker}
+              <span className="type-kicker-sm font-semibold text-[#E8CD96]">
+                {activeChapter.label}
               </span>
             </div>
 
-            <h2 className="font-display text-[clamp(1.35rem,2.25vw,2.05rem)] leading-[1.1] text-[#FFFDF9]">
+            <h2 className="type-subsection-title text-[#FFFDF9]">
               {activeChapter.headline}
             </h2>
-            <p className="font-sans text-[12px] sm:text-[13px] leading-snug max-w-[280px] text-[#F9F2E6]/92">
+            <p className="type-meta max-w-[280px] text-[#F9F2E6]/92">
               {activeChapter.caption}
             </p>
-          </div>
-        </div>
-
-        {/* RIGHT-SIDE EDITORIAL TRADE STORYTELLING COLUMN (Desktop Three-Part Balance; Zero Cards) */}
-        <aside
-          aria-label="Global trade network overview"
-          className={`pointer-events-none hidden lg:flex flex-col justify-center items-end text-right absolute right-8 xl:right-12 top-24 bottom-12 z-20 w-[212px] xl:w-[228px] transition-opacity duration-300 ease-out [text-shadow:0_2px_18px_rgba(20,4,8,0.92)] ${
-            activeIndiaHub ? 'opacity-0' : 'opacity-100'
-          }`}
-        >
-          <div className="w-full space-y-7 xl:space-y-8">
-            {/* Pillar 1: Global Sourcing */}
-            {(() => {
-              const isFocused = activeChapterId === 'origins' || activeChapterId === 'shipping';
-              return (
-                <div
-                  className={`transition-[opacity,transform] duration-700 ease-out ${
-                    editorialEntered
-                      ? isFocused
-                        ? 'opacity-100 translate-y-0'
-                        : 'opacity-48 translate-y-0'
-                      : 'opacity-0 translate-y-4'
-                  }`}
-                >
-                  <div className="flex items-center justify-end gap-3 mb-2">
-                    <span
-                      aria-hidden="true"
-                      className={`h-px bg-gradient-to-l from-[#DFC28D] to-transparent transition-[width] duration-500 ${
-                        isFocused ? 'w-12' : 'w-6 opacity-55'
-                      }`}
-                    />
-                    <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#DFC28D]">
-                      Global Sourcing
-                    </p>
-                  </div>
-                  <p className="font-display text-[clamp(2.5rem,3.6vw,3.5rem)] leading-[0.94] tracking-[-0.02em] text-[#FFF9F0] tabular-nums">
-                    {String(originCountDisplay).padStart(2, '0')}
-                  </p>
-                  <p className="mt-1.5 font-sans text-[12.5px] xl:text-[13px] tracking-[0.02em] text-[#F4EBDD]/88">
-                    International sourcing origins
-                  </p>
-                </div>
-              );
-            })()}
-
-            {/* Pillar 2: India */}
-            {(() => {
-              const isFocused = activeChapterId === 'india-map';
-              const isStage1 = activeChapterId === 'origins';
-              return (
-                <div
-                  className={`transition-[opacity,transform] duration-700 delay-150 ease-out ${
-                    editorialEntered
-                      ? isFocused || isStage1
-                        ? 'opacity-100 translate-y-0'
-                        : 'opacity-48 translate-y-0'
-                      : 'opacity-0 translate-y-4'
-                  }`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="h-px w-24 ml-auto mb-6 bg-gradient-to-l from-[#DFC28D]/35 to-transparent"
-                  />
-                  <div className="flex items-center justify-end gap-3 mb-2">
-                    <span
-                      aria-hidden="true"
-                      className={`h-px bg-gradient-to-l from-[#DFC28D] to-transparent transition-[width] duration-500 ${
-                        isFocused ? 'w-12' : 'w-6 opacity-55'
-                      }`}
-                    />
-                    <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#DFC28D]">
-                      India
-                    </p>
-                  </div>
-                  <p className="font-display text-[clamp(1.85rem,2.6vw,2.55rem)] leading-[1.02] tracking-[-0.015em] text-[#FFF9F0]">
-                    One
-                  </p>
-                  <p className="mt-1.5 font-sans text-[12.5px] xl:text-[13px] tracking-[0.02em] text-[#F4EBDD]/88">
-                    Central destination
-                  </p>
-                </div>
-              );
-            })()}
-
-            {/* Pillar 3: Distribution */}
-            {(() => {
-              const isFocused = activeChapterId === 'offices' || activeChapterId === 'fleet';
-              const isStage1 = activeChapterId === 'origins';
-              return (
-                <div
-                  className={`transition-[opacity,transform] duration-700 delay-300 ease-out ${
-                    editorialEntered
-                      ? isFocused || isStage1
-                        ? 'opacity-100 translate-y-0'
-                        : 'opacity-48 translate-y-0'
-                      : 'opacity-0 translate-y-4'
-                  }`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="h-px w-24 ml-auto mb-6 bg-gradient-to-l from-[#DFC28D]/35 to-transparent"
-                  />
-                  <div className="flex items-center justify-end gap-3 mb-2">
-                    <span
-                      aria-hidden="true"
-                      className={`h-px bg-gradient-to-l from-[#DFC28D] to-transparent transition-[width] duration-500 ${
-                        isFocused ? 'w-12' : 'w-6 opacity-55'
-                      }`}
-                    />
-                    <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#DFC28D]">
-                      Distribution
-                    </p>
-                  </div>
-                  <p className="font-display text-[clamp(1.85rem,2.6vw,2.55rem)] leading-[1.02] tracking-[-0.015em] text-[#FFF9F0]">
-                    Pan-India
-                  </p>
-                  <p className="mt-1.5 font-sans text-[12.5px] xl:text-[13px] tracking-[0.02em] text-[#F4EBDD]/88">
-                    Trade network
-                  </p>
-                </div>
-              );
-            })()}
-          </div>
-        </aside>
-
-        {/* COMPACT MOBILE EDITORIAL TRADE STRIP (Shown Only on Opening View Below Oversized Earth) */}
-        <div
-          aria-label="Global trade network overview"
-          className={`pointer-events-none lg:hidden absolute bottom-6 inset-x-4 z-20 transition-[opacity,transform] duration-500 ease-out [text-shadow:0_2px_14px_rgba(20,4,8,0.92)] ${
-            activeChapterId === 'origins' && !activeOrigin && editorialEntered
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-2'
-          }`}
-        >
-          <div className="grid grid-cols-3 divide-x divide-[#DFC28D]/24 max-w-md mx-auto text-center">
-            <div className="px-2">
-              <p className="font-sans text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#DFC28D]">
-                Global Sourcing
-              </p>
-              <p className="mt-0.5 font-display text-2xl leading-none text-[#FFF9F0] tabular-nums">
-                {String(originCountDisplay).padStart(2, '0')}
-              </p>
-              <p className="mt-1 font-sans text-[10px] leading-tight text-[#F4EBDD]/84">
-                International origins
-              </p>
-            </div>
-            <div className="px-2">
-              <p className="font-sans text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#DFC28D]">
-                India
-              </p>
-              <p className="mt-0.5 font-display text-xl leading-none text-[#FFF9F0]">One</p>
-              <p className="mt-1 font-sans text-[10px] leading-tight text-[#F4EBDD]/84">
-                Central destination
-              </p>
-            </div>
-            <div className="px-2">
-              <p className="font-sans text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#DFC28D]">
-                Distribution
-              </p>
-              <p className="mt-0.5 font-display text-xl leading-none text-[#FFF9F0]">Pan-India</p>
-              <p className="mt-1 font-sans text-[10px] leading-tight text-[#F4EBDD]/84">
-                Trade network
-              </p>
-            </div>
           </div>
         </div>
 
@@ -2877,10 +2670,10 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                   }
                 }}
                 aria-label={`Inspect brands sourced from ${origin.countryLabel}`}
-                className={`group flex items-center gap-1.5 px-2 py-[3px] rounded-[2px] border backdrop-blur-[6px] whitespace-nowrap transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out cursor-pointer ${
+                className={`group flex items-center gap-1.5 px-2.5 py-[3.5px] rounded-full border whitespace-nowrap transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out cursor-pointer ${
                   isActive
-                    ? 'bg-[#FFFDF9] border-[#E8C882] text-[#231510] scale-[1.05] shadow-[0_8px_22px_rgba(223,194,141,0.28)]'
-                    : 'bg-[#1D060B]/78 border-[#DFC28D]/38 text-[#FAF0DC] hover:bg-[#2B0911]/94 hover:border-[#F2D59B]/88 hover:-translate-y-0.5 shadow-[0_6px_18px_rgba(14,3,7,0.48)]'
+                    ? 'bg-[#FFFDF9] border-[#E8C882] text-[#231510] scale-[1.05] shadow-[0_8px_22px_rgba(223,194,141,0.34)]'
+                    : 'ri-hud-espresso text-[#FAF0DC] hover:border-[#F2D59B]/88 hover:-translate-y-0.5'
                 }`}
               >
                 <span
@@ -2903,7 +2696,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
           style={{ opacity: 0 }}
           className="pointer-events-none absolute top-0 left-0 z-20"
         >
-          <div className="flex items-center gap-1.5 px-2.5 py-[4px] rounded-[2px] bg-[#26070F]/86 backdrop-blur-[6px] border border-[#E6C57E]/75 shadow-[0_10px_24px_rgba(14,3,7,0.58)] whitespace-nowrap">
+          <div className="ri-hud-espresso flex items-center gap-1.5 px-3 py-[4px] rounded-full whitespace-nowrap">
             <span className="w-1.5 h-1.5 rotate-45 bg-[#F2D184] shrink-0" />
             <span className="font-sans text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] text-[#FFF6E3]">
               India<span className="hidden sm:inline text-[#E8CD96] font-medium"> · Destination</span>
@@ -2929,15 +2722,15 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                 aria-label={`Inspect ${hub.city} — ${hub.role}`}
                 className={
                   hub.isHq
-                    ? `flex items-center gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-[4px] border whitespace-nowrap transition-colors cursor-pointer shadow-[0_10px_24px_rgba(24,6,11,0.55)] ${
+                    ? `flex items-center gap-2 px-3 py-1 sm:py-1.5 rounded-full border whitespace-nowrap transition-colors cursor-pointer shadow-[0_10px_24px_rgba(24,6,11,0.55)] ${
                         isActive
                           ? 'bg-[#FFFDF9] border-[#4B101D] text-[#4B101D]'
                           : 'bg-[#4B101D] border-[#E8C882] text-[#FFF9F0] hover:bg-[#5E1626]'
                       }`
-                    : `flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] border whitespace-nowrap transition-colors cursor-pointer shadow-[0_6px_16px_rgba(24,6,11,0.45)] ${
+                    : `flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border whitespace-nowrap transition-colors cursor-pointer shadow-[0_6px_16px_rgba(24,6,11,0.45)] ${
                         isActive
                           ? 'bg-[#4B101D] border-[#E8C882] text-[#FFF9F0]'
-                          : 'bg-[#FFFBF3]/95 border-[#B5893D]/80 text-[#2E1419] hover:border-[#4B101D]'
+                          : 'bg-[#FFFBF3]/96 border-[#B5893D]/80 text-[#2E1419] hover:border-[#4B101D]'
                       }`
                 }
               >
@@ -2995,7 +2788,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
             }`}
         >
           {displayedOrigin && (
-            <div className="rounded-[6px] bg-[#FFFDF9] text-[#231510] border border-[#C49A52]/75 shadow-[0_24px_48px_-14px_rgba(12,4,6,0.72)] overflow-hidden">
+            <div className="ri-hud-ivory rounded-2xl text-[#231510] overflow-hidden">
               <div
                 className="h-1 w-full"
                 style={{ backgroundColor: displayedOrigin.highlightColor }}
@@ -3042,11 +2835,11 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                             e.preventDefault();
                             onNavigate(`/our-products/${brand.slug}/`);
                           }}
-                          className="group flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-[4px] bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
+                          className="group flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             {brand.logo ? (
-                              <div className="w-11 h-7 rounded-[3px] bg-[#FFFFFF] border border-[#C49A52]/25 px-1 flex items-center justify-center shrink-0">
+                              <div className="w-11 h-7 rounded-lg bg-[#FFFFFF] border border-[#C49A52]/25 px-1 flex items-center justify-center shrink-0">
                                 <BrandLogoImage
                                   src={brand.logo}
                                   alt={`${brand.name} logo`}
@@ -3081,7 +2874,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
         {/* FLOATING VERIFIED INDIAN OFFICE DETAIL CARD (Stages 04–05) */}
         {activeIndiaHub && (
           <div className="z-30 absolute left-1/2 -translate-x-1/2 bottom-5 md:left-auto md:right-8 md:translate-x-0 md:top-28 md:bottom-auto w-[calc(100%-2rem)] max-w-[300px] md:w-[290px]">
-            <div className="rounded-[6px] bg-[#FFFDF9] text-[#231510] border border-[#C49A52]/80 shadow-[0_24px_48px_-14px_rgba(12,4,6,0.72)] overflow-hidden">
+            <div className="ri-hud-ivory rounded-2xl text-[#231510] overflow-hidden">
               <div
                 className="h-1 w-full"
                 style={{
@@ -3120,12 +2913,6 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
           </div>
         )}
 
-        {/* Quiet unboxed illustrative-representation attribution shown only during Stage 05 Logistics Fleet */}
-        {activeChapterId === 'fleet' && (
-          <p className="pointer-events-none absolute bottom-3.5 sm:bottom-5 inset-x-4 z-20 text-center font-sans text-[10px] sm:text-[10.5px] tracking-[0.04em] text-[#F4EBDD]/82 [text-shadow:0_1px_12px_rgba(20,4,8,0.95)]">
-            Illustrative vehicle movement representing pan-India distribution from verified offices
-          </p>
-        )}
       </div>
     </div>
   );

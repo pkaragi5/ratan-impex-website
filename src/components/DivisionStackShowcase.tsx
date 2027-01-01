@@ -109,15 +109,12 @@ function getCardKeyframes(cardIdx: number): CardKeyframes {
 
 interface DivisionEditorialCardBodyProps {
   division: TeamDivisionItem;
-  totalCount: number;
 }
 
 function DivisionEditorialCardBody({
   division,
-  totalCount,
 }: DivisionEditorialCardBodyProps) {
   const Icon = division.icon;
-  const totalFormatted = String(totalCount).padStart(2, '0');
 
   return (
     <div className="relative h-full flex flex-col justify-between p-7 sm:p-10 lg:p-12">
@@ -141,58 +138,32 @@ function DivisionEditorialCardBody({
 
       {/* Top Editorial Header Bar */}
       <div className="flex items-start sm:items-center justify-between gap-4 pb-5 sm:pb-6 border-b border-[#B49A70]/30">
-        <div className="flex items-baseline gap-2.5 min-w-0">
-          <span className="type-mono-index text-[#7A633E] shrink-0">
-            {division.index}
-          </span>
-          <span aria-hidden="true" className="text-[#B49A70] shrink-0">
-            ·
-          </span>
-          <span className="font-sans uppercase tracking-[0.13em] text-[11px] sm:text-[11.5px] font-semibold text-[#645A52] leading-snug">
-            {division.subtitle}
-          </span>
-        </div>
+        <span className="type-kicker-sm font-semibold text-[#645A52] min-w-0">
+          {division.subtitle}
+        </span>
 
-        <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-[2px] bg-[#F4EFE5] border border-[#B49A70]/42 flex items-center justify-center shrink-0">
+        <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F4EFE5] border border-[#B49A70]/42 flex items-center justify-center shrink-0 shadow-xs">
           <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#28231F]" strokeWidth={1.6} />
         </span>
       </div>
 
-      {/* Central Architectural Composition */}
-      <div className="py-7 sm:py-9 lg:py-11 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-        <div className="hidden lg:flex lg:col-span-3 flex-col gap-3 pt-1">
-          <span className="font-display font-normal text-[3.5rem] leading-none tracking-[-0.03em] text-[#651F2D] tabular-nums">
-            {division.index}
-          </span>
-          <span
-            aria-hidden="true"
-            className="w-10 h-px bg-gradient-to-r from-[#B49A70] to-[#B49A70]/20"
-          />
-          <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#645A52] tabular-nums">
-            {division.index} / {totalFormatted}
-          </span>
-        </div>
+      {/* Central Composition */}
+      <div className="py-6 sm:py-8 lg:py-10 space-y-4 sm:space-y-5 max-w-[60ch]">
+        <h3 className="type-subsection-title text-[#28231F]">
+          {division.title}
+        </h3>
 
-        <div className="lg:col-span-9 space-y-4 sm:space-y-5">
-          <h3 className="font-display font-normal text-[#28231F] text-[clamp(1.7rem,2.9vw,2.6rem)] leading-[1.1] tracking-[-0.018em] text-balance">
-            {division.title}
-          </h3>
-
-          <p className="font-sans text-[15px] sm:text-[16.5px] lg:text-[17px] leading-[1.72] text-[#28231F]/86 max-w-[54ch]">
-            {division.description}
-          </p>
-        </div>
+        <p className="type-body text-[#28231F]/86 max-w-[54ch]">
+          {division.description}
+        </p>
       </div>
 
       {/* Bottom Core Focus Band */}
-      <div className="pt-5 sm:pt-6 border-t border-[#B49A70]/30 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+      <div className="pt-5 sm:pt-6 border-t border-[#B49A70]/30">
         <p className="type-meta text-[#645A52] leading-relaxed">
           <span className="font-semibold text-[#28231F]">Core Focus: </span>
           {division.focus}
         </p>
-        <span className="lg:hidden font-mono text-[11px] tracking-[0.14em] text-[#7A633E] tabular-nums shrink-0">
-          {division.index} / {totalFormatted}
-        </span>
       </div>
     </div>
   );
@@ -201,7 +172,6 @@ function DivisionEditorialCardBody({
 interface StackedDivisionCardProps {
   division: TeamDivisionItem;
   cardIdx: number;
-  totalCount: number;
   scrollYProgress: MotionValue<number>;
   isActive: boolean;
 }
@@ -209,7 +179,6 @@ interface StackedDivisionCardProps {
 function StackedDivisionCard({
   division,
   cardIdx,
-  totalCount,
   scrollYProgress,
   isActive,
 }: StackedDivisionCardProps) {
@@ -235,7 +204,7 @@ function StackedDivisionCard({
         opacity,
         zIndex: (cardIdx + 1) * 10,
       }}
-      className={`absolute inset-x-0 top-0 min-h-[395px] lg:min-h-[438px] rounded-[2px] border border-[#B49A70]/48 bg-[linear-gradient(155deg,#FAF7F1_0%,#F4EFE5_66%,#ECE3D4_100%)] shadow-[0_34px_76px_-30px_rgba(29,25,22,0.24),0_10px_24px_-12px_rgba(29,25,22,0.12)] overflow-hidden will-change-transform [transform-origin:center_top] ${
+      className={`absolute inset-x-0 top-0 min-h-[395px] lg:min-h-[438px] rounded-2xl border border-[#B49A70]/48 bg-[linear-gradient(155deg,#FFFDF9_0%,#FAF7F1_44%,#F0E8DA_100%)] shadow-[inset_0_1px_0_rgba(255,253,249,0.94),0_34px_76px_-30px_rgba(29,25,22,0.24),0_10px_24px_-12px_rgba(29,25,22,0.12)] overflow-hidden will-change-transform [transform-origin:center_top] ${
         isActive ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >
@@ -245,7 +214,7 @@ function StackedDivisionCard({
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FAF7F1] to-transparent opacity-90"
       />
 
-      <DivisionEditorialCardBody division={division} totalCount={totalCount} />
+      <DivisionEditorialCardBody division={division} />
 
       {/* Physical Depth Shadow Veil as Panel Recedes Behind Incoming Card */}
       <motion.div
@@ -305,7 +274,7 @@ function DesktopPinnedDivisionStack({ divisions }: DesktopPinnedDivisionStackPro
       data-division-stack="pinned"
       className="relative h-[430vh] min-h-[2950px]"
     >
-      <div className="sticky top-0 h-[100svh] overflow-clip flex flex-col justify-start pt-[96px] lg:pt-[104px] pb-10">
+      <div className="sticky top-0 h-[100svh] overflow-clip flex flex-col justify-center pt-[76px] lg:pt-[84px] pb-8">
         <motion.div
           style={{
             opacity: stageReleaseOpacity,
@@ -315,7 +284,7 @@ function DesktopPinnedDivisionStack({ divisions }: DesktopPinnedDivisionStackPro
           className="w-full max-w-[980px] mx-auto flex flex-col will-change-transform"
         >
           {/* Quiet Editorial Chapter Index & Scroll Progress Thread */}
-          <div className="mb-16 lg:mb-[86px] space-y-3">
+          <div className="mb-10 lg:mb-14 space-y-3">
             <div
               role="tablist"
               aria-label="Ratan Impex divisions"
@@ -330,16 +299,13 @@ function DesktopPinnedDivisionStack({ divisions }: DesktopPinnedDivisionStackPro
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => scrollToDivision(idx)}
-                    className={`group flex items-baseline gap-2 py-1.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[2px] whitespace-nowrap shrink-0 ${
+                    className={`group flex items-baseline py-1.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[2px] whitespace-nowrap shrink-0 ${
                       isSelected
-                        ? 'text-[#651F2D]'
-                        : 'text-[#645A52]/80 hover:text-[#28231F]'
+                        ? 'text-[#651F2D] font-semibold'
+                        : 'text-[#645A52]/80 hover:text-[#28231F] font-medium'
                     }`}
                   >
-                    <span className="font-mono text-[11.5px] font-semibold tracking-[0.12em] tabular-nums shrink-0">
-                      {division.index}
-                    </span>
-                    <span className="hidden lg:inline font-sans text-[12px] font-medium tracking-[0.01em]">
+                    <span className="type-meta">
                       {division.title}
                     </span>
                   </button>
@@ -363,7 +329,6 @@ function DesktopPinnedDivisionStack({ divisions }: DesktopPinnedDivisionStackPro
                   key={division.index}
                   division={division}
                   cardIdx={idx}
-                  totalCount={divisions.length}
                   scrollYProgress={scrollYProgress}
                   isActive={activeIndex === idx}
                 />
@@ -404,12 +369,9 @@ function VerticalDivisionSequence({
             duration: 0.58,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="relative rounded-[2px] border border-[#B49A70]/44 bg-[linear-gradient(155deg,#FAF7F1_0%,#F4EFE5_66%,#ECE3D4_100%)] shadow-[0_24px_54px_-28px_rgba(29,25,22,0.2),0_8px_20px_-12px_rgba(29,25,22,0.1)] overflow-hidden"
+          className="relative rounded-2xl border border-[#B49A70]/44 bg-[linear-gradient(155deg,#FFFDF9_0%,#FAF7F1_44%,#F0E8DA_100%)] shadow-[inset_0_1px_0_rgba(255,253,249,0.92),0_24px_54px_-28px_rgba(29,25,22,0.2),0_8px_20px_-12px_rgba(29,25,22,0.1)] overflow-hidden"
         >
-          <DivisionEditorialCardBody
-            division={division}
-            totalCount={divisions.length}
-          />
+          <DivisionEditorialCardBody division={division} />
         </motion.article>
       ))}
     </div>

@@ -129,21 +129,21 @@ export function ProductQuickViewModal({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-[#161311]/76 backdrop-blur-[5px] p-3 sm:p-6 flex items-center justify-center overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#161311]/62 backdrop-blur-md p-3 sm:p-6 flex items-center justify-center overflow-y-auto"
     >
       <motion.div
         initial={prefersReduced ? false : { opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-5xl bg-[#FAF7F1] border border-[#B49A70]/52 rounded-[2px] overflow-hidden shadow-[0_36px_80px_-20px_rgba(16,13,11,0.6)] my-auto"
+        className="ri-glass-surface relative w-full max-w-5xl rounded-2xl overflow-hidden my-auto"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label="Close product inspection"
-          className="absolute top-3.5 right-3.5 z-30 w-10 h-10 rounded-[2px] bg-[#FAF7F1]/95 hover:bg-[#28231F] border border-[#B49A70]/48 text-[#28231F] hover:text-[#FAF7F1] flex items-center justify-center transition-colors cursor-pointer"
+          className="ri-glass-control absolute top-3.5 right-3.5 z-30 w-10 h-10 rounded-xl text-[#28231F] hover:text-[#651F2D] flex items-center justify-center cursor-pointer"
         >
           <X className="w-4 h-4" strokeWidth={1.7} />
         </button>
@@ -193,15 +193,10 @@ export function ProductQuickViewModal({
                 interactiveHover={false}
               />
             </div>
-
-            <div className="relative z-10 pt-3 border-t border-[#B49A70]/20 flex items-center justify-between gap-2 type-meta text-[#645A52]">
-              <span>B2B Trade Specification Specimen</span>
-              <span className="truncate max-w-[18ch]">{product.subcategory}</span>
-            </div>
           </div>
 
           {/* Right: Structured B2B Specification & Shortlist Panel */}
-          <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 max-h-[82vh] md:max-h-[88vh] overflow-y-auto bg-[#FAF7F1]">
+          <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 max-h-[82vh] md:max-h-[88vh] overflow-y-auto bg-[#FAF7F1]/75">
             <div className="space-y-4">
               <div className="pr-8 space-y-1.5">
                 <p className="type-kicker-sm text-[#7A633E]">
@@ -209,18 +204,18 @@ export function ProductQuickViewModal({
                 </p>
                 <h2
                   id="quick-view-product-title"
-                  className="font-display text-2xl sm:text-[32px] font-normal leading-[1.1] tracking-[-0.015em] text-[#28231F]"
+                  className="type-subsection-title text-[#28231F]"
                 >
                   {product.name}
                 </h2>
               </div>
 
-              <p className="type-body-sm text-[#28231F]/84 leading-relaxed">
+              <p className="type-body-sm text-[#28231F]/84">
                 {product.description}
               </p>
 
               {/* Verified Specifications Ledger */}
-              <dl className="border-t border-b border-[#B49A70]/32 divide-y divide-[#B49A70]/20 text-[13px]">
+              <dl className="border-t border-b border-[#B49A70]/32 divide-y divide-[#B49A70]/20 type-body-sm">
                 {specs.map((row) => (
                   <div
                     key={row.label}
@@ -240,7 +235,7 @@ export function ProductQuickViewModal({
               {addedNotice && (
                 <div
                   role="status"
-                  className="px-3.5 py-2.5 rounded-[2px] bg-[#1D1916] text-[#FAF7F1] border border-[#B49A70]/50 flex items-center justify-between gap-3 text-xs"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#1D1916] text-[#FAF7F1] border border-[#B49A70]/50 flex items-center justify-between gap-3 text-xs"
                 >
                   <span className="inline-flex items-center gap-2 font-medium">
                     <Check className="w-3.5 h-3.5 text-[#CDB994] shrink-0" strokeWidth={2} />
@@ -262,7 +257,7 @@ export function ProductQuickViewModal({
               )}
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center bg-[#F4EFE5] border border-[#B49A70]/48 rounded-[2px]">
+                <div className="inline-flex items-center bg-[#F4EFE5] border border-[#B49A70]/48 rounded-xl overflow-hidden">
                   <button
                     type="button"
                     aria-label="Decrease quantity"
@@ -311,14 +306,14 @@ export function ProductQuickViewModal({
                   onClick={() =>
                     trackWhatsAppClick('quick_view_modal', `${product.brandName} - ${product.name}`)
                   }
-                  className="ri-btn-secondary min-h-[42px] px-3 py-2 text-[11px]"
+                  className="ri-btn-secondary min-h-[44px] px-3 py-2"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                   <span>WhatsApp</span>
                 </a>
                 <a
                   href={mailtoUrl}
-                  className="ri-btn-secondary min-h-[42px] px-3 py-2 text-[11px]"
+                  className="ri-btn-secondary min-h-[44px] px-3 py-2"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                   <span>Email Desk</span>

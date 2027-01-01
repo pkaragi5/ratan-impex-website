@@ -123,7 +123,7 @@ function PortraitExhibitFrame({
         className="group relative"
       >
         <div
-          className="relative p-3 sm:p-4 bg-[#FAF7F1] border border-[#B49A70]/55 rounded-[2px] shadow-[0_32px_72px_-24px_rgba(0,0,0,0.68),0_10px_24px_-12px_rgba(0,0,0,0.45)] group-hover:border-[#CDB994] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+          className="relative p-3 sm:p-4 bg-[#FAF7F1] border border-[#B49A70]/55 rounded-2xl shadow-[0_32px_72px_-24px_rgba(0,0,0,0.68),0_10px_24px_-12px_rgba(0,0,0,0.45)] group-hover:border-[#CDB994] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
           style={
             reducedMotion
               ? undefined
@@ -136,24 +136,24 @@ function PortraitExhibitFrame({
           {/* Precision Antique-Brass Corner Accents */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t border-l border-[#B49A70]/75"
+            className="pointer-events-none absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-[#B49A70]/75 rounded-tl-sm"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t border-r border-[#B49A70]/75"
+            className="pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-[#B49A70]/75 rounded-tr-sm"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b border-l border-[#B49A70]/75"
+            className="pointer-events-none absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-[#B49A70]/75 rounded-bl-sm"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b border-r border-[#B49A70]/75"
+            className="pointer-events-none absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-[#B49A70]/75 rounded-br-sm"
           />
 
           {/* Natural Aspect-Ratio Aperture — Zero Face Cropping */}
           <div
-            className={`relative w-full ${person.aspectClass} overflow-hidden rounded-[1px] bg-[#E7DDCC]`}
+            className={`relative w-full ${person.aspectClass} overflow-hidden rounded-xl bg-[#E7DDCC]`}
           >
             <img
               src={person.imageSrc}
@@ -201,10 +201,7 @@ function PortraitExhibitFrame({
           }}
           className="space-y-2.5"
         >
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CDB994]">
-            {isPrimary ? 'Portrait I · Leadership' : 'Portrait II · Leadership'}
-          </p>
-          <h3 className="font-display font-normal text-[#FAF7F1] text-[1.95rem] sm:text-[2.35rem] leading-[1.06] tracking-[0.04em]">
+          <h3 className="type-subsection-title text-[#FAF7F1] tracking-[0.04em]">
             {person.displayName}
           </h3>
           <div
@@ -222,7 +219,7 @@ function PortraitExhibitFrame({
             delay: quoteRevealDelay,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="ri-hanging-quote font-display italic font-normal text-[#E4D5BA] text-[1.15rem] sm:text-[1.28rem] leading-[1.52] max-w-[34ch]"
+          className="ri-hanging-quote font-display italic font-normal text-[#E4D5BA] type-lead max-w-[34ch]"
         >
           {person.editorialQuote}
         </motion.p>
@@ -257,7 +254,7 @@ export function TeamPortraitExhibition() {
       aria-labelledby="people-behind-ratan-impex-heading"
       className="relative overflow-hidden bg-[#1D1916] text-[#FAF7F1] border-y border-[#B49A70]/30"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-20 sm:pb-28">
+      <div className="ri-container ri-section-compact">
         {/* Editorial Section Opening */}
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, y: 18 }}
@@ -272,7 +269,7 @@ export function TeamPortraitExhibition() {
           </div>
           <h2
             id="people-behind-ratan-impex-heading"
-            className="font-display font-normal text-[#FAF7F1] text-[clamp(2.1rem,3.7vw,3.25rem)] leading-[1.06] tracking-[-0.018em] text-balance"
+            className="type-section-title text-[#FAF7F1]"
           >
             Stewardship Built on{' '}
             <span className="italic text-[#E4D5BA]">Partnership &amp; Trust.</span>

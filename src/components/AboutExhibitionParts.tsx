@@ -298,9 +298,9 @@ export function AboutOpeningHero({
             ? undefined
             : { y: headlineY, opacity: headlineOpacity }
         }
-        className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 my-auto pt-4 pb-24 sm:py-10"
+        className="relative z-10 ri-container my-auto pt-4 pb-24 sm:py-10"
       >
-        <div className="max-w-xl lg:max-w-[44%] space-y-6 sm:space-y-7">
+        <div className="max-w-xl lg:max-w-[44%] space-y-5 sm:space-y-6">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2.5 type-meta text-[#F4EFE5]/78"
@@ -319,16 +319,9 @@ export function AboutOpeningHero({
             <span className="text-[#CDB994] font-medium">About Us</span>
           </nav>
 
-          <div className="flex items-center gap-3.5">
-            <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
-            <p data-morph-id="about-eyebrow" className="type-kicker text-[#CDB994]">
-              About Ratan Impex · Founded in {COMPANY_INFO.foundedYear}
-            </p>
-          </div>
-
           <h1
             data-morph-id="about-title"
-            className="font-display font-normal text-[#FAF7F1] text-[clamp(2.7rem,5.4vw,5rem)] leading-[0.94] tracking-[-0.028em]"
+            className="type-display-hero text-[#FAF7F1]"
           >
             Bringing Global Brands{' '}
             <span className="italic text-[#E4D5BA]">Closer to India.</span>
@@ -348,7 +341,7 @@ export function AboutOpeningHero({
       </motion.div>
 
       {/* Bottom Exhibition Baseline + Scroll Cue */}
-      <div className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 pt-4 border-t border-[#B49A70]/22">
+      <div className="relative z-10 ri-container flex items-center justify-between gap-4 pt-4 border-t border-[#B49A70]/22">
         <button
           type="button"
           onClick={onScrollToStory}
@@ -357,10 +350,6 @@ export function AboutOpeningHero({
           <span>Scroll to explore</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" strokeWidth={1.6} aria-hidden="true" />
         </button>
-
-        <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#F4EFE5]/72">
-          House Dossier · {COMPANY_INFO.city}, {COMPANY_INFO.country}
-        </span>
       </div>
     </section>
   );
@@ -415,9 +404,9 @@ export function AboutStorySection() {
       id="our-story"
       ref={storyRef}
       aria-labelledby="about-story-heading"
-      className="relative pt-14 sm:pt-18 lg:pt-20 pb-20 sm:pb-26 lg:pb-32 bg-[#F4EFE5] text-[#28231F] overflow-x-clip"
+      className="relative ri-section bg-[#F4EFE5] text-[#28231F] overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 space-y-16 sm:space-y-22">
+      <div className="ri-container space-y-14 sm:space-y-18">
         {/* Story Prologue: Editorial Heading + Portfolio Showcase Companion */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end pb-12 border-b border-[#B49A70]/34">
           <div className="lg:col-span-6 space-y-4">
@@ -441,7 +430,7 @@ export function AboutStorySection() {
           >
             <figure
               data-morph-id="about-portfolio-frame"
-              className="relative overflow-hidden rounded-[2px] border border-[#B49A70]/36 bg-[#FAF7F1] p-3"
+              className="relative overflow-hidden rounded-2xl border border-[#B49A70]/36 bg-[#FAF7F1] p-3 shadow-[0_22px_50px_-28px_rgba(40,35,31,0.22)]"
             >
               <img
                 src="/assets/aistudio/image_83756e52.webp"
@@ -453,7 +442,7 @@ export function AboutStorySection() {
                 loading="eager"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-full h-auto object-contain block rounded-[1px]"
+                className="w-full h-auto object-contain block rounded-xl"
               />
             </figure>
           </motion.div>
@@ -467,22 +456,16 @@ export function AboutStorySection() {
               <p className="type-kicker-sm text-[#7A633E]">Year Established</p>
               <p
                 aria-label={`Founded in ${COMPANY_INFO.foundedYear}`}
-                className="font-display font-normal text-[#651F2D] text-[clamp(4.4rem,8.5vw,6.85rem)] leading-[0.88] tracking-[-0.03em] tabular-nums"
+                className="type-display-numeral text-[#651F2D]"
               >
                 {displayYear}
               </p>
-              <div className="pt-3 flex items-center gap-3">
-                <span className="w-10 h-px bg-[#B49A70]" aria-hidden="true" />
-                <span className="type-meta text-[#645A52]">
-                  {COMPANY_INFO.city} · {COMPANY_INFO.state}
-                </span>
-              </div>
             </div>
 
             {/* Secondary Brand & Supply Chain Companion */}
             <motion.figure
               style={prefersReduced ? undefined : { y: companionParallax }}
-              className="hidden lg:block overflow-hidden rounded-[2px] border border-[#B49A70]/30 bg-[#28231F]"
+              className="hidden lg:block overflow-hidden rounded-2xl border border-[#B49A70]/34 bg-[#28231F] shadow-[0_20px_44px_-24px_rgba(40,35,31,0.26)]"
             >
               <img
                 src={EDITORIAL_IMAGES.warehouseHero}
@@ -518,10 +501,9 @@ export function AboutStorySection() {
             <div className="space-y-12 sm:space-y-16">
               <motion.div
                 style={prefersReduced ? undefined : { opacity: p1Opacity, y: p1Y }}
-                className="space-y-4 pb-10 border-b border-[#B49A70]/24"
+                className="pb-10 border-b border-[#B49A70]/24"
               >
-                <p className="type-kicker-sm text-[#7A633E]">01 · Brand Portfolio &amp; Market</p>
-                <p className="font-display text-[1.45rem] sm:text-[1.72rem] leading-[1.42] tracking-[-0.008em] text-[#28231F] max-w-[46ch]">
+                <p className="type-subsection-title text-[#28231F] leading-[1.42] max-w-[46ch]">
                   Headquartered in Hyderabad, we specialise in the marketing, brand development, and
                   distribution of global confectionery, biscuits, and beverages. Over the years, we
                   have continued to strengthen our distribution capabilities and build lasting
@@ -533,16 +515,15 @@ export function AboutStorySection() {
                 style={prefersReduced ? undefined : { opacity: p2Opacity, y: p2Y }}
                 className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-10 border-b border-[#B49A70]/24"
               >
-                <div className="md:col-span-7 space-y-3">
-                  <p className="type-kicker-sm text-[#7A633E]">02 · Nationwide Operations</p>
-                  <p className="type-body text-[#28231F]/86 leading-[1.82] max-w-[56ch]">
+                <div className="md:col-span-7">
+                  <p className="type-body text-[#28231F]/86 max-w-[58ch]">
                     Behind our operations is an experienced team working across sales, marketing,
                     supply chain, and logistics, ensuring that our products reach retail chains,
                     wholesalers, and regional trade partners across India.
                   </p>
                 </div>
                 <div className="md:col-span-5">
-                  <div className="overflow-hidden rounded-[2px] border border-[#B49A70]/30 bg-[#28231F]">
+                  <div className="overflow-hidden rounded-2xl border border-[#B49A70]/34 bg-[#28231F] shadow-[0_18px_38px_-22px_rgba(40,35,31,0.24)]">
                     <img
                       src={EDITORIAL_IMAGES.retailAisle}
                       alt="International packaged food retail presence across India"
@@ -559,10 +540,8 @@ export function AboutStorySection() {
 
               <motion.div
                 style={prefersReduced ? undefined : { opacity: p3Opacity, y: p3Y }}
-                className="space-y-3"
               >
-                <p className="type-kicker-sm text-[#7A633E]">03 · Distribution Philosophy</p>
-                <p className="font-display italic text-[1.55rem] sm:text-[1.88rem] leading-[1.38] text-[#651F2D] max-w-[44ch]">
+                <p className="type-quote italic text-[#651F2D] max-w-[44ch]">
                   We believe that good products deserve the right market, the right distribution, and
                   the right partnerships. That&apos;s what drives us forward.
                 </p>
@@ -572,12 +551,9 @@ export function AboutStorySection() {
         </div>
 
         {/* Verified Heritage & Scale Progression Ledger */}
-        <div className="pt-10 border-t border-[#28231F]/16 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#28231F]/14 bg-[#FAF7F1] border border-[#28231F]/12">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#B49A70]/24 ri-panel overflow-hidden">
           <div className="p-6 sm:p-7 space-y-2.5">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E]">
-              Foundation · {COMPANY_INFO.foundedYear}
-            </p>
-            <h3 className="font-display text-[24px] font-normal text-[#28231F] leading-snug">
+            <h3 className="type-card-title text-[#28231F]">
               Established in Hyderabad
             </h3>
             <p className="type-body-sm text-[#645A52]">
@@ -587,10 +563,7 @@ export function AboutStorySection() {
           </div>
 
           <div className="p-6 sm:p-7 space-y-2.5">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E] tabular-nums">
-              Curated Portfolio · 12 Houses
-            </p>
-            <h3 className="font-display text-[24px] font-normal text-[#28231F] leading-snug">
+            <h3 className="type-card-title text-[#28231F]">
               {TOTAL_CATALOGUE_SKU_COUNT} Authentic SKUs
             </h3>
             <p className="type-body-sm text-[#645A52]">
@@ -600,10 +573,7 @@ export function AboutStorySection() {
           </div>
 
           <div className="p-6 sm:p-7 space-y-2.5">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E]">
-              National Representation
-            </p>
-            <h3 className="font-display text-[24px] font-normal text-[#28231F] leading-snug">
+            <h3 className="type-card-title text-[#28231F]">
               HQ &amp; Regional Offices
             </h3>
             <p className="type-body-sm text-[#645A52]">
@@ -629,20 +599,14 @@ export function AboutInternationalPartnersBand({
   return (
     <section
       aria-labelledby="about-brand-partners-heading"
-      className="relative py-20 sm:py-26 lg:py-28 bg-[#651F2D] text-[#FAF7F1] border-y border-[#4E1622] overflow-hidden"
+      className="relative ri-section bg-[#651F2D] text-[#FAF7F1] border-y border-[#4E1622] overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 space-y-12">
+      <div className="ri-container space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-9 border-b border-[#FAF7F1]/20">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center gap-3.5">
-              <span aria-hidden="true" className="w-7 h-px bg-[#CDB994]" />
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#E4D5BA]">
-                For International Brand Partners
-              </p>
-            </div>
+          <div className="lg:col-span-7">
             <h2
               id="about-brand-partners-heading"
-              className="font-display font-normal text-[clamp(2.15rem,4vw,3.5rem)] leading-[0.98] tracking-[-0.022em] text-[#FAF7F1]"
+              className="type-section-title text-[#FAF7F1]"
             >
               Disciplined Stewardship for{' '}
               <span className="italic text-[#E4D5BA]">Global FMCG Houses.</span>
@@ -650,7 +614,7 @@ export function AboutInternationalPartnersBand({
           </div>
 
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-[15px] leading-[1.68] text-[#FAF7F1]/84">
+            <p className="type-lead text-[#FAF7F1]/84 max-w-[56ch]">
               Entering or scaling in India demands more than container clearance. We represent every
               principal with structured category placement, transparent compliance, and enduring
               channel partnerships.
@@ -658,10 +622,10 @@ export function AboutInternationalPartnersBand({
             <button
               type="button"
               onClick={() => onNavigate('/contact/?buyerType=brand-partner')}
-              className="inline-flex items-center gap-2.5 min-h-[46px] px-6 py-3 bg-[#FAF7F1] hover:bg-[#EFE7DA] text-[#1D1916] font-sans text-[11px] font-semibold uppercase tracking-[0.17em] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2.5 min-h-[46px] px-6 py-3 rounded-xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F6F0E6_100%)] hover:brightness-105 text-[#1D1916] border border-[#FAF7F1]/80 type-btn font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-14px_rgba(20,6,9,0.58)] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
               <span>Initiate Brand Partnership</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <ArrowRight className="w-3.5 h-3.5 text-[#651F2D]" strokeWidth={1.7} />
             </button>
           </div>
         </div>
@@ -670,14 +634,14 @@ export function AboutInternationalPartnersBand({
           <div className="space-y-3 border-t border-[#FAF7F1]/20 pt-5">
             <div className="flex items-center gap-2.5 text-[#E4D5BA]">
               <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em]">
-                01 · Regulatory Governance
+              <span className="type-kicker-sm">
+                Regulatory Governance
               </span>
             </div>
-            <h3 className="font-display text-[23px] font-normal text-[#FAF7F1]">
+            <h3 className="type-card-title text-[#FAF7F1]">
               FSSAI-Licensed Import Discipline
             </h3>
-            <p className="text-[13.5px] leading-[1.65] text-[#FAF7F1]/78">
+            <p className="type-body-sm text-[#FAF7F1]/78">
               Licensed under FSSAI {COMPANY_INFO.fssaiNumber}, managing compliant documentation,
               labelling coordination, and structured inventory stewardship from arrival to shelf.
             </p>
@@ -686,14 +650,14 @@ export function AboutInternationalPartnersBand({
           <div className="space-y-3 border-t border-[#FAF7F1]/20 pt-5">
             <div className="flex items-center gap-2.5 text-[#E4D5BA]">
               <Building2 className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em]">
-                02 · Multi-City Presence
+              <span className="type-kicker-sm">
+                Multi-City Presence
               </span>
             </div>
-            <h3 className="font-display text-[23px] font-normal text-[#FAF7F1]">
+            <h3 className="type-card-title text-[#FAF7F1]">
               Pan-India Channel Penetration
             </h3>
-            <p className="text-[13.5px] leading-[1.65] text-[#FAF7F1]/78">
+            <p className="type-body-sm text-[#FAF7F1]/78">
               Coordinated from our Hyderabad headquarters alongside regional offices in Ahmedabad,
               Mumbai, and Bangalore—reaching 150+ distributor partners across 25+ states.
             </p>
@@ -702,14 +666,14 @@ export function AboutInternationalPartnersBand({
           <div className="space-y-3 border-t border-[#FAF7F1]/20 pt-5">
             <div className="flex items-center gap-2.5 text-[#E4D5BA]">
               <Globe2 className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em]">
-                03 · Brand Development
+              <span className="type-kicker-sm">
+                Brand Development
               </span>
             </div>
-            <h3 className="font-display text-[23px] font-normal text-[#FAF7F1]">
+            <h3 className="type-card-title text-[#FAF7F1]">
               Long-Term Shelf Equity
             </h3>
-            <p className="text-[13.5px] leading-[1.65] text-[#FAF7F1]/78">
+            <p className="type-body-sm text-[#FAF7F1]/78">
               Dedicated sales, marketing, and supply-chain teams placing international ranges across
               modern supermarkets, gourmet stores, wholesale clusters, and HORECA accounts.
             </p>
@@ -739,9 +703,9 @@ export function AboutHeadquartersSection() {
     <section
       ref={hqRef}
       aria-labelledby="about-hq-heading"
-      className="py-18 sm:py-24 lg:py-28 bg-[#E7DDCC] border-y border-[#B49A70]/32 text-[#28231F]"
+      className="ri-section-compact bg-[#E7DDCC] border-y border-[#B49A70]/32 text-[#28231F]"
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
+      <div className="ri-container">
         <motion.div
           data-morph-id="about-hq-card"
           style={prefersReduced ? undefined : { y: panelY, opacity: panelOpacity }}
@@ -854,14 +818,14 @@ function AnimatedStatDisplay({
 
   if (isFssai) {
     return (
-      <span className="font-mono text-[clamp(1.45rem,2.45vw,2.15rem)] font-medium tracking-[0.06em] text-[#FAF7F1] tabular-nums break-all">
+      <span className="type-subsection-title font-mono tracking-[0.06em] text-[#FAF7F1] tabular-nums break-all">
         {value}
       </span>
     );
   }
 
   return (
-    <span className="font-display font-normal text-[clamp(3.3rem,6vw,5.25rem)] leading-[0.95] tracking-[-0.02em] text-[#FAF7F1] tabular-nums">
+    <span className="type-display-stat text-[#FAF7F1]">
       {count}
       {suffix}
     </span>
@@ -885,19 +849,18 @@ export function AboutStatutoryInstallation() {
       ref={sectionRef}
       data-morph-id="about-ledger"
       aria-labelledby="about-statutory-heading"
-      className="relative py-20 sm:py-28 lg:py-32 text-[#FAF7F1] overflow-hidden"
+      className="relative ri-section text-[#FAF7F1] overflow-hidden"
       style={{
         background:
           'linear-gradient(180deg, #1D1916 0%, #28231F 50%, #1B1714 100%)',
       }}
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 space-y-14 sm:space-y-18">
+      <div className="ri-container space-y-12 sm:space-y-16">
         <motion.div
           style={prefersReduced ? undefined : { y: revealY, opacity: revealOpacity }}
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#B49A70]/30"
         >
-          <div className="space-y-3">
-            <p className="type-kicker text-[#CDB994]">Statutory Record</p>
+          <div>
             <h2 id="about-statutory-heading" className="type-section-title text-[#FAF7F1]">
               Regulatory &amp; Distribution Disclosures
             </h2>

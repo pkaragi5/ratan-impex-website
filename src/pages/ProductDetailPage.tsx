@@ -66,10 +66,10 @@ export function ProductDetailPage({
   if (!match) {
     return (
       <div className="ri-page">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 text-center space-y-5">
+        <div className="ri-container ri-section text-center space-y-5">
           <p className="type-kicker text-[#7A633E]">Our Products</p>
           <h1 className="type-subsection-title text-[#28231F]">Product Not Found</h1>
-          <p className="type-body-sm text-[#645A52]">
+          <p className="type-body-sm text-[#645A52] max-w-[54ch] mx-auto">
             We couldn&apos;t find that product in our current catalogue.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -180,7 +180,7 @@ export function ProductDetailPage({
     <div className="ri-page">
       {/* Deep Architectural Top Breadcrumb Band */}
       <section className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-28 lg:pt-30 pb-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="ri-container flex flex-wrap items-center justify-between gap-4">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 type-meta text-[#F4EFE5]/84"
@@ -238,12 +238,12 @@ export function ProductDetailPage({
       </section>
 
       {/* Main Contiguous Showroom Product Presentation */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-[#F4EFE5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <section className="ri-section bg-[#F4EFE5]">
+        <div className="ri-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Left: Sticky Architectural Museum-Plinth Packaging Stage */}
           <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-3">
-            <div className="p-3 sm:p-4 bg-[#FAF7F1] border border-[#28231F]/16 shadow-[0_22px_48px_-28px_rgba(29,25,22,0.24)]">
-              <div className="bg-[#FFFFFF] border border-[#B49A70]/30 rounded-[1px] overflow-hidden">
+            <div className="p-3 sm:p-4 bg-[#FAF7F1] border border-[#B49A70]/34 rounded-2xl shadow-[0_24px_52px_-28px_rgba(29,25,22,0.24)]">
+              <div className="bg-[#FFFFFF] border border-[#B49A70]/28 rounded-xl overflow-hidden">
                 {catalogueProduct ? (
                   <CatalogueProductImage
                     product={catalogueProduct}
@@ -272,14 +272,6 @@ export function ProductDetailPage({
                   />
                 )}
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#28231F]/12 flex items-center justify-between gap-3 text-[10.5px] font-mono uppercase tracking-[0.15em] text-[#7A633E]">
-                <span className="truncate">
-                  {brand.name} · {catalogueProduct ? catalogueProduct.country : brand.country}
-                </span>
-                <span className="shrink-0 tabular-nums">
-                  {catalogueProduct?.netWeight || 'Authentic Import Pack'}
-                </span>
-              </div>
             </div>
           </div>
 
@@ -292,18 +284,17 @@ export function ProductDetailPage({
               <h1 className="type-hero-page-title text-[#28231F]">
                 {variant.name}
               </h1>
-              <p className="type-lead text-[#28231F]/84">
+              <p className="type-lead text-[#28231F]/84 max-w-[60ch]">
                 {scrollyProduct ? scrollyProduct.detailsSection.description : variant.description}
               </p>
             </div>
 
             {/* Verified Specifications Ledger */}
-            <div className="bg-[#FAF7F1] border border-[#B49A70]/34 rounded-[2px] overflow-hidden">
-              <div className="px-5 py-3.5 bg-[#F4EFE5]/70 border-b border-[#B49A70]/26 flex items-center justify-between gap-3">
-                <h2 className="font-display text-lg font-medium text-[#28231F]">
+            <div className="ri-panel overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#F4EFE5]/70 border-b border-[#B49A70]/26">
+                <h2 className="type-card-title text-[#28231F]">
                   Product Specifications
                 </h2>
-                <span className="type-meta text-[#645A52]">B2B Trade Format</span>
               </div>
               <dl className="divide-y divide-[#B49A70]/22">
                 {infoRows.map((row) => (
@@ -321,7 +312,7 @@ export function ProductDetailPage({
             </div>
 
             {/* Contiguous B2B Shortlist & Direct Desk Actions */}
-            <div className="bg-[#FAF7F1] border border-[#B49A70]/36 rounded-[2px] p-6 space-y-5">
+            <div className="ri-panel p-6 space-y-5">
               <div className="space-y-1">
                 <p className="type-kicker-sm text-[#7A633E]">Wholesale &amp; Trade Desk</p>
                 <p className="type-body-sm text-[#645A52]">
@@ -332,7 +323,7 @@ export function ProductDetailPage({
 
               <div className="flex flex-wrap items-center gap-3">
                 {catalogueProduct && onAddToEnquiry && (
-                  <div className="inline-flex items-center bg-[#F4EFE5] border border-[#B49A70]/48 rounded-[2px]">
+                  <div className="inline-flex items-center bg-[#F4EFE5] border border-[#B49A70]/48 rounded-xl overflow-hidden">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
@@ -421,7 +412,7 @@ export function ProductDetailPage({
                   <button
                     type="button"
                     onClick={onOpenShortlist}
-                    className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#651F2D] hover:text-[#28231F] cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 type-btn-sm font-semibold text-[#651F2D] hover:text-[#28231F] cursor-pointer"
                   >
                     <ClipboardList className="w-3.5 h-3.5" strokeWidth={1.6} />
                     <span>Open Shortlist</span>
@@ -439,15 +430,12 @@ export function ProductDetailPage({
 
       {/* Related Brand SKUs Visual Grid */}
       {siblingCatalogueProducts.length > 0 && (
-        <section className="py-16 sm:py-20 bg-[#FAF7F1] border-t border-[#B49A70]/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <section className="ri-section bg-[#FAF7F1] border-t border-[#B49A70]/30">
+          <div className="ri-container space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#B49A70]/26">
-              <div className="space-y-1.5">
-                <p className="type-kicker text-[#7A633E]">Same Brand House</p>
-                <h2 className="type-subsection-title text-[#28231F]">
-                  More from {brand.name}
-                </h2>
-              </div>
+              <h2 className="type-subsection-title text-[#28231F]">
+                More from {brand.name}
+              </h2>
               <button
                 type="button"
                 onClick={() => onNavigate(brandRoute)}
@@ -472,14 +460,14 @@ export function ProductDetailPage({
                       e.preventDefault();
                       onNavigate(sibUrl);
                     }}
-                    className="group bg-[#F4EFE5]/55 hover:bg-[#FAF7F1] border border-[#B49A70]/30 hover:border-[#B49A70]/80 rounded-[2px] overflow-hidden flex flex-col justify-between transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5"
+                    className="ri-card-cq group bg-[#FAF7F1] hover:bg-[#FFFFFF] border border-[#B49A70]/34 hover:border-[#B49A70]/85 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_10px_24px_-18px_rgba(29,25,22,0.16)] transition-[transform,background-color,border-color,box-shadow] duration-200 hover:-translate-y-1"
                   >
                     <div className="border-b border-[#B49A70]/20 bg-[#FFFFFF]">
                       <CatalogueProductImage product={sib} brand={catBrand} />
                     </div>
                     <div className="p-5 space-y-1.5">
                       <p className="type-kicker-sm text-[#7A633E]">{sib.subcategory}</p>
-                      <h3 className="type-card-title text-[#28231F] group-hover:text-[#651F2D] transition-colors">
+                      <h3 className="ri-card-cq-title text-[#28231F] group-hover:text-[#651F2D] transition-colors">
                         {sib.name}
                       </h3>
                       {(sib.netWeight || sib.packsPerCarton) && (

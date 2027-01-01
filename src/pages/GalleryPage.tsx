@@ -305,7 +305,6 @@ export function GalleryPage({
       darkTheme = false,
       eager = false,
     } = options;
-    const plateCode = `PL. ${String(globalIdx + 1).padStart(2, '0')}`;
     const isShortlisted = Boolean(
       item.catalogueProduct && shortlistedProductIds.has(item.catalogueProduct.id),
     );
@@ -314,10 +313,10 @@ export function GalleryPage({
       <article
         key={item.id}
         data-morph-id={globalIdx < 6 ? `gallery-card-${globalIdx}` : undefined}
-        className={`group rounded-[1px] overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-250 hover:-translate-y-0.5 ${
+        className={`ri-card-cq group rounded-2xl overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-250 hover:-translate-y-1 ${
           darkTheme
-            ? 'bg-[#26201C] border border-[#B49A70]/30 hover:border-[#CDB994] text-[#FAF7F1] hover:shadow-[0_24px_48px_-24px_rgba(0,0,0,0.65)]'
-            : 'bg-[#FAF7F1] border border-[#28231F]/16 hover:border-[#651F2D]/55 text-[#28231F] hover:shadow-[0_20px_40px_-24px_rgba(40,35,31,0.22)]'
+            ? 'bg-[#26201C] border border-[#B49A70]/30 hover:border-[#CDB994] text-[#FAF7F1] shadow-[0_18px_38px_-24px_rgba(0,0,0,0.55)] hover:shadow-[0_26px_54px_-22px_rgba(0,0,0,0.72)]'
+            : 'bg-[#FAF7F1] border border-[#B49A70]/34 hover:border-[#651F2D]/55 text-[#28231F] shadow-[0_14px_32px_-24px_rgba(40,35,31,0.16)] hover:shadow-[0_24px_48px_-24px_rgba(40,35,31,0.26)]'
         } ${spanClass}`}
       >
         <button
@@ -350,17 +349,7 @@ export function GalleryPage({
           />
           <span
             aria-hidden="true"
-            className={`absolute top-3.5 left-3.5 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] tabular-nums ${
-              darkTheme
-                ? 'bg-[#1D1916]/90 border border-[#B49A70]/45 text-[#E4D5BA]'
-                : 'bg-[#FAF7F1]/94 border border-[#28231F]/16 text-[#28231F]'
-            }`}
-          >
-            {plateCode}
-          </span>
-          <span
-            aria-hidden="true"
-            className="absolute top-3.5 right-3.5 w-9 h-9 rounded-[1px] bg-[#1D1916]/88 border border-[#B49A70]/45 text-[#FAF7F1] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+            className="ri-glass-control absolute top-3.5 right-3.5 w-9 h-9 rounded-xl text-[#28231F] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
           >
             <Expand className="w-3.5 h-3.5" strokeWidth={1.6} />
           </span>
@@ -373,14 +362,14 @@ export function GalleryPage({
         >
           <div className="space-y-1.5">
             <p
-              className={`font-mono text-[10px] uppercase tracking-[0.16em] ${
+              className={`type-mono-index uppercase ${
                 darkTheme ? 'text-[#CDB994]' : 'text-[#7A633E]'
               }`}
             >
               {item.category}
             </p>
             <h3
-              className={`font-display font-normal leading-[1.15] text-[1.35rem] sm:text-[1.48rem] ${
+              className={`ri-card-cq-title ${
                 darkTheme ? 'text-[#FAF7F1]' : 'text-[#28231F]'
               }`}
             >
@@ -400,7 +389,7 @@ export function GalleryPage({
               <button
                 type="button"
                 onClick={() => onNavigate(item.linkPath!)}
-                className={`inline-flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-[0.15em] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`min-h-[44px] inline-flex items-center gap-1.5 type-btn transition-colors cursor-pointer ${
                   darkTheme
                     ? 'text-[#E4D5BA] hover:text-[#FAF7F1]'
                     : 'text-[#28231F] hover:text-[#651F2D]'
@@ -415,7 +404,7 @@ export function GalleryPage({
               <button
                 type="button"
                 onClick={() => onAddToEnquiry(item.catalogueProduct!, 1)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[1px] border font-sans text-[10px] font-semibold uppercase tracking-[0.13em] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border type-btn-sm font-semibold transition-colors cursor-pointer ${
                   isShortlisted
                     ? 'bg-[#651F2D] border-[#651F2D] text-[#FAF7F1]'
                     : darkTheme
@@ -447,9 +436,9 @@ export function GalleryPage({
       {/* Porcelain Ivory Museum Exhibition Archive Masthead */}
       <section
         data-morph-id="gallery-header-bg"
-        className="relative bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16"
+        className="relative bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 ri-page-hero"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
+        <div className="ri-container space-y-8">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2.5 type-meta text-[#645A52]"
@@ -469,29 +458,20 @@ export function GalleryPage({
           </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-            <div className="lg:col-span-8 space-y-4">
-              <div className="flex items-center gap-3.5">
-                <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
-                <p data-morph-id="gallery-eyebrow" className="type-kicker text-[#7A633E]">
-                  Curated Visual Exhibition · Campaigns, Packaging &amp; Trade
-                </p>
-              </div>
+            <div className="lg:col-span-8">
               <h1
                 data-morph-id="gallery-title"
-                className="font-display font-normal text-[#28231F] text-[clamp(2.65rem,5.2vw,4.9rem)] leading-[0.94] tracking-[-0.028em]"
+                className="type-display-hero text-[#28231F]"
               >
                 Ratan Impex{' '}
                 <span className="italic text-[#651F2D]">Portfolio Gallery.</span>
               </h1>
             </div>
 
-            <div className="lg:col-span-4 lg:border-l lg:border-[#28231F]/16 lg:pl-8 space-y-3">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E] tabular-nums">
-                {allItems.length} Archival Plates · Hyderabad
-              </p>
-              <p className="type-body-sm text-[#645A52]">
-                Inspect authentic brand visuals, studio packaging specimens, and distribution scenes
-                connecting international food houses with businesses across India.
+            <div className="lg:col-span-4 lg:border-l lg:border-[#28231F]/16 lg:pl-8">
+              <p className="type-body-sm text-[#645A52] max-w-[46ch]">
+                Authentic brand visuals, studio packaging, and distribution scenes connecting
+                international food houses with businesses across India.
               </p>
             </div>
           </div>
@@ -512,10 +492,10 @@ export function GalleryPage({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] px-4 py-2 rounded-[1px] font-sans text-[11px] uppercase tracking-[0.14em] whitespace-nowrap border transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-4 py-2 rounded-xl type-btn border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#651F2D] border-[#651F2D] text-[#FAF7F1] font-medium'
-                        : 'bg-[#FAF7F1] border-[#28231F]/18 text-[#28231F] hover:border-[#651F2D] hover:text-[#651F2D]'
+                        ? 'bg-[#651F2D] border-[#651F2D] text-[#FAF7F1] font-medium shadow-xs'
+                        : 'bg-[#FAF7F1] border-[#B49A70]/36 text-[#28231F] hover:border-[#651F2D] hover:text-[#651F2D]'
                     }`}
                   >
                     {category}
@@ -524,8 +504,8 @@ export function GalleryPage({
               })}
             </div>
 
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#645A52] tabular-nums">
-              Showing {visibleItems.length} {visibleItems.length === 1 ? 'plate' : 'plates'}
+            <p className="type-meta text-[#645A52] tabular-nums">
+              Showing {visibleItems.length} {visibleItems.length === 1 ? 'item' : 'items'}
             </p>
           </div>
         </div>
@@ -537,21 +517,13 @@ export function GalleryPage({
           {/* CHAPTER I — BRAND SHOWCASES ON DEEP ESPRESSO GALLERY WALL */}
           <section
             aria-label="Brand Showcases Exhibition"
-            className="py-16 sm:py-24 bg-[#1D1916] text-[#FAF7F1] border-b border-[#B49A70]/28"
+            className="ri-section bg-[#1D1916] text-[#FAF7F1] border-b border-[#B49A70]/28"
           >
-            <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#B49A70]/24">
-                <div className="space-y-2">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#CDB994]">
-                    Chapter I · Campaign &amp; Brand Showcases
-                  </p>
-                  <h2 className="font-display font-normal text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] text-[#FAF7F1]">
-                    Signature Brand <span className="italic text-[#E4D5BA]">Portfolios.</span>
-                  </h2>
-                </div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#F4EFE5]/65 tabular-nums">
-                  {String(campaignItems.length).padStart(2, '0')} Plates
-                </span>
+            <div className="ri-container space-y-10">
+              <div className="pb-6 border-b border-[#B49A70]/24">
+                <h2 className="type-section-title text-[#FAF7F1]">
+                  Signature Brand <span className="italic text-[#E4D5BA]">Portfolios.</span>
+                </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8">
@@ -578,21 +550,13 @@ export function GalleryPage({
           {/* CHAPTER II — AUTHENTIC PACKAGING SPECIMENS ON WARM IVORY */}
           <section
             aria-label="Authentic Product Packaging Archive"
-            className="py-16 sm:py-24 bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/14"
+            className="ri-section bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/14"
           >
-            <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#28231F]/16">
-                <div className="space-y-2">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E]">
-                    Chapter II · Authentic Packaging Specimens
-                  </p>
-                  <h2 className="font-display font-normal text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] text-[#28231F]">
-                    Original Import <span className="italic text-[#651F2D]">Packaging.</span>
-                  </h2>
-                </div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#645A52] tabular-nums">
-                  {String(packagingItems.length).padStart(2, '0')} Specimens
-                </span>
+            <div className="ri-container space-y-10">
+              <div className="pb-6 border-b border-[#28231F]/16">
+                <h2 className="type-section-title text-[#28231F]">
+                  Original Import <span className="italic text-[#651F2D]">Packaging.</span>
+                </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8">
@@ -614,19 +578,14 @@ export function GalleryPage({
           {/* CHAPTER III — OPERATIONS & TRADE TRIPTYCH ON TRAVERTINE STONE */}
           <section
             aria-label="Operations and Trade Presence"
-            className="py-16 sm:py-24 bg-[#E7DDCC] text-[#28231F]"
+            className="ri-section bg-[#E7DDCC] text-[#28231F]"
           >
-            <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
+            <div className="ri-container space-y-10">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#28231F]/18">
-                <div className="space-y-2">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#7A633E]">
-                    Chapter III · Operations &amp; Indian Trade
-                  </p>
-                  <h2 className="font-display font-normal text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] text-[#28231F]">
-                    From Hyderabad Hub to{' '}
-                    <span className="italic text-[#651F2D]">Indian Shelves.</span>
-                  </h2>
-                </div>
+                <h2 className="type-section-title text-[#28231F]">
+                  From Hyderabad Hub to{' '}
+                  <span className="italic text-[#651F2D]">Indian Shelves.</span>
+                </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('/our-network/')}
@@ -655,13 +614,13 @@ export function GalleryPage({
       ) : (
         /* FOCUSED FILTERED EXHIBITION VIEW */
         <section
-          className={`py-14 sm:py-20 ${
+          className={`ri-section ${
             selectedCategory === 'Brand Showcases'
               ? 'bg-[#1D1916] text-[#FAF7F1]'
               : 'bg-[#F4EFE5] text-[#28231F]'
           }`}
         >
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="ri-container">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8">
               {visibleItems.map((item, idx) => {
                 const isLeadPlate = idx === 0 && visibleItems.length >= 3;
@@ -686,18 +645,17 @@ export function GalleryPage({
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={() => setActiveIndex(null)}
-          className="fixed inset-0 z-50 bg-[#14110F]/88 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#14110F]/72 backdrop-blur-md p-4 sm:p-8 flex items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-5xl bg-[#FAF7F1] rounded-[2px] overflow-hidden border border-[#B49A70]/65 shadow-[0_30px_70px_-20px_rgba(14,11,9,0.72)]"
+            className="ri-glass-surface relative w-full max-w-5xl rounded-2xl overflow-hidden"
           >
             {/* Top Bar: Plate Index + Keyboard Hint + Close */}
-            <div className="px-5 py-3.5 bg-[#1D1916] text-[#FAF7F1] border-b border-[#B49A70]/28 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#CDB994] tabular-nums">
+            <div className="px-5 py-3.5 bg-[#1D1916]/94 text-[#FAF7F1] border-b border-[#B49A70]/28 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 type-mono-index uppercase text-[#CDB994] tabular-nums">
                 <span>
-                  Plate {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                  {String(visibleItems.length).padStart(2, '0')}
+                  {activeIndex + 1} / {visibleItems.length}
                 </span>
                 <span className="hidden sm:inline text-[#F4EFE5]/45">·</span>
                 <span className="hidden sm:inline text-[#F4EFE5]/72">{activeItem.category}</span>
@@ -708,7 +666,7 @@ export function GalleryPage({
                   type="button"
                   onClick={showPrevPlate}
                   aria-label="Previous gallery plate"
-                  className="w-9 h-9 rounded-[1px] border border-[#B49A70]/38 hover:border-[#CDB994] text-[#FAF7F1] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-11 h-11 rounded-xl border border-[#B49A70]/38 hover:border-[#CDB994] text-[#FAF7F1] hover:bg-[#FAF7F1]/10 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
                 </button>
@@ -716,7 +674,7 @@ export function GalleryPage({
                   type="button"
                   onClick={showNextPlate}
                   aria-label="Next gallery plate"
-                  className="w-9 h-9 rounded-[1px] border border-[#B49A70]/38 hover:border-[#CDB994] text-[#FAF7F1] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-11 h-11 rounded-xl border border-[#B49A70]/38 hover:border-[#CDB994] text-[#FAF7F1] hover:bg-[#FAF7F1]/10 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" strokeWidth={1.7} />
                 </button>
@@ -724,7 +682,7 @@ export function GalleryPage({
                   type="button"
                   onClick={() => setActiveIndex(null)}
                   aria-label="Close image preview"
-                  className="w-9 h-9 rounded-[1px] bg-[#651F2D] hover:bg-[#7A2738] text-[#FAF7F1] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-11 h-11 rounded-xl bg-[#651F2D] hover:bg-[#7A2738] text-[#FAF7F1] inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" strokeWidth={1.7} />
                 </button>

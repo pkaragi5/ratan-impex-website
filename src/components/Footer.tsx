@@ -23,31 +23,20 @@ const FOOTER_NAV_LINKS = [
 export const Footer = memo(function Footer({ onNavigate }: FooterProps) {
   return (
     <footer className="relative bg-[#1D1916] text-[#F4EFE5] border-t border-[#B49A70]/30">
-      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
+      <div className="relative z-10 ri-container ri-section-compact">
         {/* Architectural Maison Masthead Signature */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-10 sm:pb-12 mb-12 border-b border-[#B49A70]/24">
-          <p className="font-display font-light uppercase text-[clamp(2.4rem,6.2vw,5.2rem)] leading-[0.88] tracking-[0.06em] text-[#FAF7F1]">
+        <div className="pb-8 sm:pb-10 mb-10 border-b border-[#B49A70]/24">
+          <p className="type-footer-wordmark text-[#FAF7F1]">
             Ratan Impex
           </p>
-          <div className="md:text-right space-y-1">
-            <p className="type-kicker text-[#CDB994]">
-              Established {COMPANY_INFO.foundedYear} · {COMPANY_INFO.city}, {COMPANY_INFO.country}
-            </p>
-            <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#F4EFE5]/62 tabular-nums">
-              Import &amp; National Distribution House
-            </p>
-          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-[#B49A70]/20">
           {/* Corporate Identity */}
           <div className="md:col-span-5 space-y-4">
-            <div className="space-y-1.5">
-              <p className="type-kicker text-[#CDB994]">Corporate Registry</p>
-              <p className="font-display text-2xl sm:text-[28px] font-normal tracking-[0.01em] leading-[1.15] text-[#FAF7F1]">
-                {COMPANY_INFO.legalName}
-              </p>
-            </div>
+            <p className="type-subsection-title tracking-[0.01em] text-[#FAF7F1]">
+              {COMPANY_INFO.legalName}
+            </p>
             <p className="type-body-sm text-[#F4EFE5]/74 max-w-md">
               {COMPANY_INFO.businessLine}. Headquartered in {COMPANY_INFO.city},{' '}
               {COMPANY_INFO.state} since {COMPANY_INFO.foundedYear}.

@@ -48,23 +48,20 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
         aria-label="Global to India Supply Chain Chapters"
         className="bg-[#1D1916] text-[#FAF7F1] border-y border-[#B49A70]/34"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="ri-container">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#B49A70]/22">
             {JOURNEY_CHAPTERS.map((chapter) => {
               const Icon = chapter.icon;
               return (
                 <div key={chapter.index} className="py-5 sm:py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0 flex items-start gap-3.5">
-                  <div className="w-8 h-8 rounded-[1px] border border-[#B49A70]/40 bg-[#28231F] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-xl border border-[#B49A70]/40 bg-[#28231F] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                     <Icon className="w-4 h-4 text-[#CDB994]" strokeWidth={1.6} />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#CDB994] tabular-nums">
-                      Stage {chapter.index}
-                    </p>
-                    <p className="font-display text-[20px] leading-snug text-[#FAF7F1]">
+                    <p className="type-card-title text-[#FAF7F1]">
                       {chapter.title}
                     </p>
-                    <p className="text-[12px] text-[#F4EFE5]/72 leading-snug mt-0.5">
+                    <p className="type-meta text-[#F4EFE5]/72 mt-0.5">
                       {chapter.detail}
                     </p>
                   </div>
@@ -92,19 +89,13 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
       <section
         id="nationwide-distribution"
         aria-label="Pan-India Distribution Network"
-        className="bg-[#F4EFE5] text-[#28231F] pt-8 sm:pt-12 pb-20 sm:pb-24"
+        className="bg-[#F4EFE5] text-[#28231F] ri-section-compact"
       >
-        <div className="max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
+        <div className="ri-container space-y-12 sm:space-y-16">
           {/* Broadsheet 12-Column Header */}
           <header className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-9 border-b border-[#28231F]/18">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center gap-3.5">
-                <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
-                <p className="type-kicker text-[#7A633E]">
-                  India · Pan-India Distribution
-                </p>
-              </div>
-              <h2 className="font-display font-normal text-[#28231F] text-[clamp(2.4rem,4.4vw,4rem)] leading-[0.95] tracking-[-0.026em]">
+            <div className="lg:col-span-7">
+              <h2 className="type-section-title text-[#28231F]">
                 One Origin.{' '}
                 <span className="italic text-[#651F2D]">Nationwide Reach.</span>
               </h2>
@@ -121,43 +112,38 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
           {/* Asymmetric 12-Column Directory: National HQ Folio (Left 5) + Regional Ledger (Right 7) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             {/* National Headquarters Monograph Folio */}
-            <div className="lg:col-span-5 bg-[#1D1916] text-[#FAF7F1] border border-[#B49A70]/42 p-8 sm:p-10 flex flex-col justify-between gap-8 relative overflow-hidden">
+            <div className="lg:col-span-5 bg-[linear-gradient(165deg,#241F1B_0%,#1D1916_62%,#161311_100%)] text-[#FAF7F1] border border-[#B49A70]/42 rounded-2xl p-8 sm:p-10 flex flex-col justify-between gap-8 relative overflow-hidden shadow-[0_26px_58px_-28px_rgba(22,19,17,0.62)]">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#651F2D] via-[#B49A70] to-[#651F2D]"
               />
 
               <div className="space-y-5">
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#B49A70]/24">
-                  <div className="flex items-center gap-2.5">
-                    <MapPin className="w-4 h-4 text-[#CDB994] shrink-0" strokeWidth={1.6} />
-                    <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#CDB994]">
-                      National HQ
-                    </span>
-                  </div>
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#F4EFE5]/60">
-                    Hub 00
+                <div className="flex items-center gap-2.5 pb-4 border-b border-[#B49A70]/24">
+                  <MapPin className="w-4 h-4 text-[#CDB994] shrink-0" strokeWidth={1.6} />
+                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#CDB994]">
+                    National HQ
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="font-display text-[2.45rem] sm:text-[2.85rem] font-normal leading-[0.98] text-[#FAF7F1]">
+                  <h3 className="type-hero-page-title text-[#FAF7F1]">
                     {hqHub.city}
                   </h3>
-                  <p className="mt-1.5 font-sans text-[11.5px] uppercase tracking-[0.16em] text-[#CDB994]">
+                  <p className="mt-1.5 type-kicker-sm text-[#CDB994]">
                     {hqHub.state}
                   </p>
                 </div>
 
-                <p className="type-body-sm text-[#F4EFE5]/84 leading-relaxed">
+                <p className="type-body-sm text-[#F4EFE5]/84">
                   {hqHub.detail}
                 </p>
               </div>
 
-              <div className="pt-6 border-t border-[#B49A70]/22 space-y-2 text-[12px] text-[#F4EFE5]/74">
+              <div className="pt-6 border-t border-[#B49A70]/22 space-y-2 type-meta text-[#F4EFE5]/74">
                 <p>{COMPANY_INFO.addressLines[0]}</p>
                 <p>{COMPANY_INFO.addressLines[1]}</p>
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#CDB994] pt-1 tabular-nums">
+                <p className="type-mono-index uppercase text-[#CDB994] pt-1">
                   FSSAI Lic. {COMPANY_INFO.fssaiNumber}
                 </p>
               </div>
@@ -166,28 +152,25 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
             {/* Regional Offices Architectural Hairline Ledger */}
             <div className="lg:col-span-7 flex flex-col justify-between">
               <div className="border-t border-b border-[#28231F]/18 divide-y divide-[#28231F]/14">
-                {regionalHubs.map((hub, idx) => (
+                {regionalHubs.map((hub) => (
                   <div
                     key={hub.id}
                     className="py-7 sm:py-8 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline hover:bg-[#FAF7F1]/75 px-3 sm:px-4 -mx-3 sm:-mx-4 transition-colors"
                   >
-                    <div className="sm:col-span-5 flex items-baseline gap-4">
-                      <span className="font-mono text-[11px] tracking-[0.16em] text-[#7A633E] tabular-nums shrink-0">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
+                    <div className="sm:col-span-5">
                       <div>
-                        <p className="font-sans text-[10px] uppercase tracking-[0.18em] text-[#7A633E] mb-1">
+                        <p className="type-kicker-sm text-[#7A633E] mb-1">
                           Regional Office
                         </p>
-                        <h3 className="font-display text-[26px] sm:text-[30px] font-normal text-[#28231F] leading-[1.06]">
+                        <h3 className="type-subsection-title text-[#28231F]">
                           {hub.city}
                           {hub.alternateName ? (
-                            <span className="text-[18px] italic text-[#645A52]">
+                            <span className="type-body italic text-[#645A52]">
                               {' '}({hub.alternateName})
                             </span>
                           ) : null}
                         </h3>
-                        <p className="mt-1 font-sans text-[11.5px] font-medium text-[#645A52]">
+                        <p className="mt-1 type-meta font-medium text-[#645A52]">
                           {hub.state}
                         </p>
                       </div>
@@ -240,17 +223,17 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
       {/* MUTED BURGUNDY NETWORK PARTNERSHIP BRIDGE (DISTRIBUTORS + GLOBAL PRINCIPALS) */}
       <section
         aria-label="Distribution and International Brand Partnerships"
-        className="bg-[#651F2D] text-[#FAF7F1] border-t border-[#4E1622] py-16 sm:py-22"
+        className="bg-[#651F2D] text-[#FAF7F1] border-t border-[#4E1622] ri-section-compact"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="ri-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-3.5">
             <div className="flex items-center gap-3 text-[#E4D5BA]">
               <Compass className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em]">
-                Pan-India Reach · 150+ Distributors · 25+ States
+              <p className="type-meta font-medium">
+                150+ Distributors Across 25+ States
               </p>
             </div>
-            <h2 className="font-display font-normal text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.02] text-[#FAF7F1]">
+            <h2 className="type-section-title text-[#FAF7F1]">
               Join Our Indian Distribution Network — Or{' '}
               <span className="italic text-[#E4D5BA]">Bring Your Brand to India.</span>
             </h2>
@@ -260,15 +243,15 @@ export function DistributionPage({ onNavigate }: DistributionPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/contact/?buyerType=distributor')}
-              className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#FAF7F1] hover:bg-[#EFE7DA] text-[#1D1916] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[linear-gradient(180deg,#FFFFFF_0%,#F6F0E6_100%)] hover:brightness-105 text-[#1D1916] border border-[#FAF7F1]/80 type-btn font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-14px_rgba(20,6,9,0.58)] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
               <span>Become a Distributor</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <ArrowRight className="w-3.5 h-3.5 text-[#651F2D]" strokeWidth={1.7} />
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/contact/?buyerType=brand-partner')}
-              className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 border border-[#FAF7F1]/45 hover:border-[#E4D5BA] text-[#FAF7F1] font-sans text-[11px] font-medium uppercase tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap"
+              className="ri-btn-gold-outline"
             >
               <span>Global Brand Inquiry</span>
             </button>

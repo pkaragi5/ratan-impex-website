@@ -124,8 +124,8 @@ export function BrandIdentityMark({
   return (
     <div className="flex flex-col items-center justify-center text-center select-none px-2">
       <span
-        className={`font-display font-medium tracking-[-0.01em] text-[#28231F] leading-[1.1] ${
-          compact ? 'text-2xl sm:text-[26px]' : 'text-2xl sm:text-3xl'
+        className={`text-[#28231F] ${
+          compact ? 'type-subsection-title' : 'type-section-title'
         }`}
       >
         {brand.name}
@@ -292,7 +292,7 @@ export function ProductsShowroomHero({
       ref={heroRef}
       data-morph-id="products-header-bg"
       aria-label="International Product Showroom Hero"
-      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] min-h-[620px] sm:min-h-[660px] lg:min-h-[690px] flex flex-col justify-between pt-28 sm:pt-32 lg:pt-34 pb-10 sm:pb-12 bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 overflow-hidden"
+      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] min-h-[min(86svh,660px)] sm:min-h-[600px] lg:min-h-[640px] flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-12 bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 overflow-hidden"
       style={{ perspective: '1100px' }}
     >
       {/* Right-Hand Sunlit Limestone & Travertine Showroom Exhibition Plate */}
@@ -310,10 +310,6 @@ export function ProductsShowroomHero({
           className="w-full h-full object-cover object-center opacity-70 select-none"
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(244,239,229,0.28)_0%,rgba(231,221,204,0.14)_56%,rgba(40,35,31,0.12)_100%)]" />
-        <div className="flex items-center justify-between absolute inset-x-7 top-6 border-b border-[#28231F]/16 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#28231F]/68">
-          <span>Catalogue Index</span>
-          <span>{CATALOGUE_PRODUCTS.length} SKUs</span>
-        </div>
       </motion.div>
 
       {/* Genuine Catalog Product Packages Floating in Controlled 3D Depth */}
@@ -341,7 +337,7 @@ export function ProductsShowroomHero({
       {/* Foreground Milanese Catalogue Typography & Mode Switcher */}
       <motion.div
         style={prefersReduced ? undefined : { y: headlineY, opacity: headlineOpacity }}
-        className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 my-auto pt-4 pb-16 sm:py-8"
+        className="relative z-10 ri-container my-auto pt-4 pb-14 sm:py-8"
       >
         <div className="max-w-xl md:max-w-[52%] space-y-5 sm:space-y-6">
           <nav
@@ -362,20 +358,9 @@ export function ProductsShowroomHero({
             <span className="text-[#28231F] font-medium">Our Products</span>
           </nav>
 
-          <div className="flex items-center gap-3.5">
-            <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
-            <p
-              data-morph-id="products-eyebrow"
-              className="type-kicker text-[#7A633E] tabular-nums"
-            >
-              Official Trade Catalogue · {CATALOGUE_BRANDS.length} Brand Houses ·{' '}
-              {CATALOGUE_PRODUCTS.length} Products
-            </p>
-          </div>
-
           <h1
             data-morph-id="products-title"
-            className="font-display font-normal text-[#28231F] text-[clamp(2.65rem,5vw,4.75rem)] leading-[0.94] tracking-[-0.028em]"
+            className="type-display-hero text-[#28231F]"
           >
             A World of Brands.{' '}
             <span className="block italic text-[#651F2D]">One Showroom.</span>
@@ -383,7 +368,7 @@ export function ProductsShowroomHero({
 
           <div className="w-full max-w-[260px] h-px bg-[#28231F]/16" aria-hidden="true" />
 
-          <p className="type-lead text-[#645A52] max-w-[50ch]">
+          <p className="type-lead text-[#645A52] max-w-[52ch]">
             Browse our complete portfolio of {CATALOGUE_BRANDS.length} confectionery, biscuit,
             beverage, jelly, and snack brands across {originCount} origin markets, distributed
             nationwide from Hyderabad.
@@ -394,14 +379,14 @@ export function ProductsShowroomHero({
             <div
               role="tablist"
               aria-label="Catalogue browsing mode"
-              className="inline-flex items-center p-1 rounded-[1px] bg-[#FAF7F1] border border-[#28231F]/22"
+              className="ri-glass-plaque inline-flex items-center p-1.5 rounded-2xl"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === 'brands'}
                 onClick={() => onChangeViewMode('brands')}
-                className={`relative min-h-[42px] px-4 sm:px-5 py-2 rounded-[1px] font-sans text-[11.5px] uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                className={`relative min-h-[44px] px-4 sm:px-5 py-2 rounded-xl type-btn transition-colors cursor-pointer shrink-0 tabular-nums ${
                   viewMode === 'brands'
                     ? 'text-[#FAF7F1] font-medium'
                     : 'text-[#28231F]/80 hover:text-[#651F2D]'
@@ -411,7 +396,7 @@ export function ProductsShowroomHero({
                   <motion.span
                     layoutId="showroom-mode-tab-hero"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-[1px] bg-[#28231F]"
+                    className="absolute inset-0 rounded-xl bg-[#28231F] shadow-sm"
                     aria-hidden="true"
                   />
                 )}
@@ -423,7 +408,7 @@ export function ProductsShowroomHero({
                 role="tab"
                 aria-selected={viewMode === 'products'}
                 onClick={() => onChangeViewMode('products')}
-                className={`relative min-h-[42px] px-4 sm:px-5 py-2 rounded-[1px] font-sans text-[11.5px] uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                className={`relative min-h-[44px] px-4 sm:px-5 py-2 rounded-xl type-btn transition-colors cursor-pointer shrink-0 tabular-nums ${
                   viewMode === 'products'
                     ? 'text-[#FAF7F1] font-medium'
                     : 'text-[#28231F]/80 hover:text-[#651F2D]'
@@ -433,7 +418,7 @@ export function ProductsShowroomHero({
                   <motion.span
                     layoutId="showroom-mode-tab-hero"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-[1px] bg-[#28231F]"
+                    className="absolute inset-0 rounded-xl bg-[#28231F] shadow-sm"
                     aria-hidden="true"
                   />
                 )}
@@ -445,20 +430,15 @@ export function ProductsShowroomHero({
       </motion.div>
 
       {/* Bottom Showroom Baseline & Explore Cue */}
-      <div className="relative z-10 max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 pt-3">
+      <div className="relative z-10 ri-container flex items-center justify-between gap-4 pt-3">
         <button
           type="button"
           onClick={onScrollToExhibition}
-          className="inline-flex items-center gap-3 type-kicker-sm text-[#7A633E] hover:text-[#651F2D] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
+          className="min-h-[44px] inline-flex items-center gap-3 type-kicker-sm text-[#7A633E] hover:text-[#651F2D] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
         >
           <span>Enter Showroom</span>
           <ArrowDown className="w-3.5 h-3.5 animate-bounce" strokeWidth={1.6} aria-hidden="true" />
         </button>
-
-        <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#28231F] bg-[#F4EFE5]/90 border border-[#28231F]/14 px-3 py-1 tabular-nums">
-          {CATALOGUE_BRANDS.length} Brand Houses · {CATALOGUE_PRODUCTS.length} Products ·{' '}
-          {originCount} Origins
-        </span>
       </div>
     </section>
   );
@@ -514,7 +494,7 @@ export function ShowroomControlBar({
       aria-label="Filter catalogue by category, brand, and origin country"
       className="py-6 sm:py-8 bg-[#FAF7F1] border-b border-[#B49A70]/30"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="ri-container space-y-6">
         {/* Top Row: Search + Brand Dropdown (in Products view) + Mode Switch + Result Counts */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#B49A70]/22">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
@@ -540,7 +520,7 @@ export function ShowroomControlBar({
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Clear search query"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-[2px] inline-flex items-center justify-center text-[#645A52] hover:text-[#28231F] hover:bg-[#F4EFE5] transition-colors cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[2px] inline-flex items-center justify-center text-[#645A52] hover:text-[#28231F] hover:bg-[#F4EFE5] transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" strokeWidth={1.6} />
                 </button>
@@ -552,7 +532,7 @@ export function ShowroomControlBar({
                 value={selectedBrandFilter}
                 onChange={(e) => onSelectBrandFilter(e.target.value)}
                 aria-label="Filter by brand"
-                className="ri-input min-h-[44px] sm:w-52 px-3 py-2 text-[13.5px]"
+                className="ri-input min-h-[44px] sm:w-52 px-3 py-2"
               >
                 <option value="All Brands">All Brand Houses</option>
                 {CATALOGUE_BRANDS.map((brand) => (
@@ -569,12 +549,12 @@ export function ShowroomControlBar({
             <div
               role="group"
               aria-label="Switch showroom view"
-              className="inline-flex items-center p-0.5 rounded-[2px] bg-[#F4EFE5] border border-[#B49A70]/36"
+              className="inline-flex items-center p-1 rounded-xl bg-[#F4EFE5] border border-[#B49A70]/36"
             >
               <button
                 type="button"
                 onClick={() => onChangeViewMode('brands')}
-                className={`min-h-[36px] px-3 py-1 rounded-[1px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-lg type-btn-sm transition-colors cursor-pointer shrink-0 ${
                   viewMode === 'brands'
                     ? 'bg-[#28231F] text-[#FAF7F1]'
                     : 'text-[#645A52] hover:text-[#28231F]'
@@ -585,7 +565,7 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={() => onChangeViewMode('products')}
-                className={`min-h-[36px] px-3 py-1 rounded-[1px] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-lg type-btn-sm transition-colors cursor-pointer shrink-0 ${
                   viewMode === 'products'
                     ? 'bg-[#28231F] text-[#FAF7F1]'
                     : 'text-[#645A52] hover:text-[#28231F]'
@@ -605,7 +585,7 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={onClearFilters}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 type-btn-sm text-[#651F2D] hover:text-[#28231F] cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 type-btn-sm text-[#651F2D] hover:text-[#28231F] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 <span>Reset filters</span>
@@ -616,7 +596,7 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={onOpenShortlistOrForm}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-[2px] bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer shrink-0 tabular-nums shadow-xs"
               >
                 <ClipboardList className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 <span>Shortlist ({shortlistCount})</span>
@@ -644,7 +624,7 @@ export function ShowroomControlBar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => onSelectCategory(category)}
-                    className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[2px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`relative min-h-[44px] px-3.5 py-2 rounded-xl type-btn-sm border transition-colors cursor-pointer shrink-0 ${
                       active
                         ? 'border-[#651F2D] text-[#FAF7F1]'
                         : 'bg-[#F4EFE5] border-[#B49A70]/36 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
@@ -654,7 +634,7 @@ export function ShowroomControlBar({
                       <motion.span
                         layoutId="active-category-indicator"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-[1px] bg-[#651F2D] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.35)]"
+                        className="absolute inset-0 rounded-xl bg-[#651F2D] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.35)]"
                         aria-hidden="true"
                       />
                     )}
@@ -682,7 +662,7 @@ export function ShowroomControlBar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => onSelectCountry(country)}
-                    className={`relative min-h-[38px] px-3.5 py-1.5 rounded-[2px] type-btn-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`relative min-h-[44px] px-3.5 py-2 rounded-xl type-btn-sm border transition-colors cursor-pointer shrink-0 ${
                       active
                         ? 'border-[#28231F] text-[#FAF7F1]'
                         : 'bg-[#F4EFE5] border-[#B49A70]/36 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
@@ -692,7 +672,7 @@ export function ShowroomControlBar({
                       <motion.span
                         layoutId="active-origin-indicator"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-[1px] bg-[#28231F] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.4)]"
+                        className="absolute inset-0 rounded-xl bg-[#28231F] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.4)]"
                         aria-hidden="true"
                       />
                     )}
@@ -788,7 +768,7 @@ export function BrandExhibitionPanel({
               transition: 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
             }
       }
-      className="group relative flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/36 hover:border-[#651F2D]/65 rounded-[2px] overflow-hidden hover:shadow-[0_24px_48px_-24px_rgba(29,25,22,0.24)]"
+      className="ri-card-cq group relative flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/36 hover:border-[#651F2D]/65 rounded-2xl overflow-hidden shadow-[0_14px_34px_-24px_rgba(29,25,22,0.16)] hover:shadow-[0_26px_54px_-24px_rgba(29,25,22,0.26)]"
     >
       <a
         href={href}
@@ -799,19 +779,13 @@ export function BrandExhibitionPanel({
         className="flex flex-col flex-1 justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B49A70]"
       >
         <div>
-          {/* Architectural Header Strip: Plate Number, Origin & Real Product Count */}
+          {/* Header Strip: Origin & Real Product Count */}
           <div className="px-5 py-3.5 border-b border-[#B49A70]/22 flex items-center justify-between gap-3 bg-[#1D1916] text-[#FAF7F1]">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="font-mono text-[10px] tracking-[0.16em] text-[#CDB994] tabular-nums shrink-0">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="h-3 w-px bg-[#B49A70]/35 shrink-0" aria-hidden="true" />
-              <span className="font-sans text-[10.5px] uppercase tracking-[0.15em] text-[#FAF7F1]/90 truncate">
-                {brand.country}
-              </span>
-            </div>
-            <span className="font-mono text-[10.5px] tracking-[0.1em] text-[#CDB994] shrink-0 tabular-nums">
-              {String(productCount).padStart(2, '0')} {productCount === 1 ? 'SKU' : 'SKUs'}
+            <span className="type-kicker-sm text-[#FAF7F1]/90 truncate">
+              {brand.country}
+            </span>
+            <span className="type-mono-index text-[#CDB994] shrink-0 tabular-nums">
+              {productCount} {productCount === 1 ? 'SKU' : 'SKUs'}
             </span>
           </div>
 
@@ -867,7 +841,7 @@ export function BrandExhibitionPanel({
           {/* Editorial Brand Dossier Copy & Verified Pack Specs */}
           <div className="p-5 sm:p-6 space-y-3">
             <p className="type-kicker-sm text-[#7A633E] truncate">{brand.categoryLabel}</p>
-            <h2 className="font-display text-[1.72rem] font-normal leading-tight text-[#28231F] group-hover:text-[#651F2D] transition-colors">
+            <h2 className="ri-card-cq-title text-[#28231F] group-hover:text-[#651F2D] transition-colors">
               {brand.name}
             </h2>
             <p className="type-body-sm text-[#28231F]/80 line-clamp-2">
@@ -876,10 +850,10 @@ export function BrandExhibitionPanel({
 
             {/* Verified Pack Format & Subcategory Dossier Strip */}
             {(packHighlights || subcategories.length > 0) && (
-              <div className="pt-3 mt-1 border-t border-[#B49A70]/22 space-y-1.5 text-[11.5px]">
+              <div className="pt-3 mt-1 border-t border-[#B49A70]/22 space-y-1.5 type-meta">
                 {packHighlights && (
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#7A633E] shrink-0">
+                    <span className="type-mono-index uppercase text-[#7A633E] shrink-0">
                       Pack Sizes
                     </span>
                     <span className="text-[#28231F] font-medium text-right truncate">
@@ -889,7 +863,7 @@ export function BrandExhibitionPanel({
                 )}
                 {subcategories.length > 0 && (
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#7A633E] shrink-0">
+                    <span className="type-mono-index uppercase text-[#7A633E] shrink-0">
                       Lines
                     </span>
                     <span className="text-[#645A52] text-right truncate">
@@ -904,16 +878,16 @@ export function BrandExhibitionPanel({
       </a>
 
       {/* Pavilion Dossier Action Footer: Explore Range + Quick Shortlist */}
-      <div className="px-5 sm:px-6 py-3.5 border-t border-[#B49A70]/24 flex items-center justify-between gap-3 bg-[#F4EFE5]/75">
+      <div className="px-5 sm:px-6 py-3 border-t border-[#B49A70]/24 flex flex-wrap items-center justify-between gap-2.5 bg-[#F4EFE5]/75">
         <a
           href={href}
           onClick={(e) => {
             e.preventDefault();
             onOpenBrand(brand.slug);
           }}
-          className="inline-flex items-center gap-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#28231F] hover:text-[#651F2D] transition-colors whitespace-nowrap py-1"
+          className="min-h-[44px] inline-flex items-center gap-1.5 type-btn text-[#28231F] hover:text-[#651F2D] transition-colors py-1"
         >
-          <span>Brand Dossier</span>
+          <span>Explore Range</span>
           <ArrowRight
             className="w-3.5 h-3.5 text-[#7A633E] group-hover:text-[#651F2D] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
             strokeWidth={1.7}
@@ -925,7 +899,7 @@ export function BrandExhibitionPanel({
             type="button"
             onClick={handleQuickAddClick}
             aria-label={`Quick shortlist ${brand.name} flagship product`}
-            className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-[1px] border font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border type-btn-sm font-semibold transition-colors cursor-pointer shrink-0 ${
               isShortlisted || justAdded
                 ? 'bg-[#651F2D] border-[#651F2D] text-[#FAF7F1]'
                 : 'bg-[#FAF7F1] border-[#28231F]/26 text-[#28231F] hover:bg-[#28231F] hover:text-[#FAF7F1]'
@@ -1002,7 +976,7 @@ export function ProductShowroomCard({
         delay: Math.min(index % 9, 8) * 0.035,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="group flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/32 hover:border-[#B49A70] rounded-[2px] overflow-hidden transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_22px_40px_-24px_rgba(29,25,22,0.24)]"
+      className="ri-card-cq group flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/34 hover:border-[#B49A70] rounded-2xl overflow-hidden shadow-[0_12px_30px_-22px_rgba(29,25,22,0.14)] transition-[transform,border-color,box-shadow] duration-220 hover:-translate-y-1 hover:shadow-[0_24px_46px_-24px_rgba(29,25,22,0.24)]"
     >
       <div>
         {/* Studio Packaging Display Stage */}
@@ -1024,7 +998,7 @@ export function ProductShowroomCard({
             type="button"
             onClick={() => onQuickView(product)}
             aria-label={`Inspect specifications for ${product.name}`}
-            className="absolute top-3 right-3 z-20 min-h-[36px] px-3 py-1.5 rounded-[2px] bg-[#FAF7F1]/95 hover:bg-[#28231F] border border-[#B49A70]/48 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] font-sans text-[11px] font-medium tracking-[0.04em] whitespace-nowrap inline-flex items-center gap-1.5 shadow-[0_4px_12px_-4px_rgba(29,25,22,0.16)] opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-[background-color,border-color,color,opacity] duration-180 cursor-pointer"
+            className="ri-glass-control absolute top-3 right-3 z-20 min-h-[40px] px-3.5 py-1.5 rounded-xl text-[#28231F] hover:text-[#651F2D] type-btn-sm inline-flex items-center gap-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-180 cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
             <span>Inspect</span>
@@ -1039,7 +1013,7 @@ export function ProductShowroomCard({
               : product.subcategory}
           </p>
 
-          <h3 className="type-card-title text-[#28231F] leading-snug">
+          <h3 className="ri-card-cq-title text-[#28231F]">
             <a
               href={detailUrl}
               onClick={(e) => {
@@ -1059,10 +1033,10 @@ export function ProductShowroomCard({
           </p>
 
           {(product.netWeight || product.packsPerCarton) && (
-            <dl className="pt-3 mt-2.5 border-t border-[#B49A70]/22 space-y-1.5 text-[12px] leading-snug tabular-nums">
+            <dl className="pt-3 mt-2.5 border-t border-[#B49A70]/22 space-y-1.5 type-meta tabular-nums">
               {product.netWeight && (
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#645A52] uppercase tracking-[0.06em] text-[10.5px] font-medium shrink-0">
+                  <dt className="type-kicker-sm text-[#645A52] shrink-0">
                     Net Wt
                   </dt>
                   <dd className="text-[#28231F] font-medium text-right">{product.netWeight}</dd>
@@ -1070,7 +1044,7 @@ export function ProductShowroomCard({
               )}
               {product.packsPerCarton && (
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#645A52] uppercase tracking-[0.06em] text-[10.5px] font-medium shrink-0">
+                  <dt className="type-kicker-sm text-[#645A52] shrink-0">
                     Carton
                   </dt>
                   <dd className="text-[#645A52] text-right">{product.packsPerCarton}</dd>
@@ -1082,18 +1056,18 @@ export function ProductShowroomCard({
       </div>
 
       {/* Card Action Footer */}
-      <div className="px-5 sm:px-6 pb-5 pt-3.5 border-t border-[#B49A70]/22 flex items-center justify-between gap-2.5">
+      <div className="px-5 sm:px-6 pb-5 pt-3.5 border-t border-[#B49A70]/22 flex flex-wrap items-center justify-between gap-2.5">
         <button
           type="button"
           onClick={() => onNavigate(detailUrl)}
-          className="inline-flex items-center gap-1.5 min-h-[38px] type-btn-sm text-[#28231F] hover:text-[#651F2D] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 min-h-[44px] type-btn-sm text-[#28231F] hover:text-[#651F2D] transition-colors cursor-pointer shrink-0"
         >
           <span>Details</span>
           <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
         </button>
 
         {cartEntry ? (
-          <div className="inline-flex items-center border border-[#28231F]/32 rounded-[2px] bg-[#F4EFE5]">
+          <div className="inline-flex items-center border border-[#28231F]/32 rounded-xl overflow-hidden bg-[#F4EFE5]">
             <button
               type="button"
               aria-label={`Decrease quantity for ${product.name}`}
@@ -1104,11 +1078,11 @@ export function ProductShowroomCard({
                   onUpdateEnquiryQty(product.id, cartEntry.quantity - 1);
                 }
               }}
-              className="w-9 h-9 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
+              className="w-11 h-11 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
             >
               <Minus className="w-3 h-3" strokeWidth={1.75} />
             </button>
-            <span className="px-2.5 font-mono text-xs font-semibold text-[#651F2D] inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
+            <span className="px-2.5 type-mono-index font-semibold text-[#651F2D] inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
               <Check className="w-3 h-3 text-[#651F2D]" strokeWidth={2} />
               <span>{justAdded ? 'Added' : cartEntry.quantity}</span>
             </span>
@@ -1116,7 +1090,7 @@ export function ProductShowroomCard({
               type="button"
               aria-label={`Increase quantity for ${product.name}`}
               onClick={() => onUpdateEnquiryQty(product.id, cartEntry.quantity + 1)}
-              className="w-9 h-9 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
+              className="w-11 h-11 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
             >
               <Plus className="w-3 h-3" strokeWidth={1.75} />
             </button>
@@ -1125,7 +1099,7 @@ export function ProductShowroomCard({
           <button
             type="button"
             onClick={handleShortlistAdd}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] bg-[#F4EFE5] hover:bg-[#28231F] border border-[#B49A70]/50 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F4EFE5] hover:bg-[#28231F] border border-[#B49A70]/50 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer shrink-0"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
             <span>Shortlist</span>

@@ -13,7 +13,7 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
     <div className="ri-page">
       {/* Dark Architectural Header Band */}
       <section className="ri-page-header-dark -mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-30 lg:pt-32 pb-14 sm:pb-18">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="ri-container">
           <div className="max-w-4xl space-y-4">
             <nav
               aria-label="Breadcrumb"
@@ -35,9 +35,6 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
               </span>
             </nav>
 
-            <p className="type-kicker text-[#CDB994]">
-              Corporate Governance &amp; Disclosures
-            </p>
             <h1 className="type-hero-page-title text-[#FAF7F1]">
               {isPrivacy ? 'Privacy Policy' : 'Terms and Conditions'}
             </h1>
@@ -50,8 +47,8 @@ export function LegalPage({ mode, onNavigate }: LegalPageProps) {
       </section>
 
       {/* Main Legal Body */}
-      <section className="py-16 sm:py-20 bg-[#F4EFE5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="ri-section-compact bg-[#F4EFE5]">
+        <div className="ri-container">
           <div className="max-w-4xl ri-panel p-7 sm:p-10 space-y-8 type-body text-[#28231F]/88">
             {isPrivacy ? (
               <>

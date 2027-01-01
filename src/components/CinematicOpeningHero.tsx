@@ -1,4 +1,16 @@
-import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type RefObject,
+} from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import {
   EDITORIAL_SHOWCASE_PRODUCTS,
@@ -8,6 +20,9 @@ import {
 } from '../data/editorialShowcaseProducts';
 import type { HangingSlotTarget } from './VintageHangingGallery';
 import heroTravertineWallImg from '../assets/images/hero_travertine_wall_atelier_1798643852629.jpg';
+import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface HeroExhibitionBridge {
   scrollTrackRef: RefObject<HTMLDivElement | null>;
@@ -23,8 +38,6 @@ export interface CinematicOpeningHeroProps {
   onGetInTouch?: () => void;
   onSelectProduct?: (productPath: string) => void;
   exhibitionBridge?: HeroExhibitionBridge;
-  skipOpeningCurtain?: boolean;
-  onIntroNavbarVisibilityChange?: (visible: boolean) => void;
 }
 
 const DEPTH_IMAGE_STYLE: Record<ShowcaseDepthTier, string> = {
@@ -298,27 +311,7 @@ function TravertineDisplayTier({
   );
 }
 
-type GsapWithScrollTrigger = {
-  gsap: typeof import('gsap').default;
-  ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger;
-};
 
-let gsapLoaderPromise: Promise<GsapWithScrollTrigger> | null = null;
-
-function loadGsap(): Promise<GsapWithScrollTrigger> {
-  if (!gsapLoaderPromise) {
-    gsapLoaderPromise = Promise.all([
-      import('gsap'),
-      import('gsap/ScrollTrigger'),
-    ]).then(([gsapMod, stMod]) => {
-      const gsapInstance = gsapMod.default;
-      const ScrollTriggerPlugin = stMod.ScrollTrigger;
-      gsapInstance.registerPlugin(ScrollTriggerPlugin);
-      return { gsap: gsapInstance, ScrollTrigger: ScrollTriggerPlugin };
-    });
-  }
-  return gsapLoaderPromise;
-}
 
 /* ============================================================================
  * DIRECT SCROLL-DRIVEN HERO-TO-GALLERY TRANSFORMATION SPEC
@@ -435,13 +428,9 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
   onGetInTouch,
   onSelectProduct,
   exhibitionBridge,
-  skipOpeningCurtain = false,
-  onIntroNavbarVisibilityChange,
 }: CinematicOpeningHeroProps) {
   const heroTrackRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
-  const curtainRef = useRef<HTMLDivElement | null>(null);
-  const curtainWordmarkRef = useRef<HTMLDivElement | null>(null);
   const headlineScrollRef = useRef<HTMLDivElement | null>(null);
   const campaignBackdropRef = useRef<HTMLDivElement | null>(null);
   const headlineBlockRef = useRef<HTMLDivElement | null>(null);
@@ -468,29 +457,12 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
     galleryTargets: new Map(),
   });
   const scrollProgressRef = useRef<number>(0);
-  const introTimelineRef = useRef<ReturnType<GsapWithScrollTrigger['gsap']['timeline']> | null>(null);
-  const showcaseTimelineRef = useRef<ReturnType<GsapWithScrollTrigger['gsap']['timeline']> | null>(null);
+  const showcaseTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const bridgeRef = useRef<HeroExhibitionBridge | undefined>(exhibitionBridge);
   bridgeRef.current = exhibitionBridge;
-  const onIntroNavbarVisibilityChangeRef = useRef(onIntroNavbarVisibilityChange);
-  onIntroNavbarVisibilityChangeRef.current = onIntroNavbarVisibilityChange;
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  const manualReplayRef = useRef<boolean>(false);
-
-  const [curtainDismissed, setCurtainDismissed] = useState<boolean>(() => {
-    if (skipOpeningCurtain) return true;
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  const [compositionSettled, setCompositionSettled] = useState<boolean>(() => {
-    if (skipOpeningCurtain) return true;
-    if (typeof window === 'undefined') return true;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
@@ -726,25 +698,15 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
     const onChange = (e: MediaQueryListEvent) => {
       setPrefersReducedMotion(e.matches);
       if (e.matches) {
-        introTimelineRef.current?.kill();
         showcaseTimelineRef.current?.kill();
-        setCurtainDismissed(true);
-        setCompositionSettled(true);
-        onIntroNavbarVisibilityChangeRef.current?.(true);
       }
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      onIntroNavbarVisibilityChangeRef.current?.(true);
-    };
-  }, []);
-
   const runShowcaseChoreography = useCallback(
-    async (immediate = false) => {
+    (immediate = false) => {
       if (prefersReducedMotion || immediate) {
         const headlineEl = headlineBlockRef.current;
         const ctaEl = ctaRowRef.current;
@@ -767,18 +729,12 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             parallaxEl.style.transform = `translate3d(0px, 0px, 0px) rotateZ(${item.entrance.settleRotate}deg) scale(1)`;
           }
         }
-        setCompositionSettled(true);
         return;
       }
 
-      const { gsap } = await loadGsap();
       showcaseTimelineRef.current?.kill();
 
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setCompositionSettled(true);
-        },
-      });
+      const tl = gsap.timeline();
       showcaseTimelineRef.current = tl;
 
       const headlineEl = headlineBlockRef.current;
@@ -849,95 +805,12 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
     [prefersReducedMotion],
   );
 
-  // Part 1 — Black Screen -> Monumental Oversized RATAN IMPEX -> Smooth Vertical Exit
-  useEffect(() => {
-    if (prefersReducedMotion || curtainDismissed) {
-      onIntroNavbarVisibilityChangeRef.current?.(true);
-      const immediate = prefersReducedMotion || (skipOpeningCurtain && !manualReplayRef.current);
-      manualReplayRef.current = false;
-      runShowcaseChoreography(immediate);
-      return;
-    }
-
-    onIntroNavbarVisibilityChangeRef.current?.(false);
-
-    let cancelled = false;
-    let showcaseTriggered = false;
-    let navbarRevealed = false;
-
-    const triggerShowcaseOnce = () => {
-      if (showcaseTriggered || cancelled) return;
-      showcaseTriggered = true;
-      runShowcaseChoreography(false);
-    };
-
-    const revealNavbarOnce = () => {
-      if (navbarRevealed || cancelled) return;
-      navbarRevealed = true;
-      onIntroNavbarVisibilityChangeRef.current?.(true);
-    };
-
-    loadGsap().then(({ gsap }) => {
-      if (cancelled) return;
-      const curtain = curtainRef.current;
-      const wordmark = curtainWordmarkRef.current;
-      if (!curtain || !wordmark) {
-        revealNavbarOnce();
-        setCurtainDismissed(true);
-        triggerShowcaseOnce();
-        return;
-      }
-
-      gsap.set(curtain, { yPercent: 0 });
-      gsap.set(wordmark, { opacity: 0, y: 36 });
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          if (cancelled) return;
-          revealNavbarOnce();
-          setCurtainDismissed(true);
-        },
-      });
-      introTimelineRef.current = tl;
-
-      tl.to(wordmark, {
-        opacity: 1,
-        y: 0,
-        duration: 0.42,
-        ease: 'power3.out',
-        force3D: true,
-      })
-        .to({}, { duration: 0.72 })
-        .add('exit')
-        .to(
-          wordmark,
-          {
-            yPercent: -26,
-            duration: 0.96,
-            ease: 'power3.inOut',
-            force3D: true,
-          },
-          'exit',
-        )
-        .to(
-          curtain,
-          {
-            yPercent: -100,
-            duration: 0.96,
-            ease: 'power3.inOut',
-            force3D: true,
-          },
-          'exit',
-        )
-        .call(triggerShowcaseOnce, [], 'exit+=0.34')
-        .call(revealNavbarOnce, [], 'exit+=0.86');
-    });
-
+  useLayoutEffect(() => {
+    runShowcaseChoreography(prefersReducedMotion);
     return () => {
-      cancelled = true;
-      introTimelineRef.current?.kill();
+      showcaseTimelineRef.current?.kill();
     };
-  }, [prefersReducedMotion, curtainDismissed, runShowcaseChoreography]);
+  }, [prefersReducedMotion, runShowcaseChoreography]);
 
   // Measure hero & gallery geometry + mount scrubbed ScrollTrigger choreography
   useEffect(() => {
@@ -952,14 +825,10 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
     const sectionEl = sectionRef.current;
     if (!trackEl || !sectionEl) return;
 
-    let cancelled = false;
-    let stInstance: { kill: () => void } | null = null;
-    let scrollTriggerApi: GsapWithScrollTrigger['ScrollTrigger'] | null = null;
-
     const handleRelayout = () => {
       measureHeroLayout();
       applyHeroScrollProgress(scrollProgressRef.current);
-      scrollTriggerApi?.refresh();
+      ScrollTrigger.refresh();
     };
 
     const resizeObserver = new ResizeObserver(handleRelayout);
@@ -970,27 +839,21 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
 
     applyHeroScrollProgress(scrollProgressRef.current);
 
-    loadGsap().then(({ ScrollTrigger }) => {
-      if (cancelled) return;
-      scrollTriggerApi = ScrollTrigger;
-
-      stInstance = ScrollTrigger.create({
-        trigger: trackEl,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.55,
-        onUpdate: (self) => {
-          applyHeroScrollProgress(self.progress);
-        },
-      });
-
-      ScrollTrigger.refresh();
+    const stInstance = ScrollTrigger.create({
+      trigger: trackEl,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.55,
+      onUpdate: (self) => {
+        applyHeroScrollProgress(self.progress);
+      },
     });
 
+    ScrollTrigger.refresh();
+
     return () => {
-      cancelled = true;
       resizeObserver.disconnect();
-      stInstance?.kill();
+      stInstance.kill();
     };
   }, [prefersReducedMotion, measureHeroLayout, applyHeroScrollProgress, exhibitionBridge]);
 
@@ -1000,100 +863,6 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
     measureHeroLayout();
     applyHeroScrollProgress(scrollProgressRef.current);
   }, [exhibitionBridge?.galleryLayoutTick, exhibitionBridge, prefersReducedMotion, measureHeroLayout, applyHeroScrollProgress]);
-
-  const handleSkipIntro = useCallback(() => {
-    if (curtainDismissed) return;
-    introTimelineRef.current?.kill();
-
-    const curtain = curtainRef.current;
-    if (!curtain || prefersReducedMotion) {
-      onIntroNavbarVisibilityChangeRef.current?.(true);
-      setCurtainDismissed(true);
-      runShowcaseChoreography(prefersReducedMotion);
-      return;
-    }
-
-    loadGsap().then(({ gsap }) => {
-      let navbarRevealed = false;
-      const revealNavbarOnce = () => {
-        if (navbarRevealed) return;
-        navbarRevealed = true;
-        onIntroNavbarVisibilityChangeRef.current?.(true);
-      };
-
-      const skipTl = gsap.timeline({
-        onComplete: () => {
-          revealNavbarOnce();
-          setCurtainDismissed(true);
-        },
-      });
-      introTimelineRef.current = skipTl;
-
-      skipTl
-        .to(curtain, {
-          yPercent: -100,
-          duration: 0.52,
-          ease: 'power3.inOut',
-          force3D: true,
-        })
-        .call(revealNavbarOnce, [], 0.46);
-      runShowcaseChoreography(false);
-    });
-  }, [curtainDismissed, prefersReducedMotion, runShowcaseChoreography]);
-
-  // Allow Escape key or wheel/swipe gesture on the black curtain to smoothly continue
-  useEffect(() => {
-    if (curtainDismissed) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === 'ArrowDown' || e.key === ' ') {
-        e.preventDefault();
-        handleSkipIntro();
-      }
-    };
-    const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 18) {
-        handleSkipIntro();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('wheel', onWheel, { passive: true });
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('wheel', onWheel);
-    };
-  }, [curtainDismissed, handleSkipIntro]);
-
-  const handleReplayIntro = useCallback(() => {
-    if (prefersReducedMotion) return;
-    manualReplayRef.current = true;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    showcaseTimelineRef.current?.kill();
-    if (headlineScrollRef.current) {
-      headlineScrollRef.current.style.opacity = '1';
-      headlineScrollRef.current.style.transform = 'translate3d(0, 0, 0)';
-    }
-    if (campaignBackdropRef.current) {
-      campaignBackdropRef.current.style.opacity = '1';
-      campaignBackdropRef.current.style.transform = 'translate3d(0, 0, 0)';
-    }
-    if (headlineBlockRef.current) {
-      headlineBlockRef.current.style.opacity = '0';
-      headlineBlockRef.current.style.transform = 'translate3d(0, 28px, 0)';
-    }
-    if (ctaRowRef.current) {
-      ctaRowRef.current.style.opacity = '0';
-      ctaRowRef.current.style.transform = 'translate3d(0, 18px, 0)';
-      ctaRowRef.current.style.pointerEvents = 'auto';
-    }
-    for (const anchor of productAnchorRefs.current.values()) {
-      anchor.style.opacity = '0';
-    }
-    applyHeroScrollProgress(0);
-    setActiveProduct(null);
-    setCompositionSettled(false);
-    onIntroNavbarVisibilityChangeRef.current?.(false);
-    setCurtainDismissed(false);
-  }, [prefersReducedMotion, applyHeroScrollProgress]);
 
   const handleScrollToGallery = useCallback(
     (e: ReactMouseEvent<HTMLAnchorElement>) => {
@@ -1170,11 +939,6 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
                 'linear-gradient(270deg, rgba(28,19,12,0.20) 0%, rgba(28,19,12,0.06) 46%, rgba(28,19,12,0) 100%)',
             }}
           />
-          {/* Delicate horizontal architectural plinth datum */}
-          <div className="hidden sm:flex items-center justify-between absolute inset-x-6 lg:inset-x-9 top-[82px] border-b border-[#28231F]/16 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#28231F]/72">
-            <span>Campaign Plate I</span>
-            <span>6 Sourcing Origins · 12 Houses</span>
-          </div>
         </div>
 
         {/* Desktop & Tablet: Cohesive 3-Tier Stepped Roman Travertine Display Installation */}
@@ -1234,29 +998,19 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
       </div>
 
       {/* Left Architectural Monograph Typography Column */}
-      <div className="relative z-20 h-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col justify-start sm:justify-center pointer-events-none pt-[84px] sm:pt-[68px] pb-14">
+      <div className="relative z-20 h-full ri-container flex flex-col justify-start sm:justify-center pointer-events-none pt-[72px] sm:pt-[68px] pb-14">
         <div
           ref={headlineScrollRef}
           className="w-full sm:w-[45%] lg:w-[44%] flex flex-col items-start text-left will-change-transform"
         >
           <div
             ref={headlineBlockRef}
-            style={prefersReducedMotion || skipOpeningCurtain ? undefined : { opacity: 0 }}
-            className="w-full space-y-4 sm:space-y-6 will-change-transform"
+            style={prefersReducedMotion ? undefined : { opacity: 0 }}
+            className="w-full space-y-3 sm:space-y-5 will-change-transform"
           >
-            <div
-              data-morph-id="hero-eyebrow"
-              className="flex items-center gap-3.5"
-            >
-              <span aria-hidden="true" className="w-7 h-px bg-[#B49A70] shrink-0" />
-              <p className="font-sans text-[10.5px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-[#7A633E]">
-                Ratan Impex Pvt. Ltd. · Hyderabad · Est. 2009
-              </p>
-            </div>
-
             <h1
               data-morph-id="hero-title"
-              className="font-display font-normal text-[#28231F] text-[clamp(2.55rem,5.2vw,5.1rem)] leading-[0.91] tracking-[-0.03em]"
+              className="type-display-hero text-[#28231F]"
             >
               <span className="block">Bringing</span>
               <span className="block italic text-[#651F2D] font-normal pl-3 sm:pl-6">
@@ -1266,8 +1020,8 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
               <span className="block">Indian Shelves.</span>
             </h1>
 
-            <div className="hidden sm:block pt-1 max-w-[38ch] border-t border-[#28231F]/14">
-              <p className="pt-4 font-sans text-[13.5px] lg:text-[14.5px] leading-[1.72] text-[#645A52]">
+            <div className="hidden sm:block pt-1 max-w-[40ch] border-t border-[#28231F]/14">
+              <p className="pt-4 type-body-sm text-[#645A52]">
                 Direct international sourcing and national B2B distribution of twelve established
                 confectionery, biscuit, dessert, and beverage houses across India.
               </p>
@@ -1277,7 +1031,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
           <div
             ref={ctaRowRef}
             data-morph-id="hero-cta-row"
-            style={prefersReducedMotion || skipOpeningCurtain ? undefined : { opacity: 0 }}
+            style={prefersReducedMotion ? undefined : { opacity: 0 }}
             className="pointer-events-auto mt-5 sm:mt-8 flex flex-wrap items-center justify-start gap-3 will-change-transform"
           >
             <button
@@ -1344,7 +1098,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
                 {/* GSAP Entrance Animated Wrapper */}
                 <div
                   ref={(node) => setAnchorRef(item.id, node)}
-                  style={prefersReducedMotion || skipOpeningCurtain ? undefined : { opacity: 0 }}
+                  style={prefersReducedMotion ? undefined : { opacity: 0 }}
                   className="will-change-transform"
                 >
                   {/* Grounded architectural wrapper (stationary on stone plinths at rest; lifts cleanly on scroll) */}
@@ -1413,42 +1167,33 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
       {/* Bottom Quiet Transition Strip: Active Product Metadata OR Gentle Scroll Continuation */}
       <div
         ref={bottomStripRef}
-        className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-5 z-30 px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 max-w-[1440px] mx-auto"
+        className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-5 z-30 ri-container flex items-center justify-between gap-4"
       >
-        <div className="hidden sm:flex items-center gap-5 min-w-[140px]">
-          {compositionSettled && !prefersReducedMotion && (
-            <button
-              type="button"
-              onClick={handleReplayIntro}
-              className="pointer-events-auto font-sans text-[10.5px] font-medium tracking-[0.2em] uppercase text-[#645A52] hover:text-[#651F2D] border-b border-[#28231F]/22 hover:border-[#651F2D] pb-0.5 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              Replay Film
-            </button>
-          )}
-        </div>
+        <div className="hidden sm:flex items-center gap-5 min-w-[140px]" />
 
         <div className="flex-1 flex justify-center sm:justify-start lg:pl-4">
           {activeProduct ? (
             <button
               type="button"
+              {...liquidGlassPointerProps}
               onClick={() => onSelectProduct?.(activeProduct.productPath)}
-              className="pointer-events-auto inline-flex items-center gap-2.5 bg-[#FAF7F1]/96 px-4 py-2 border border-[#28231F]/22 rounded-[1px] shadow-[0_12px_28px_-14px_rgba(40,35,31,0.28)] font-sans text-[11px] tracking-[0.14em] uppercase text-[#28231F] hover:border-[#651F2D] transition-colors cursor-pointer whitespace-nowrap"
+              className="ri-glass-plaque pointer-events-auto inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full type-kicker-sm text-[#28231F] hover:text-[#651F2D] transition-all duration-200 cursor-pointer whitespace-nowrap"
             >
               <span className="font-semibold text-[#651F2D]">{activeProduct.brandName}</span>
               <span aria-hidden="true" className="text-[#B49A70]">·</span>
               <span className="truncate max-w-[36vw] sm:max-w-none">{activeProduct.productName}</span>
               <span aria-hidden="true" className="text-[#B49A70]">·</span>
               <span className="hidden md:inline text-[#645A52]">{activeProduct.country}</span>
-              <ArrowRight className="w-3 h-3 text-[#651F2D] shrink-0" strokeWidth={1.7} />
+              <ArrowRight className="w-3.5 h-3.5 text-[#651F2D] shrink-0" strokeWidth={1.7} />
             </button>
           ) : (
             <a
               href="#vintage-hanging-gallery"
               onClick={handleScrollToGallery}
               aria-label="Scroll to Tasting Gallery"
-              className="pointer-events-auto inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-[#F4EFE5]/92 sm:bg-transparent border border-[#28231F]/14 sm:border-0 text-[#28231F] sm:text-[#645A52] hover:text-[#651F2D] transition-colors"
+              className="pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#FAF7F1]/85 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border border-[#B49A70]/35 sm:border-0 text-[#28231F] sm:text-[#645A52] hover:text-[#651F2D] transition-colors"
             >
-              <span className="font-sans text-[10.5px] font-medium tracking-[0.22em] uppercase whitespace-nowrap">
+              <span className="type-kicker-sm whitespace-nowrap">
                 Scroll to Explore
               </span>
               <ArrowDown
@@ -1459,62 +1204,19 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
           )}
         </div>
 
-        <div className="hidden sm:flex justify-end min-w-[140px]">
-          <span className="font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase text-[#28231F] bg-[#F4EFE5]/90 backdrop-blur-sm border border-[#28231F]/14 px-3 py-1 tabular-nums whitespace-nowrap">
-            9 Featured Products
-          </span>
-        </div>
+        <div className="hidden sm:flex justify-end min-w-[140px]" />
       </div>
     </section>
   );
 
-  return (
-    <>
-      {/* =====================================================================
-          PART 1 — MONUMENTAL BLACK-SCREEN TYPOGRAPHY OPENING CURTAIN
-          ===================================================================== */}
-      {!curtainDismissed && (
-        <div
-          ref={curtainRef}
-          role="region"
-          aria-label="Ratan Impex Opening Title"
-          className="fixed inset-0 z-50 bg-[#050505] text-[#FFFFFF] overflow-hidden flex items-center justify-center select-none"
-        >
-          <div
-            ref={curtainWordmarkRef}
-            className="w-max min-w-[112vw] flex flex-col items-center justify-center text-center pointer-events-none"
-          >
-            <span className="font-sans font-bold uppercase text-[#FFFFFF] text-[clamp(5.2rem,28.5vw,26rem)] leading-[0.81] tracking-[-0.055em] whitespace-nowrap">
-              RATAN
-            </span>
-            <span className="font-sans font-bold uppercase text-[#FFFFFF] text-[clamp(5.2rem,28.5vw,26rem)] leading-[0.81] tracking-[-0.055em] whitespace-nowrap">
-              IMPEX
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSkipIntro}
-            className="absolute bottom-6 right-6 sm:bottom-8 sm:right-10 min-h-[44px] px-4 py-2 font-sans text-[11px] font-medium tracking-[0.24em] uppercase text-[#FAF7F1]/90 hover:text-[#FFFFFF] border-b border-[#FAF7F1]/40 hover:border-[#FFFFFF] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            Skip Intro
-          </button>
-        </div>
-      )}
-
-      {/* =====================================================================
-          PART 2 — EDITORIAL PRODUCT EXHIBITION SHOWCASE
-          ===================================================================== */}
-      {exhibitionBridge || prefersReducedMotion ? (
-        heroSectionContent
-      ) : (
-        <div
-          ref={heroTrackRef}
-          className="relative z-0 h-[320svh] min-h-[2400px] sm:min-h-[2700px] lg:min-h-[2900px]"
-        >
-          {heroSectionContent}
-        </div>
-      )}
-    </>
+  return exhibitionBridge || prefersReducedMotion ? (
+    heroSectionContent
+  ) : (
+    <div
+      ref={heroTrackRef}
+      className="relative z-0 h-[320svh] min-h-[2400px] sm:min-h-[2700px] lg:min-h-[2900px]"
+    >
+      {heroSectionContent}
+    </div>
   );
 });

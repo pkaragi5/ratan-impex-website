@@ -13,7 +13,6 @@ import miniatureAirportRetailImg from '../assets/images/miniature_airport_retail
 
 interface RetailEnvironmentScene {
   id: string;
-  index: string;
   title: string;
   description: string;
   imageSrc: string;
@@ -27,7 +26,6 @@ interface RetailEnvironmentScene {
 const RETAIL_SCENES: readonly RetailEnvironmentScene[] = [
   {
     id: 'supermarkets',
-    index: '01',
     title: 'Supermarkets',
     description: 'Modern supermarkets and hypermarkets.',
     imageSrc: miniatureSupermarketImg,
@@ -38,7 +36,6 @@ const RETAIL_SCENES: readonly RetailEnvironmentScene[] = [
   },
   {
     id: 'ecommerce',
-    index: '02',
     title: 'E-commerce & Quick Commerce',
     description: 'Online retail platforms and quick-commerce channels.',
     imageSrc: miniatureEcommerceImg,
@@ -49,7 +46,6 @@ const RETAIL_SCENES: readonly RetailEnvironmentScene[] = [
   },
   {
     id: 'neighbourhood-stores',
-    index: '03',
     title: 'Neighbourhood Stores',
     description: 'Local grocery and convenience stores.',
     imageSrc: miniatureNeighbourhoodImg,
@@ -60,7 +56,6 @@ const RETAIL_SCENES: readonly RetailEnvironmentScene[] = [
   },
   {
     id: 'airport-retail',
-    index: '04',
     title: 'Airport Retail',
     description: "Travel retail outlets at India's airports.",
     imageSrc: miniatureAirportRetailImg,
@@ -196,14 +191,14 @@ function PinnedMiniaturePlate({
       />
 
       {/* 3D Isometric Miniature Maquette Container (compositor-only transforms, NO CSS opacity transition fighting!) */}
-      <div className="px-1.5 xl:px-3 pb-3.5 xl:pb-4 flex justify-center">
+      <div className="px-1.5 xl:px-3 pb-3.5 xl:pb-4 flex justify-center [perspective:1100px]">
         <motion.div
           style={{
             opacity: dioramaOpacity,
             y: dioramaY,
             scale: dioramaScale,
           }}
-          className="relative z-10 w-full aspect-square max-w-[332px] xl:max-w-[356px] flex items-center justify-center will-change-transform"
+          className="relative z-10 w-full aspect-square max-w-[332px] xl:max-w-[356px] flex items-center justify-center will-change-transform [transform-style:preserve-3d]"
         >
           {/* Multi-layer grounded architectural contact shadow on the warm limestone surface */}
           <motion.div
@@ -227,15 +222,12 @@ function PinnedMiniaturePlate({
               draggable={false}
               onError={() => setImgFailed(true)}
               className={`relative z-10 w-full h-full object-contain select-none ri-miniature-feather contrast-[1.045] saturate-[1.04] brightness-[0.995] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                isHovered ? '-translate-y-1.5 scale-[1.025]' : 'translate-y-0 scale-100'
+                isHovered ? '-translate-y-2 scale-[1.032]' : 'translate-y-0 scale-100'
               }`}
             />
           ) : (
-            <div className="relative z-10 w-[84%] aspect-square bg-[#EAE1D0] border border-[#9B7E4F]/50 flex flex-col items-center justify-center p-6 text-center">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#651F2D]">
-                {scene.index}
-              </span>
-              <span className="mt-2 font-display text-[22px] font-medium text-[#1E1814]">
+            <div className="relative z-10 w-[84%] aspect-square rounded-2xl bg-[#EAE1D0] border border-[#9B7E4F]/50 flex flex-col items-center justify-center p-6 text-center">
+              <span className="type-card-title text-[#1E1814]">
                 {scene.title}
               </span>
             </div>
@@ -260,7 +252,7 @@ function PinnedMiniaturePlate({
         <button
           type="button"
           onClick={() => onSelectStation(sceneIndex)}
-          aria-label={`Jump to ${scene.index} — ${scene.title}`}
+          aria-label={`Jump to ${scene.title}`}
           className="relative z-10 ml-3 xl:ml-4 w-5 h-5 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#651F2D]"
         >
           <span
@@ -280,39 +272,15 @@ function PinnedMiniaturePlate({
         style={{ opacity: labelOpacity, y: labelY }}
         className="relative z-20 w-full pt-3 xl:pt-3.5 px-3 xl:px-4 text-left will-change-transform"
       >
-        <div className="flex items-center gap-2.5">
-          <span
-            className={`font-mono text-[11px] font-semibold tracking-[0.2em] tabular-nums transition-colors duration-250 ${
-              isHighlighted
-                ? 'text-[#651F2D]'
-                : isRevealed
-                  ? 'text-[#651F2D]/90'
-                  : 'text-[#6E5532]'
-            }`}
-          >
-            {scene.index}
-          </span>
-          <span
-            aria-hidden="true"
-            className={`h-[1.5px] transition-all duration-300 ${
-              isHighlighted
-                ? 'w-8 bg-[#651F2D]'
-                : isRevealed
-                  ? 'w-6 bg-[#8E7042]/75'
-                  : 'w-5 bg-[#9B7E4F]/55'
-            }`}
-          />
-        </div>
-
         <h3
-          className={`mt-2 font-display text-[21px] xl:text-[24px] font-medium leading-[1.12] tracking-[-0.014em] transition-colors duration-250 ${
+          className={`type-card-title transition-colors duration-250 ${
             isHighlighted ? 'text-[#651F2D]' : 'text-[#1E1814]'
           }`}
         >
           {scene.title}
         </h3>
 
-        <p className="mt-1.5 font-sans text-[13.5px] font-normal leading-[1.52] text-[#3D332C] max-w-[28ch]">
+        <p className="mt-1.5 type-body-sm text-[#3D332C] max-w-[30ch]">
           {scene.description}
         </p>
       </motion.div>
@@ -387,11 +355,8 @@ function MobileVerticalPlate({
               className="relative z-10 w-full h-full object-contain select-none ri-miniature-feather contrast-[1.045] saturate-[1.04] brightness-[0.995]"
             />
           ) : (
-            <div className="relative z-10 w-[84%] aspect-square bg-[#EAE1D0] border border-[#9B7E4F]/50 flex flex-col items-center justify-center p-6 text-center">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#651F2D]">
-                {scene.index}
-              </span>
-              <span className="mt-2 font-display text-[22px] font-medium text-[#1E1814]">
+            <div className="relative z-10 w-[84%] aspect-square rounded-2xl bg-[#EAE1D0] border border-[#9B7E4F]/50 flex flex-col items-center justify-center p-6 text-center">
+              <span className="type-card-title text-[#1E1814]">
                 {scene.title}
               </span>
             </div>
@@ -399,16 +364,10 @@ function MobileVerticalPlate({
         </div>
 
         <div className="md:col-span-6 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-[#9B7E4F]/40 md:pl-7">
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[#651F2D] tabular-nums">
-              {scene.index}
-            </span>
-            <span aria-hidden="true" className="w-6 h-[1.5px] bg-[#9B7E4F]/70" />
-          </div>
-          <h3 className="mt-2 font-display text-[25px] sm:text-[27px] font-medium leading-[1.12] tracking-[-0.015em] text-[#1E1814]">
+          <h3 className="type-subsection-title font-medium text-[#1E1814]">
             {scene.title}
           </h3>
-          <p className="mt-2 font-sans text-[14.5px] leading-[1.58] text-[#3D332C] max-w-[38ch]">
+          <p className="mt-2 type-body-sm text-[#3D332C] max-w-[38ch]">
             {scene.description}
           </p>
         </div>
@@ -525,15 +484,8 @@ export function RetailReachExhibition() {
 
   const editorialMasthead = (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-end pb-5 lg:pb-6 border-b border-[#9B7E4F]/42">
-      <div className="lg:col-span-7 space-y-2">
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="w-7 h-[1.5px] bg-[#651F2D] shrink-0" />
-          <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#651F2D]">
-            Retail Reach · Indian Distribution Landscape
-          </p>
-        </div>
-
-        <h2 className="font-display font-normal text-[#1E1814] text-[clamp(2.25rem,4.1vw,3.85rem)] leading-[0.98] tracking-[-0.025em] [text-wrap:balance]">
+      <div className="lg:col-span-7">
+        <h2 className="type-section-title text-[#1E1814]">
           <span className="block">From our cartons</span>
           <span className="block">
             to <span className="italic text-[#651F2D]">India&apos;s carts.</span>
@@ -542,7 +494,7 @@ export function RetailReachExhibition() {
       </div>
 
       <div className="lg:col-span-5 lg:flex lg:justify-end">
-        <p className="font-sans text-[14.5px] sm:text-[15.5px] leading-[1.64] text-[#3D332C] max-w-[44ch]">
+        <p className="type-lead text-[#3D332C] max-w-[44ch]">
           Connecting international confectionery, biscuits, beverages and snacks with
           consumers across India&apos;s diverse retail landscape.
         </p>
@@ -606,7 +558,7 @@ export function RetailReachExhibition() {
               }}
             />
 
-            <div className="relative z-10 max-w-[1440px] mx-auto w-full px-7 xl:px-12 flex flex-col justify-between gap-5 xl:gap-7">
+            <div className="relative z-10 ri-container flex flex-col justify-between gap-5 xl:gap-7">
               {/* 1. Editorial Introduction */}
               {editorialMasthead}
 
@@ -629,12 +581,12 @@ export function RetailReachExhibition() {
                 </div>
               </div>
 
-              {/* 3. Interactive Four-Position Progress Legend & Synchronised Scroll Cue */}
+              {/* 3. Interactive Four-Position Channel Jump Strip */}
               <div className="pt-3.5 border-t border-[#9B7E4F]/38 flex items-center justify-between gap-6">
                 <div
                   role="group"
                   aria-label="Retail environment progress positions"
-                  className="flex items-center gap-5 xl:gap-7"
+                  className="flex flex-wrap items-center gap-6 xl:gap-10"
                 >
                   {RETAIL_SCENES.map((scene, idx) => {
                     const isRevealed = idx < stageState.revealedCount;
@@ -645,7 +597,7 @@ export function RetailReachExhibition() {
                         type="button"
                         onClick={() => handleJumpToScene(idx)}
                         aria-current={isCurrent ? 'step' : undefined}
-                        className={`inline-flex items-center gap-2 py-1 border-b-[1.5px] text-left transition-colors duration-250 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] whitespace-nowrap shrink-0 ${
+                        className={`inline-flex items-center py-1 border-b-[1.5px] text-left transition-colors duration-250 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] whitespace-nowrap shrink-0 ${
                           isCurrent
                             ? 'border-[#651F2D] text-[#651F2D] font-semibold'
                             : isRevealed
@@ -653,22 +605,13 @@ export function RetailReachExhibition() {
                               : 'border-transparent text-[#5C4B38] font-normal hover:text-[#1E1814]'
                         }`}
                       >
-                        <span className="font-mono text-[10.5px] tracking-[0.16em] tabular-nums">
-                          {scene.index}
-                        </span>
-                        <span className="font-sans text-[11.5px] tracking-[0.02em]">
+                        <span className="type-meta font-medium">
                           {scene.title}
                         </span>
                       </button>
                     );
                   })}
                 </div>
-
-                <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#651F2D] tabular-nums whitespace-nowrap shrink-0">
-                  {stageState.revealedCount < 4
-                    ? `0${stageState.revealedCount} / 04 Revealed · Scroll to continue`
-                    : '04 / 04 · All Environments Revealed'}
-                </span>
               </div>
             </div>
           </div>
@@ -679,7 +622,7 @@ export function RetailReachExhibition() {
            ====================================================================== */
         <div
           ref={runwayRef}
-          className="relative z-10 max-w-[1440px] mx-auto px-7 xl:px-12 py-20 xl:py-24 space-y-10"
+          className="relative z-10 ri-container ri-section space-y-10"
         >
           {editorialMasthead}
 
@@ -705,7 +648,7 @@ export function RetailReachExhibition() {
            ====================================================================== */
         <div
           ref={runwayRef}
-          className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 py-16 sm:py-20 space-y-10 sm:space-y-12"
+          className="relative z-10 ri-container ri-section-compact space-y-10 sm:space-y-12"
         >
           {editorialMasthead}
 

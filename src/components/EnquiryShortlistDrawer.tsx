@@ -123,17 +123,17 @@ export function EnquiryShortlistDrawer({
       aria-modal="true"
       aria-label="Trade enquiry shortlist"
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-[#161311]/68 backdrop-blur-[3px] flex justify-end"
+      className="fixed inset-0 z-50 bg-[#161311]/55 backdrop-blur-sm flex justify-end p-0 sm:p-3 lg:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md h-full bg-[#FAF7F1] border-l border-[#B49A70]/42 shadow-[-18px_0_48px_-14px_rgba(22,19,17,0.45)] flex flex-col"
+        className="ri-glass-surface w-full max-w-md h-full sm:rounded-2xl overflow-hidden flex flex-col"
       >
         {/* Drawer Header */}
-        <div className="px-6 py-5 bg-[#1D1916] text-[#FAF7F1] border-b border-[#B49A70]/32 flex items-center justify-between gap-4">
+        <div className="px-6 py-5 bg-[#1D1916]/94 text-[#FAF7F1] border-b border-[#B49A70]/32 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
             <p className="type-kicker-sm text-[#CDB994]">Consolidated B2B Quote</p>
-            <h2 className="font-display text-2xl font-medium leading-tight text-[#FAF7F1]">
+            <h2 className="type-subsection-title font-medium text-[#FAF7F1]">
               Enquiry Shortlist
             </h2>
           </div>
@@ -142,7 +142,7 @@ export function EnquiryShortlistDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close shortlist drawer"
-            className="w-10 h-10 rounded-[2px] border border-[#CDB994]/35 hover:border-[#CDB994] text-[#FAF7F1] hover:bg-[#FAF7F1]/10 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-xl border border-[#CDB994]/35 hover:border-[#CDB994] text-[#FAF7F1] hover:bg-[#FAF7F1]/10 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" strokeWidth={1.7} />
           </button>
@@ -150,7 +150,7 @@ export function EnquiryShortlistDrawer({
 
         {/* Summary Strip */}
         {items.length > 0 && (
-          <div className="px-6 py-3 bg-[#F4EFE5] border-b border-[#B49A70]/30 flex items-center justify-between gap-3 type-meta text-[#645A52]">
+          <div className="px-6 py-3 bg-[#F4EFE5]/72 border-b border-[#B49A70]/26 flex items-center justify-between gap-3 type-meta text-[#645A52]">
             <span className="tabular-nums">
               <strong className="text-[#28231F] font-semibold">{items.length}</strong>{' '}
               {items.length === 1 ? 'SKU' : 'SKUs'} ·{' '}
@@ -173,11 +173,11 @@ export function EnquiryShortlistDrawer({
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4 space-y-4">
-              <div className="w-12 h-12 rounded-[2px] bg-[#F4EFE5] border border-[#B49A70]/42 flex items-center justify-center text-[#7A633E]">
+              <div className="w-12 h-12 rounded-xl bg-[#F4EFE5] border border-[#B49A70]/42 flex items-center justify-center text-[#7A633E] shadow-xs">
                 <ClipboardList className="w-5 h-5" strokeWidth={1.5} />
               </div>
               <div className="space-y-1.5 max-w-[30ch]">
-                <h3 className="font-display text-2xl font-medium text-[#28231F]">
+                <h3 className="type-subsection-title font-medium text-[#28231F]">
                   Your shortlist is empty
                 </h3>
                 <p className="type-body-sm text-[#645A52]">
@@ -214,7 +214,7 @@ export function EnquiryShortlistDrawer({
                             : `/our-products/${item.brandSlug}/`,
                         );
                       }}
-                      className="w-16 h-16 rounded-[2px] bg-[#FFFFFF] border border-[#B49A70]/32 p-1.5 flex items-center justify-center shrink-0 cursor-pointer hover:border-[#28231F]/60 transition-colors"
+                      className="w-16 h-16 rounded-xl bg-[#FFFFFF] border border-[#B49A70]/32 p-1.5 flex items-center justify-center shrink-0 cursor-pointer hover:border-[#28231F]/60 shadow-xs transition-colors"
                     >
                       {prod?.image ? (
                         <img
@@ -241,7 +241,7 @@ export function EnquiryShortlistDrawer({
                             {item.brandName}
                             {prod?.country ? ` · ${prod.country}` : ''}
                           </p>
-                          <p className="font-display text-[17px] font-semibold leading-snug text-[#28231F] truncate">
+                          <p className="type-card-title text-[#28231F] truncate">
                             {item.productName}
                           </p>
                           {(prod?.netWeight || prod?.packsPerCarton) && (
@@ -261,7 +261,7 @@ export function EnquiryShortlistDrawer({
                         </button>
                       </div>
 
-                      <div className="inline-flex items-center border border-[#B49A70]/45 rounded-[2px] bg-[#F4EFE5]">
+                      <div className="inline-flex items-center border border-[#B49A70]/45 rounded-xl overflow-hidden bg-[#F4EFE5]/88">
                         <button
                           type="button"
                           aria-label={`Decrease quantity for ${item.productName}`}
@@ -298,13 +298,13 @@ export function EnquiryShortlistDrawer({
 
         {/* Consolidated B2B Export Actions */}
         {items.length > 0 && (
-          <div className="px-6 py-5 bg-[#F4EFE5] border-t border-[#B49A70]/36 space-y-2.5">
+          <div className="px-6 py-5 bg-[#F4EFE5]/78 border-t border-[#B49A70]/30 space-y-2.5">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick('shortlist_drawer', uniqueBrands.join(', '))}
-              className="min-h-[46px] w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-[1px] bg-[#651F2D] hover:bg-[#4E1622] text-[#FAF7F1] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors"
+              className="min-h-[46px] w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[linear-gradient(180deg,#752536_0%,#651F2D_54%,#501723_100%)] hover:brightness-105 text-[#FAF7F1] type-btn font-semibold shadow-[inset_0_1px_0_rgba(255,253,249,0.24),0_10px_22px_-12px_rgba(101,31,45,0.58)] transition-all"
             >
               <MessageCircle className="w-4 h-4 text-[#E4D5BA] shrink-0" strokeWidth={1.7} />
               <span>One-Click WhatsApp Quote</span>
@@ -314,7 +314,7 @@ export function EnquiryShortlistDrawer({
               <button
                 type="button"
                 onClick={handleCopyFormalQuote}
-                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[1px] border border-[#28231F]/28 hover:border-[#651F2D] bg-[#FAF7F1] text-[#28231F] font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                className="ri-btn-secondary w-full px-3 py-2 font-semibold"
               >
                 {copiedQuote ? (
                   <>
@@ -331,7 +331,7 @@ export function EnquiryShortlistDrawer({
 
               <a
                 href={emailUrl}
-                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[1px] border border-[#28231F]/28 hover:border-[#651F2D] bg-[#FAF7F1] text-[#28231F] font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors"
+                className="ri-btn-secondary w-full px-3 py-2 font-semibold"
               >
                 <Mail className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                 <span>Email Quote</span>
@@ -344,7 +344,7 @@ export function EnquiryShortlistDrawer({
                 onClose();
                 onNavigate('/contact/');
               }}
-              className="min-h-[42px] w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[1px] bg-[#1D1916] hover:bg-[#2E2722] text-[#FAF7F1] font-sans text-[11px] font-medium uppercase tracking-[0.15em] transition-colors cursor-pointer"
+              className="ri-btn-primary w-full px-4 py-2.5"
             >
               <span>Submit via Formal Trade Desk</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#CDB994] shrink-0" strokeWidth={1.6} />

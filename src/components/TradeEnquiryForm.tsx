@@ -501,7 +501,7 @@ export function TradeEnquiryForm({
         </div>
 
         {/* WhatsApp Action & Clear Manual Send Explanation */}
-        <div className="bg-[#F4EFE5] border border-[#B49A70]/42 rounded-[2px] p-5 space-y-4">
+        <div className="bg-[#F4EFE5] border border-[#B49A70]/42 rounded-xl p-5 space-y-4">
           <div className="space-y-1.5">
             <p className="type-kicker-sm text-[#7A633E]">
               Next Step — Send via WhatsApp
@@ -538,7 +538,7 @@ export function TradeEnquiryForm({
 
         {/* Acknowledgement Email Delivery Status */}
         <div
-          className={`rounded-[2px] border px-4 py-3.5 flex items-start gap-3 type-body-sm ${
+          className={`rounded-xl border px-4 py-3.5 flex items-start gap-3 type-body-sm ${
             receipt.emailStatus.sent
               ? 'bg-[#F4EFE5] border-[#B49A70]/42 text-[#28231F]'
               : 'bg-[#E7DDCC] border-[#B49A70] text-[#28231F]'
@@ -557,7 +557,7 @@ export function TradeEnquiryForm({
         </div>
 
         {/* Recorded Enquiry Summary */}
-        <div className="bg-[#F4EFE5] border border-[#B49A70]/36 rounded-[2px] p-5 space-y-2.5 type-body-sm">
+        <div className="bg-[#F4EFE5] border border-[#B49A70]/36 rounded-xl p-5 space-y-2.5 type-body-sm">
           <div className="flex justify-between gap-4">
             <span className="text-[#645A52]">Business Name</span>
             <span className="font-medium text-[#28231F] text-right">
@@ -637,15 +637,10 @@ export function TradeEnquiryForm({
     <form
       noValidate
       onSubmit={handleSubmit}
-      className="bg-[#FAF7F1] border border-[#B49A70]/36 rounded-[2px] p-6 sm:p-8 space-y-6"
+      className="ri-panel p-6 sm:p-8 space-y-6"
     >
       <div className="space-y-4 pb-5 border-b border-[#B49A70]/28">
         <div className="space-y-1.5">
-          <p className="type-kicker-sm text-[#7A633E]">
-            {isBrandPartnerTrack
-              ? 'International Brand Principal Desk'
-              : 'Segmented Trade & Wholesale Desk'}
-          </p>
           <h3 className="type-subsection-title text-[#28231F]">
             {activeTrack.deskHeadline}
           </h3>
@@ -676,35 +671,21 @@ export function TradeEnquiryForm({
                       }
                     }}
                     aria-pressed={isSelected}
-                    className={`text-left px-3.5 py-3 rounded-[2px] border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] ${
+                    className={`text-left px-3.5 py-3 rounded-xl border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] ${
                       isSelected
                         ? activeClasses
                         : 'bg-[#F4EFE5] text-[#28231F] border-[#B49A70]/42 hover:border-[#28231F] hover:bg-[#E7DDCC]/70'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-[10px] font-mono tracking-[0.2em] ${
-                          isSelected ? 'text-[#CDB994]' : 'text-[#7A633E]'
-                        }`}
-                      >
-                        {track.index}
-                      </span>
-                      {isSelected && (
-                        <span className="text-[9.5px] font-mono uppercase tracking-[0.16em] text-[#CDB994]">
-                          Active Track
-                        </span>
-                      )}
-                    </div>
                     <p
-                      className={`font-display text-[17px] leading-snug mt-1 ${
+                      className={`type-card-title ${
                         isSelected ? 'text-[#FAF7F1]' : 'text-[#28231F]'
                       }`}
                     >
                       {track.shortTitle}
                     </p>
                     <p
-                      className={`text-[11.5px] leading-snug mt-0.5 ${
+                      className={`type-meta mt-0.5 ${
                         isSelected ? 'text-[#E7DDCC]/85' : 'text-[#645A52]'
                       }`}
                     >
@@ -721,7 +702,7 @@ export function TradeEnquiryForm({
       {errorMsg && (
         <div
           role="alert"
-          className="bg-[#651F2D]/8 border border-[#651F2D]/38 text-[#651F2D] rounded-[2px] px-4 py-3.5 flex items-start gap-2.5 type-body-sm font-medium"
+          className="bg-[#651F2D]/8 border border-[#651F2D]/38 text-[#651F2D] rounded-xl px-4 py-3.5 flex items-start gap-2.5 type-body-sm font-medium"
         >
           <AlertCircle className="w-4 h-4 text-[#651F2D] shrink-0 mt-0.5" strokeWidth={1.7} />
           <div>
@@ -733,7 +714,7 @@ export function TradeEnquiryForm({
 
       {/* Selected Product Items with Quantity Controls */}
       {!compact && enquiryItems.length > 0 && (
-        <div className="border border-[#B49A70]/42 rounded-[2px] bg-[#F4EFE5] p-4 sm:p-5 space-y-3">
+        <div className="border border-[#B49A70]/42 rounded-xl bg-[#F4EFE5] p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="type-kicker-sm text-[#7A633E] tabular-nums">
               Shortlisted Products ({enquiryItems.length})
@@ -747,7 +728,7 @@ export function TradeEnquiryForm({
             </button>
           </div>
 
-          <div className="divide-y divide-[#B49A70]/28 bg-[#FAF7F1] border border-[#B49A70]/36 rounded-[2px]">
+          <div className="divide-y divide-[#B49A70]/28 bg-[#FAF7F1] border border-[#B49A70]/36 rounded-xl overflow-hidden">
             {enquiryItems.map((item) => (
               <div
                 key={item.productId}
@@ -762,7 +743,7 @@ export function TradeEnquiryForm({
 
                 <div className="flex items-center gap-2 shrink-0">
                   {onUpdateEnquiryQty && (
-                    <div className="inline-flex items-center border border-[#B49A70]/48 rounded-[2px] bg-[#F4EFE5]">
+                    <div className="inline-flex items-center border border-[#B49A70]/48 rounded-xl overflow-hidden bg-[#F4EFE5]">
                       <button
                         type="button"
                         aria-label={`Decrease quantity for ${item.productName}`}
@@ -974,9 +955,9 @@ export function TradeEnquiryForm({
                 type="button"
                 onClick={() => toggleBrand(brand.name)}
                 aria-pressed={active}
-                className={`min-h-[42px] px-3 py-2 rounded-[2px] type-btn-sm whitespace-nowrap truncate border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] ${
+                className={`min-h-[42px] px-3 py-2 rounded-xl type-btn-sm whitespace-nowrap truncate border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] ${
                   active
-                    ? 'bg-[#28231F] text-[#FAF7F1] border-[#28231F]'
+                    ? 'bg-[#28231F] text-[#FAF7F1] border-[#28231F] shadow-xs'
                     : 'bg-[#F4EFE5] text-[#28231F] border-[#B49A70]/42 hover:border-[#28231F] hover:bg-[#E7DDCC]'
                 }`}
               >
@@ -1008,7 +989,7 @@ export function TradeEnquiryForm({
               value={skuSearch}
               onChange={(e) => setSkuSearch(e.target.value)}
               placeholder={`Search any of ${CATALOGUE_PRODUCTS.length} products to add (e.g. Kunafa, Konafetto, Relish Oat)...`}
-              className="ri-input pl-9 pr-3.5 py-2 text-xs sm:text-sm"
+              className="ri-input pl-9 pr-3.5"
             />
           </div>
 
@@ -1019,7 +1000,7 @@ export function TradeEnquiryForm({
                   key={prod.id}
                   type="button"
                   onClick={() => onAddToEnquiry(prod, 1)}
-                  className="inline-flex items-center gap-1 max-w-full px-2.5 py-1.5 rounded-[2px] bg-[#F4EFE5] hover:bg-[#E7DDCC] border border-[#B49A70]/42 hover:border-[#28231F] type-btn-sm text-[#28231F] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 max-w-full px-2.5 py-1.5 rounded-xl bg-[#F4EFE5] hover:bg-[#E7DDCC] border border-[#B49A70]/42 hover:border-[#28231F] type-btn-sm text-[#28231F] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3 h-3 text-[#7A633E] shrink-0" />
                   <span className="truncate">
