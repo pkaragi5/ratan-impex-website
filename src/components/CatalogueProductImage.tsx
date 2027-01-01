@@ -59,7 +59,7 @@ export function CatalogueProductImage({
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className={`relative z-10 w-full h-full object-contain ${
-            isHeroCutout ? 'p-6 sm:p-7' : 'p-4 sm:p-5'
+            isHeroCutout ? 'p-6 sm:p-8' : 'p-4 sm:p-6'
           } ${
             interactiveHover
               ? 'transition-transform duration-300 ease-out group-hover:scale-[1.035]'
@@ -76,10 +76,10 @@ export function CatalogueProductImage({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-3 border border-[#B49A70]/36 rounded-[2px] pointer-events-none"
+        className="absolute inset-4 border border-[#B49A70]/36 rounded-[2px] pointer-events-none"
       />
 
-      <div className="relative z-10 flex flex-col items-center justify-center gap-3 max-w-[82%]">
+      <div className="relative z-10 flex flex-col items-center justify-center gap-4 max-w-[82%]">
         {brand?.logo ? (
           <BrandLogoImage
             src={brand.logo}
@@ -88,18 +88,18 @@ export function CatalogueProductImage({
             imgClassName="max-h-16 sm:max-h-[72px] max-w-[160px] w-auto h-auto object-contain opacity-90"
           />
         ) : (
-          <div className="flex flex-col items-center gap-1.5">
-            <span className="inline-flex items-center justify-center w-12 h-12 rounded-[2px] font-display text-xl font-medium tracking-[0.04em] border border-[#B49A70]/42 bg-[#28231F]/6 text-[#28231F]">
+          <div className="flex flex-col items-center gap-2">
+            <span className="inline-flex items-center justify-center w-12 h-12 rounded-[2px] type-subsection-title border border-[#B49A70]/42 bg-[#28231F]/6 text-[#28231F]">
               {getInitials(product.brandName)}
             </span>
-            <span className="font-display text-xl font-medium tracking-[0.02em] text-[#28231F]">
+            <span className="type-subsection-title text-[#28231F]">
               {product.brandName}
             </span>
           </div>
         )}
 
         {showPendingCaption && (
-          <p className="type-kicker-sm text-[#645A52]">
+          <p className="type-kicker-sm text-[#574C45]">
             {product.subcategory}
           </p>
         )}

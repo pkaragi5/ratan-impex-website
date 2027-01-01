@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import {
   AboutHeadquartersSection,
@@ -8,6 +7,7 @@ import {
   AboutStatutoryInstallation,
   AboutStorySection,
 } from '../components/AboutExhibitionParts';
+import { gsap, useGsapReducedMotion, useGsapScrollScope } from '../utils/gsapMotion';
 
 interface AboutPageProps {
   onNavigate: (path: string) => void;
@@ -15,14 +15,32 @@ interface AboutPageProps {
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
   const closingRef = useRef<HTMLElement | null>(null);
-  const prefersReduced = useReducedMotion() ?? false;
+  const closingInnerRef = useRef<HTMLDivElement | null>(null);
+  const prefersReduced = useGsapReducedMotion();
 
-  const { scrollYProgress: closingScroll } = useScroll({
-    target: closingRef,
-    offset: ['start 0.9', 'center 0.55'],
-  });
-  const quoteY = useTransform(closingScroll, [0, 1], [22, 0]);
-  const quoteOpacity = useTransform(closingScroll, [0, 0.72], [0.55, 1]);
+  useGsapScrollScope(
+    closingRef,
+    () => {
+      if (!closingInnerRef.current) return;
+      gsap.fromTo(
+        closingInnerRef.current,
+        { autoAlpha: 0.45, y: 24 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: closingRef.current,
+            start: 'top 86%',
+            end: 'bottom 16%',
+            toggleActions: 'play reverse play reverse',
+          },
+        },
+      );
+    },
+    [],
+  );
 
   const handleScrollToStory = () => {
     const storyEl = document.getElementById('our-story');
@@ -57,13 +75,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         aria-label="Closing Company Statement and Enquiries"
         className="ri-section bg-[#F4EFE5] text-[#28231F]"
       >
-        <motion.div
-          style={prefersReduced ? undefined : { y: quoteY, opacity: quoteOpacity }}
-          className="ri-container-narrow text-center space-y-10 sm:space-y-12"
+        <div
+          ref={closingInnerRef}
+          className="ri-container-narrow text-center space-y-8 sm:space-y-12"
         >
-          <div className="w-px h-14 bg-gradient-to-b from-[#B49A70] to-transparent mx-auto" aria-hidden="true" />
+          <div className="w-px h-12 bg-gradient-to-b from-[#B49A70] to-transparent mx-auto" aria-hidden="true" />
 
-          <blockquote className="type-quote italic text-[#651F2D] ri-hanging-quote pl-[0.38em] -indent-[0.38em] max-w-[38ch] mx-auto">
+          <blockquote className="type-quote italic text-[#651F2D] ri-hanging-quote max-w-[38ch] mx-auto">
             &ldquo;Ratan Impex — Good Products. Good Partnerships. That&apos;s How We Grow.&rdquo;
           </blockquote>
 
@@ -71,11 +89,11 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/contact/')}
-              className="ri-btn-primary group hover:-translate-y-0.5 transition-transform duration-200"
+              className="ri-btn-primary group"
             >
               <span>Connect With Our Trade Desk</span>
               <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
                 strokeWidth={1.6}
                 aria-hidden="true"
               />
@@ -83,12 +101,12 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/our-products/')}
-              className="ri-btn-secondary hover:-translate-y-0.5 transition-transform duration-200"
+              className="ri-btn-secondary"
             >
               <span>Explore Our Products</span>
             </button>
           </div>
-        </motion.div>
+        </div>
       </section>
     </div>
   );

@@ -211,16 +211,9 @@ export function preloadRouteChunk(targetPath: string): Promise<unknown> {
   return cacheChunk('legal', () => import('../pages/LegalPage'));
 }
 
-/** Gently warms the lazy chunks for the other primary routes after initial interactive paint */
+/** Gently warms only lightweight secondary routes on idle; heavier routes load on hover/focus intent */
 export function warmPrimaryRouteChunks(): void {
-  const paths = [
-    '/about-us/',
-    '/our-products/',
-    '/our-team/',
-    '/our-network/',
-    '/gallery/',
-    '/contact/',
-  ];
+  const paths = ['/about-us/', '/contact/'];
   for (const p of paths) {
     void preloadRouteChunk(p);
   }

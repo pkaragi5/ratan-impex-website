@@ -2473,7 +2473,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
     return (
       <section
         data-morph-id="network-header-bg"
-        className="-mt-16 sm:-mt-[74px] lg:-mt-[82px] pt-24 sm:pt-28 lg:pt-32 pb-16 bg-[#340A13] text-[#F4EBDD]"
+        className="-mt-16 pt-24 sm:pt-32 pb-16 bg-[#340A13] text-[#F4EBDD]"
       >
         <div className="ri-container space-y-12">
           <header className="max-w-3xl mx-auto text-center space-y-4">
@@ -2488,7 +2488,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
 
           <div
             data-morph-id="network-globe-stage"
-            className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-3xl mx-auto"
+            className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-3xl mx-auto"
           >
             {BRAND_ORIGIN_GROUPS.map((origin) => (
               <button
@@ -2497,15 +2497,15 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                 onClick={() =>
                   applyActiveOrigin(activeOriginId === origin.id ? null : origin.id, true)
                 }
-                className="p-3.5 rounded-xl border border-[#C49A52]/35 bg-[#2A0C14] text-left cursor-pointer"
+                className="p-4 rounded-xl border border-[#C49A52]/35 bg-[#2A0C14] text-left cursor-pointer active:scale-[0.985]"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <CountryFlag
                     countryId={origin.id}
                     label={origin.countryLabel}
                     className="w-6 h-4 shrink-0"
                   />
-                  <span className="font-display text-lg font-semibold text-[#FFF9F0]">
+                  <span className="type-card-title text-[#FFF9F0]">
                     {origin.shortLabel}
                   </span>
                 </div>
@@ -2528,7 +2528,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
       ref={trackRef}
       data-morph-id="network-header-bg"
       aria-label="Global to India Distribution Journey"
-      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] h-[760vh] w-full bg-[#340A13]"
+      className="relative -mt-16 h-[760vh] w-full bg-[#340A13]"
     >
       {/* PINNED FULL-VIEWPORT 3D EARTH & INDIA DISTRIBUTION CINEMA STAGE */}
       <div
@@ -2577,9 +2577,9 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
         {/* OPENING STAGE 1 HERO HEADER (Desktop: Top-Left Column beside Oversized Earth; Mobile: Compact Top) */}
         <div
           ref={heroHeaderRef}
-          className="absolute top-0 inset-x-0 md:right-auto md:left-0 z-20 pt-20 sm:pt-24 md:pt-24 lg:pt-28 px-4 sm:px-8 lg:px-10 md:max-w-[310px] lg:max-w-[330px] pointer-events-auto"
+          className="absolute top-0 inset-x-0 md:right-auto md:left-0 z-20 pt-24 lg:pt-28 px-4 sm:px-8 lg:px-10 md:max-w-[310px] lg:max-w-[330px] pointer-events-auto"
         >
-          <div className="max-w-xl mx-auto md:mx-0 text-center md:text-left space-y-2 sm:space-y-2.5 [text-shadow:0_2px_18px_rgba(24,5,10,0.92)]">
+          <div className="max-w-xl mx-auto md:mx-0 text-center md:text-left space-y-2 [text-shadow:0_2px_18px_rgba(24,5,10,0.92)]">
             <nav
               aria-label="Breadcrumb"
               className="flex items-center justify-center md:justify-start gap-2 type-meta text-[#F4EBDD]/84"
@@ -2615,18 +2615,18 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
         <div
           ref={chapterBannerRef}
           style={{ opacity: 0 }}
-          className="pointer-events-none absolute top-20 sm:top-24 left-4 sm:left-8 lg:left-10 z-20 max-w-[300px] sm:max-w-[330px] [text-shadow:0_2px_20px_rgba(20,4,8,0.96)]"
+          className="pointer-events-none absolute top-24 left-4 sm:left-8 lg:left-10 z-20 max-w-[300px] sm:max-w-[330px] [text-shadow:0_2px_20px_rgba(20,4,8,0.96)]"
         >
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex items-center gap-2">
               {activeChapterId === 'shipping' ? (
-                <Ship className="w-3.5 h-3.5 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
+                <Ship className="w-4 h-4 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
               ) : activeChapterId === 'offices' ? (
-                <Building2 className="w-3.5 h-3.5 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
+                <Building2 className="w-4 h-4 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
               ) : activeChapterId === 'fleet' ? (
-                <Truck className="w-3.5 h-3.5 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
+                <Truck className="w-4 h-4 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
               ) : (
-                <Compass className="w-3.5 h-3.5 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
+                <Compass className="w-4 h-4 text-[#E8CD96] shrink-0" strokeWidth={1.7} />
               )}
               <span className="type-kicker-sm font-semibold text-[#E8CD96]">
                 {activeChapter.label}
@@ -2670,7 +2670,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                   }
                 }}
                 aria-label={`Inspect brands sourced from ${origin.countryLabel}`}
-                className={`group flex items-center gap-1.5 px-2.5 py-[3.5px] rounded-full border whitespace-nowrap transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out cursor-pointer ${
+                className={`group flex items-center gap-2 px-2 py-1 rounded-full border whitespace-nowrap transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out cursor-pointer active:scale-[0.985] ${
                   isActive
                     ? 'bg-[#FFFDF9] border-[#E8C882] text-[#231510] scale-[1.05] shadow-[0_8px_22px_rgba(223,194,141,0.34)]'
                     : 'ri-hud-espresso text-[#FAF0DC] hover:border-[#F2D59B]/88 hover:-translate-y-0.5'
@@ -2678,10 +2678,10 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
               >
                 <span
                   aria-hidden="true"
-                  className="w-1.5 h-1.5 rounded-full ring-1 ring-[#F4DFB0]/45 group-hover:scale-125 transition-transform duration-200 shrink-0"
+                  className="w-2 h-2 rounded-full ring-1 ring-[#F4DFB0]/45 group-hover:scale-125 transition-transform duration-200 shrink-0"
                   style={{ backgroundColor: origin.highlightColor }}
                 />
-                <span className="font-sans text-[9.5px] sm:text-[10px] font-medium tracking-[0.1em] uppercase">
+                <span className="type-kicker-sm whitespace-nowrap">
                   {origin.shortLabel}
                 </span>
               </button>
@@ -2696,9 +2696,9 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
           style={{ opacity: 0 }}
           className="pointer-events-none absolute top-0 left-0 z-20"
         >
-          <div className="ri-hud-espresso flex items-center gap-1.5 px-3 py-[4px] rounded-full whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rotate-45 bg-[#F2D184] shrink-0" />
-            <span className="font-sans text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] text-[#FFF6E3]">
+          <div className="ri-hud-espresso flex items-center gap-2 px-4 py-1 rounded-full whitespace-nowrap">
+            <span className="w-2 h-2 rotate-45 bg-[#F2D184] shrink-0" />
+            <span className="type-kicker-sm text-[#FFF6E3]">
               India<span className="hidden sm:inline text-[#E8CD96] font-medium"> · Destination</span>
             </span>
           </div>
@@ -2722,12 +2722,12 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                 aria-label={`Inspect ${hub.city} — ${hub.role}`}
                 className={
                   hub.isHq
-                    ? `flex items-center gap-2 px-3 py-1 sm:py-1.5 rounded-full border whitespace-nowrap transition-colors cursor-pointer shadow-[0_10px_24px_rgba(24,6,11,0.55)] ${
+                    ? `flex items-center gap-2 px-4 py-1 rounded-full border whitespace-nowrap transition-colors cursor-pointer shadow-[0_10px_24px_rgba(24,6,11,0.55)] active:scale-[0.985] ${
                         isActive
                           ? 'bg-[#FFFDF9] border-[#4B101D] text-[#4B101D]'
                           : 'bg-[#4B101D] border-[#E8C882] text-[#FFF9F0] hover:bg-[#5E1626]'
                       }`
-                    : `flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border whitespace-nowrap transition-colors cursor-pointer shadow-[0_6px_16px_rgba(24,6,11,0.45)] ${
+                    : `flex items-center gap-2 px-2 py-1 rounded-full border whitespace-nowrap transition-colors cursor-pointer shadow-[0_6px_16px_rgba(24,6,11,0.45)] active:scale-[0.985] ${
                         isActive
                           ? 'bg-[#4B101D] border-[#E8C882] text-[#FFF9F0]'
                           : 'bg-[#FFFBF3]/96 border-[#B5893D]/80 text-[#2E1419] hover:border-[#4B101D]'
@@ -2739,16 +2739,10 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                   className={
                     hub.isHq
                       ? 'w-2 h-2 rotate-45 bg-[#EED296] shrink-0'
-                      : 'w-1.5 h-1.5 rounded-full bg-[#7B1E2E] shrink-0'
+                      : 'w-2 h-2 rounded-full bg-[#7B1E2E] shrink-0'
                   }
                 />
-                <span
-                  className={
-                    hub.isHq
-                      ? 'font-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em]'
-                      : 'font-sans text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.1em]'
-                  }
-                >
+                <span className="type-kicker-sm whitespace-nowrap">
                   {hub.city}
                   {hub.isHq && (
                     <span className="hidden sm:inline text-[#EED296] font-medium">
@@ -2779,7 +2773,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
             ['--ri-panel-top' as string]: `${panelTopPct.toFixed(1)}%`,
           }}
           className={`z-30 transition-[opacity,transform] duration-200 ease-out
-            absolute left-1/2 -translate-x-1/2 bottom-5 w-[calc(100%-2rem)] max-w-[300px]
+            absolute left-1/2 -translate-x-1/2 bottom-6 w-[calc(100%-2rem)] max-w-[300px]
             md:left-[var(--ri-panel-left)] md:top-[var(--ri-panel-top)] md:bottom-auto md:translate-x-0 md:w-[276px]
             ${
               activeOrigin
@@ -2793,19 +2787,19 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                 className="h-1 w-full"
                 style={{ backgroundColor: displayedOrigin.highlightColor }}
               />
-              <div className="p-4 space-y-3">
-                <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b border-[#C49A52]/28">
-                  <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-4 space-y-4">
+                <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#C49A52]/28">
+                  <div className="flex items-center gap-2 min-w-0">
                     <CountryFlag
                       countryId={displayedOrigin.id}
                       label={displayedOrigin.countryLabel}
-                      className="w-7 h-4.5 shrink-0"
+                      className="w-7 h-4 shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2E] truncate">
+                      <p className="type-kicker-sm text-[#7B1E2E] truncate">
                         {displayedOrigin.regionLabel}
                       </p>
-                      <h3 className="font-display text-lg font-semibold leading-tight text-[#231510]">
+                      <h3 className="type-subsection-title text-[#231510]">
                         {displayedOrigin.countryLabel}
                       </h3>
                     </div>
@@ -2815,7 +2809,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                       type="button"
                       onClick={() => applyActiveOrigin(null, false)}
                       aria-label="Close country information"
-                      className="p-1 -mr-1 text-[#5F5047] hover:text-[#231510] cursor-pointer shrink-0"
+                      className="p-1 -mr-1 text-[#574C45] hover:text-[#231510] cursor-pointer shrink-0"
                     >
                       <X className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -2823,10 +2817,10 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                 </div>
 
                 <div className="space-y-2">
-                  <p className="font-sans text-[10px] font-medium uppercase tracking-[0.13em] text-[#5F5047]">
+                  <p className="type-kicker-sm text-[#574C45]">
                     Sourced {displayedOrigin.brands.length === 1 ? 'Brand' : 'Brands'}
                   </p>
-                  <ul className="space-y-1.5">
+                  <ul className="space-y-2">
                     {displayedOrigin.brands.map(({ brand, productCount }) => (
                       <li key={brand.slug}>
                         <a
@@ -2835,9 +2829,9 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                             e.preventDefault();
                             onNavigate(`/our-products/${brand.slug}/`);
                           }}
-                          className="group flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
+                          className="group flex items-center justify-between gap-2 px-2 py-2 rounded-xl bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-2 min-w-0">
                             {brand.logo ? (
                               <div className="w-11 h-7 rounded-lg bg-[#FFFFFF] border border-[#C49A52]/25 px-1 flex items-center justify-center shrink-0">
                                 <BrandLogoImage
@@ -2849,16 +2843,16 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                               </div>
                             ) : null}
                             <div className="min-w-0">
-                              <p className="font-sans text-[13px] font-semibold text-[#231510] group-hover:text-[#5A1522] transition-colors truncate">
+                              <p className="type-label text-[#231510] group-hover:text-[#5A1522] transition-colors truncate">
                                 {brand.name}
                               </p>
-                              <p className="font-sans text-[11px] text-[#5F5047] tabular-nums truncate">
+                              <p className="type-meta text-[#574C45] tabular-nums truncate">
                                 {productCount} {productCount === 1 ? 'Product' : 'Products'}
                               </p>
                             </div>
                           </div>
                           <ArrowRight
-                            className="w-3.5 h-3.5 text-[#C49A52] group-hover:text-[#5A1522] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
+                            className="w-4 h-4 text-[#C49A52] group-hover:text-[#5A1522] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
                             strokeWidth={1.7}
                           />
                         </a>
@@ -2873,7 +2867,7 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
 
         {/* FLOATING VERIFIED INDIAN OFFICE DETAIL CARD (Stages 04–05) */}
         {activeIndiaHub && (
-          <div className="z-30 absolute left-1/2 -translate-x-1/2 bottom-5 md:left-auto md:right-8 md:translate-x-0 md:top-28 md:bottom-auto w-[calc(100%-2rem)] max-w-[300px] md:w-[290px]">
+          <div className="z-30 absolute left-1/2 -translate-x-1/2 bottom-6 md:left-auto md:right-8 md:translate-x-0 md:top-28 md:bottom-auto w-[calc(100%-2rem)] max-w-[300px] md:w-[290px]">
             <div className="ri-hud-ivory rounded-2xl text-[#231510] overflow-hidden">
               <div
                 className="h-1 w-full"
@@ -2881,31 +2875,31 @@ export function GlobalToIndiaJourney({ onNavigate }: GlobalToIndiaJourneyProps) 
                   backgroundColor: activeIndiaHub.isHq ? '#4B101D' : '#C49A52',
                 }}
               />
-              <div className="p-4 space-y-2.5">
+              <div className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#C49A52]/28">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#7B1E2E] shrink-0" strokeWidth={1.8} />
-                      <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2E]">
+                    <div className="flex items-center gap-2 mb-1">
+                      <MapPin className="w-4 h-4 text-[#7B1E2E] shrink-0" strokeWidth={1.8} />
+                      <p className="type-kicker-sm text-[#7B1E2E]">
                         {activeIndiaHub.isHq ? 'National Headquarters' : 'Distribution Office'}
                       </p>
                     </div>
-                    <h3 className="font-display text-xl font-semibold leading-tight text-[#231510]">
+                    <h3 className="type-subsection-title text-[#231510]">
                       {activeIndiaHub.city}
                       {activeIndiaHub.alternateName ? ` (${activeIndiaHub.alternateName})` : ''}
                     </h3>
-                    <p className="font-sans text-[11.5px] text-[#5F5047]">{activeIndiaHub.state}</p>
+                    <p className="type-meta text-[#574C45]">{activeIndiaHub.state}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => applyActiveIndiaHub(null)}
                     aria-label="Close office information"
-                    className="p-1 -mr-1 text-[#5F5047] hover:text-[#231510] cursor-pointer shrink-0"
+                    className="p-1 -mr-1 text-[#574C45] hover:text-[#231510] cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" strokeWidth={1.7} />
                   </button>
                 </div>
-                <p className="font-sans text-[12px] leading-relaxed text-[#3B251E]/90">
+                <p className="type-body-sm text-[#28231F]/90">
                   {activeIndiaHub.detail}
                 </p>
               </div>

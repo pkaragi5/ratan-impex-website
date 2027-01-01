@@ -17,6 +17,8 @@ import {
 } from '../data/catalogue';
 import { BrandLogoImage } from './BrandLogoImage';
 import { CatalogueProductImage } from './CatalogueProductImage';
+import { CartonCalculatorPanel } from './CartonCalculatorPanel';
+import type { CartonCalculationResult } from '../utils/packingMath';
 import { trackWhatsAppClick } from '../utils/analytics';
 
 interface ProductQuickViewModalProps {
@@ -40,7 +42,9 @@ export function ProductQuickViewModal({
 }: ProductQuickViewModalProps) {
   const prefersReduced = useReducedMotion() ?? false;
   const [qty, setQty] = useState(1);
+  const [calcSummary, setCalcSummary] = useState<CartonCalculationResult | null>(null);
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
+  const [justAdded, setJustAdded] = useState(false);
   const [stageTilt, setStageTilt] = useState({ rx: 0, ry: 0 });
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -50,9 +54,17 @@ export function ProductQuickViewModal({
   useEffect(() => {
     if (!productId) return;
     setQty(1);
+    setCalcSummary(null);
     setAddedNotice(null);
+    setJustAdded(false);
     setStageTilt({ rx: 0, ry: 0 });
   }, [productId]);
+
+  useEffect(() => {
+    if (!justAdded) return;
+    const tid = window.setTimeout(() => setJustAdded(false), 1800);
+    return () => window.clearTimeout(tid);
+  }, [justAdded]);
 
   useEffect(() => {
     if (!productId) return;
@@ -82,13 +94,19 @@ export function ProductQuickViewModal({
     ...(product.packsPerCarton ? [{ label: 'Packs / Carton', value: product.packsPerCarton }] : []),
   ];
 
+  const hasPackMath = Boolean(product.netWeight || product.packsPerCarton);
+
   const whatsappText = [
     'Hello Ratan Impex Pvt. Ltd.,',
     'I would like B2B wholesale pricing and carton availability for:',
     `${product.brandName} — ${product.name}`,
-    product.netWeight ? `Net Wt: ${product.netWeight}` : null,
-    product.packsPerCarton ? `Carton: ${product.packsPerCarton}` : null,
-    `Requested Qty: ${qty} ${qty === 1 ? 'carton/unit' : 'cartons/units'}`,
+    calcSummary
+      ? `Packing Order: ${calcSummary.enquirySummaryText} (${calcSummary.perCartonSummary})`
+      : product.netWeight
+        ? `Net Wt: ${product.netWeight}`
+        : null,
+    !calcSummary && product.packsPerCarton ? `Carton: ${product.packsPerCarton}` : null,
+    !calcSummary ? `Requested Qty: ${qty} ${qty === 1 ? 'carton' : 'cartons'}` : null,
   ]
     .filter(Boolean)
     .join('\n');
@@ -106,9 +124,11 @@ export function ProductQuickViewModal({
     } else {
       onAddToEnquiry(product, qty);
     }
-    setAddedNotice(
-      `Added ${qty} ${qty === 1 ? 'unit' : 'units'} to shortlist (${nextCount} in shortlist)`,
-    );
+    const unitSummary = calcSummary
+      ? `${qty} ${qty === 1 ? 'ctn' : 'ctns'} (${calcSummary.totalUnits.toLocaleString()} ${calcSummary.variant.unitNoun}${calcSummary.totalMeasureFormatted ? ` · ${calcSummary.totalMeasureFormatted}` : ''})`
+      : `${qty} ${qty === 1 ? 'unit' : 'units'}`;
+    setAddedNotice(`Added ${unitSummary} to shortlist (${nextCount} in shortlist)`);
+    setJustAdded(true);
   };
 
   const handleStageMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -129,7 +149,7 @@ export function ProductQuickViewModal({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-[#161311]/62 backdrop-blur-md p-3 sm:p-6 flex items-center justify-center overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#161311]/62 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center overflow-y-auto"
     >
       <motion.div
         initial={prefersReduced ? false : { opacity: 0, y: 18, scale: 0.98 }}
@@ -143,7 +163,7 @@ export function ProductQuickViewModal({
           type="button"
           onClick={onClose}
           aria-label="Close product inspection"
-          className="ri-glass-control absolute top-3.5 right-3.5 z-30 w-10 h-10 rounded-xl text-[#28231F] hover:text-[#651F2D] flex items-center justify-center cursor-pointer"
+          className="ri-glass-control absolute top-4 right-4 z-30 w-10 h-10 rounded-xl text-[#28231F] hover:text-[#651F2D] flex items-center justify-center cursor-pointer"
         >
           <X className="w-4 h-4" strokeWidth={1.7} />
         </button>
@@ -156,17 +176,17 @@ export function ProductQuickViewModal({
             className="md:col-span-6 relative bg-[#FFFFFF] border-b md:border-b-0 md:border-r border-[#B49A70]/28 flex flex-col justify-between p-4 sm:p-6 overflow-hidden"
           >
             {/* Subtle corner brand mark & origin hairline */}
-            <div className="relative z-10 flex items-center justify-between gap-3 pb-3 border-b border-[#B49A70]/20">
+            <div className="relative z-10 flex items-center justify-between gap-4 pb-4 border-b border-[#B49A70]/20">
               {brand?.logo ? (
                 <BrandLogoImage
                   src={brand.logo}
                   alt={`${brand.name} emblem`}
-                  framedSizeClass="h-8 sm:h-9"
-                  imgClassName="max-h-9 max-w-[110px] w-auto h-auto object-contain select-none"
+                  framedSizeClass="h-8"
+                  imgClassName="max-h-8 max-w-[112px] w-auto h-auto object-contain select-none"
                   loading="eager"
                 />
               ) : (
-                <span className="font-display text-lg font-medium text-[#28231F]">
+                <span className="type-subsection-title text-[#28231F]">
                   {product.brandName}
                 </span>
               )}
@@ -198,8 +218,8 @@ export function ProductQuickViewModal({
           {/* Right: Structured B2B Specification & Shortlist Panel */}
           <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 max-h-[82vh] md:max-h-[88vh] overflow-y-auto bg-[#FAF7F1]/75">
             <div className="space-y-4">
-              <div className="pr-8 space-y-1.5">
-                <p className="type-kicker-sm text-[#7A633E]">
+              <div className="pr-8 space-y-2">
+                <p className="type-kicker-sm text-[#6B5330]">
                   {product.brandName} · {product.country}
                 </p>
                 <h2
@@ -219,26 +239,38 @@ export function ProductQuickViewModal({
                 {specs.map((row) => (
                   <div
                     key={row.label}
-                    className="py-2.5 flex items-baseline justify-between gap-4"
+                    className="py-2 flex items-baseline justify-between gap-4"
                   >
-                    <dt className="text-[#645A52] shrink-0">{row.label}</dt>
+                    <dt className="text-[#574C45] shrink-0">{row.label}</dt>
                     <dd className="font-medium text-[#28231F] text-right tabular-nums">
                       {row.value}
                     </dd>
                   </div>
                 ))}
               </dl>
+
+              {hasPackMath && (
+                <CartonCalculatorPanel
+                  productName={product.name}
+                  netWeight={product.netWeight || ''}
+                  packsPerCarton={product.packsPerCarton || ''}
+                  quantity={qty}
+                  onQuantityChange={setQty}
+                  onSummaryChange={setCalcSummary}
+                  compact
+                />
+              )}
             </div>
 
             {/* B2B Shortlist Confirmation & Actions */}
-            <div className="space-y-3.5 pt-1">
+            <div className="space-y-4 pt-2">
               {addedNotice && (
                 <div
                   role="status"
-                  className="px-3.5 py-2.5 rounded-xl bg-[#1D1916] text-[#FAF7F1] border border-[#B49A70]/50 flex items-center justify-between gap-3 text-xs"
+                  className="p-4 rounded-xl bg-[#1D1916] text-[#FAF7F1] border border-[#B49A70]/50 flex items-center justify-between gap-4 type-meta"
                 >
                   <span className="inline-flex items-center gap-2 font-medium">
-                    <Check className="w-3.5 h-3.5 text-[#CDB994] shrink-0" strokeWidth={2} />
+                    <Check className="w-4 h-4 text-[#CDB994] shrink-0" strokeWidth={2} />
                     <span>{addedNotice}</span>
                   </span>
                   {onOpenShortlist && (
@@ -256,49 +288,62 @@ export function ProductQuickViewModal({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center bg-[#F4EFE5] border border-[#B49A70]/48 rounded-xl overflow-hidden">
-                  <button
-                    type="button"
-                    aria-label="Decrease quantity"
-                    onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-                    className="w-10 h-[44px] inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
-                  >
-                    <Minus className="w-3.5 h-3.5" strokeWidth={1.7} />
-                  </button>
-                  <span className="w-10 text-center font-mono text-sm font-medium text-[#28231F] tabular-nums">
-                    {qty}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Increase quantity"
-                    onClick={() => setQty((prev) => prev + 1)}
-                    className="w-10 h-[44px] inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" strokeWidth={1.7} />
-                  </button>
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {!hasPackMath && (
+                  <div className="inline-flex items-center bg-[#F4EFE5] border border-[#B49A70]/48 rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+                      className="w-12 h-12 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" strokeWidth={1.7} />
+                    </button>
+                    <span className="w-10 text-center type-mono-index text-[#28231F] tabular-nums">
+                      {qty}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      onClick={() => setQty((prev) => prev + 1)}
+                      className="w-12 h-12 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" strokeWidth={1.7} />
+                    </button>
+                  </div>
+                )}
 
                 <button
                   type="button"
+                  data-state={justAdded ? 'success' : 'idle'}
                   onClick={handleAdd}
-                  className="ri-btn-primary flex-1 min-h-[44px]"
+                  className="ri-btn-primary flex-1"
                 >
-                  {cartEntry ? (
+                  {justAdded ? (
+                    <>
+                      <Check className="w-4 h-4 shrink-0" strokeWidth={2} />
+                      <span>Added to Shortlist</span>
+                    </>
+                  ) : cartEntry ? (
                     <>
                       <Check className="w-4 h-4 shrink-0" strokeWidth={1.8} />
-                      <span>In Shortlist ({cartEntry.quantity}) · Add {qty}</span>
+                      <span>
+                        In Shortlist ({cartEntry.quantity}) · Add {qty}{' '}
+                        {qty === 1 ? 'Ctn' : 'Ctns'}
+                      </span>
                     </>
                   ) : (
                     <>
                       <Plus className="w-4 h-4 shrink-0" strokeWidth={1.7} />
-                      <span>Add to Shortlist</span>
+                      <span>
+                        Add {qty} {qty === 1 ? 'Carton' : 'Cartons'} to Shortlist
+                      </span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <a
                   href={whatsappUrl}
                   target="_blank"
@@ -306,21 +351,21 @@ export function ProductQuickViewModal({
                   onClick={() =>
                     trackWhatsAppClick('quick_view_modal', `${product.brandName} - ${product.name}`)
                   }
-                  className="ri-btn-secondary min-h-[44px] px-3 py-2"
+                  className="ri-btn-secondary px-4 py-2"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
+                  <MessageCircle className="w-4 h-4 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                   <span>WhatsApp</span>
                 </a>
                 <a
                   href={mailtoUrl}
-                  className="ri-btn-secondary min-h-[44px] px-3 py-2"
+                  className="ri-btn-secondary px-4 py-2"
                 >
-                  <Mail className="w-3.5 h-3.5 text-[#7A633E] shrink-0" strokeWidth={1.6} />
+                  <Mail className="w-4 h-4 text-[#7A633E] shrink-0" strokeWidth={1.6} />
                   <span>Email Desk</span>
                 </a>
               </div>
 
-              <div className="pt-2.5 border-t border-[#B49A70]/26 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[#B49A70]/26 flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -330,7 +375,7 @@ export function ProductQuickViewModal({
                   className="ri-link-editorial cursor-pointer"
                 >
                   <span>Full Product Page</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 </button>
 
                 {cartEntry && onOpenShortlist && !addedNotice && (
@@ -340,7 +385,7 @@ export function ProductQuickViewModal({
                       onClose();
                       onOpenShortlist();
                     }}
-                    className="font-sans text-xs font-medium text-[#651F2D] hover:text-[#28231F] underline underline-offset-4 cursor-pointer"
+                    className="type-btn-sm text-[#651F2D] hover:text-[#28231F] underline underline-offset-4 cursor-pointer"
                   >
                     Open Shortlist
                   </button>

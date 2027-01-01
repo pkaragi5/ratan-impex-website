@@ -18,6 +18,7 @@ import {
   trackPageView,
 } from './utils/analytics';
 import { applyRouteSeo } from './utils/seo';
+import { refreshScrollTriggers } from './utils/gsapMotion';
 import {
   MorphChoreographer,
   type ActiveMorphSession,
@@ -265,11 +266,23 @@ export default function App() {
     };
   }, [morphSession, location.pathname]);
 
-  // Gently warm lazy chunks after initial paint so spatial navigation starts with zero Suspense delay
+  // Gently warm lightweight routes on browser idle without competing with initial hero paint
   useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => {
+        warmPrimaryRouteChunks();
+      }, { timeout: 3000 });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
     const tid = window.setTimeout(() => {
       warmPrimaryRouteChunks();
-    }, 900);
+    }, 2500);
     return () => window.clearTimeout(tid);
   }, []);
 
@@ -296,6 +309,7 @@ export default function App() {
   useEffect(() => {
     trackPageView(`${location.pathname}${location.search}`);
     applyRouteSeo(location.pathname);
+    refreshScrollTriggers();
   }, [location.pathname, location.search]);
 
   const navigate = useCallback(
@@ -571,7 +585,7 @@ export default function App() {
       />
       <main
         ref={mainRef}
-        className={`${path === '/' ? 'flex-1' : 'flex-1 pt-16 sm:pt-[74px] lg:pt-[82px]'} ${
+        className={`${path === '/' ? 'flex-1' : 'flex-1 pt-16'} ${
           morphSession ? 'ri-morph-incoming-active' : ''
         }`}
       >

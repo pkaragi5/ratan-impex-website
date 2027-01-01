@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { EDITORIAL_SHOWCASE_PRODUCTS } from '../data/editorialShowcaseProducts';
-import { EDITORIAL_IMAGES } from '../data/brands';
+import { EDITORIAL_IMAGES } from '../data/company';
 import {
   BRAND_ORIGIN_GROUPS,
   HYDERABAD_DESTINATION,
@@ -1338,12 +1338,12 @@ export function MorphChoreographer({
       aria-hidden="true"
       className="fixed inset-0 z-[25] pointer-events-none overflow-hidden select-none"
     >
-      {/* Layer A: Live Captured Outgoing Page — transforms out smoothly as destination builds */}
+      {/* Layer A: Live Captured Outgoing Page — dissolves cleanly before incoming text settles */}
       <motion.div
         initial={{ opacity: 1, scale: 1 }}
-        animate={plan ? { opacity: 0, scale: 0.986 } : { opacity: 1, scale: 1 }}
-        transition={{ duration: 0.9, delay: 0.14, ease: MORPH_EASE_BEZIER }}
-        className="absolute inset-0 will-change-transform"
+        animate={plan ? { opacity: 0, scale: 0.992 } : { opacity: 1, scale: 1 }}
+        transition={{ duration: 0.38, delay: 0.04, ease: MORPH_EASE_BEZIER }}
+        className="absolute inset-0 bg-[#F4EFE5] will-change-[opacity,transform]"
       >
         <div ref={outgoingHostRef} className="w-full h-full" />
       </motion.div>
@@ -1356,23 +1356,23 @@ export function MorphChoreographer({
             top: fromHeaderRect.top,
             width: '100%',
             height: fromHeaderRect.height,
-            opacity: 0.36,
+            opacity: 0.42,
           }}
           animate={{
             left: 0,
             top: toHeaderRect.top,
             width: '100%',
             height: toHeaderRect.height,
-            opacity: [0.36, 0.22, 0],
+            opacity: [0.42, 0.24, 0],
           }}
-          transition={{ duration: 1.18, ease: MORPH_EASE_BEZIER, times: [0, 0.62, 1] }}
+          transition={{ duration: 0.72, ease: MORPH_EASE_BEZIER, times: [0, 0.55, 1] }}
           style={{
             position: 'fixed',
             background:
               'linear-gradient(135deg, rgba(29,25,22,0.48) 0%, rgba(40,35,31,0.36) 54%, rgba(101,31,45,0.22) 100%)',
             borderBottom: '1px solid rgba(180, 154, 112, 0.55)',
           }}
-          className="will-change-transform"
+          className="will-change-[opacity,transform]"
         />
       )}
 

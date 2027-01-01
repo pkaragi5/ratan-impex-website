@@ -11,13 +11,7 @@ import {
   type PointerEvent,
   type SyntheticEvent,
 } from 'react';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'motion/react';
+import { motion } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import {
   HANGING_GALLERY_PRODUCTS,
@@ -25,6 +19,7 @@ import {
 } from '../data/hangingGalleryProducts';
 import { liquidGlassPointerProps } from '../utils/liquidGlassPointer';
 import exhibitionTravertineWallImg from '../assets/images/exhibition_travertine_wall_1798657101820.jpg';
+import { ScrollTrigger, gsap, useGsapReducedMotion } from '../utils/gsapMotion';
 
 export interface HangingSlotTarget {
   galleryId: string;
@@ -368,7 +363,7 @@ function TrackSpotlightFixture({
 
       {/* Soft architectural travertine gallery light wash */}
       <div
-        className="pointer-events-none absolute top-[18px] left-1/2 w-[360px] h-[510px] origin-top transition-all duration-450 ease-out"
+        className="pointer-events-none absolute top-[18px] left-1/2 w-[360px] h-[510px] origin-top transition-[transform,opacity] duration-450 ease-out"
         style={{
           transform: `translateX(-50%) rotate(${aimDeg * 1.04}deg) scale(${isBoosted ? 1.05 : 1})`,
           opacity: effectiveIntensity,
@@ -686,7 +681,7 @@ function ExhibitionSpecimenFrame({
           {/* Ambient & directional wall shadow cast onto the limestone elevation */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-3 top-4 -bottom-3 rounded-2xl transition-all duration-400 ease-out ${
+            className={`pointer-events-none absolute inset-x-3 top-4 -bottom-3 rounded-2xl transition-[transform,opacity] duration-400 ease-out ${
               isFocused || isFlipped
                 ? 'translate-x-2.5 translate-y-4 bg-[#22160D]/[0.24] blur-[26px] opacity-100'
                 : isHero
@@ -740,7 +735,7 @@ function ExhibitionSpecimenFrame({
                     opacity: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
                   }
             }
-            className="ri-hanging-card-3d w-full h-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-2xl"
+            className="ri-hanging-card-3d w-full h-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] rounded-2xl"
           >
             {/* ================= FRONT: ARCHITECTURAL GLASS VITRINE ================= */}
             <div
@@ -750,7 +745,7 @@ function ExhibitionSpecimenFrame({
                 isHero ? 'ri-exhibition-frame-hero' : 'ri-exhibition-frame-recessed'
               } ${
                 isFocused || isFlipped ? 'ri-exhibition-frame-focused' : ''
-              } absolute inset-0 rounded-2xl overflow-hidden flex flex-col justify-between p-3 sm:p-3.5 ${
+              } absolute inset-0 rounded-2xl overflow-hidden flex flex-col justify-between p-4 ${
                 isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
               }`}
             >
@@ -782,7 +777,7 @@ function ExhibitionSpecimenFrame({
               <div
                 ref={onImageWellRef}
                 className={`relative z-10 flex-1 flex items-center justify-center min-h-0 ${
-                  isHero ? 'px-4 pt-3 pb-2' : 'px-3 pt-2.5 pb-1.5'
+                  isHero ? 'px-4 pt-4 pb-2' : 'px-4 pt-2 pb-2'
                 }`}
               >
                 <div
@@ -792,7 +787,7 @@ function ExhibitionSpecimenFrame({
                   {/* Realistic grounded contact shadow on the vitrine shelf */}
                   <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 h-2.5 rounded-full bg-[#241810]/18 blur-[6px] transition-all duration-380 ${shadowWidthClass} ${
+                    className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 h-2 rounded-full bg-[#241810]/18 blur-[6px] transition-[transform,opacity] duration-380 ${shadowWidthClass} ${
                       isFocused ? 'opacity-95 scale-x-105' : 'opacity-70'
                     }`}
                   />
@@ -819,11 +814,11 @@ function ExhibitionSpecimenFrame({
                       className="relative z-10 w-12 h-16 rounded-lg bg-[#E8DFCE]/55"
                     />
                   ) : (
-                    <div className="relative z-10 flex flex-col items-center justify-center text-center px-3 py-2">
-                      <span className="font-sans text-[10px] tracking-[0.08em] uppercase text-[#7A633E]">
+                    <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 py-2">
+                      <span className="type-kicker-sm text-[#6B5330]">
                         {product.brandName}
                       </span>
-                      <span className="mt-1 font-display text-[15px] font-medium text-[#28231F] leading-snug">
+                      <span className="mt-2 type-card-title text-[#28231F]">
                         {product.name}
                       </span>
                     </div>
@@ -832,15 +827,15 @@ function ExhibitionSpecimenFrame({
               </div>
 
               {/* Minimal Museum Nameplate (Brand & Product Name only) */}
-              <div className="relative z-10 px-2 pt-2 pb-0.5 border-t border-[#B49A70]/24 text-center">
+              <div className="relative z-10 px-2 pt-2 pb-1 border-t border-[#B49A70]/24 text-center">
                 <span
-                  className={`block font-sans text-[10px] font-medium tracking-[0.09em] uppercase truncate transition-colors duration-250 ${
-                    isFocused ? 'text-[#651F2D]' : 'text-[#645A52]'
+                  className={`block type-kicker-sm truncate transition-colors duration-250 ${
+                    isFocused ? 'text-[#651F2D]' : 'text-[#574C45]'
                   }`}
                 >
                   {product.brandName}
                 </span>
-                <span className="block mt-0.5 font-display text-[13px] sm:text-[14px] leading-[1.2] font-medium text-[#28231F] truncate">
+                <span className="block mt-1 type-card-title text-[#28231F] truncate">
                   {product.name}
                 </span>
               </div>
@@ -850,7 +845,7 @@ function ExhibitionSpecimenFrame({
             <div
               aria-hidden={!isFlipped}
               {...liquidGlassPointerProps}
-              className={`ri-hanging-face ri-hanging-face-back ri-exhibition-frame-back absolute inset-0 rounded-2xl overflow-hidden flex flex-col justify-between p-4 sm:p-5 ${
+              className={`ri-hanging-face ri-hanging-face-back ri-exhibition-frame-back absolute inset-0 rounded-2xl overflow-hidden flex flex-col justify-between p-4 ${
                 isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
               }`}
             >
@@ -859,41 +854,41 @@ function ExhibitionSpecimenFrame({
                 className="pointer-events-none absolute inset-[8px] rounded-xl border border-[#B49A70]/35"
               />
 
-              <div className="relative z-10 my-auto py-1 space-y-2 text-left">
-                <p className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#651F2D] truncate">
+              <div className="relative z-10 my-auto py-2 space-y-2 text-left">
+                <p className="type-kicker-sm text-[#651F2D] truncate">
                   {product.brandName}
                 </p>
 
-                <h3 className="font-display font-medium text-[18px] sm:text-[20px] leading-[1.15] tracking-[-0.015em] text-[#28231F] line-clamp-2">
+                <h3 className="type-card-title text-[#28231F] line-clamp-2">
                   {product.name}
                 </h3>
 
                 <div aria-hidden="true" className="w-8 h-[1px] bg-[#B49A70]/75" />
 
                 {hasDescription && (
-                  <p className="font-sans text-[12px] leading-[1.55] text-[#4E453E] line-clamp-4">
+                  <p className="type-body-sm text-[#574C45] line-clamp-3">
                     {product.description}
                   </p>
                 )}
 
                 {hasCountry && (
-                  <p className="font-sans text-[10.5px] tracking-[0.06em] text-[#7A633E] pt-0.5">
+                  <p className="type-meta text-[#6B5330] pt-1">
                     {product.country}
                   </p>
                 )}
               </div>
 
-              <div className="relative z-10 pt-2.5 border-t border-[#B49A70]/28 flex items-center justify-between gap-2">
+              <div className="relative z-10 pt-2 border-t border-[#B49A70]/28 flex items-center justify-between gap-2">
                 <a
                   href={productPath}
                   tabIndex={isFlipped ? 0 : -1}
                   onClick={handleDiscoverClick}
-                  className="inline-flex items-center gap-1.5 min-h-[32px] whitespace-nowrap shrink-0 font-sans text-[10.5px] font-medium uppercase tracking-[0.1em] text-[#651F2D] hover:text-[#28231F] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] rounded-lg"
+                  className="inline-flex items-center gap-2 min-h-[32px] whitespace-nowrap shrink-0 type-kicker-sm text-[#651F2D] hover:text-[#28231F] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#651F2D] rounded-lg"
                 >
-                  <span className="border-b border-[#651F2D]/50 pb-0.5">
+                  <span className="border-b border-[#651F2D]/50 pb-1">
                     View Product
                   </span>
-                  <ArrowRight className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                 </a>
 
                 <button
@@ -901,9 +896,9 @@ function ExhibitionSpecimenFrame({
                   tabIndex={isFlipped ? 0 : -1}
                   onClick={handleTurnBackClick}
                   aria-label={`Return ${product.name} to display`}
-                  className="inline-flex items-center gap-1.5 min-h-[30px] px-2.5 rounded-lg border border-[#B49A70]/45 bg-[#FAF7F1]/88 text-[#28231F]/88 hover:text-[#651F2D] hover:border-[#651F2D]/45 font-sans text-[10px] font-medium uppercase tracking-[0.08em] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-2 min-h-[32px] px-2 rounded-lg border border-[#B49A70]/45 bg-[#FAF7F1]/88 text-[#28231F]/88 hover:text-[#651F2D] hover:border-[#651F2D]/45 type-kicker-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.985] transition-[color,border-color,transform]"
                 >
-                  <RotateCcw className="w-2.5 h-2.5 shrink-0" strokeWidth={1.7} />
+                  <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.7} />
                   <span>Front</span>
                 </button>
               </div>
@@ -915,69 +910,13 @@ function ExhibitionSpecimenFrame({
   );
 }
 
-/**
- * Scroll-linked vertical depth transition as the visitor scrolls into or out of the exhibition.
- */
-function DepthParallaxFrame({
-  enterProgress,
-  exitProgress,
-  revealOrder,
-  parallaxY,
-  reducedMotion,
-  handoverActive,
-  children,
-}: {
-  enterProgress: MotionValue<number>;
-  exitProgress: MotionValue<number>;
-  revealOrder: number;
-  parallaxY: number;
-  reducedMotion: boolean;
-  handoverActive: boolean;
-  children: React.ReactNode;
-}) {
-  const slotStart = 0.08 + revealOrder * 0.05;
-  const slotEnd = Math.min(0.95, slotStart + 0.36);
-
-  const enterY = useTransform(
-    enterProgress,
-    [slotStart, slotEnd],
-    [reducedMotion || handoverActive ? 0 : -22, 0],
-  );
-  const enterOpacity = useTransform(
-    enterProgress,
-    [slotStart, Math.min(1, slotStart + 0.24)],
-    [reducedMotion || handoverActive ? 1 : 0, 1],
-  );
-  const exitY = useTransform(
-    exitProgress,
-    [0, 1],
-    [0, reducedMotion ? 0 : parallaxY],
-  );
-
-  return (
-    <motion.div
-      style={
-        reducedMotion
-          ? undefined
-          : handoverActive
-            ? { y: exitY }
-            : { y: enterY, opacity: enterOpacity }
-      }
-      className="will-change-transform"
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 export function VintageHangingGallery({
   onNavigate,
   productIds = DEFAULT_HANGING_GALLERY_IDS,
   className = '',
   handoverBridge,
 }: VintageHangingGalleryProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const reducedMotion = Boolean(prefersReducedMotion);
+  const reducedMotion = useGsapReducedMotion();
   const handoverActive = Boolean(handoverBridge) && !reducedMotion;
 
   const products = useMemo(() => {
@@ -1068,45 +1007,11 @@ export function VintageHangingGallery({
     movedEnoughToCancelClick: false,
   });
 
-  const { scrollYProgress: enterProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 0.96', 'start 0.14'],
-  });
-  const { scrollYProgress: exitProgress } = useScroll({
-    target: sectionRef,
-    offset: ['end 0.95', 'end 0.08'],
-  });
-
-  const filamentScaleY = useTransform(
-    enterProgress,
-    [0, 0.45],
-    [reducedMotion ? 1 : 0.12, 1],
-  );
-  const filamentOpacity = useTransform(
-    enterProgress,
-    [0, 0.3],
-    [reducedMotion ? 1 : 0.15, 1],
-  );
-  const trackScaleX = useTransform(
-    enterProgress,
-    [0.14, 0.6],
-    [reducedMotion ? 1 : 0.62, 1],
-  );
-  const trackOpacity = useTransform(
-    enterProgress,
-    [0.14, 0.48],
-    [reducedMotion ? 1 : 0, 1],
-  );
-  const headerExitY = useTransform(
-    exitProgress,
-    [0, 1],
-    [0, reducedMotion ? 0 : -24],
-  );
-  const headerExitOpacity = useTransform(
-    exitProgress,
-    [0.18, 1],
-    [1, reducedMotion ? 1 : 0.38],
-  );
+  const filamentWrapRef = useRef<HTMLDivElement | null>(null);
+  const trackWrapRef = useRef<HTMLDivElement | null>(null);
+  const headerExitWrapRef = useRef<HTMLDivElement | null>(null);
+  const ledgerExitWrapRef = useRef<HTMLDivElement | null>(null);
+  const depthParallaxRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   const isMobile = stageWidth < 640;
   const isTablet = stageWidth >= 640 && stageWidth < 1024;
@@ -1157,6 +1062,127 @@ export function VintageHangingGallery({
   useEffect(() => {
     wallMetricsRef.current = wallMetrics;
   }, [wallMetrics]);
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl || reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      if (!handoverActive) {
+        if (filamentWrapRef.current) {
+          gsap.fromTo(
+            filamentWrapRef.current,
+            { scaleY: 0.12, opacity: 0.15, transformOrigin: '50% 0%' },
+            {
+              scaleY: 1,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sectionEl,
+                start: 'top 95%',
+                end: 'top 45%',
+                scrub: 0.45,
+              },
+            },
+          );
+        }
+
+        if (trackWrapRef.current) {
+          gsap.fromTo(
+            trackWrapRef.current,
+            { scaleX: 0.62, opacity: 0, transformOrigin: '50% 50%' },
+            {
+              scaleX: 1,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sectionEl,
+                start: 'top 84%',
+                end: 'top 38%',
+                scrub: 0.45,
+              },
+            },
+          );
+        }
+      }
+
+      if (headerExitWrapRef.current) {
+        gsap.fromTo(
+          headerExitWrapRef.current,
+          { y: 0, opacity: 1 },
+          {
+            y: -24,
+            opacity: 0.38,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'bottom 88%',
+              end: 'bottom 10%',
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+
+      if (ledgerExitWrapRef.current) {
+        gsap.fromTo(
+          ledgerExitWrapRef.current,
+          { y: 0, opacity: 1 },
+          {
+            y: -16,
+            opacity: 0.42,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'bottom 88%',
+              end: 'bottom 10%',
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+
+      if (!wallMetrics.isMobile) {
+        depthParallaxRefs.current.forEach((node) => {
+          const parallaxY = Number(node.dataset.parallaxY ?? '0');
+          if (!handoverActive) {
+            gsap.fromTo(
+              node,
+              { y: -20, opacity: 0.35 },
+              {
+                y: 0,
+                opacity: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: sectionEl,
+                  start: 'top 90%',
+                  end: 'top 30%',
+                  scrub: 0.45,
+                },
+              },
+            );
+          } else if (parallaxY !== 0) {
+            gsap.fromTo(
+              node,
+              { y: 0 },
+              {
+                y: parallaxY,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: sectionEl,
+                  start: 'bottom 95%',
+                  end: 'bottom 8%',
+                  scrub: 0.45,
+                },
+              },
+            );
+          }
+        });
+      }
+    }, sectionEl);
+
+    return () => ctx.revert();
+  }, [handoverActive, reducedMotion, wallMetrics.isMobile]);
 
   const renderedInstances = useMemo(() => {
     const copies = wallMetrics.copyCount;
@@ -1999,7 +2025,7 @@ export function VintageHangingGallery({
                   aria-hidden="true"
                   className="hidden sm:inline-block w-[1px] h-3.5 bg-[#B49A70]/42 shrink-0"
                 />
-                <span className="hidden sm:inline type-kicker-sm text-[#645A52] shrink-0">
+                <span className="hidden sm:inline type-kicker-sm text-[#574C45] shrink-0">
                   {activeProduct.country}
                 </span>
               </>
@@ -2064,27 +2090,19 @@ export function VintageHangingGallery({
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-1/2 z-20 flex flex-col items-center origin-top will-change-transform"
         >
-          <span className="w-[1.5px] h-8 sm:h-10 bg-gradient-to-b from-[#B49A70]/85 via-[#9A8058]/65 to-[#B49A70]/25" />
+          <span className="w-[1.5px] h-8 bg-gradient-to-b from-[#B49A70]/85 via-[#9A8058]/65 to-[#B49A70]/25" />
           <span className="w-1.5 h-1.5 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#E8DAC0_0%,#B49A70_58%,#5A482D_100%)] border border-[#544329]/45" />
         </div>
       ) : (
-        <motion.div
+        <div
+          ref={filamentWrapRef}
           aria-hidden="true"
-          style={
-            reducedMotion
-              ? { x: '-50%' }
-              : {
-                  x: '-50%',
-                  scaleY: filamentScaleY,
-                  opacity: filamentOpacity,
-                  transformOrigin: '50% 0%',
-                }
-          }
+          style={{ transform: 'translateX(-50%)' }}
           className="pointer-events-none absolute top-0 left-1/2 z-20 flex flex-col items-center will-change-transform"
         >
           <span className="w-[1.5px] h-10 bg-gradient-to-b from-[#B49A70]/85 via-[#9A8058]/65 to-[#B49A70]/25" />
           <span className="w-1.5 h-1.5 -mt-0.5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#E8DAC0_0%,#B49A70_58%,#5A482D_100%)] border border-[#544329]/45" />
-        </motion.div>
+        </div>
       )}
 
       {/* Subtle natural limestone texture grain */}
@@ -2158,13 +2176,9 @@ export function VintageHangingGallery({
       </div>
 
       {/* Main Gallery Heading (Clean & Uncluttered) */}
-      <motion.div
-        style={
-          reducedMotion
-            ? undefined
-            : { y: headerExitY, opacity: headerExitOpacity }
-        }
-        className="relative z-20 ri-container mb-5 sm:mb-6 will-change-transform"
+      <div
+        ref={headerExitWrapRef}
+        className="relative z-20 ri-container mb-6 will-change-transform"
       >
         <div
           ref={handoverActive ? handoverHeaderRef : undefined}
@@ -2191,7 +2205,7 @@ export function VintageHangingGallery({
             </h2>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Architectural Brass Track, Spotlights & Suspended Low-Iron Glass Vitrines */}
       <div className="relative z-10 w-full max-w-[1380px] mx-auto px-2 sm:px-6 lg:px-8">
@@ -2259,12 +2273,8 @@ export function VintageHangingGallery({
                 </div>
               </>
             ) : (
-              <motion.div
-                style={
-                  reducedMotion
-                    ? undefined
-                    : { scaleX: trackScaleX, opacity: trackOpacity, transformOrigin: '50% 50%' }
-                }
+              <div
+                ref={trackWrapRef}
                 className="relative px-2 will-change-transform"
               >
                 <div className="ri-exhibition-brass-track w-full h-[7px] rounded-[2px]" />
@@ -2273,7 +2283,7 @@ export function VintageHangingGallery({
                 <BrassRailStandoff leftPercent={67} />
                 <BrassTrackBracket side="left" />
                 <BrassTrackBracket side="right" />
-              </motion.div>
+              </div>
             )}
 
             {!isMobile && (
@@ -2343,13 +2353,16 @@ export function VintageHangingGallery({
                   zIndex: slotZ,
                 }}
               >
-                <DepthParallaxFrame
-                  enterProgress={enterProgress}
-                  exitProgress={exitProgress}
-                  revealOrder={bp.revealOrder}
-                  parallaxY={bp.parallaxY}
-                  reducedMotion={reducedMotion || isMobile}
-                  handoverActive={handoverActive}
+                <div
+                  ref={(el) => {
+                    if (el) {
+                      depthParallaxRefs.current.set(instanceKey, el);
+                    } else {
+                      depthParallaxRefs.current.delete(instanceKey);
+                    }
+                  }}
+                  data-parallax-y={bp.parallaxY}
+                  className="will-change-transform"
                 >
                   <ExhibitionSpecimenFrame
                     instanceKey={instanceKey}
@@ -2415,7 +2428,7 @@ export function VintageHangingGallery({
                     onDiscover={handleDiscover}
                     onStep={handleStep}
                   />
-                </DepthParallaxFrame>
+                </div>
               </div>
             );
           })}
@@ -2426,7 +2439,7 @@ export function VintageHangingGallery({
           <div
             role="tablist"
             aria-label="Select featured product"
-            className="flex items-center justify-center gap-1.5 mt-2 px-4"
+            className="flex items-center justify-center gap-2 mt-2 px-4"
           >
             {products.map((prod, idx) => {
               const active = idx === activeIndex;
@@ -2442,11 +2455,11 @@ export function VintageHangingGallery({
                     setSelectedTouchKey(makeInstanceKey(0, prod.id));
                     glideMobileToIndex(idx);
                   }}
-                  className="min-h-[32px] min-w-[22px] flex items-center justify-center cursor-pointer"
+                  className="min-h-[32px] min-w-[24px] flex items-center justify-center cursor-pointer"
                 >
                   <span
                     aria-hidden="true"
-                    className={`block rounded-full transition-all duration-200 ${
+                    className={`block rounded-full transition-[width,background-color] duration-200 ${
                       active
                         ? 'w-4 h-1.5 bg-[#651F2D]'
                         : 'w-1.5 h-1.5 bg-[#7A633E]/45 hover:bg-[#28231F]'
@@ -2460,21 +2473,17 @@ export function VintageHangingGallery({
       </div>
 
       {/* Selected / Active Product Plaque Strip */}
-      <motion.div
-        style={
-          reducedMotion
-            ? undefined
-            : { y: headerExitY, opacity: headerExitOpacity }
-        }
-        className="relative z-20 ri-container mt-3 sm:mt-4"
+      <div
+        ref={ledgerExitWrapRef}
+        className="relative z-20 ri-container mt-4 will-change-transform"
       >
         <div
           ref={handoverActive ? handoverLedgerRef : undefined}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-h-[38px] pt-3.5 border-t border-[#A88D60]/38 shadow-[inset_0_1px_0_rgba(255,252,244,0.45)] will-change-transform"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[40px] pt-4 border-t border-[#A88D60]/38 shadow-[inset_0_1px_0_rgba(255,252,244,0.45)] will-change-transform"
         >
           {ledgerInner}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

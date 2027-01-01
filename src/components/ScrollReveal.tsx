@@ -1,30 +1,15 @@
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  memo,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
-import {
-  motion,
   useTransform,
   type MotionValue,
 } from 'motion/react';
+import {
+  gsap,
+  useGsapReducedMotion,
+} from '../utils/gsapMotion';
 
 export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return reduced;
+  return useGsapReducedMotion();
 }
 
 function normalizeRange(range?: [number, number]): [number, number] {
@@ -34,7 +19,7 @@ function normalizeRange(range?: [number, number]): [number, number] {
 }
 
 export interface ScrollScrubItemProps {
-  progress: MotionValue<number>;
+  progress?: MotionValue<number>;
   range?: [number, number];
   yFrom?: number;
   yTo?: number;
@@ -49,72 +34,160 @@ export interface ScrollScrubItemProps {
 }
 
 /**
- * Continuous scroll-driven motion wrapper bound directly to a MotionValue<number>.
- * Zero React re-renders per scroll frame; cleanly reverses when scrolling upward.
+ * GSAP ScrollTrigger scroll reveal container with smooth, reversible motion.
+ * Supports optional MotionValue scrub progress for legacy callers while routing
+ * standard scroll reveals cleanly through GSAP + ScrollTrigger.
  */
 export const ScrollScrubItem = memo(function ScrollScrubItem({
   progress,
   range,
-  yFrom = 26,
+  yFrom = 24,
   yTo = 0,
   xFrom = 0,
   xTo = 0,
   scaleFrom = 1,
   scaleTo = 1,
-  opacityFrom = 0.06,
+  opacityFrom = 0.08,
   opacityTo = 1,
   className = '',
   children,
 }: ScrollScrubItemProps) {
+  const elRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const [start, end] = normalizeRange(range);
-  const mid = start + (end - start) * 0.45;
 
-  const y = useTransform(progress, [start, end], [yFrom, yTo]);
-  const x = useTransform(progress, [start, end], [xFrom, xTo]);
-  const scale = useTransform(progress, [start, end], [scaleFrom, scaleTo]);
-  const opacity = useTransform(
+  useEffect(() => {
+    const el = elRef.current;
+    if (!el || reducedMotion) return;
+
+    if (progress) {
+      const [start, end] = normalizeRange(range);
+      const apply = (latest: number) => {
+        const raw = (latest - start) / Math.max(0.01, end - start);
+        const t = raw <= 0 ? 0 : raw >= 1 ? 1 : raw;
+        const eased = 1 - Math.pow(1 - t, 2.2);
+        const y = yFrom + (yTo - yFrom) * eased;
+        const x = xFrom + (xTo - xFrom) * eased;
+        const scale = scaleFrom + (scaleTo - scaleFrom) * eased;
+        const opacity = opacityFrom + (opacityTo - opacityFrom) * eased;
+        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+      };
+      apply(progress.get());
+      return progress.on('change', apply);
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        {
+          opacity: opacityFrom,
+          y: yFrom,
+          x: xFrom,
+          scale: scaleFrom,
+        },
+        {
+          opacity: opacityTo,
+          y: yTo,
+          x: xTo,
+          scale: scaleTo,
+          duration: 0.72,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            end: 'bottom 12%',
+            toggleActions: 'play reverse play reverse',
+          },
+        },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [
+    opacityFrom,
+    opacityTo,
     progress,
-    [start, mid, end],
-    [opacityFrom, opacityFrom + (opacityTo - opacityFrom) * 0.72, opacityTo],
-  );
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
+    range,
+    reducedMotion,
+    scaleFrom,
+    scaleTo,
+    xFrom,
+    xTo,
+    yFrom,
+    yTo,
+  ]);
 
   return (
-    <motion.div style={{ y, x, scale, opacity }} className={className}>
+    <div ref={elRef} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 });
 
 export interface ScrollScrubMaskLineProps {
-  progress: MotionValue<number>;
+  progress?: MotionValue<number>;
   range?: [number, number];
+  delay?: number;
   className?: string;
   asBlock?: boolean;
   children: ReactNode;
 }
 
 /**
- * Continuous scroll-scrubbed upward typography baseline unmask.
- * Smoothly translates text from below its clip boundary in 1:1 lockstep with scroll.
+ * GSAP-powered typographic baseline reveal.
  */
 export const ScrollScrubMaskLine = memo(function ScrollScrubMaskLine({
   progress,
   range,
+  delay = 0,
   className = '',
   asBlock = true,
   children,
 }: ScrollScrubMaskLineProps) {
+  const innerRef = useRef<HTMLSpanElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const [start, end] = normalizeRange(range);
-  const quarter = start + (end - start) * 0.25;
 
-  const y = useTransform(progress, [start, end], ['108%', '0%']);
-  const opacity = useTransform(progress, [start, quarter, end], [0.04, 0.88, 1]);
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el || reducedMotion) return;
+
+    if (progress) {
+      const [start, end] = normalizeRange(range);
+      const apply = (latest: number) => {
+        const raw = (latest - start) / Math.max(0.01, end - start);
+        const t = raw <= 0 ? 0 : raw >= 1 ? 1 : raw;
+        const eased = 1 - Math.pow(1 - t, 2.2);
+        const yPct = (1 - eased) * 100;
+        el.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`;
+        el.style.opacity = (0.05 + 0.95 * eased).toFixed(3);
+      };
+      apply(progress.get());
+      return progress.on('change', apply);
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { yPercent: 100, opacity: 0.04 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.72,
+          delay,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el.parentElement ?? el,
+            start: 'top 90%',
+            end: 'bottom 12%',
+            toggleActions: 'play reverse play reverse',
+          },
+        },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [delay, progress, range, reducedMotion]);
 
   if (reducedMotion) {
     return (
@@ -128,47 +201,80 @@ export const ScrollScrubMaskLine = memo(function ScrollScrubMaskLine({
     <span
       className={`${asBlock ? 'block' : 'inline-block'} overflow-hidden pb-[0.08em] -mb-[0.08em] ${className}`}
     >
-      <motion.span style={{ display: 'block', y, opacity }}>
+      <span ref={innerRef} className="block">
         {children}
-      </motion.span>
+      </span>
     </span>
   );
 });
 
 export interface ScrollScrubRuleProps {
-  progress: MotionValue<number>;
+  progress?: MotionValue<number>;
   range?: [number, number];
   className?: string;
 }
 
 /**
- * Continuous horizontal hairline draw anchored left-to-right from scroll progress.
+ * GSAP horizontal rule draw anchored left-to-right.
  */
 export const ScrollScrubRule = memo(function ScrollScrubRule({
   progress,
   range,
   className = '',
 }: ScrollScrubRuleProps) {
+  const elRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const [start, end] = normalizeRange(range);
 
-  const scaleX = useTransform(progress, [start, end], [0.08, 1]);
-  const opacity = useTransform(progress, [start, end], [0.25, 1]);
+  useEffect(() => {
+    const el = elRef.current;
+    if (!el || reducedMotion) return;
 
-  if (reducedMotion) {
-    return <div className={className} />;
-  }
+    if (progress) {
+      const [start, end] = normalizeRange(range);
+      const apply = (latest: number) => {
+        const raw = (latest - start) / Math.max(0.01, end - start);
+        const t = raw <= 0 ? 0 : raw >= 1 ? 1 : raw;
+        const scale = 0.08 + 0.92 * t;
+        el.style.transform = `scaleX(${scale.toFixed(4)})`;
+        el.style.opacity = (0.25 + 0.75 * t).toFixed(3);
+      };
+      apply(progress.get());
+      return progress.on('change', apply);
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { scaleX: 0.08, opacity: 0.25, transformOrigin: 'left center' },
+        {
+          scaleX: 1,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 90%',
+            end: 'bottom 15%',
+            toggleActions: 'play reverse play reverse',
+          },
+        },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [progress, range, reducedMotion]);
 
   return (
-    <motion.div
-      style={{ scaleX, opacity, transformOrigin: 'left center' }}
+    <div
+      ref={elRef}
+      style={reducedMotion ? undefined : { transformOrigin: 'left center' }}
       className={className}
     />
   );
 });
 
 export interface ScrollScrubCounterProps {
-  progress: MotionValue<number>;
+  progress?: MotionValue<number>;
   range?: [number, number];
   from?: number;
   target: number;
@@ -176,8 +282,8 @@ export interface ScrollScrubCounterProps {
 }
 
 /**
- * Numeric counter whose value scrubs directly from scroll progress without React state churn.
- * Automatically updates DOM textContent on scroll forward or backward.
+ * GSAP ScrollTrigger-backed counter. Supports scrubbed progress or automatic
+ * ScrollTrigger count-up with reverse playback.
  */
 export const ScrollScrubCounter = memo(function ScrollScrubCounter({
   progress,
@@ -188,7 +294,11 @@ export const ScrollScrubCounter = memo(function ScrollScrubCounter({
 }: ScrollScrubCounterProps) {
   const reducedMotion = usePrefersReducedMotion();
   const spanRef = useRef<HTMLSpanElement | null>(null);
-  const [start, end] = normalizeRange(range);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     const el = spanRef.current;
@@ -199,25 +309,50 @@ export const ScrollScrubCounter = memo(function ScrollScrubCounter({
       return;
     }
 
-    const updateValue = (latest: number) => {
-      const raw = (latest - start) / Math.max(0.01, end - start);
-      const t = raw <= 0 ? 0 : raw >= 1 ? 1 : raw;
-      const eased = 1 - Math.pow(1 - t, 1.85);
-      const current = Math.round(from + (target - from) * eased);
-      const formatted = `${current}${suffix}`;
-      if (el.textContent !== formatted) {
-        el.textContent = formatted;
-      }
-    };
+    if (progress) {
+      const [start, end] = normalizeRange(range);
+      const updateValue = (latest: number) => {
+        const raw = (latest - start) / Math.max(0.01, end - start);
+        const t = raw <= 0 ? 0 : raw >= 1 ? 1 : raw;
+        const eased = 1 - Math.pow(1 - t, 1.85);
+        const current = Math.round(from + (target - from) * eased);
+        const formatted = `${current}${suffix}`;
+        if (el.textContent !== formatted) {
+          el.textContent = formatted;
+        }
+      };
+      updateValue(progress.get());
+      return progress.on('change', updateValue);
+    }
 
-    updateValue(progress.get());
-    const unsubscribe = progress.on('change', updateValue);
-    return () => unsubscribe();
-  }, [end, from, progress, reducedMotion, start, suffix, target]);
+    const proxy = { value: from };
+    el.textContent = `${from}${suffix}`;
+    const ctx = gsap.context(() => {
+      gsap.to(proxy, {
+        value: target,
+        duration: 1.05,
+        ease: 'power3.out',
+        onUpdate: () => {
+          const next = `${Math.round(proxy.value)}${suffix}`;
+          if (el.textContent !== next) el.textContent = next;
+        },
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 86%',
+          end: 'bottom 10%',
+          toggleActions: 'play reverse play reverse',
+        },
+      });
+    }, el);
+
+    return () => ctx.revert();
+  }, [from, progress, range, reducedMotion, suffix, target]);
 
   return (
-    <span ref={spanRef}>
+    <span ref={spanRef} data-hydrated={hydrated || undefined}>
       {reducedMotion ? `${target}${suffix}` : `${from}${suffix}`}
     </span>
   );
 });
+
+export { useTransform };

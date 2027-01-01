@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   CinematicOpeningHero,
@@ -16,7 +15,6 @@ import {
 import {
   ScrollScrubItem,
   ScrollScrubMaskLine,
-  usePrefersReducedMotion,
 } from '../components/ScrollReveal';
 import { trackQuoteRequestClick } from '../utils/analytics';
 import {
@@ -33,6 +31,11 @@ import {
 } from '../data/catalogueSummary';
 import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
 import editorialCacaoStillLifeImg from '../assets/images/editorial_cacao_stilllife_1798637625596.jpg';
+import {
+  gsap,
+  useGsapReducedMotion,
+  useGsapScrollScope,
+} from '../utils/gsapMotion';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -133,50 +136,13 @@ const BRAND_PORTFOLIO = [
   },
 ] as const;
 
-function ScrollBrandCard({
-  index,
-  reducedMotion,
-  children,
-}: {
-  index: number;
-  reducedMotion: boolean;
-  children: ReactNode;
-}) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const colDelay = (index % 4) * 0.02;
-  const startThreshold = Number((0.98 - colDelay).toFixed(3));
-  const endThreshold = Number((0.7 - colDelay).toFixed(3));
-
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: [`start ${startThreshold}`, `start ${endThreshold}`],
-  });
-
-  const y = useTransform(scrollYProgress, [0, 1], [12, 0]);
-  const opacity = useTransform(scrollYProgress, [0, 0.4, 1], [0.28, 0.82, 1]);
-
-  return (
-    <div
-      ref={cardRef}
-      className="ri-card-cq flex flex-col border-r border-b border-[#28231F]/16 bg-[#FAF7F1]"
-    >
-      <motion.div
-        style={reducedMotion ? undefined : { y, opacity }}
-        className="flex-1 flex flex-col"
-      >
-        {children}
-      </motion.div>
-    </div>
-  );
-}
-
 export function HomePage({
   onNavigate,
   shortlistedBrands,
 }: HomePageProps) {
   const shortlistedBrandsRef = useRef(shortlistedBrands);
   shortlistedBrandsRef.current = shortlistedBrands;
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = useGsapReducedMotion();
 
   const scrollTrackRef = useRef<HTMLDivElement | null>(null);
   const stickyStageRef = useRef<HTMLDivElement | null>(null);
@@ -222,19 +188,61 @@ export function HomePage({
   );
 
   const brandsSectionRef = useRef<HTMLElement | null>(null);
-  const brandsHeaderRef = useRef<HTMLDivElement | null>(null);
+  const brandsExitWrapRef = useRef<HTMLDivElement | null>(null);
+  const brandCardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const { scrollYProgress: brandsHeaderProgress } = useScroll({
-    target: brandsHeaderRef,
-    offset: ['start 0.96', 'start 0.22'],
-  });
-  const { scrollYProgress: brandsExitProgress } = useScroll({
-    target: brandsSectionRef,
-    offset: ['end 0.9', 'end 0.14'],
-  });
-  const brandsExitY = useTransform(brandsExitProgress, [0, 1], [0, -28]);
-  const brandsExitScale = useTransform(brandsExitProgress, [0, 1], [1, 0.972]);
-  const brandsExitOpacity = useTransform(brandsExitProgress, [0, 1], [1, 0.42]);
+  useGsapScrollScope(
+    brandsSectionRef,
+    () => {
+      const sectionEl = brandsSectionRef.current;
+      const exitWrapEl = brandsExitWrapRef.current;
+      if (!sectionEl) return;
+
+      if (exitWrapEl) {
+        gsap.fromTo(
+          exitWrapEl,
+          { y: 0, scale: 1, opacity: 1 },
+          {
+            y: -28,
+            scale: 0.972,
+            opacity: 0.42,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'bottom 90%',
+              end: 'bottom 14%',
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+
+      brandCardRefs.current.forEach((cardEl, index) => {
+        if (!cardEl) return;
+        const inner = cardEl.firstElementChild as HTMLElement | null;
+        if (!inner) return;
+        const colDelay = (index % 3) * 0.06;
+        gsap.fromTo(
+          inner,
+          { y: 16, autoAlpha: 0.25 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.6,
+            delay: colDelay,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: cardEl,
+              start: 'top 92%',
+              end: 'bottom 14%',
+              toggleActions: 'play reverse play reverse',
+            },
+          },
+        );
+      });
+    },
+    [],
+  );
 
   const brandSkuCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -312,39 +320,29 @@ export function HomePage({
         aria-label="Our Brand Portfolio"
         className="relative overflow-x-clip ri-section bg-[#F4EFE5]"
       >
-        <motion.div
-          style={
-            reducedMotion
-              ? undefined
-              : { y: brandsExitY, scale: brandsExitScale, opacity: brandsExitOpacity }
-          }
-          className="relative z-10 ri-container space-y-10 sm:space-y-14"
+        <div
+          ref={brandsExitWrapRef}
+          className="relative z-10 ri-container space-y-8 sm:space-y-12 will-change-transform"
         >
           {/* Broadsheet Asymmetric Header */}
-          <div
-            ref={brandsHeaderRef}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end pb-9 border-b border-[#28231F]/22"
-          >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end pb-8 border-b border-[#28231F]/22">
             <div className="lg:col-span-8">
               <h2 className="type-section-title text-[#28231F]">
-                <ScrollScrubMaskLine progress={brandsHeaderProgress} range={[0.1, 0.56]}>
+                <ScrollScrubMaskLine>
                   Curated Global Food &amp;
-                </ScrollScrubMaskLine>
-                {' '}
-                <ScrollScrubMaskLine progress={brandsHeaderProgress} range={[0.24, 0.72]}>
+                </ScrollScrubMaskLine>{' '}
+                <ScrollScrubMaskLine delay={0.12}>
                   Beverage Houses.
                 </ScrollScrubMaskLine>
               </h2>
             </div>
 
             <ScrollScrubItem
-              progress={brandsHeaderProgress}
-              range={[0.38, 0.88]}
               yFrom={18}
               className="lg:col-span-4 lg:flex lg:justify-end"
             >
-              <div className="space-y-3.5 max-w-[38ch]">
-                <p className="type-body-sm text-[#645A52]">
+              <div className="space-y-4 max-w-[38ch]">
+                <p className="type-body-sm text-[#574C45]">
                   Select any international brand house to explore its full imported collection, or
                   browse all {TOTAL_CATALOGUE_SKU_COUNT} SKUs together.
                 </p>
@@ -357,96 +355,98 @@ export function HomePage({
                   className="ri-link-editorial"
                 >
                   <span>Browse All {TOTAL_CATALOGUE_SKU_COUNT} Products</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 </a>
               </div>
             </ScrollScrubItem>
           </div>
 
           {/* Full-Width Architectural Brand House Logo Portfolio Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 border border-[#B49A70]/30 rounded-2xl overflow-hidden bg-[#FAF7F1] shadow-[0_24px_56px_-32px_rgba(40,35,31,0.22)]">
+          <div className="grid grid-cols-2 md:grid-cols-3 border border-[#B49A70]/30 rounded-2xl overflow-hidden bg-[#FAF7F1] shadow-[0_24px_56px_-32px_rgba(40,35,31,0.22)]">
             {BRAND_PORTFOLIO.map((brand, index) => {
               const skuCount = brandSkuCounts.get(brand.slug) ?? 0;
 
               return (
-                <ScrollBrandCard
+                <div
                   key={brand.slug}
-                  index={index}
-                  reducedMotion={reducedMotion}
+                  ref={(el) => {
+                    brandCardRefs.current[index] = el;
+                  }}
+                  className="ri-card-cq flex flex-col border-r border-b border-[#28231F]/16 bg-[#FAF7F1]"
                 >
-                  <a
-                    data-morph-id={index < 8 ? `home-brand-card-${index}` : undefined}
-                    href={`/our-products/${brand.slug}/`}
-                    aria-label={`${brand.name} — Explore product collection`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/our-products/${brand.slug}/`);
-                    }}
-                    className="relative flex-1 group flex flex-col justify-between p-5 sm:p-6 lg:p-8 bg-[#FAF7F1] hover:bg-[#EFE8DB] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#B49A70]"
-                  >
-                    {/* Subtle Burgundy Editorial Edge Marker on Hover */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#651F2D] opacity-0 group-hover:opacity-100 transition-opacity duration-250"
-                    />
-
-                    {/* Prominent Centered Brand Logo Stage */}
-                    <div className="h-28 sm:h-32 lg:h-36 w-full flex items-center justify-center my-4 sm:my-6">
-                      <BrandLogoImage
-                        src={brand.logoSrc}
-                        alt={`${brand.name} logo`}
-                        framedSizeClass={brand.sizeClass}
-                        imgClassName={`w-auto h-auto ${brand.sizeClass} object-contain select-none`}
-                        interactionClass="transition-transform duration-300 ease-out group-hover:scale-[1.05]"
+                  <div className="flex-1 flex flex-col">
+                    <a
+                      data-morph-id={index < 8 ? `home-brand-card-${index}` : undefined}
+                      href={`/our-products/${brand.slug}/`}
+                      aria-label={`${brand.name} — Explore product collection`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/our-products/${brand.slug}/`);
+                      }}
+                      className="relative flex-1 group flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-[#FAF7F1] hover:bg-[#EFE8DB] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#651F2D]"
+                    >
+                      {/* Subtle Burgundy Editorial Edge Marker on Hover */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#651F2D] opacity-0 group-hover:opacity-100 transition-opacity duration-250"
                       />
-                    </div>
 
-                    {/* Editorial Brand Signature Footer */}
-                    <div className="pt-3.5 border-t border-[#28231F]/10 flex items-end justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="ri-card-cq-title text-[#28231F] group-hover:text-[#651F2D] transition-colors truncate">
-                          {brand.name}
-                        </p>
-                        <p className="mt-0.5 type-meta text-[#645A52] truncate">
-                          {brand.origin} ·{' '}
-                          {skuCount > 0
-                            ? skuCount === 1
-                              ? '1 SKU'
-                              : `${skuCount} SKUs`
-                            : 'On Request'}
-                        </p>
+                      {/* Prominent Centered Brand Logo Stage */}
+                      <div className="h-28 sm:h-32 lg:h-36 w-full flex items-center justify-center my-4 sm:my-6">
+                        <BrandLogoImage
+                          src={brand.logoSrc}
+                          alt={`${brand.name} logo`}
+                          framedSizeClass={brand.sizeClass}
+                          imgClassName={`w-auto h-auto ${brand.sizeClass} object-contain select-none`}
+                          interactionClass="transition-transform duration-300 ease-out group-hover:scale-[1.05]"
+                        />
                       </div>
-                      <ArrowRight
-                        className="w-4 h-4 text-[#7A633E] group-hover:text-[#651F2D] group-hover:translate-x-1 transition-all duration-250 shrink-0 mb-0.5"
-                        strokeWidth={1.6}
-                      />
-                    </div>
-                  </a>
-                </ScrollBrandCard>
+
+                      {/* Editorial Brand Signature Footer */}
+                      <div className="pt-4 border-t border-[#28231F]/10 flex items-end justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="ri-card-cq-title text-[#28231F] group-hover:text-[#651F2D] transition-colors truncate">
+                            {brand.name}
+                          </p>
+                          <p className="mt-1 type-meta text-[#574C45] truncate">
+                            {brand.origin} ·{' '}
+                            {skuCount > 0
+                              ? skuCount === 1
+                                ? '1 SKU'
+                                : `${skuCount} SKUs`
+                              : 'On Request'}
+                          </p>
+                        </div>
+                        <ArrowRight
+                          className="w-4 h-4 text-[#7A633E] group-hover:text-[#651F2D] group-hover:translate-x-1 transition-[color,transform] duration-250 shrink-0 mb-1"
+                          strokeWidth={1.6}
+                        />
+                      </div>
+                    </a>
+                  </div>
+                </div>
               );
             })}
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* CURVED GRADIENT BLEND 03 — BRAND PORTFOLIO (#F4EFE5) -> ABOUT RATAN IMPEX (#FAF7F1) */}
       <CurvedSectionTransition variant="ivory-to-white" direction="left" />
 
-      {/* SECTION 04 — ASYMMETRIC EDITORIAL HERITAGE SPREAD (7-COL MONOGRAPH + 5-COL STILL LIFE) */}
+      {/* SECTION 04 — ASYMMETRIC EDITORIAL HERITAGE SPREAD */}
       <section
         aria-label="About Ratan Impex distribution"
         className="relative overflow-x-clip ri-section bg-[#FAF7F1]"
       >
         <div className="relative z-10 ri-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Left 7 Columns: Editorial Narrative Monograph */}
             <div className="lg:col-span-7">
               <HomepageIntroShowcase onNavigate={onNavigate} />
             </div>
 
-            {/* Right 5 Columns: Still-Life Photography */}
             <div className="lg:col-span-5">
-              <div className="p-3 sm:p-4 bg-[#F4EFE5] border border-[#B49A70]/34 rounded-2xl shadow-[0_26px_58px_-30px_rgba(40,35,31,0.26)]">
+              <div className="p-4 bg-[#F4EFE5] border border-[#B49A70]/34 rounded-2xl shadow-[0_26px_58px_-30px_rgba(40,35,31,0.26)]">
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#1D1916]">
                   <img
                     src={editorialCacaoStillLifeImg}
@@ -462,9 +462,8 @@ export function HomePage({
         </div>
       </section>
 
-      {/* SECTION 04B — FROM OUR CARTONS TO INDIA'S CARTS (SCROLL-DRIVEN MINIATURE RETAIL EXHIBITION) */}
+      {/* SECTION 04B — FROM OUR CARTONS TO INDIA'S CARTS */}
       <RetailReachExhibition />
     </div>
   );
 }
-

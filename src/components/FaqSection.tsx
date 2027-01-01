@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { GsapReveal } from '../utils/gsapMotion';
 
 export interface FaqItem {
   index: string;
@@ -83,14 +84,14 @@ export function FaqSection({
       aria-label="Frequently Asked Questions"
       className={`ri-section-compact ${bgClass} border-t border-[#B49A70]/32`}
     >
-      <div className="ri-container grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="ri-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left Sticky Editorial Intro */}
-        <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
-          <div className="space-y-3">
+        <GsapReveal className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+          <div className="space-y-4">
             <h2 className="type-section-title text-[#28231F]">
               Frequently Asked Questions
             </h2>
-            <p className="type-lead text-[#645A52] max-w-[38ch]">
+            <p className="type-lead text-[#574C45] max-w-[38ch]">
               Clear answers about our international portfolio, quality approach, nationwide reach,
               and how to partner with us.
             </p>
@@ -100,10 +101,13 @@ export function FaqSection({
             <span className="h-[1px] w-12 bg-[#28231F]" />
             <span className="h-[1px] w-6 bg-[#B49A70]" />
           </div>
-        </div>
+        </GsapReveal>
 
         {/* Right Editorial Accordion */}
-        <div className="lg:col-span-8 border-t border-[#B49A70]/36 divide-y divide-[#B49A70]/28">
+        <GsapReveal
+          delay={0.08}
+          className="lg:col-span-7 border-t border-[#B49A70]/36 divide-y divide-[#B49A70]/28"
+        >
           {RATAN_IMPEX_FAQS.map((item) => {
             const isOpen = openIndices.includes(item.index);
             const panelId = `${id}-panel-${item.index}`;
@@ -118,10 +122,10 @@ export function FaqSection({
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.index)}
-                    className="w-full py-6 sm:py-7 flex items-start justify-between gap-5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A70] rounded-xl"
+                    className="w-full py-6 flex items-start justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#651F2D] rounded-xl"
                   >
                     <span
-                      className={`type-card-title pr-2 transition-colors duration-200 ${
+                      className={`type-card-title pr-2 transition-colors duration-150 ${
                         isOpen
                           ? 'text-[#651F2D]'
                           : 'text-[#28231F] group-hover:text-[#651F2D]'
@@ -132,16 +136,16 @@ export function FaqSection({
 
                     <span
                       aria-hidden="true"
-                      className={`mt-1 w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                      className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors duration-150 ${
                         isOpen
                           ? 'bg-[#28231F] border-[#28231F] text-[#FAF7F1]'
-                          : 'bg-transparent border-[#B49A70]/55 text-[#645A52] group-hover:border-[#28231F] group-hover:text-[#28231F]'
+                          : 'bg-transparent border-[#B49A70]/55 text-[#574C45] group-hover:border-[#28231F] group-hover:text-[#28231F]'
                       }`}
                     >
                       {isOpen ? (
-                        <Minus className="w-3.5 h-3.5" strokeWidth={1.6} />
+                        <Minus className="w-4 h-4" strokeWidth={1.6} />
                       ) : (
-                        <Plus className="w-3.5 h-3.5" strokeWidth={1.6} />
+                        <Plus className="w-4 h-4" strokeWidth={1.6} />
                       )}
                     </span>
                   </button>
@@ -152,7 +156,7 @@ export function FaqSection({
                   role="region"
                   aria-labelledby={buttonId}
                   hidden={!isOpen}
-                  className={isOpen ? 'pb-7 pr-4 sm:pr-12' : ''}
+                  className={isOpen ? 'pb-6 pr-4 sm:pr-12' : ''}
                 >
                   <p className="type-body text-[#28231F]/85 max-w-[65ch]">
                     {item.answer}
@@ -161,7 +165,7 @@ export function FaqSection({
               </div>
             );
           })}
-        </div>
+        </GsapReveal>
       </div>
     </section>
   );

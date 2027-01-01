@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { COMPANY_INFO } from '../data/company';
-import { usePrefersReducedMotion } from './ScrollReveal';
+import { gsap, ScrollTrigger, useGsapReducedMotion } from '../utils/gsapMotion';
 
 export interface HomepageIntroShowcaseProps {
   onNavigate: (path: string) => void;
@@ -53,7 +53,6 @@ const SpaceReservedTypewriter = memo(function SpaceReservedTypewriter({
   const tokens = useMemo(() => tokenizeText(text), [text]);
   const clamped = Math.max(0, Math.min(text.length, visibleCount));
 
-  // Identify which single token currently owns the active blinking cursor
   const cursorTokenIdx = useMemo(() => {
     if (!showCursor || clamped >= text.length) return -1;
     if (clamped === 0) return 0;
@@ -118,13 +117,12 @@ const EDITORIAL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const HEADLINE_TEXT = `Bringing global food brands to Indian shelves since ${COMPANY_INFO.foundedYear}.`;
 const SUPPORT_PARAGRAPH_TEXT = `Headquartered in Hyderabad since ${COMPANY_INFO.foundedYear}, ${COMPANY_INFO.legalName} specialises in the marketing, brand development, and distribution of established confectionery, biscuit, dessert, and beverage brands sourced across Europe, the Middle East, and Southeast Asia.`;
 
-// Coordinated timeline (ms) once section enters viewport
-const HEADLINE_START_MS = 180;
-const HEADLINE_DURATION_MS = 1220;
-const PARA_START_MS = 1480;
-const PARA_DURATION_MS = 1320;
-const CTA_START_MS = 2420;
-const TOTAL_SEQUENCE_MS = 2950;
+const HEADLINE_START_MS = 160;
+const HEADLINE_DURATION_MS = 1100;
+const PARA_START_MS = 1320;
+const PARA_DURATION_MS = 1200;
+const CTA_START_MS = 2160;
+const TOTAL_SEQUENCE_MS = 2640;
 
 function clamp01(value: number): number {
   return value <= 0 ? 0 : value >= 1 ? 1 : value;
@@ -133,7 +131,7 @@ function clamp01(value: number): number {
 export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
   onNavigate,
 }: HomepageIntroShowcaseProps) {
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = useGsapReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const [hasTriggered, setHasTriggered] = useState<boolean>(() => reducedMotion);
@@ -147,7 +145,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
   const [paraActive, setParaActive] = useState<boolean>(false);
   const [ctaVisible, setCtaVisible] = useState<boolean>(() => reducedMotion);
 
-  // If reduced motion toggles on at any time, immediately lock to final state
   useEffect(() => {
     if (!reducedMotion) return;
     setHasTriggered(true);
@@ -158,38 +155,27 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
     setCtaVisible(true);
   }, [reducedMotion]);
 
-  // Play sequence once per page visit when the section enters the viewport
+  // GSAP ScrollTrigger entry trigger so typography enters consistently with global scroll timeline
   useEffect(() => {
     if (reducedMotion || hasTriggered) return;
     const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
+    if (!node) {
       setHasTriggered(true);
       return;
     }
 
-    const rect = node.getBoundingClientRect();
-    const vh = window.innerHeight || 900;
-    if (rect.top < vh * 0.88 && rect.bottom > 0) {
-      setHasTriggered(true);
-      return;
-    }
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: node,
+        start: 'top 86%',
+        once: true,
+        onEnter: () => setHasTriggered(true),
+      });
+    }, node);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry && entry.isIntersecting) {
-          setHasTriggered(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.14, rootMargin: '0px 0px -40px 0px' },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
+    return () => ctx.revert();
   }, [hasTriggered, reducedMotion]);
 
-  // Deterministic rAF choreography ensuring text & CTAs finish cleanly even if scrolled past
   useEffect(() => {
     if (!hasTriggered || reducedMotion) return;
 
@@ -205,7 +191,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
       if (!startTs) startTs = now;
       const elapsed = now - startTs;
 
-      // 1. Main serif headline typewriter
       const hRaw = clamp01((elapsed - HEADLINE_START_MS) / HEADLINE_DURATION_MS);
       const nextHeadline = Math.floor(hRaw * HEADLINE_TEXT.length);
       const nextHeadlineActive =
@@ -219,7 +204,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
         setHeadlineActive(nextHeadlineActive);
       }
 
-      // 2. Supporting paragraph typewriter (faster cadence)
       const pRaw = clamp01((elapsed - PARA_START_MS) / PARA_DURATION_MS);
       const nextPara = Math.floor(pRaw * SUPPORT_PARAGRAPH_TEXT.length);
       const nextParaActive =
@@ -233,7 +217,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
         setParaActive(nextParaActive);
       }
 
-      // 3. CTA buttons entrance after main copy
       const nextCta = elapsed >= CTA_START_MS;
       if (nextCta !== lastCta) {
         lastCta = nextCta;
@@ -243,7 +226,6 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
       if (elapsed < TOTAL_SEQUENCE_MS) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        // Lock cleanly on exact terminal state
         setHeadlineCount(HEADLINE_TEXT.length);
         setHeadlineActive(false);
         setParaCount(SUPPORT_PARAGRAPH_TEXT.length);
@@ -275,7 +257,7 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
           text={SUPPORT_PARAGRAPH_TEXT}
           visibleCount={paraCount}
           showCursor={paraActive}
-          cursorColorClass="bg-[#645A52]/70"
+          cursorColorClass="bg-[#574C45]/70"
           cursorWidthClass="w-[1.5px]"
         />
       </p>
@@ -302,7 +284,7 @@ export const HomepageIntroShowcase = memo(function HomepageIntroShowcase({
             className="ri-btn-primary"
           >
             <span>Explore Our Network</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+            <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
           </button>
 
           <button

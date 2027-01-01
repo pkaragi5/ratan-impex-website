@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  motion,
-  useMotionValue,
-  useTransform,
-  type MotionValue,
-} from 'motion/react';
-import { usePrefersReducedMotion } from './ScrollReveal';
+import { GsapReveal, ScrollTrigger, gsap, useGsapReducedMotion } from '../utils/gsapMotion';
 import miniatureSupermarketImg from '../assets/images/miniature_supermarket_1798657858833.jpg';
 import miniatureEcommerceImg from '../assets/images/miniature_ecommerce_1798657860199.jpg';
 import miniatureNeighbourhoodImg from '../assets/images/miniature_neighbourhood_store_1798657861343.jpg';
@@ -17,9 +11,7 @@ interface RetailEnvironmentScene {
   description: string;
   imageSrc: string;
   imageAlt: string;
-  /** Scroll runway progress [start, end] over which this scene transitions from poised to fully revealed */
   revealRange: readonly [number, number];
-  /** Target scroll progress stop when a visitor clicks this station on the progress rail */
   scrollStop: number;
 }
 
@@ -66,14 +58,22 @@ const RETAIL_SCENES: readonly RetailEnvironmentScene[] = [
   },
 ] as const;
 
-function clamp01(value: number): number {
-  return value <= 0 ? 0 : value >= 1 ? 1 : value;
+function sampleStops(p: number, input: number[], output: number[]): number {
+  if (p <= input[0]) return output[0];
+  const last = input.length - 1;
+  if (p >= input[last]) return output[last];
+  for (let i = 0; i < last; i++) {
+    const x0 = input[i];
+    const x1 = input[i + 1];
+    if (p >= x0 && p <= x1) {
+      const span = x1 - x0;
+      const t = span > 0 ? (p - x0) / span : 0;
+      return output[i] + (output[i + 1] - output[i]) * t;
+    }
+  }
+  return output[last];
 }
 
-/**
- * Derive the current active stage index (0..3) and how many scenes are revealed (1..4)
- * directly from live scroll progress p in [0, 1].
- */
 function getStageFromProgress(p: number): { activeIndex: number; revealedCount: number } {
   if (p >= 0.62) return { activeIndex: 3, revealedCount: 4 };
   if (p >= 0.38) return { activeIndex: 2, revealedCount: 3 };
@@ -81,93 +81,36 @@ function getStageFromProgress(p: number): { activeIndex: number; revealedCount: 
   return { activeIndex: 0, revealedCount: 1 };
 }
 
+interface PlateDomRefs {
+  diorama: HTMLDivElement | null;
+  shadow1: HTMLDivElement | null;
+  shadow2: HTMLDivElement | null;
+  segmentFill: HTMLDivElement | null;
+  label: HTMLDivElement | null;
+}
+
 interface PinnedMiniaturePlateProps {
   scene: RetailEnvironmentScene;
   sceneIndex: number;
-  scrollProgress: MotionValue<number>;
   isActive: boolean;
   isRevealed: boolean;
   isHovered: boolean;
   onHoverChange: (index: number | null) => void;
   onSelectStation: (index: number) => void;
+  registerRefs: (index: number, refs: Partial<PlateDomRefs>) => void;
 }
 
-/**
- * Single desktop architectural miniature column synchronised strictly to live scrollProgress.
- * - Scene 01 begins immediately crisp and visible (opacity 1).
- * - Upcoming scenes (02-04) remain clearly legible in a poised architectural preview (opacity 0.56,
- *   labels 0.78) and smoothly rise to full 1.0 clarity as scroll progresses.
- * - Once revealed, every scene and its label remain at full 1.0 clarity permanently while scrolling
- *   forward, and reverse smoothly when scrolling backward.
- */
 function PinnedMiniaturePlate({
   scene,
   sceneIndex,
-  scrollProgress,
   isActive,
   isRevealed,
   isHovered,
   onHoverChange,
   onSelectStation,
+  registerRefs,
 }: PinnedMiniaturePlateProps) {
   const [imgFailed, setImgFailed] = useState(false);
-  const [start, end] = scene.revealRange;
-  const isFirst = sceneIndex === 0;
-
-  // High-clarity opacity floor: never invisible or washed out; stays permanently 1.0 once revealed
-  const dioramaOpacity = useTransform(
-    scrollProgress,
-    isFirst ? [0, 0.08] : [start, end],
-    isFirst ? [0.96, 1] : [0.56, 1],
-  );
-
-  // Deliberate vertical architectural rise onto the shared limestone bench
-  const dioramaY = useTransform(
-    scrollProgress,
-    isFirst ? [0, end, 0.9, 1] : [start, end, 0.9, 1],
-    isFirst ? [10, 0, -2, -2] : [30, 0, -1, 0],
-  );
-
-  // Subtle active emphasis scale without ever shrinking previously revealed scenes below 1.0
-  const dioramaScale = useTransform(
-    scrollProgress,
-    isFirst
-      ? [0, end, 0.34, 0.88]
-      : [start, end, Math.min(0.95, end + 0.16), 0.98],
-    isFirst ? [1.0, 1.025, 1.0, 1.0] : [0.965, 1.025, 1.0, 1.0],
-  );
-
-  // Realistic grounded contact shadow expanding cleanly beneath the travertine plinth
-  const shadowOpacity = useTransform(
-    scrollProgress,
-    isFirst ? [0, end] : [start, end],
-    isFirst ? [0.85, 1] : [0.48, 1],
-  );
-  const shadowScaleX = useTransform(
-    scrollProgress,
-    isFirst ? [0, end] : [start, end],
-    isFirst ? [0.96, 1] : [0.84, 1],
-  );
-
-  // Editorial label opacity stays highly readable (0.78 -> 1.0) throughout the entire animation
-  const labelOpacity = useTransform(
-    scrollProgress,
-    isFirst ? [0, 0.06] : [start, end],
-    isFirst ? [1, 1] : [0.78, 1],
-  );
-  const labelY = useTransform(
-    scrollProgress,
-    isFirst ? [0, 0.08] : [start, end],
-    isFirst ? [0, 0] : [8, 0],
-  );
-
-  // Synchronised antique-brass to burgundy progress fill across this column's rail segment
-  const segmentFillScaleX = useTransform(
-    scrollProgress,
-    isFirst ? [0, end] : [start, end],
-    isFirst ? [0.35, 1] : [0, 1],
-  );
-
   const isHighlighted = isActive || isHovered;
 
   return (
@@ -176,12 +119,11 @@ function PinnedMiniaturePlate({
       onMouseLeave={() => onHoverChange(null)}
       onFocus={() => onHoverChange(sceneIndex)}
       onBlur={() => onHoverChange(null)}
-      className="group relative flex flex-col items-stretch focus-within:outline-none"
+      className="group relative flex flex-col items-stretch"
     >
-      {/* Subtle overhead museum spotlight pool intensifying cleanly on the active or hovered scene */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute -top-8 inset-x-1 h-[68%] z-0 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute -top-6 inset-x-1 h-[64%] z-0 transition-opacity duration-300 ${
           isHighlighted ? 'opacity-100' : isRevealed ? 'opacity-55' : 'opacity-20'
         }`}
         style={{
@@ -190,25 +132,19 @@ function PinnedMiniaturePlate({
         }}
       />
 
-      {/* 3D Isometric Miniature Maquette Container (compositor-only transforms, NO CSS opacity transition fighting!) */}
-      <div className="px-1.5 xl:px-3 pb-3.5 xl:pb-4 flex justify-center [perspective:1100px]">
-        <motion.div
-          style={{
-            opacity: dioramaOpacity,
-            y: dioramaY,
-            scale: dioramaScale,
-          }}
-          className="relative z-10 w-full aspect-square max-w-[332px] xl:max-w-[356px] flex items-center justify-center will-change-transform [transform-style:preserve-3d]"
+      <div className="px-2 pb-2 flex justify-center [perspective:1100px]">
+        <div
+          ref={(el) => registerRefs(sceneIndex, { diorama: el })}
+          className="relative z-10 w-full aspect-square max-w-[200px] xl:max-w-[228px] flex items-center justify-center will-change-transform [transform-style:preserve-3d]"
         >
-          {/* Multi-layer grounded architectural contact shadow on the warm limestone surface */}
-          <motion.div
+          <div
+            ref={(el) => registerRefs(sceneIndex, { shadow1: el })}
             aria-hidden="true"
-            style={{ opacity: shadowOpacity, scaleX: shadowScaleX }}
             className="pointer-events-none absolute bottom-[4.5%] left-1/2 -translate-x-1/2 w-[78%] h-[24px] rounded-full bg-[#2A1D12]/[0.19] blur-[14px]"
           />
-          <motion.div
+          <div
+            ref={(el) => registerRefs(sceneIndex, { shadow2: el })}
             aria-hidden="true"
-            style={{ opacity: shadowOpacity, scaleX: shadowScaleX }}
             className="pointer-events-none absolute bottom-[6%] left-1/2 -translate-x-1/2 w-[56%] h-[10px] rounded-full bg-[#1C120B]/[0.16] blur-[5px]"
           />
 
@@ -227,36 +163,32 @@ function PinnedMiniaturePlate({
             />
           ) : (
             <div className="relative z-10 w-[84%] aspect-square rounded-2xl bg-[#EAE1D0] border border-[#9B7E4F]/50 flex flex-col items-center justify-center p-6 text-center">
-              <span className="type-card-title text-[#1E1814]">
-                {scene.title}
-              </span>
+              <span className="type-card-title text-[#28231F]">{scene.title}</span>
             </div>
           )}
-        </motion.div>
+        </div>
       </div>
 
-      {/* Connected Horizontal Antique-Brass & Burgundy Progress Rail with Precision Station Node */}
-      <div className="relative z-20 w-full h-5 flex items-center">
-        {/* Continuous base antique-brass track */}
+      {/* Connected Horizontal Antique-Brass & Burgundy Progress Rail */}
+      <div className="relative z-20 w-full h-6 flex items-center">
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1.5px] bg-[#9B7E4F]/32"
         />
-        {/* Scroll-synchronised antique-brass to burgundy progress fill */}
-        <motion.div
+        <div
+          ref={(el) => registerRefs(sceneIndex, { segmentFill: el })}
           aria-hidden="true"
-          style={{ scaleX: segmentFillScaleX, transformOrigin: '0% 50%' }}
+          style={{ transformOrigin: '0% 50%' }}
           className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-[#8E7042] via-[#7A3538] to-[#651F2D] will-change-transform"
         />
-        {/* Clearly identifiable interactive station marker aligned directly over each category label */}
         <button
           type="button"
           onClick={() => onSelectStation(sceneIndex)}
           aria-label={`Jump to ${scene.title}`}
-          className="relative z-10 ml-3 xl:ml-4 w-5 h-5 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#651F2D]"
+          className="relative z-10 ml-4 w-6 h-6 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#651F2D]"
         >
           <span
-            className={`block rounded-full transition-all duration-300 ${
+            className={`block rounded-full transition-[width,height,background-color,box-shadow] duration-300 ${
               isHighlighted
                 ? 'w-3 h-3 bg-[#651F2D] ring-4 ring-[#B49A70]/40 shadow-[0_0_0_1px_#651F2D]'
                 : isRevealed
@@ -268,111 +200,92 @@ function PinnedMiniaturePlate({
       </div>
 
       {/* High-Contrast Dark Espresso Category Label & Description */}
-      <motion.div
-        style={{ opacity: labelOpacity, y: labelY }}
-        className="relative z-20 w-full pt-3 xl:pt-3.5 px-3 xl:px-4 text-left will-change-transform"
+      <div
+        ref={(el) => registerRefs(sceneIndex, { label: el })}
+        className="relative z-20 w-full pt-2 px-4 text-left will-change-transform"
       >
         <h3
           className={`type-card-title transition-colors duration-250 ${
-            isHighlighted ? 'text-[#651F2D]' : 'text-[#1E1814]'
+            isHighlighted ? 'text-[#651F2D]' : 'text-[#28231F]'
           }`}
         >
           {scene.title}
         </h3>
 
-        <p className="mt-1.5 type-body-sm text-[#3D332C] max-w-[30ch]">
+        <p className="mt-2 type-body-sm text-[#574C45] max-w-[32ch]">
           {scene.description}
         </p>
-      </motion.div>
+      </div>
     </article>
   );
 }
 
-interface MobileVerticalPlateProps {
-  scene: RetailEnvironmentScene;
-  sceneIndex: number;
-  isLast: boolean;
-  reducedMotion: boolean;
-}
-
-/**
- * Clean vertical architectural sequence for mobile and tablet screens (< 1024px)
- * and reduced-motion views. Never shrinks the desktop horizontal layout and keeps
- * every scene & label sharp and permanently visible once scrolled into view.
- */
 function MobileVerticalPlate({
   scene,
   sceneIndex,
   isLast,
-  reducedMotion,
-}: MobileVerticalPlateProps) {
+}: {
+  scene: RetailEnvironmentScene;
+  sceneIndex: number;
+  isLast: boolean;
+}) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
-    <motion.article
-      initial={reducedMotion ? false : { opacity: 0.35, y: 24, scale: 0.97 }}
-      whileInView={reducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={
-        reducedMotion
-          ? undefined
-          : {
-              duration: 0.6,
-              ease: [0.22, 1, 0.36, 1],
-            }
-      }
-      className="relative pl-7 sm:pl-9 pb-10 sm:pb-12 last:pb-0"
+    <GsapReveal
+      y={22}
+      scale={0.975}
+      className="relative pl-8 pb-12 last:pb-0"
     >
-      {/* Vertical antique-brass & burgundy progress spine connecting the four vertical scenes */}
-      {!isLast && (
+      <article>
+        {!isLast && (
+          <span
+            aria-hidden="true"
+            className="absolute left-[7px] top-6 bottom-0 w-[1.5px] bg-gradient-to-b from-[#651F2D]/70 via-[#9B7E4F]/55 to-[#9B7E4F]/30"
+          />
+        )}
         <span
           aria-hidden="true"
-          className="absolute left-[7px] top-5 bottom-0 w-[1.5px] bg-gradient-to-b from-[#651F2D]/70 via-[#9B7E4F]/55 to-[#9B7E4F]/30"
-        />
-      )}
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-3 w-4 h-4 rounded-full bg-[#F3ECDF] border-2 border-[#651F2D] flex items-center justify-center"
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#651F2D]" />
-      </span>
+          className="absolute left-0 top-4 w-4 h-4 rounded-full bg-[#F3ECDF] border-2 border-[#651F2D] flex items-center justify-center"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#651F2D]" />
+        </span>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center">
-        <div className="md:col-span-6 relative w-full max-w-[340px] mx-auto md:mx-0 aspect-square flex items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-[5%] left-1/2 -translate-x-1/2 w-[76%] h-[20px] rounded-full bg-[#2A1D12]/[0.18] blur-[12px]"
-          />
-          {!imgFailed ? (
-            <img
-              src={scene.imageSrc}
-              alt={scene.imageAlt}
-              loading={sceneIndex === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              draggable={false}
-              onError={() => setImgFailed(true)}
-              className="relative z-10 w-full h-full object-contain select-none ri-miniature-feather contrast-[1.045] saturate-[1.04] brightness-[0.995]"
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+          <div className="md:col-span-6 relative w-full max-w-[340px] mx-auto md:mx-0 aspect-square flex items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[5%] left-1/2 -translate-x-1/2 w-[76%] h-[20px] rounded-full bg-[#2A1D12]/[0.18] blur-[12px]"
             />
-          ) : (
-            <div className="relative z-10 w-[84%] aspect-square rounded-2xl bg-[#EAE1D0] border border-[#9B7E4F]/50 flex flex-col items-center justify-center p-6 text-center">
-              <span className="type-card-title text-[#1E1814]">
-                {scene.title}
-              </span>
-            </div>
-          )}
-        </div>
+            {!imgFailed ? (
+              <img
+                src={scene.imageSrc}
+                alt={scene.imageAlt}
+                loading={sceneIndex === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                draggable={false}
+                onError={() => setImgFailed(true)}
+                className="relative z-10 w-full h-full object-contain select-none ri-miniature-feather contrast-[1.045] saturate-[1.04] brightness-[0.995]"
+              />
+            ) : (
+              <div className="relative z-10 w-[84%] aspect-square rounded-2xl bg-[#EAE1D0] border border-[#9B7E4F]/50 flex flex-col items-center justify-center p-6 text-center">
+                <span className="type-card-title text-[#28231F]">{scene.title}</span>
+              </div>
+            )}
+          </div>
 
-        <div className="md:col-span-6 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-[#9B7E4F]/40 md:pl-7">
-          <h3 className="type-subsection-title font-medium text-[#1E1814]">
-            {scene.title}
-          </h3>
-          <p className="mt-2 type-body-sm text-[#3D332C] max-w-[38ch]">
-            {scene.description}
-          </p>
+          <div className="md:col-span-6 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-[#9B7E4F]/40 md:pl-8">
+            <h3 className="type-subsection-title text-[#28231F]">
+              {scene.title}
+            </h3>
+            <p className="mt-2 type-body-sm text-[#574C45] max-w-[38ch]">
+              {scene.description}
+            </p>
+          </div>
         </div>
-      </div>
-    </motion.article>
+      </article>
+    </GsapReveal>
   );
 }
 
@@ -381,9 +294,10 @@ function MobileVerticalPlate({
  * Indian retail reach: "From our cartons to India's carts."
  */
 export function RetailReachExhibition() {
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = useGsapReducedMotion();
   const runwayRef = useRef<HTMLDivElement | null>(null);
-  const scrollProgress = useMotionValue(0);
+  const ambientLightRef = useRef<HTMLDivElement | null>(null);
+  const plateRefsMap = useRef<Map<number, PlateDomRefs>>(new Map());
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [stageState, setStageState] = useState<{
@@ -406,62 +320,130 @@ export function RetailReachExhibition() {
 
   const usePinnedDesktop = isDesktop && !reducedMotion;
 
-  // Deterministic, layout-resilient scroll measurement synchronised directly to the pinned runway
+  const registerRefs = useCallback((index: number, patch: Partial<PlateDomRefs>) => {
+    const existing = plateRefsMap.current.get(index) ?? {
+      diorama: null,
+      shadow1: null,
+      shadow2: null,
+      segmentFill: null,
+      label: null,
+    };
+    plateRefsMap.current.set(index, { ...existing, ...patch });
+  }, []);
+
+  const applyProgress = useCallback((p: number) => {
+    if (ambientLightRef.current) {
+      const lx = sampleStops(p, [0, 0.84], [-32, 32]);
+      ambientLightRef.current.style.transform = `translate3d(${lx.toFixed(2)}%, 0px, 0px)`;
+    }
+
+    RETAIL_SCENES.forEach((scene, idx) => {
+      const refs = plateRefsMap.current.get(idx);
+      if (!refs) return;
+      const [start, end] = scene.revealRange;
+      const isFirst = idx === 0;
+
+      if (refs.diorama) {
+        const dOp = sampleStops(
+          p,
+          isFirst ? [0, 0.08] : [start, end],
+          isFirst ? [0.96, 1] : [0.56, 1],
+        );
+        const dY = sampleStops(
+          p,
+          isFirst ? [0, end, 0.9, 1] : [start, end, 0.9, 1],
+          isFirst ? [10, 0, -2, -2] : [30, 0, -1, 0],
+        );
+        const dScale = sampleStops(
+          p,
+          isFirst
+            ? [0, end, 0.34, 0.88]
+            : [start, end, Math.min(0.95, end + 0.16), 0.98],
+          isFirst ? [1.0, 1.025, 1.0, 1.0] : [0.965, 1.025, 1.0, 1.0],
+        );
+        refs.diorama.style.opacity = dOp.toFixed(3);
+        refs.diorama.style.transform = `translate3d(0px, ${dY.toFixed(2)}px, 0px) scale(${dScale.toFixed(4)})`;
+      }
+
+      const shOp = sampleStops(
+        p,
+        isFirst ? [0, end] : [start, end],
+        isFirst ? [0.85, 1] : [0.48, 1],
+      );
+      const shSx = sampleStops(
+        p,
+        isFirst ? [0, end] : [start, end],
+        isFirst ? [0.96, 1] : [0.84, 1],
+      );
+      if (refs.shadow1) {
+        refs.shadow1.style.opacity = shOp.toFixed(3);
+        refs.shadow1.style.transform = `translateX(-50%) scaleX(${shSx.toFixed(4)})`;
+      }
+      if (refs.shadow2) {
+        refs.shadow2.style.opacity = shOp.toFixed(3);
+        refs.shadow2.style.transform = `translateX(-50%) scaleX(${shSx.toFixed(4)})`;
+      }
+
+      if (refs.label) {
+        const lOp = sampleStops(
+          p,
+          isFirst ? [0, 0.06] : [start, end],
+          isFirst ? [1, 1] : [0.78, 1],
+        );
+        const lY = sampleStops(
+          p,
+          isFirst ? [0, 0.08] : [start, end],
+          isFirst ? [0, 0] : [8, 0],
+        );
+        refs.label.style.opacity = lOp.toFixed(3);
+        refs.label.style.transform = `translate3d(0px, ${lY.toFixed(2)}px, 0px)`;
+      }
+
+      if (refs.segmentFill) {
+        const sFill = sampleStops(
+          p,
+          isFirst ? [0, end] : [start, end],
+          isFirst ? [0.35, 1] : [0, 1],
+        );
+        refs.segmentFill.style.transform = `translateY(-50%) scaleX(${sFill.toFixed(4)})`;
+      }
+    });
+
+    const nextStage = getStageFromProgress(p);
+    setStageState((prev) =>
+      prev.activeIndex === nextStage.activeIndex &&
+      prev.revealedCount === nextStage.revealedCount
+        ? prev
+        : nextStage,
+    );
+  }, []);
+
   useEffect(() => {
     if (!usePinnedDesktop) {
-      scrollProgress.set(1);
+      applyProgress(1);
       setStageState({ activeIndex: 3, revealedCount: 4 });
       return;
     }
 
-    let rafId = 0;
+    const runway = runwayRef.current;
+    if (!runway) return;
 
-    const measureScrollProgress = () => {
-      rafId = 0;
-      const runway = runwayRef.current;
-      if (!runway) return;
+    applyProgress(0);
 
-      const rect = runway.getBoundingClientRect();
-      const scrollableDistance = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const rawProgress = clamp01(-rect.top / scrollableDistance);
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: runway,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.45,
+        onUpdate: (self) => {
+          applyProgress(self.progress);
+        },
+      });
+    }, runway);
 
-      scrollProgress.set(rawProgress);
-
-      const nextStage = getStageFromProgress(rawProgress);
-      setStageState((prev) =>
-        prev.activeIndex === nextStage.activeIndex &&
-        prev.revealedCount === nextStage.revealedCount
-          ? prev
-          : nextStage,
-      );
-    };
-
-    const scheduleMeasure = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(measureScrollProgress);
-      }
-    };
-
-    measureScrollProgress();
-    window.addEventListener('scroll', scheduleMeasure, { passive: true });
-    window.addEventListener('resize', scheduleMeasure, { passive: true });
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined' && runwayRef.current) {
-      ro = new ResizeObserver(scheduleMeasure);
-      ro.observe(runwayRef.current);
-    }
-
-    return () => {
-      window.removeEventListener('scroll', scheduleMeasure);
-      window.removeEventListener('resize', scheduleMeasure);
-      ro?.disconnect();
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [scrollProgress, usePinnedDesktop]);
-
-  // Subtle ambient showroom daylight gliding across the four miniatures as scroll advances
-  const ambientLightX = useTransform(scrollProgress, [0, 0.84], ['-32%', '32%']);
+    return () => ctx.revert();
+  }, [applyProgress, usePinnedDesktop]);
 
   const handleJumpToScene = useCallback(
     (sceneIndex: number) => {
@@ -483,9 +465,9 @@ export function RetailReachExhibition() {
   );
 
   const editorialMasthead = (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-end pb-5 lg:pb-6 border-b border-[#9B7E4F]/42">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-end pb-6 border-b border-[#9B7E4F]/42">
       <div className="lg:col-span-7">
-        <h2 className="type-section-title text-[#1E1814]">
+        <h2 className="type-section-title text-[#28231F]">
           <span className="block">From our cartons</span>
           <span className="block">
             to <span className="italic text-[#651F2D]">India&apos;s carts.</span>
@@ -494,7 +476,7 @@ export function RetailReachExhibition() {
       </div>
 
       <div className="lg:col-span-5 lg:flex lg:justify-end">
-        <p className="type-lead text-[#3D332C] max-w-[44ch]">
+        <p className="type-lead text-[#574C45] max-w-[44ch]">
           Connecting international confectionery, biscuits, beverages and snacks with
           consumers across India&apos;s diverse retail landscape.
         </p>
@@ -506,37 +488,31 @@ export function RetailReachExhibition() {
     <section
       id="retail-reach"
       aria-label="From our cartons to India's carts — Retail Reach Exhibition"
-      className="relative overflow-x-clip bg-[#F3ECDF] text-[#1E1814]"
+      className="relative overflow-x-clip bg-[#F3ECDF] text-[#28231F]"
     >
-      {/* Seamless soft top transition feathering from the ivory monograph spread (#FAF7F1) above */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-20 z-[1]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 z-[1]"
         style={{
           background:
             'linear-gradient(180deg, #FAF7F1 0%, rgba(250,247,241,0.58) 46%, rgba(243,236,223,0) 100%)',
         }}
       />
 
-      {/* Subtle warm limestone surface grain */}
       <div
         aria-hidden="true"
         className="ri-vintage-paper-grain pointer-events-none absolute inset-0 z-[1] opacity-[0.035] mix-blend-multiply"
       />
 
       {usePinnedDesktop ? (
-        /* ======================================================================
-           DESKTOP PINNED SCROLL-DRIVEN HORIZONTAL MINIATURE EXHIBITION
-           ====================================================================== */
         <div
           ref={runwayRef}
           className="relative z-10 h-[250svh] min-h-[1900px]"
         >
-          <div className="sticky top-0 min-h-[100svh] flex flex-col justify-center overflow-x-clip pt-[84px] xl:pt-[92px] pb-7 xl:pb-9">
-            {/* Restrained directional gallery daylight gliding smoothly across the exhibition */}
-            <motion.div
+          <div className="sticky top-0 min-h-[100svh] flex flex-col justify-center overflow-x-clip pt-16 pb-8">
+            <div
+              ref={ambientLightRef}
               aria-hidden="true"
-              style={{ x: ambientLightX }}
               className="pointer-events-none absolute inset-0 z-0 will-change-transform"
             >
               <div
@@ -546,9 +522,8 @@ export function RetailReachExhibition() {
                     'radial-gradient(ellipse 48% 58% at 50% 48%, rgba(255,253,245,0.52) 0%, rgba(245,233,208,0.16) 48%, rgba(243,236,223,0) 78%)',
                 }}
               />
-            </motion.div>
+            </div>
 
-            {/* Subtle warm limestone exhibition bench band anchoring the four scenes together */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] z-0"
@@ -558,35 +533,32 @@ export function RetailReachExhibition() {
               }}
             />
 
-            <div className="relative z-10 ri-container flex flex-col justify-between gap-5 xl:gap-7">
-              {/* 1. Editorial Introduction */}
+            <div className="relative z-10 ri-container flex flex-col justify-between gap-6">
               {editorialMasthead}
 
-              {/* 2. Connected Horizontal Four-Scene Miniature Landscape + Synchronised Progress Rail */}
-              <div className="relative pt-1">
-                <div className="grid grid-cols-4 gap-0 items-start">
+              <div className="relative pt-2">
+                <div className="grid grid-cols-2 gap-8 items-start">
                   {RETAIL_SCENES.map((scene, idx) => (
                     <PinnedMiniaturePlate
                       key={scene.id}
                       scene={scene}
                       sceneIndex={idx}
-                      scrollProgress={scrollProgress}
                       isActive={stageState.activeIndex === idx}
                       isRevealed={idx < stageState.revealedCount}
                       isHovered={hoveredIndex === idx}
                       onHoverChange={setHoveredIndex}
                       onSelectStation={handleJumpToScene}
+                      registerRefs={registerRefs}
                     />
                   ))}
                 </div>
               </div>
 
-              {/* 3. Interactive Four-Position Channel Jump Strip */}
-              <div className="pt-3.5 border-t border-[#9B7E4F]/38 flex items-center justify-between gap-6">
+              <div className="pt-4 border-t border-[#9B7E4F]/38 flex items-center justify-between gap-6">
                 <div
                   role="group"
                   aria-label="Retail environment progress positions"
-                  className="flex flex-wrap items-center gap-6 xl:gap-10"
+                  className="flex flex-wrap items-center gap-6 xl:gap-8"
                 >
                   {RETAIL_SCENES.map((scene, idx) => {
                     const isRevealed = idx < stageState.revealedCount;
@@ -597,12 +569,12 @@ export function RetailReachExhibition() {
                         type="button"
                         onClick={() => handleJumpToScene(idx)}
                         aria-current={isCurrent ? 'step' : undefined}
-                        className={`inline-flex items-center py-1 border-b-[1.5px] text-left transition-colors duration-250 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] whitespace-nowrap shrink-0 ${
+                        className={`inline-flex items-center py-2 border-b-[1.5px] text-left transition-colors duration-250 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] whitespace-nowrap shrink-0 ${
                           isCurrent
                             ? 'border-[#651F2D] text-[#651F2D] font-semibold'
                             : isRevealed
-                              ? 'border-[#9B7E4F]/55 text-[#1E1814] font-medium hover:text-[#651F2D] hover:border-[#651F2D]'
-                              : 'border-transparent text-[#5C4B38] font-normal hover:text-[#1E1814]'
+                              ? 'border-[#9B7E4F]/55 text-[#28231F] font-medium hover:text-[#651F2D] hover:border-[#651F2D]'
+                              : 'border-transparent text-[#574C45] font-medium hover:text-[#28231F]'
                         }`}
                       >
                         <span className="type-meta font-medium">
@@ -617,38 +589,32 @@ export function RetailReachExhibition() {
           </div>
         </div>
       ) : reducedMotion && isDesktop ? (
-        /* ======================================================================
-           DESKTOP REDUCED-MOTION: FULL FOUR-SCENE CONNECTED LANDSCAPE AT 100%
-           ====================================================================== */
         <div
           ref={runwayRef}
-          className="relative z-10 ri-container ri-section space-y-10"
+          className="relative z-10 ri-container ri-section space-y-8"
         >
           {editorialMasthead}
 
-          <div className="grid grid-cols-4 gap-0 items-start">
+          <div className="grid grid-cols-2 gap-8 items-start">
             {RETAIL_SCENES.map((scene, idx) => (
               <PinnedMiniaturePlate
                 key={scene.id}
                 scene={scene}
                 sceneIndex={idx}
-                scrollProgress={scrollProgress}
                 isActive={hoveredIndex === idx}
                 isRevealed
                 isHovered={hoveredIndex === idx}
                 onHoverChange={setHoveredIndex}
                 onSelectStation={() => setHoveredIndex(idx)}
+                registerRefs={registerRefs}
               />
             ))}
           </div>
         </div>
       ) : (
-        /* ======================================================================
-           MOBILE & TABLET: CLEAN VERTICAL ARCHITECTURAL SEQUENCE
-           ====================================================================== */
         <div
           ref={runwayRef}
-          className="relative z-10 ri-container ri-section-compact space-y-10 sm:space-y-12"
+          className="relative z-10 ri-container ri-section-compact space-y-8 sm:space-y-12"
         >
           {editorialMasthead}
 
@@ -659,7 +625,6 @@ export function RetailReachExhibition() {
                 scene={scene}
                 sceneIndex={idx}
                 isLast={idx === RETAIL_SCENES.length - 1}
-                reducedMotion={reducedMotion}
               />
             ))}
           </div>

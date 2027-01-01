@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
 import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'motion/react';
+  GsapReveal,
+  gsap,
+  useGsapReducedMotion,
+  useGsapScrollScope,
+} from '../utils/gsapMotion';
 
 export interface FeaturedTeamPortrait {
   id: 'tanish-jain' | 'kamlesh-jain';
@@ -54,25 +53,18 @@ export const FEATURED_TEAM_PORTRAITS: readonly [
 interface PortraitExhibitCardProps {
   person: FeaturedTeamPortrait;
   offsetVariant: 'primary' | 'secondary';
-  scrollProgress: MotionValue<number>;
   reducedMotion: boolean;
+  figureRef: (el: HTMLElement | null) => void;
 }
 
 function PortraitExhibitFrame({
   person,
   offsetVariant,
-  scrollProgress,
   reducedMotion,
+  figureRef,
 }: PortraitExhibitCardProps) {
   const isPrimary = offsetVariant === 'primary';
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, lightX: 50, lightY: 25, hovered: false });
-
-  // Restrained, reversible vertical depth travel synced to page scroll
-  const parallaxY = useTransform(
-    scrollProgress,
-    [0, 0.5, 1],
-    isPrimary ? [22, 0, -24] : [48, 0, -16],
-  );
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || e.pointerType !== 'mouse') return;
@@ -93,114 +85,101 @@ function PortraitExhibitFrame({
     setTilt((prev) => ({ ...prev, rx: 0, ry: 0, hovered: false }));
   };
 
-  const imageRevealDelay = isPrimary ? 0.05 : 0.18;
-  const nameRevealDelay = isPrimary ? 0.14 : 0.27;
-  const quoteRevealDelay = isPrimary ? 0.22 : 0.35;
+  const imageRevealDelay = isPrimary ? 0.05 : 0.16;
+  const nameRevealDelay = isPrimary ? 0.12 : 0.24;
+  const quoteRevealDelay = isPrimary ? 0.18 : 0.3;
 
   return (
-    <motion.figure
+    <figure
+      ref={figureRef}
       data-person-id={person.id}
-      style={reducedMotion ? undefined : { y: parallaxY }}
-      className={`w-full ${
+      className={`w-full will-change-transform ${
         isPrimary
           ? 'max-w-[360px] sm:max-w-[400px] lg:max-w-[375px] mx-auto lg:mx-0'
-          : 'max-w-[335px] sm:max-w-[375px] lg:max-w-[345px] mx-auto lg:ml-auto lg:mr-0 lg:mt-16 xl:mt-18'
+          : 'max-w-[335px] sm:max-w-[375px] lg:max-w-[345px] mx-auto lg:ml-auto lg:mr-0 lg:mt-16'
       }`}
     >
       {/* Portrait Architectural Frame with 3D Perspective Tilt & Lighting */}
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 28, scale: 0.972 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: false, amount: 0.08 }}
-        transition={{
-          duration: 0.72,
-          delay: imageRevealDelay,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={resetPointer}
-        style={{ perspective: '1200px' }}
+      <GsapReveal
+        y={24}
+        scale={0.975}
+        delay={imageRevealDelay}
+        start="top 90%"
         className="group relative"
       >
         <div
-          className="relative p-3 sm:p-4 bg-[#FAF7F1] border border-[#B49A70]/55 rounded-2xl shadow-[0_32px_72px_-24px_rgba(0,0,0,0.68),0_10px_24px_-12px_rgba(0,0,0,0.45)] group-hover:border-[#CDB994] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
-          style={
-            reducedMotion
-              ? undefined
-              : {
-                  transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                  transformStyle: 'preserve-3d',
-                }
-          }
+          onPointerMove={handlePointerMove}
+          onPointerLeave={resetPointer}
+          style={{ perspective: '1200px' }}
         >
-          {/* Precision Antique-Brass Corner Accents */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-[#B49A70]/75 rounded-tl-sm"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-[#B49A70]/75 rounded-tr-sm"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-[#B49A70]/75 rounded-bl-sm"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-[#B49A70]/75 rounded-br-sm"
-          />
-
-          {/* Natural Aspect-Ratio Aperture — Zero Face Cropping */}
           <div
-            className={`relative w-full ${person.aspectClass} overflow-hidden rounded-xl bg-[#E7DDCC]`}
+            className="relative p-4 bg-[#FAF7F1] border border-[#B49A70]/55 rounded-2xl shadow-[0_32px_72px_-24px_rgba(24,18,14,0.68),0_10px_24px_-12px_rgba(24,18,14,0.44)] group-hover:border-[#CDB994] transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+            style={
+              reducedMotion
+                ? undefined
+                : {
+                    transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                    transformStyle: 'preserve-3d',
+                  }
+            }
           >
-            <img
-              src={person.imageSrc}
-              alt={person.imageAlt}
-              width={person.intrinsicWidth}
-              height={person.intrinsicHeight}
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              draggable={false}
-              className={`w-full h-full object-cover ${person.objectPositionClass} block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.032]`}
-            />
-
-            {/* Subtle Edge Vignette for Depth Without Altering Face */}
-            <div
+            {/* Precision Antique-Brass Corner Accents */}
+            <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 shadow-[inset_0_0_24px_rgba(29,25,22,0.12)]"
+              className="pointer-events-none absolute top-2 left-2 w-2 h-2 border-t border-l border-[#B49A70]/75 rounded-tl-sm"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2 right-2 w-2 h-2 border-t border-r border-[#B49A70]/75 rounded-tr-sm"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 left-2 w-2 h-2 border-b border-l border-[#B49A70]/75 rounded-bl-sm"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 right-2 w-2 h-2 border-b border-r border-[#B49A70]/75 rounded-br-sm"
             />
 
-            {/* Restrained Natural Hover Light Sheen */}
-            {!reducedMotion && (
+            {/* Natural Aspect-Ratio Aperture — Zero Face Cropping */}
+            <div
+              className={`relative w-full ${person.aspectClass} overflow-hidden rounded-xl bg-[#E7DDCC]`}
+            >
+              <img
+                src={person.imageSrc}
+                alt={person.imageAlt}
+                width={person.intrinsicWidth}
+                height={person.intrinsicHeight}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                draggable={false}
+                className={`w-full h-full object-cover ${person.objectPositionClass} block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.032]`}
+              />
+
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                style={{
-                  opacity: tilt.hovered ? 0.22 : 0,
-                  background: `radial-gradient(420px circle at ${tilt.lightX}% ${tilt.lightY}%, rgba(250, 247, 241, 0.52) 0%, rgba(180, 154, 112, 0.12) 42%, transparent 74%)`,
-                }}
+                className="pointer-events-none absolute inset-0 shadow-[inset_0_0_24px_rgba(29,25,22,0.12)]"
               />
-            )}
+
+              {!reducedMotion && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                  style={{
+                    opacity: tilt.hovered ? 0.22 : 0,
+                    background: `radial-gradient(420px circle at ${tilt.lightX}% ${tilt.lightY}%, rgba(250, 247, 241, 0.52) 0%, rgba(180, 154, 112, 0.12) 42%, transparent 74%)`,
+                  }}
+                />
+              )}
+            </div>
           </div>
         </div>
-      </motion.div>
+      </GsapReveal>
 
       {/* Editorial Name & Leadership Quote */}
-      <figcaption className="mt-6 sm:mt-7 space-y-3 px-0.5">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{
-            duration: 0.54,
-            delay: nameRevealDelay,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="space-y-2.5"
-        >
+      <figcaption className="mt-6 space-y-4">
+        <GsapReveal y={14} delay={nameRevealDelay} className="space-y-2">
           <h3 className="type-subsection-title text-[#FAF7F1] tracking-[0.04em]">
             {person.displayName}
           </h3>
@@ -208,43 +187,87 @@ function PortraitExhibitFrame({
             aria-hidden="true"
             className="w-12 h-px bg-gradient-to-r from-[#CDB994] to-[#B49A70]/25"
           />
-        </motion.div>
+        </GsapReveal>
 
-        <motion.p
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{
-            duration: 0.56,
-            delay: quoteRevealDelay,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="ri-hanging-quote font-display italic font-normal text-[#E4D5BA] type-lead max-w-[34ch]"
-        >
-          {person.editorialQuote}
-        </motion.p>
+        <GsapReveal y={12} delay={quoteRevealDelay}>
+          <p className="ri-hanging-quote font-display italic font-normal text-[#E4D5BA] type-lead max-w-[34ch]">
+            {person.editorialQuote}
+          </p>
+        </GsapReveal>
       </figcaption>
-    </motion.figure>
+    </figure>
   );
 }
 
 /**
  * Architectural Portrait Exhibition featuring Tanish Jain and Kamlesh Jain.
- * Bridges the dark burgundy page header into warm ivory with reversible
- * scroll-driven reveals, restrained 3D perspective depth, and generous negative space.
  */
 export function TeamPortraitExhibition() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const prefersReduced = useReducedMotion() ?? false;
+  const bridgeRef = useRef<HTMLDivElement | null>(null);
+  const figureRefs = useRef<(HTMLElement | null)[]>([]);
+  const prefersReduced = useGsapReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
+  useGsapScrollScope(
+    sectionRef,
+    () => {
+      const sectionEl = sectionRef.current;
+      if (!sectionEl) return;
 
-  // Smooth champagne thread scale synced to scroll
-  const bridgeScaleX = useTransform(scrollYProgress, [0.12, 0.45], [0.35, 1]);
-  const bridgeOpacity = useTransform(scrollYProgress, [0.08, 0.38, 0.88], [0.2, 0.92, 0.35]);
+      if (bridgeRef.current) {
+        gsap.fromTo(
+          bridgeRef.current,
+          { scaleX: 0.35, opacity: 0.25 },
+          {
+            scaleX: 1,
+            opacity: 0.92,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top 80%',
+              end: 'center 42%',
+              scrub: 0.5,
+            },
+          },
+        );
+      }
+
+      const [primaryFig, secondaryFig] = figureRefs.current;
+      if (primaryFig) {
+        gsap.fromTo(
+          primaryFig,
+          { y: 20 },
+          {
+            y: -20,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.55,
+            },
+          },
+        );
+      }
+      if (secondaryFig) {
+        gsap.fromTo(
+          secondaryFig,
+          { y: 42 },
+          {
+            y: -14,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.55,
+            },
+          },
+        );
+      }
+    },
+    [],
+  );
 
   const [tanish, kamlesh] = FEATURED_TEAM_PORTRAITS;
 
@@ -256,15 +279,9 @@ export function TeamPortraitExhibition() {
     >
       <div className="ri-container ri-section-compact">
         {/* Editorial Section Opening */}
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-3xl space-y-3 pb-10 sm:pb-12 lg:pb-14"
-        >
-          <div className="flex items-center gap-3.5">
-            <span aria-hidden="true" className="w-7 h-px bg-[#B49A70]" />
+        <GsapReveal y={18} className="max-w-3xl space-y-4 pb-8 sm:pb-12">
+          <div className="flex items-center gap-4">
+            <span aria-hidden="true" className="w-8 h-px bg-[#B49A70]" />
             <p className="type-kicker text-[#CDB994]">The People Behind Ratan Impex</p>
           </div>
           <h2
@@ -276,54 +293,54 @@ export function TeamPortraitExhibition() {
           </h2>
           <div
             aria-hidden="true"
-            className="w-20 h-px bg-gradient-to-r from-[#CDB994] to-[#B49A70]/15"
+            className="w-24 h-px bg-gradient-to-r from-[#CDB994] to-[#B49A70]/15"
           />
-        </motion.div>
+        </GsapReveal>
 
         {/* Asymmetric Two-Person Editorial Exhibition */}
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-start">
           {/* Desktop Antique-Brass Visual Bridge Connecting Both Portraits */}
-          <motion.div
+          <div
+            ref={bridgeRef}
             aria-hidden="true"
-            style={
-              prefersReduced
-                ? undefined
-                : { scaleX: bridgeScaleX, opacity: bridgeOpacity }
-            }
-            className="hidden lg:flex pointer-events-none absolute top-[36%] left-[28%] right-[24%] z-0 items-center justify-center origin-left"
+            className="hidden lg:flex pointer-events-none absolute top-[36%] left-[28%] right-[24%] z-0 items-center justify-center origin-left will-change-transform"
           >
             <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/25 via-[#CDB994]/75 to-[#B49A70]/40" />
-            <span className="w-2 h-2 rotate-45 border border-[#CDB994] bg-[#1D1916] mx-2.5 shrink-0" />
+            <span className="w-2 h-2 rotate-45 border border-[#CDB994] bg-[#1D1916] mx-2 shrink-0" />
             <span className="flex-1 h-px bg-gradient-to-r from-[#B49A70]/40 via-[#CDB994]/75 to-[#B49A70]/25" />
-          </motion.div>
+          </div>
 
-          {/* Left Feature Column — Tanish Jain (Larger & Elevated) */}
+          {/* Left Feature Column — Tanish Jain */}
           <div className="relative z-10 lg:col-span-6">
             <PortraitExhibitFrame
               person={tanish}
               offsetVariant="primary"
-              scrollProgress={scrollYProgress}
               reducedMotion={prefersReduced}
+              figureRef={(el) => {
+                figureRefs.current[0] = el;
+              }}
             />
           </div>
 
           {/* Mobile Vertical Antique-Brass Connector */}
           <div
             aria-hidden="true"
-            className="lg:hidden flex flex-col items-center justify-center py-1"
+            className="lg:hidden flex flex-col items-center justify-center py-2"
           >
-            <span className="w-px h-7 bg-gradient-to-b from-[#B49A70]/20 to-[#CDB994]/75" />
-            <span className="w-2 h-2 rotate-45 border border-[#CDB994] bg-[#1D1916] my-1.5" />
-            <span className="w-px h-7 bg-gradient-to-b from-[#CDB994]/75 to-[#B49A70]/20" />
+            <span className="w-px h-8 bg-gradient-to-b from-[#B49A70]/20 to-[#CDB994]/75" />
+            <span className="w-2 h-2 rotate-45 border border-[#CDB994] bg-[#1D1916] my-2" />
+            <span className="w-px h-8 bg-gradient-to-b from-[#CDB994]/75 to-[#B49A70]/20" />
           </div>
 
-          {/* Right Offset Column — Kamlesh Jain (Slightly Offset Downward & Distinct Proportions) */}
+          {/* Right Offset Column — Kamlesh Jain */}
           <div className="relative z-10 lg:col-span-5 lg:col-start-8">
             <PortraitExhibitFrame
               person={kamlesh}
               offsetVariant="secondary"
-              scrollProgress={scrollYProgress}
               reducedMotion={prefersReduced}
+              figureRef={(el) => {
+                figureRefs.current[1] = el;
+              }}
             />
           </div>
         </div>

@@ -160,12 +160,12 @@ function TravertineDisplayTier({
             background: topDeckGradient,
           }}
         />
-        {/* Natural sedimentary horizontal travertine mineral bands */}
+        {/* Natural sedimentary soft travertine mineral wash */}
         <div
-          className="absolute inset-0 opacity-[0.44]"
+          className="absolute inset-0 opacity-[0.38]"
           style={{
-            backgroundImage:
-              'repeating-linear-gradient(180deg, rgba(126,100,74,0.07) 0px, rgba(126,100,74,0.07) 2px, transparent 2px, transparent 6px, rgba(255,250,242,0.18) 6px, rgba(255,250,242,0.18) 8px, transparent 8px, transparent 15px)',
+            background:
+              'linear-gradient(172deg, rgba(126,100,74,0.06) 0%, rgba(255,250,242,0.14) 46%, rgba(126,100,74,0.05) 100%)',
           }}
         />
         <div
@@ -226,12 +226,12 @@ function TravertineDisplayTier({
               : 'linear-gradient(100deg, #DFCFBA 0%, #CCB99F 48%, #B29C80 100%)',
           }}
         />
-        {/* Organic sedimentary travertine veins across the carved stone face */}
+        {/* Organic warm limestone tonal depth across the carved stone face */}
         <div
-          className="absolute inset-0 opacity-[0.5]"
+          className="absolute inset-0 opacity-[0.42]"
           style={{
-            backgroundImage:
-              'repeating-linear-gradient(180deg, rgba(92,71,50,0.10) 0px, rgba(92,71,50,0.10) 1.5px, transparent 1.5px, transparent 7px, rgba(255,249,239,0.15) 7px, rgba(255,249,239,0.15) 9px, transparent 9px, transparent 18px)',
+            background:
+              'linear-gradient(176deg, rgba(255,249,239,0.14) 0%, rgba(92,71,50,0.08) 52%, rgba(255,249,239,0.06) 100%)',
           }}
         />
         <div
@@ -295,7 +295,7 @@ function TravertineDisplayTier({
           />
           {/* Longer feathered directional raking shadow drifting down-right across the travertine wall */}
           <div
-            className="w-[103%] -mt-2.5 -ml-[0.5%] h-12 blur-[5px]"
+            className="w-full -mt-2.5 h-12 blur-[5px]"
             style={{
               background:
                 'linear-gradient(175deg, rgba(28,19,12,0.26) 0%, rgba(30,20,13,0.12) 42%, rgba(30,20,13,0.03) 76%, rgba(30,20,13,0) 100%)',
@@ -998,30 +998,30 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
       </div>
 
       {/* Left Architectural Monograph Typography Column */}
-      <div className="relative z-20 h-full ri-container flex flex-col justify-start sm:justify-center pointer-events-none pt-[72px] sm:pt-[68px] pb-14">
+      <div className="relative z-20 h-full ri-container flex flex-col justify-start sm:justify-center pointer-events-none pt-16 pb-12">
         <div
           ref={headlineScrollRef}
-          className="w-full sm:w-[45%] lg:w-[44%] flex flex-col items-start text-left will-change-transform"
+          className="w-full sm:w-[46%] lg:w-[45%] flex flex-col items-start text-left will-change-transform"
         >
           <div
             ref={headlineBlockRef}
             style={prefersReducedMotion ? undefined : { opacity: 0 }}
-            className="w-full space-y-3 sm:space-y-5 will-change-transform"
+            className="w-full space-y-4 sm:space-y-6 will-change-transform"
           >
             <h1
               data-morph-id="hero-title"
               className="type-display-hero text-[#28231F]"
             >
               <span className="block">Bringing</span>
-              <span className="block italic text-[#651F2D] font-normal pl-3 sm:pl-6">
+              <span className="block italic text-[#651F2D] font-normal pl-4 sm:pl-6">
                 International
               </span>
               <span className="block">Brands to</span>
               <span className="block">Indian Shelves.</span>
             </h1>
 
-            <div className="hidden sm:block pt-1 max-w-[40ch] border-t border-[#28231F]/14">
-              <p className="pt-4 type-body-sm text-[#645A52]">
+            <div className="hidden sm:block pt-2 max-w-[40ch] border-t border-[#28231F]/14">
+              <p className="pt-4 type-body-sm text-[#574C45]">
                 Direct international sourcing and national B2B distribution of twelve established
                 confectionery, biscuit, dessert, and beverage houses across India.
               </p>
@@ -1032,7 +1032,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
             ref={ctaRowRef}
             data-morph-id="hero-cta-row"
             style={prefersReducedMotion ? undefined : { opacity: 0 }}
-            className="pointer-events-auto mt-5 sm:mt-8 flex flex-wrap items-center justify-start gap-3 will-change-transform"
+            className="pointer-events-auto mt-6 sm:mt-8 flex flex-wrap items-center justify-start gap-4 will-change-transform"
           >
             <button
               type="button"
@@ -1040,7 +1040,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
               className="ri-btn-primary shadow-[0_14px_30px_-16px_rgba(40,35,31,0.42)]"
             >
               <span>Explore Our Products</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
             </button>
             <button
               type="button"
@@ -1118,7 +1118,7 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
                         setActiveProduct((prev) => (prev?.id === item.id ? null : prev))
                       }
                       aria-label={`${item.brandName} ${item.productName} (${item.country}) — View product`}
-                      className="relative pointer-events-auto group block w-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] transition-transform duration-300 ease-out hover:scale-[1.035] hover:-translate-y-[2px]"
+                      className="relative pointer-events-auto group block w-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] transition-transform duration-300 ease-out hover:scale-[1.035] hover:-translate-y-[2px]"
                     >
                       {/* Multi-Layered Optical Contact Shadow & Raking Showroom Cast Shadow on Travertine */}
                       <div
@@ -1167,37 +1167,37 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
       {/* Bottom Quiet Transition Strip: Active Product Metadata OR Gentle Scroll Continuation */}
       <div
         ref={bottomStripRef}
-        className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-5 z-30 ri-container flex items-center justify-between gap-4"
+        className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-6 z-30 ri-container flex items-center justify-between gap-4"
       >
-        <div className="hidden sm:flex items-center gap-5 min-w-[140px]" />
+        <div className="hidden sm:flex items-center gap-4 min-w-[140px]" />
 
-        <div className="flex-1 flex justify-center sm:justify-start lg:pl-4">
+        <div className="flex-1 min-h-[48px] flex items-center justify-center sm:justify-start lg:pl-4">
           {activeProduct ? (
             <button
               type="button"
               {...liquidGlassPointerProps}
               onClick={() => onSelectProduct?.(activeProduct.productPath)}
-              className="ri-glass-plaque pointer-events-auto inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full type-kicker-sm text-[#28231F] hover:text-[#651F2D] transition-all duration-200 cursor-pointer whitespace-nowrap"
+              className="ri-glass-plaque pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full type-kicker-sm text-[#28231F] hover:text-[#651F2D] transition-[color,transform,box-shadow] duration-200 cursor-pointer whitespace-nowrap"
             >
               <span className="font-semibold text-[#651F2D]">{activeProduct.brandName}</span>
               <span aria-hidden="true" className="text-[#B49A70]">·</span>
               <span className="truncate max-w-[36vw] sm:max-w-none">{activeProduct.productName}</span>
               <span aria-hidden="true" className="text-[#B49A70]">·</span>
-              <span className="hidden md:inline text-[#645A52]">{activeProduct.country}</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#651F2D] shrink-0" strokeWidth={1.7} />
+              <span className="hidden md:inline text-[#574C45]">{activeProduct.country}</span>
+              <ArrowRight className="w-4 h-4 text-[#651F2D] shrink-0" strokeWidth={1.7} />
             </button>
           ) : (
             <a
               href="#vintage-hanging-gallery"
               onClick={handleScrollToGallery}
               aria-label="Scroll to Tasting Gallery"
-              className="pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#FAF7F1]/85 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border border-[#B49A70]/35 sm:border-0 text-[#28231F] sm:text-[#645A52] hover:text-[#651F2D] transition-colors"
+              className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAF7F1]/85 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border border-[#B49A70]/35 sm:border-0 text-[#28231F] sm:text-[#574C45] hover:text-[#651F2D] transition-colors whitespace-nowrap"
             >
               <span className="type-kicker-sm whitespace-nowrap">
                 Scroll to Explore
               </span>
               <ArrowDown
-                className={`w-3.5 h-3.5 text-[#7A633E] ${prefersReducedMotion ? '' : 'animate-bounce'}`}
+                className={`w-4 h-4 text-[#7A633E] ${prefersReducedMotion ? '' : 'animate-bounce'}`}
                 strokeWidth={1.5}
               />
             </a>

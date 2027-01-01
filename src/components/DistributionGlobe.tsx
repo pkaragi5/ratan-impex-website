@@ -1198,19 +1198,19 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                 onClick={() =>
                   applyActiveOrigin(selected ? null : origin.id, !selected)
                 }
-                className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                   selected
                     ? 'bg-[#5A1522] border-[#DFC28D] text-[#FFF9F0]'
                     : 'bg-[#2A0C14] border-[#C49A52]/30 text-[#F6EFE4] hover:border-[#DFC28D]/70'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <CountryFlag
                     countryId={origin.id}
                     label={origin.countryLabel}
                     className="w-6 h-4 shrink-0"
                   />
-                  <span className="font-display text-lg font-semibold leading-tight">
+                  <span className="type-card-title leading-tight">
                     {origin.shortLabel}
                   </span>
                 </div>
@@ -1219,15 +1219,15 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
           })}
         </div>
         {activeOrigin && (
-          <div className="ri-hud-ivory rounded-2xl text-[#231510] p-5 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+          <div className="ri-hud-ivory rounded-2xl text-[#231510] p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
                 <CountryFlag
                   countryId={activeOrigin.id}
                   label={activeOrigin.countryLabel}
                   className="w-6 h-4 shrink-0"
                 />
-                <h3 className="font-display text-xl font-semibold">
+                <h3 className="type-subsection-title">
                   {activeOrigin.countryLabel}
                 </h3>
               </div>
@@ -1235,12 +1235,12 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                 type="button"
                 onClick={() => applyActiveOrigin(null, false)}
                 aria-label="Close country details"
-                className="p-1 text-[#5F5047] hover:text-[#231510] cursor-pointer"
+                className="p-2 text-[#574C45] hover:text-[#231510] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {activeOrigin.brands.map(({ brand, productCount }) => (
                 <a
                   key={brand.slug}
@@ -1249,27 +1249,27 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                     e.preventDefault();
                     onNavigate(`/our-products/${brand.slug}/`);
                   }}
-                  className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#F6EFE4] border border-[#C49A52]/30 hover:border-[#5A1522]"
+                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F6EFE4] border border-[#C49A52]/30 hover:border-[#5A1522]"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     {brand.logo && (
-                      <div className="w-10 h-7 bg-[#FFFFFF] rounded-lg px-1 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-8 bg-[#FFFFFF] rounded-lg px-2 flex items-center justify-center shrink-0">
                         <BrandLogoImage
                           src={brand.logo}
                           alt={`${brand.name} logo`}
-                          framedSizeClass="h-5"
-                          imgClassName="max-h-5 max-w-full w-auto h-auto object-contain"
+                          framedSizeClass="h-6"
+                          imgClassName="max-h-6 max-w-full w-auto h-auto object-contain"
                         />
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="font-sans text-xs font-semibold truncate">{brand.name}</p>
-                      <p className="text-[11px] text-[#5F5047] tabular-nums">
+                      <p className="type-label text-[#231510] truncate">{brand.name}</p>
+                      <p className="type-meta text-[#574C45] tabular-nums">
                         {productCount} {productCount === 1 ? 'Product' : 'Products'}
                       </p>
                     </div>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#5A1522] shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-[#5A1522] shrink-0" />
                 </a>
               ))}
             </div>
@@ -1317,9 +1317,9 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
           style={{ opacity: 0 }}
           className="pointer-events-none absolute top-0 left-0 z-20 transition-opacity duration-200"
         >
-          <div className="ri-hud-espresso flex items-center gap-1.5 px-3 py-1 rounded-full whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#F2D184] shrink-0" />
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.15em] text-[#FFF4DC]">
+          <div className="ri-hud-espresso flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap">
+            <span className="w-2 h-2 rounded-full bg-[#F2D184] shrink-0" />
+            <span className="type-kicker-sm text-[#FFF4DC]">
               Hyderabad Hub
             </span>
           </div>
@@ -1342,7 +1342,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
             ['--ri-panel-top' as string]: `${panelTopPct.toFixed(1)}%`,
           }}
           className={`z-30 transition-[opacity,transform] duration-200 ease-out
-            absolute left-1/2 -translate-x-1/2 bottom-3 w-[calc(100%-1.5rem)] max-w-[300px]
+            absolute left-1/2 -translate-x-1/2 bottom-4 w-[calc(100%-1.5rem)] max-w-[300px]
             md:left-[var(--ri-panel-left)] md:top-[var(--ri-panel-top)] md:bottom-auto md:translate-x-0 md:w-[276px]
             ${
               activeOrigin
@@ -1358,20 +1358,20 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                 style={{ backgroundColor: displayedOrigin.highlightColor }}
               />
 
-              <div className="p-4 space-y-3">
+              <div className="p-4 space-y-4">
                 {/* Country Header */}
-                <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b border-[#C49A52]/28">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#C49A52]/28">
+                  <div className="flex items-center gap-2 min-w-0">
                     <CountryFlag
                       countryId={displayedOrigin.id}
                       label={displayedOrigin.countryLabel}
-                      className="w-7 h-4.5 shrink-0"
+                      className="w-6 h-4 shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2E] truncate">
+                      <p className="type-kicker-sm text-[#7B1E2E] truncate">
                         {displayedOrigin.regionLabel}
                       </p>
-                      <h3 className="font-display text-xl font-semibold leading-tight text-[#231510] truncate">
+                      <h3 className="type-subsection-title leading-tight text-[#231510] truncate">
                         {displayedOrigin.countryLabel}
                       </h3>
                     </div>
@@ -1382,7 +1382,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                       type="button"
                       onClick={() => applyActiveOrigin(null, false)}
                       aria-label="Close country information"
-                      className="p-1 -mr-1 text-[#5F5047] hover:text-[#231510] transition-colors cursor-pointer shrink-0"
+                      className="p-2 text-[#574C45] hover:text-[#231510] transition-colors cursor-pointer shrink-0"
                     >
                       <X className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -1391,10 +1391,10 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
 
                 {/* Sourced Brands with Official Logos */}
                 <div className="space-y-2">
-                  <p className="font-sans text-[10px] font-medium uppercase tracking-[0.13em] text-[#5F5047]">
+                  <p className="type-kicker-sm text-[#574C45]">
                     Sourced {displayedOrigin.brands.length === 1 ? 'Brand' : 'Brands'}
                   </p>
-                  <ul className="space-y-1.5">
+                  <ul className="space-y-2">
                     {displayedOrigin.brands.map(({ brand, productCount }) => (
                       <li key={brand.slug}>
                         <a
@@ -1403,30 +1403,30 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                             e.preventDefault();
                             onNavigate(`/our-products/${brand.slug}/`);
                           }}
-                          className="group flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl bg-[#F6EFE4]/80 hover:bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
+                          className="group flex items-center justify-between gap-2 px-2 py-2 rounded-xl bg-[#F6EFE4]/80 hover:bg-[#F6EFE4] border border-[#C49A52]/28 hover:border-[#5A1522]/55 transition-colors"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-2 min-w-0">
                             {brand.logo ? (
-                              <div className="w-11 h-7 rounded-lg bg-[#FFFFFF] border border-[#C49A52]/25 px-1 flex items-center justify-center shrink-0">
+                              <div className="w-10 h-8 rounded-lg bg-[#FFFFFF] border border-[#C49A52]/25 px-1 flex items-center justify-center shrink-0">
                                 <BrandLogoImage
                                   src={brand.logo}
                                   alt={`${brand.name} logo`}
-                                  framedSizeClass="h-5"
-                                  imgClassName="max-h-5 max-w-full w-auto h-auto object-contain"
+                                  framedSizeClass="h-6"
+                                  imgClassName="max-h-6 max-w-full w-auto h-auto object-contain"
                                 />
                               </div>
                             ) : null}
                             <div className="min-w-0">
-                              <p className="font-sans text-[13px] font-semibold text-[#231510] group-hover:text-[#5A1522] transition-colors truncate">
+                              <p className="type-label text-[#231510] group-hover:text-[#5A1522] transition-colors truncate">
                                 {brand.name}
                               </p>
-                              <p className="font-sans text-[11px] text-[#5F5047] tabular-nums truncate">
+                              <p className="type-meta text-[#574C45] tabular-nums truncate">
                                 {productCount} {productCount === 1 ? 'Product' : 'Products'}
                               </p>
                             </div>
                           </div>
                           <ArrowRight
-                            className="w-3.5 h-3.5 text-[#C49A52] group-hover:text-[#5A1522] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
+                            className="w-4 h-4 text-[#C49A52] group-hover:text-[#5A1522] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
                             strokeWidth={1.7}
                           />
                         </a>
@@ -1441,7 +1441,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
       </div>
 
       {/* Discreet Single-Row Origin Selector & Interaction Cue (Accessible on Keyboard & Mobile, Zero Cards) */}
-      <div className="mt-4 sm:mt-6 w-full max-w-3xl flex flex-col items-center gap-3.5 text-center">
+      <div className="mt-4 sm:mt-6 w-full max-w-3xl flex flex-col items-center gap-4 text-center">
         <div
           role="group"
           aria-label="Inspect sourcing origin on globe"
@@ -1470,10 +1470,10 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
                     focusOrigin(origin, true);
                   }
                 }}
-                className={`inline-flex items-center gap-2 py-1 text-[12px] font-sans tracking-[0.04em] border-b transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 py-2 type-btn-sm border-b whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'text-[#FFF9F0] border-[#DFC28D] font-medium'
-                    : 'text-[#F6EFE4]/84 border-transparent hover:text-[#DFC28D]'
+                    : 'text-[#F6EFE4]/88 border-transparent hover:text-[#DFC28D] font-medium'
                 }`}
               >
                 <span
@@ -1487,7 +1487,7 @@ export function DistributionGlobe({ onNavigate }: DistributionGlobeProps) {
           })}
         </div>
 
-        <p className="font-sans text-[11.5px] tracking-[0.04em] text-[#DFC28D]/88">
+        <p className="type-meta text-[#E4D5BA]">
           Hover or tap a highlighted country to inspect sourced brands · Drag to rotate
         </p>
       </div>

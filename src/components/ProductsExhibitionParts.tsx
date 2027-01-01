@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from 'motion/react';
+  gsap,
+  GsapReveal,
+  useGsapReducedMotion,
+  useGsapScrollScope,
+} from '../utils/gsapMotion';
 import {
   ArrowDown,
   ArrowRight,
@@ -31,6 +28,7 @@ import {
 import { EDITORIAL_SHOWCASE_PRODUCTS } from '../data/editorialShowcaseProducts';
 import { CatalogueProductImage } from './CatalogueProductImage';
 import { BrandLogoImage } from './BrandLogoImage';
+import { calculateCartonTotals, parsePackingVariants } from '../utils/packingMath';
 import heroTravertineImg from '../assets/images/hero_travertine_atelier_1798637623291.jpg';
 
 export interface ShowroomFloatingItem {
@@ -130,116 +128,14 @@ export function BrandIdentityMark({
       >
         {brand.name}
       </span>
-      <span className="mt-1.5 type-kicker-sm text-[#7A633E]">{brand.country}</span>
+      <span className="mt-2 type-kicker-sm text-[#7A633E]">{brand.country}</span>
     </div>
-  );
-}
-
-function HeroFloatingPackage({
-  item,
-  scrollProgress,
-  mouseX,
-  mouseY,
-  reducedMotion,
-}: {
-  item: ShowroomFloatingItem;
-  scrollProgress: MotionValue<number>;
-  mouseX: MotionValue<number>;
-  mouseY: MotionValue<number>;
-  reducedMotion: boolean;
-}) {
-  const scrollX = useTransform(scrollProgress, [0, 0.85], [0, item.driftX]);
-  const scrollY = useTransform(scrollProgress, [0, 0.85], [0, item.driftY]);
-  const scrollRotate = useTransform(
-    scrollProgress,
-    [0, 0.85],
-    [item.baseRotate, item.baseRotate + (item.driftX > 0 ? 7 : -7)],
-  );
-  const scrollOpacity = useTransform(scrollProgress, [0, 0.55, 0.92], [1, 0.88, 0]);
-  const pointerX = useTransform(mouseX, (v) => v * 15 * item.depth);
-  const pointerY = useTransform(mouseY, (v) => v * 11 * item.depth);
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      className={`pointer-events-none select-none absolute ${item.desktopClass} will-change-transform`}
-      style={
-        reducedMotion
-          ? { rotate: item.baseRotate }
-          : {
-              x: scrollX,
-              y: scrollY,
-              rotate: scrollRotate,
-              opacity: scrollOpacity,
-              transformStyle: 'preserve-3d',
-            }
-      }
-    >
-      <motion.div style={reducedMotion ? undefined : { x: pointerX, y: pointerY }}>
-        <img
-          src={item.product.imageSrc}
-          alt=""
-          width={item.product.intrinsicWidth}
-          height={item.product.intrinsicHeight}
-          loading="eager"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          draggable={false}
-          className="w-full h-auto object-contain block"
-          style={{
-            filter: 'drop-shadow(0 24px 30px rgba(32, 24, 18, 0.28))',
-          }}
-        />
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function MobileHeroFloatingPackage({
-  item,
-  scrollProgress,
-  reducedMotion,
-}: {
-  item: ShowroomFloatingItem;
-  scrollProgress: MotionValue<number>;
-  reducedMotion: boolean;
-}) {
-  const scrollOpacity = useTransform(scrollProgress, [0, 0.75], [0.88, 0]);
-  const scrollY = useTransform(scrollProgress, [0, 0.75], [0, 28]);
-
-  if (item.mobileClass === 'hidden') return null;
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      className={`md:hidden pointer-events-none select-none absolute ${item.mobileClass}`}
-      style={
-        reducedMotion
-          ? { rotate: item.baseRotate }
-          : { rotate: item.baseRotate, opacity: scrollOpacity, y: scrollY }
-      }
-    >
-      <img
-        src={item.product.imageSrc}
-        alt=""
-        width={item.product.intrinsicWidth}
-        height={item.product.intrinsicHeight}
-        loading="eager"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        draggable={false}
-        className="w-full h-auto object-contain block"
-        style={{
-          filter: 'drop-shadow(0 16px 22px rgba(32, 24, 18, 0.24))',
-        }}
-      />
-    </motion.div>
   );
 }
 
 /**
  * STAGE 1 — HERO: THE INTERNATIONAL SHOWROOM
- * Deep burgundy architectural showroom with cursor-responsive real product packages,
+ * Architectural ivory-and-travertine showroom with GSAP ScrollTrigger parallax packages,
  * A WORLD OF BRANDS. ONE SHOWROOM., catalogue counts, and segmented exhibition toggle.
  */
 export function ProductsShowroomHero({
@@ -256,21 +152,99 @@ export function ProductsShowroomHero({
   onScrollToExhibition: () => void;
 }) {
   const heroRef = useRef<HTMLElement | null>(null);
-  const prefersReduced = useReducedMotion() ?? false;
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const desktopPkgRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const desktopMouseRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const mobilePkgRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const prefersReduced = useGsapReducedMotion();
 
-  const rawMouseX = useMotionValue(0);
-  const rawMouseY = useMotionValue(0);
-  const mouseX = useSpring(rawMouseX, { stiffness: 90, damping: 24, mass: 0.6 });
-  const mouseY = useSpring(rawMouseY, { stiffness: 90, damping: 24, mass: 0.6 });
+  useGsapScrollScope(
+    heroRef,
+    () => {
+      const heroEl = heroRef.current;
+      if (!heroEl) return;
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
+      if (frameRef.current) {
+        gsap.fromTo(
+          frameRef.current,
+          { scale: 1 },
+          {
+            scale: 1.03,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          },
+        );
+      }
 
-  const headlineY = useTransform(scrollYProgress, [0, 0.85], [0, -40]);
-  const headlineOpacity = useTransform(scrollYProgress, [0, 0.68, 0.95], [1, 0.92, 0.22]);
-  const frameScale = useTransform(scrollYProgress, [0, 1], [1, 1.03]);
+      if (contentRef.current) {
+        gsap.fromTo(
+          contentRef.current,
+          { y: 0, opacity: 1 },
+          {
+            y: -40,
+            opacity: 0.22,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+
+      SHOWROOM_HERO_ITEMS.forEach((item, idx) => {
+        const dEl = desktopPkgRefs.current[idx];
+        if (dEl) {
+          gsap.fromTo(
+            dEl,
+            { x: 0, y: 0, rotation: item.baseRotate, opacity: 1 },
+            {
+              x: item.driftX,
+              y: item.driftY,
+              rotation: item.baseRotate + (item.driftX > 0 ? 7 : -7),
+              opacity: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: heroEl,
+                start: 'top top',
+                end: '92% top',
+                scrub: 0.45,
+              },
+            },
+          );
+        }
+
+        const mEl = mobilePkgRefs.current[idx];
+        if (mEl) {
+          gsap.fromTo(
+            mEl,
+            { y: 0, rotation: item.baseRotate, opacity: 0.88 },
+            {
+              y: 28,
+              rotation: item.baseRotate,
+              opacity: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: heroEl,
+                start: 'top top',
+                end: '75% top',
+                scrub: 0.45,
+              },
+            },
+          );
+        }
+      });
+    },
+    [],
+  );
 
   useEffect(() => {
     if (prefersReduced) return;
@@ -278,28 +252,43 @@ export function ProductsShowroomHero({
       return;
     }
 
+    const setters = SHOWROOM_HERO_ITEMS.map((item, idx) => {
+      const node = desktopMouseRefs.current[idx];
+      if (!node) return null;
+      return {
+        depth: item.depth,
+        xTo: gsap.quickTo(node, 'x', { duration: 0.55, ease: 'power3.out' }),
+        yTo: gsap.quickTo(node, 'y', { duration: 0.55, ease: 'power3.out' }),
+      };
+    });
+
     const handleMove = (e: PointerEvent) => {
-      rawMouseX.set((e.clientX / window.innerWidth - 0.5) * 2);
-      rawMouseY.set((e.clientY / window.innerHeight - 0.5) * 2);
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      setters.forEach((s) => {
+        if (!s) return;
+        s.xTo(nx * 15 * s.depth);
+        s.yTo(ny * 11 * s.depth);
+      });
     };
 
     window.addEventListener('pointermove', handleMove, { passive: true });
     return () => window.removeEventListener('pointermove', handleMove);
-  }, [prefersReduced, rawMouseX, rawMouseY]);
+  }, [prefersReduced]);
 
   return (
     <section
       ref={heroRef}
       data-morph-id="products-header-bg"
       aria-label="International Product Showroom Hero"
-      className="relative -mt-16 sm:-mt-[74px] lg:-mt-[82px] min-h-[min(86svh,660px)] sm:min-h-[600px] lg:min-h-[640px] flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-12 bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 overflow-hidden"
+      className="relative -mt-16 min-h-[min(86svh,660px)] sm:min-h-[600px] lg:min-h-[640px] flex flex-col justify-between pt-24 sm:pt-32 pb-8 sm:pb-12 bg-[#F4EFE5] text-[#28231F] border-b border-[#28231F]/16 overflow-hidden"
       style={{ perspective: '1100px' }}
     >
       {/* Right-Hand Sunlit Limestone & Travertine Showroom Exhibition Plate */}
-      <motion.div
+      <div
+        ref={frameRef}
         aria-hidden="true"
-        style={prefersReduced ? undefined : { scale: frameScale }}
-        className="hidden md:block pointer-events-none absolute top-[62px] sm:top-[68px] right-0 bottom-0 w-[44%] z-0 overflow-hidden border-l border-[#28231F]/14 bg-[#E7DDCC] will-change-transform"
+        className="hidden md:block pointer-events-none absolute top-16 right-0 bottom-0 w-[44%] z-0 overflow-hidden border-l border-[#28231F]/14 bg-[#E7DDCC] will-change-transform"
       >
         <img
           src={heroTravertineImg}
@@ -310,39 +299,81 @@ export function ProductsShowroomHero({
           className="w-full h-full object-cover object-center opacity-70 select-none"
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(244,239,229,0.28)_0%,rgba(231,221,204,0.14)_56%,rgba(40,35,31,0.12)_100%)]" />
-      </motion.div>
+      </div>
 
-      {/* Genuine Catalog Product Packages Floating in Controlled 3D Depth */}
+      {/* Genuine Catalog Product Packages Floating in Controlled Depth */}
       <div className="absolute inset-0 z-[5] pointer-events-none">
-        {SHOWROOM_HERO_ITEMS.map((item) => (
-          <HeroFloatingPackage
+        {SHOWROOM_HERO_ITEMS.map((item, idx) => (
+          <div
             key={`desktop-${item.product.id}`}
-            item={item}
-            scrollProgress={scrollYProgress}
-            mouseX={mouseX}
-            mouseY={mouseY}
-            reducedMotion={prefersReduced}
-          />
+            ref={(el) => {
+              desktopPkgRefs.current[idx] = el;
+            }}
+            aria-hidden="true"
+            style={{ transform: `rotate(${item.baseRotate}deg)` }}
+            className={`pointer-events-none select-none absolute ${item.desktopClass} will-change-transform`}
+          >
+            <div
+              ref={(el) => {
+                desktopMouseRefs.current[idx] = el;
+              }}
+            >
+              <img
+                src={item.product.imageSrc}
+                alt=""
+                width={item.product.intrinsicWidth}
+                height={item.product.intrinsicHeight}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                draggable={false}
+                className="w-full h-auto object-contain block"
+                style={{
+                  filter: 'drop-shadow(0 24px 30px rgba(32, 24, 18, 0.28))',
+                }}
+              />
+            </div>
+          </div>
         ))}
-        {SHOWROOM_HERO_ITEMS.map((item) => (
-          <MobileHeroFloatingPackage
-            key={`mobile-${item.product.id}`}
-            item={item}
-            scrollProgress={scrollYProgress}
-            reducedMotion={prefersReduced}
-          />
-        ))}
+        {SHOWROOM_HERO_ITEMS.map((item, idx) =>
+          item.mobileClass === 'hidden' ? null : (
+            <div
+              key={`mobile-${item.product.id}`}
+              ref={(el) => {
+                mobilePkgRefs.current[idx] = el;
+              }}
+              aria-hidden="true"
+              style={{ transform: `rotate(${item.baseRotate}deg)` }}
+              className={`md:hidden pointer-events-none select-none absolute ${item.mobileClass}`}
+            >
+              <img
+                src={item.product.imageSrc}
+                alt=""
+                width={item.product.intrinsicWidth}
+                height={item.product.intrinsicHeight}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                draggable={false}
+                className="w-full h-auto object-contain block"
+                style={{
+                  filter: 'drop-shadow(0 16px 22px rgba(32, 24, 18, 0.24))',
+                }}
+              />
+            </div>
+          ),
+        )}
       </div>
 
       {/* Foreground Milanese Catalogue Typography & Mode Switcher */}
-      <motion.div
-        style={prefersReduced ? undefined : { y: headlineY, opacity: headlineOpacity }}
-        className="relative z-10 ri-container my-auto pt-4 pb-14 sm:py-8"
+      <div
+        ref={contentRef}
+        className="relative z-10 ri-container my-auto pt-4 pb-12 sm:py-8"
       >
-        <div className="max-w-xl md:max-w-[52%] space-y-5 sm:space-y-6">
+        <div className="max-w-xl md:max-w-[52%] space-y-4 sm:space-y-6">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2.5 type-meta text-[#645A52]"
+            className="flex items-center gap-2 type-meta text-[#574C45]"
           >
             <a
               href="/"
@@ -350,7 +381,7 @@ export function ProductsShowroomHero({
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-[#651F2D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
+              className="hover:text-[#651F2D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] rounded-[1px]"
             >
               Home
             </a>
@@ -368,7 +399,7 @@ export function ProductsShowroomHero({
 
           <div className="w-full max-w-[260px] h-px bg-[#28231F]/16" aria-hidden="true" />
 
-          <p className="type-lead text-[#645A52] max-w-[52ch]">
+          <p className="type-lead text-[#574C45] max-w-[52ch]">
             Browse our complete portfolio of {CATALOGUE_BRANDS.length} confectionery, biscuit,
             beverage, jelly, and snack brands across {originCount} origin markets, distributed
             nationwide from Hyderabad.
@@ -379,28 +410,20 @@ export function ProductsShowroomHero({
             <div
               role="tablist"
               aria-label="Catalogue browsing mode"
-              className="ri-glass-plaque inline-flex items-center p-1.5 rounded-2xl"
+              className="ri-glass-plaque inline-flex items-center gap-2 p-2 rounded-2xl"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === 'brands'}
                 onClick={() => onChangeViewMode('brands')}
-                className={`relative min-h-[44px] px-4 sm:px-5 py-2 rounded-xl type-btn transition-colors cursor-pointer shrink-0 tabular-nums ${
+                className={`relative min-h-[48px] px-4 py-2 rounded-xl type-btn transition-[background-color,color,transform,box-shadow] duration-200 cursor-pointer shrink-0 whitespace-nowrap tabular-nums active:scale-[0.985] ${
                   viewMode === 'brands'
-                    ? 'text-[#FAF7F1] font-medium'
+                    ? 'bg-[#28231F] text-[#FAF7F1] shadow-sm font-medium'
                     : 'text-[#28231F]/80 hover:text-[#651F2D]'
                 }`}
               >
-                {viewMode === 'brands' && (
-                  <motion.span
-                    layoutId="showroom-mode-tab-hero"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-[#28231F] shadow-sm"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">Brand Houses ({CATALOGUE_BRANDS.length})</span>
+                <span>Brand Houses ({CATALOGUE_BRANDS.length})</span>
               </button>
 
               <button
@@ -408,36 +431,28 @@ export function ProductsShowroomHero({
                 role="tab"
                 aria-selected={viewMode === 'products'}
                 onClick={() => onChangeViewMode('products')}
-                className={`relative min-h-[44px] px-4 sm:px-5 py-2 rounded-xl type-btn transition-colors cursor-pointer shrink-0 tabular-nums ${
+                className={`relative min-h-[48px] px-4 py-2 rounded-xl type-btn transition-[background-color,color,transform,box-shadow] duration-200 cursor-pointer shrink-0 whitespace-nowrap tabular-nums active:scale-[0.985] ${
                   viewMode === 'products'
-                    ? 'text-[#FAF7F1] font-medium'
+                    ? 'bg-[#28231F] text-[#FAF7F1] shadow-sm font-medium'
                     : 'text-[#28231F]/80 hover:text-[#651F2D]'
                 }`}
               >
-                {viewMode === 'products' && (
-                  <motion.span
-                    layoutId="showroom-mode-tab-hero"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-[#28231F] shadow-sm"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">All Products ({CATALOGUE_PRODUCTS.length})</span>
+                <span>All Products ({CATALOGUE_PRODUCTS.length})</span>
               </button>
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Bottom Showroom Baseline & Explore Cue */}
-      <div className="relative z-10 ri-container flex items-center justify-between gap-4 pt-3">
+      <div className="relative z-10 ri-container flex items-center justify-between gap-4 pt-4">
         <button
           type="button"
           onClick={onScrollToExhibition}
-          className="min-h-[44px] inline-flex items-center gap-3 type-kicker-sm text-[#7A633E] hover:text-[#651F2D] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A70] rounded-[1px]"
+          className="min-h-[48px] inline-flex items-center gap-2 type-kicker-sm text-[#6B5330] hover:text-[#651F2D] transition-colors cursor-pointer py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#651F2D] rounded-[1px]"
         >
           <span>Enter Showroom</span>
-          <ArrowDown className="w-3.5 h-3.5 animate-bounce" strokeWidth={1.6} aria-hidden="true" />
+          <ArrowDown className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
     </section>
@@ -496,11 +511,11 @@ export function ShowroomControlBar({
     >
       <div className="ri-container space-y-6">
         {/* Top Row: Search + Brand Dropdown (in Products view) + Mode Switch + Result Counts */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#B49A70]/22">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#B49A70]/22">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
             <div className="relative w-full sm:w-96 shrink-0">
               <Search
-                className="w-4 h-4 text-[#645A52] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#574C45] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                 strokeWidth={1.5}
               />
               <input
@@ -513,16 +528,16 @@ export function ShowroomControlBar({
                     : 'Search brands, products, or origins...'
                 }
                 aria-label="Search brands, products or origins"
-                className="ri-input min-h-[44px] pl-10 pr-9 py-2"
+                className="ri-input min-h-[48px] pl-10 pr-8 py-2"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Clear search query"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[2px] inline-flex items-center justify-center text-[#645A52] hover:text-[#28231F] hover:bg-[#F4EFE5] transition-colors cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[2px] inline-flex items-center justify-center text-[#574C45] hover:text-[#28231F] hover:bg-[#F4EFE5] transition-colors cursor-pointer"
                 >
-                  <X className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  <X className="w-4 h-4" strokeWidth={1.6} />
                 </button>
               )}
             </div>
@@ -532,7 +547,7 @@ export function ShowroomControlBar({
                 value={selectedBrandFilter}
                 onChange={(e) => onSelectBrandFilter(e.target.value)}
                 aria-label="Filter by brand"
-                className="ri-input min-h-[44px] sm:w-52 px-3 py-2"
+                className="ri-input min-h-[48px] sm:w-52 px-4 py-2"
               >
                 <option value="All Brands">All Brand Houses</option>
                 {CATALOGUE_BRANDS.map((brand) => (
@@ -544,20 +559,20 @@ export function ShowroomControlBar({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3.5 type-meta">
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 type-meta">
             {/* Compact Toolbar Mode Toggle for instant switching while scrolled */}
             <div
               role="group"
               aria-label="Switch showroom view"
-              className="inline-flex items-center p-1 rounded-xl bg-[#F4EFE5] border border-[#B49A70]/36"
+              className="inline-flex items-center gap-2 p-1 rounded-xl bg-[#F4EFE5] border border-[#B49A70]/36"
             >
               <button
                 type="button"
                 onClick={() => onChangeViewMode('brands')}
-                className={`min-h-[44px] px-3.5 py-1.5 rounded-lg type-btn-sm transition-colors cursor-pointer shrink-0 ${
+                className={`min-h-[48px] px-4 py-2 rounded-lg type-btn-sm whitespace-nowrap transition-[background-color,color,transform] cursor-pointer shrink-0 active:scale-[0.985] ${
                   viewMode === 'brands'
                     ? 'bg-[#28231F] text-[#FAF7F1]'
-                    : 'text-[#645A52] hover:text-[#28231F]'
+                    : 'text-[#574C45] hover:text-[#28231F]'
                 }`}
               >
                 Brand Houses
@@ -565,17 +580,17 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={() => onChangeViewMode('products')}
-                className={`min-h-[44px] px-3.5 py-1.5 rounded-lg type-btn-sm transition-colors cursor-pointer shrink-0 ${
+                className={`min-h-[48px] px-4 py-2 rounded-lg type-btn-sm whitespace-nowrap transition-[background-color,color,transform] cursor-pointer shrink-0 active:scale-[0.985] ${
                   viewMode === 'products'
                     ? 'bg-[#28231F] text-[#FAF7F1]'
-                    : 'text-[#645A52] hover:text-[#28231F]'
+                    : 'text-[#574C45] hover:text-[#28231F]'
                 }`}
               >
                 All Products
               </button>
             </div>
 
-            <p className="text-[#645A52] tabular-nums">
+            <p className="text-[#574C45] tabular-nums">
               Showing <strong className="font-semibold text-[#28231F]">{resultCount}</strong> of{' '}
               <strong className="font-medium text-[#28231F]">{totalCount}</strong>{' '}
               {viewMode === 'products' ? 'Products' : 'Brand Houses'}
@@ -585,9 +600,9 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={onClearFilters}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 type-btn-sm text-[#651F2D] hover:text-[#28231F] cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[48px] px-2 type-btn-sm whitespace-nowrap text-[#651F2D] hover:text-[#28231F] cursor-pointer active:scale-[0.985]"
               >
-                <X className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+                <X className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 <span>Reset filters</span>
               </button>
             )}
@@ -596,20 +611,20 @@ export function ShowroomControlBar({
               <button
                 type="button"
                 onClick={onOpenShortlistOrForm}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer shrink-0 tabular-nums shadow-xs"
+                className="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-xl bg-[#28231F] hover:bg-[#651F2D] text-[#FAF7F1] type-btn-sm whitespace-nowrap transition-[background-color,transform] cursor-pointer shrink-0 tabular-nums shadow-xs active:scale-[0.985]"
               >
-                <ClipboardList className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+                <ClipboardList className="w-4 h-4 shrink-0" strokeWidth={1.6} />
                 <span>Shortlist ({shortlistCount})</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Bottom Row: Animated Category & Origin Country Filter Bars */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Bottom Row: Category & Origin Country Filter Bars */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Category Filter */}
-          <div className="space-y-2.5">
-            <p className="type-kicker-sm text-[#7A633E]">Category</p>
+          <div className="space-y-2">
+            <p className="type-kicker-sm text-[#6B5330]">Category</p>
             <div
               role="tablist"
               aria-label="Product categories"
@@ -624,21 +639,13 @@ export function ShowroomControlBar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => onSelectCategory(category)}
-                    className={`relative min-h-[44px] px-3.5 py-2 rounded-xl type-btn-sm border transition-colors cursor-pointer shrink-0 ${
+                    className={`relative min-h-[48px] px-4 py-2 rounded-xl type-btn-sm whitespace-nowrap border transition-[background-color,border-color,color,transform] cursor-pointer shrink-0 active:scale-[0.985] ${
                       active
-                        ? 'border-[#651F2D] text-[#FAF7F1]'
+                        ? 'bg-[#651F2D] border-[#651F2D] text-[#FAF7F1] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.35)]'
                         : 'bg-[#F4EFE5] border-[#B49A70]/36 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="active-category-indicator"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[#651F2D] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.35)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{category}</span>
+                    <span>{category}</span>
                   </button>
                 );
               })}
@@ -646,8 +653,8 @@ export function ShowroomControlBar({
           </div>
 
           {/* Origin Country Filter */}
-          <div className="space-y-2.5">
-            <p className="type-kicker-sm text-[#7A633E]">Origin Country</p>
+          <div className="space-y-2">
+            <p className="type-kicker-sm text-[#6B5330]">Origin Country</p>
             <div
               role="tablist"
               aria-label="Origin countries"
@@ -662,21 +669,13 @@ export function ShowroomControlBar({
                     role="tab"
                     aria-selected={active}
                     onClick={() => onSelectCountry(country)}
-                    className={`relative min-h-[44px] px-3.5 py-2 rounded-xl type-btn-sm border transition-colors cursor-pointer shrink-0 ${
+                    className={`relative min-h-[48px] px-4 py-2 rounded-xl type-btn-sm whitespace-nowrap border transition-[background-color,border-color,color,transform] cursor-pointer shrink-0 active:scale-[0.985] ${
                       active
-                        ? 'border-[#28231F] text-[#FAF7F1]'
+                        ? 'bg-[#28231F] border-[#28231F] text-[#FAF7F1] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.4)]'
                         : 'bg-[#F4EFE5] border-[#B49A70]/36 text-[#28231F] hover:border-[#B49A70] hover:bg-[#E7DDCC]'
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="active-origin-indicator"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[#28231F] shadow-[inset_0_0_0_1px_rgba(205,185,148,0.4)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{country}</span>
+                    <span>{country}</span>
                   </button>
                 );
               })}
@@ -718,8 +717,7 @@ export function BrandExhibitionPanel({
   href: string;
   onOpenBrand: (slug: string) => void;
 }) {
-  const prefersReduced = useReducedMotion() ?? false;
-  const cardRef = useRef<HTMLElement | null>(null);
+  const prefersReduced = useGsapReducedMotion();
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [justAdded, setJustAdded] = useState(false);
 
@@ -747,179 +745,180 @@ export function BrandExhibitionPanel({
   };
 
   return (
-    <motion.article
-      ref={cardRef}
-      data-morph-id={morphId}
-      initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.08 }}
-      transition={{
-        duration: 0.48,
-        delay: Math.min(index % 3, 2) * 0.06,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetTilt}
-      style={
-        prefersReduced
-          ? undefined
-          : {
-              transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-              transition: 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }
-      }
-      className="ri-card-cq group relative flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/36 hover:border-[#651F2D]/65 rounded-2xl overflow-hidden shadow-[0_14px_34px_-24px_rgba(29,25,22,0.16)] hover:shadow-[0_26px_54px_-24px_rgba(29,25,22,0.26)]"
+    <GsapReveal
+      y={20}
+      duration={0.6}
+      delay={Math.min(index % 3, 2) * 0.06}
+      start="top 92%"
+      immediate={index < 3}
+      className="flex h-full"
     >
-      <a
-        href={href}
-        onClick={(e) => {
-          e.preventDefault();
-          onOpenBrand(brand.slug);
-        }}
-        className="flex flex-col flex-1 justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B49A70]"
+      <article
+        data-morph-id={morphId}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetTilt}
+        style={
+          prefersReduced
+            ? undefined
+            : {
+                transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transition: 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+              }
+        }
+        className="w-full ri-card-cq group relative flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/36 hover:border-[#651F2D]/65 rounded-2xl overflow-hidden shadow-[0_14px_34px_-24px_rgba(29,25,22,0.16)] hover:shadow-[0_26px_54px_-24px_rgba(29,25,22,0.26)]"
       >
-        <div>
-          {/* Header Strip: Origin & Real Product Count */}
-          <div className="px-5 py-3.5 border-b border-[#B49A70]/22 flex items-center justify-between gap-3 bg-[#1D1916] text-[#FAF7F1]">
-            <span className="type-kicker-sm text-[#FAF7F1]/90 truncate">
-              {brand.country}
-            </span>
-            <span className="type-mono-index text-[#CDB994] shrink-0 tabular-nums">
-              {productCount} {productCount === 1 ? 'SKU' : 'SKUs'}
-            </span>
-          </div>
-
-          {/* Dual Studio Stage: Brand Identity Logo + Actual Signature Product Photography */}
-          <div className="relative bg-[#FFFFFF] border-b border-[#B49A70]/24 px-5 pt-5 pb-4 overflow-hidden">
-            <div className="grid grid-cols-12 gap-3 items-center min-h-[168px]">
-              {/* Left: Official Brand Logo */}
-              <div className="col-span-5 flex items-center justify-center pr-2 border-r border-[#B49A70]/18 h-full">
-                <BrandIdentityMark brand={brand} compact />
-              </div>
-
-              {/* Right: Genuine Catalogue Product Composition */}
-              <div className="col-span-7 relative h-[152px] flex items-center justify-center">
-                {secondaryProduct?.image && (
-                  <img
-                    src={secondaryProduct.image}
-                    alt=""
-                    aria-hidden="true"
-                    width={160}
-                    height={160}
-                    loading={index < 6 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className="w-[56%] h-[82%] object-contain opacity-90 translate-x-7 translate-y-2 rotate-[6deg] group-hover:translate-x-9 group-hover:rotate-[8deg] transition-transform duration-300 ease-out select-none pointer-events-none"
-                    style={{
-                      filter: 'drop-shadow(0 12px 16px rgba(29, 25, 22, 0.14))',
-                    }}
-                  />
-                )}
-                {primaryProduct?.image && (
-                  <img
-                    src={primaryProduct.image}
-                    alt={`${brand.name} — ${primaryProduct.name}`}
-                    width={220}
-                    height={220}
-                    loading={index < 6 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className={`object-contain select-none transition-transform duration-300 ease-out ${
-                      secondaryProduct?.image
-                        ? 'absolute left-2 sm:left-3 w-[62%] h-[92%] -rotate-[4deg] group-hover:-translate-y-1 group-hover:scale-[1.04]'
-                        : 'w-[76%] h-[94%] group-hover:scale-[1.04]'
-                    }`}
-                    style={{
-                      filter: 'drop-shadow(0 16px 22px rgba(29, 25, 22, 0.18))',
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Editorial Brand Dossier Copy & Verified Pack Specs */}
-          <div className="p-5 sm:p-6 space-y-3">
-            <p className="type-kicker-sm text-[#7A633E] truncate">{brand.categoryLabel}</p>
-            <h2 className="ri-card-cq-title text-[#28231F] group-hover:text-[#651F2D] transition-colors">
-              {brand.name}
-            </h2>
-            <p className="type-body-sm text-[#28231F]/80 line-clamp-2">
-              {brand.description}
-            </p>
-
-            {/* Verified Pack Format & Subcategory Dossier Strip */}
-            {(packHighlights || subcategories.length > 0) && (
-              <div className="pt-3 mt-1 border-t border-[#B49A70]/22 space-y-1.5 type-meta">
-                {packHighlights && (
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="type-mono-index uppercase text-[#7A633E] shrink-0">
-                      Pack Sizes
-                    </span>
-                    <span className="text-[#28231F] font-medium text-right truncate">
-                      {packHighlights}
-                    </span>
-                  </div>
-                )}
-                {subcategories.length > 0 && (
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="type-mono-index uppercase text-[#7A633E] shrink-0">
-                      Lines
-                    </span>
-                    <span className="text-[#645A52] text-right truncate">
-                      {subcategories.slice(0, 3).join(' · ')}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </a>
-
-      {/* Pavilion Dossier Action Footer: Explore Range + Quick Shortlist */}
-      <div className="px-5 sm:px-6 py-3 border-t border-[#B49A70]/24 flex flex-wrap items-center justify-between gap-2.5 bg-[#F4EFE5]/75">
         <a
           href={href}
           onClick={(e) => {
             e.preventDefault();
             onOpenBrand(brand.slug);
           }}
-          className="min-h-[44px] inline-flex items-center gap-1.5 type-btn text-[#28231F] hover:text-[#651F2D] transition-colors py-1"
+          className="flex flex-col flex-1 justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#651F2D]"
         >
-          <span>Explore Range</span>
-          <ArrowRight
-            className="w-3.5 h-3.5 text-[#7A633E] group-hover:text-[#651F2D] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
-            strokeWidth={1.7}
-          />
+          <div>
+            {/* Header Strip: Origin & Real Product Count */}
+            <div className="px-6 py-4 border-b border-[#B49A70]/22 flex items-center justify-between gap-4 bg-[#1D1916] text-[#FAF7F1]">
+              <span className="type-kicker-sm text-[#FAF7F1]/92 truncate">
+                {brand.country}
+              </span>
+              <span className="type-mono-index text-[#E4D5BA] shrink-0 tabular-nums">
+                {productCount} {productCount === 1 ? 'SKU' : 'SKUs'}
+              </span>
+            </div>
+
+            {/* Dual Studio Stage: Brand Identity Logo + Actual Signature Product Photography */}
+            <div className="relative bg-[#FFFFFF] border-b border-[#B49A70]/24 px-6 pt-6 pb-4 overflow-hidden">
+              <div className="grid grid-cols-12 gap-4 items-center min-h-[168px]">
+                {/* Left: Official Brand Logo */}
+                <div className="col-span-5 flex items-center justify-center pr-2 border-r border-[#B49A70]/18 h-full">
+                  <BrandIdentityMark brand={brand} compact />
+                </div>
+
+                {/* Right: Genuine Catalogue Product Composition */}
+                <div className="col-span-7 relative h-[152px] flex items-center justify-center">
+                  {secondaryProduct?.image && (
+                    <img
+                      src={secondaryProduct.image}
+                      alt=""
+                      aria-hidden="true"
+                      width={160}
+                      height={160}
+                      loading={index < 6 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-[56%] h-[82%] object-contain opacity-90 translate-x-7 translate-y-2 rotate-[6deg] group-hover:translate-x-9 group-hover:rotate-[8deg] transition-transform duration-300 ease-out select-none pointer-events-none"
+                      style={{
+                        filter: 'drop-shadow(0 12px 16px rgba(29, 25, 22, 0.14))',
+                      }}
+                    />
+                  )}
+                  {primaryProduct?.image && (
+                    <img
+                      src={primaryProduct.image}
+                      alt={`${brand.name} — ${primaryProduct.name}`}
+                      width={220}
+                      height={220}
+                      loading={index < 6 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className={`object-contain select-none transition-transform duration-300 ease-out ${
+                        secondaryProduct?.image
+                          ? 'absolute left-2 w-[62%] h-[92%] -rotate-[4deg] group-hover:-translate-y-1 group-hover:scale-[1.04]'
+                          : 'w-[76%] h-[94%] group-hover:scale-[1.04]'
+                      }`}
+                      style={{
+                        filter: 'drop-shadow(0 16px 22px rgba(29, 25, 22, 0.18))',
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Editorial Brand Dossier Copy & Verified Pack Specs */}
+            <div className="p-6 space-y-4">
+              <p className="type-kicker-sm text-[#6B5330] truncate">{brand.categoryLabel}</p>
+              <h2 className="ri-card-cq-title text-[#28231F] group-hover:text-[#651F2D] transition-colors">
+                {brand.name}
+              </h2>
+              <p className="type-body-sm text-[#28231F]/80 line-clamp-2">
+                {brand.description}
+              </p>
+
+              {/* Verified Pack Format & Subcategory Dossier Strip */}
+              {(packHighlights || subcategories.length > 0) && (
+                <div className="pt-4 mt-2 border-t border-[#B49A70]/22 space-y-2 type-meta">
+                  {packHighlights && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="type-mono-index uppercase text-[#6B5330] shrink-0">
+                        Pack Sizes
+                      </span>
+                      <span className="text-[#28231F] font-medium text-right truncate">
+                        {packHighlights}
+                      </span>
+                    </div>
+                  )}
+                  {subcategories.length > 0 && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="type-mono-index uppercase text-[#6B5330] shrink-0">
+                        Lines
+                      </span>
+                      <span className="text-[#574C45] text-right truncate">
+                        {subcategories.slice(0, 3).join(' · ')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </a>
 
-        {primaryProduct && onQuickShortlist && (
-          <button
-            type="button"
-            onClick={handleQuickAddClick}
-            aria-label={`Quick shortlist ${brand.name} flagship product`}
-            className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border type-btn-sm font-semibold transition-colors cursor-pointer shrink-0 ${
-              isShortlisted || justAdded
-                ? 'bg-[#651F2D] border-[#651F2D] text-[#FAF7F1]'
-                : 'bg-[#FAF7F1] border-[#28231F]/26 text-[#28231F] hover:bg-[#28231F] hover:text-[#FAF7F1]'
-            }`}
+        {/* Pavilion Dossier Action Footer: Explore Range + Quick Shortlist */}
+        <div className="px-6 py-4 border-t border-[#B49A70]/24 flex flex-wrap items-center justify-between gap-2 bg-[#F4EFE5]/75">
+          <a
+            href={href}
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenBrand(brand.slug);
+            }}
+            className="min-h-[48px] inline-flex items-center gap-2 type-btn whitespace-nowrap text-[#28231F] hover:text-[#651F2D] transition-colors py-2"
           >
-            {isShortlisted || justAdded ? (
-              <>
-                <Check className="w-3 h-3 shrink-0" strokeWidth={2} />
-                <span>{justAdded ? 'Added' : 'Shortlisted'}</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-3 h-3 shrink-0" strokeWidth={1.8} />
-                <span>Quick Shortlist</span>
-              </>
-            )}
-          </button>
-        )}
-      </div>
-    </motion.article>
+            <span>Explore Range</span>
+            <ArrowRight
+              className="w-4 h-4 text-[#6B5330] group-hover:text-[#651F2D] group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
+              strokeWidth={1.7}
+            />
+          </a>
+
+          {primaryProduct && onQuickShortlist && (
+            <button
+              type="button"
+              data-state={isShortlisted || justAdded ? 'success' : 'idle'}
+              onClick={handleQuickAddClick}
+              aria-label={`Quick shortlist ${brand.name} flagship product`}
+              className={`min-h-[48px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border type-btn-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform] cursor-pointer shrink-0 active:scale-[0.985] ${
+                isShortlisted || justAdded
+                  ? 'bg-[#1F4E3D] border-[#1F4E3D] text-[#FAF7F1]'
+                  : 'bg-[#FAF7F1] border-[#28231F]/26 text-[#28231F] hover:bg-[#28231F] hover:text-[#FAF7F1]'
+              }`}
+            >
+              {isShortlisted || justAdded ? (
+                <>
+                  <Check className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>{justAdded ? 'Added' : 'Shortlisted'}</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4 shrink-0" strokeWidth={1.8} />
+                  <span>Quick Shortlist</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      </article>
+    </GsapReveal>
   );
 }
 
@@ -957,8 +956,17 @@ export function ProductShowroomCard({
   onUpdateEnquiryQty,
   onRemoveEnquiryItem,
 }: ProductShowroomCardProps) {
-  const prefersReduced = useReducedMotion() ?? false;
   const [justAdded, setJustAdded] = useState(false);
+
+  const primaryVariant = useMemo(
+    () => parsePackingVariants(product.netWeight || '', product.packsPerCarton || '')[0],
+    [product.netWeight, product.packsPerCarton],
+  );
+
+  const activeCartTotals = useMemo(() => {
+    if (!cartEntry || !primaryVariant) return null;
+    return calculateCartonTotals(primaryVariant, cartEntry.quantity, product.name);
+  }, [cartEntry, primaryVariant, product.name]);
 
   const handleShortlistAdd = () => {
     onAddToEnquiry(product, 1);
@@ -967,145 +975,179 @@ export function ProductShowroomCard({
   };
 
   return (
-    <motion.article
-      data-morph-id={morphId}
-      initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.38,
-        delay: Math.min(index % 9, 8) * 0.035,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      className="ri-card-cq group flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/34 hover:border-[#B49A70] rounded-2xl overflow-hidden shadow-[0_12px_30px_-22px_rgba(29,25,22,0.14)] transition-[transform,border-color,box-shadow] duration-220 hover:-translate-y-1 hover:shadow-[0_24px_46px_-24px_rgba(29,25,22,0.24)]"
+    <GsapReveal
+      y={18}
+      duration={0.55}
+      delay={Math.min(index % 3, 2) * 0.05}
+      start="top 94%"
+      immediate={index < 3}
+      className="flex h-full"
     >
-      <div>
-        {/* Studio Packaging Display Stage */}
-        <div className="relative border-b border-[#B49A70]/22 bg-[#FFFFFF]">
-          <button
-            type="button"
-            onClick={() => onQuickView(product)}
-            aria-label={`Inspect ${product.name}`}
-            className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B49A70]"
-          >
-            <CatalogueProductImage
-              product={product}
-              brand={brand}
-              priority={index < 6}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onQuickView(product)}
-            aria-label={`Inspect specifications for ${product.name}`}
-            className="ri-glass-control absolute top-3 right-3 z-20 min-h-[40px] px-3.5 py-1.5 rounded-xl text-[#28231F] hover:text-[#651F2D] type-btn-sm inline-flex items-center gap-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-180 cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
-            <span>Inspect</span>
-          </button>
-        </div>
-
-        {/* Product Editorial Metadata */}
-        <div className="p-5 sm:p-6 space-y-2">
-          <p className="type-kicker-sm text-[#7A633E] truncate">
-            {showBrandKicker
-              ? `${product.brandName} · ${product.subcategory}`
-              : product.subcategory}
-          </p>
-
-          <h3 className="ri-card-cq-title text-[#28231F]">
-            <a
-              href={detailUrl}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(detailUrl);
-              }}
-              className="hover:text-[#651F2D] transition-colors"
-            >
-              {product.name}
-            </a>
-          </h3>
-
-          <p className="type-meta text-[#645A52] truncate">
-            {showBrandKicker
-              ? `${product.country}${product.flavour ? ` · ${product.flavour}` : ''}`
-              : product.flavour || product.country}
-          </p>
-
-          {(product.netWeight || product.packsPerCarton) && (
-            <dl className="pt-3 mt-2.5 border-t border-[#B49A70]/22 space-y-1.5 type-meta tabular-nums">
-              {product.netWeight && (
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="type-kicker-sm text-[#645A52] shrink-0">
-                    Net Wt
-                  </dt>
-                  <dd className="text-[#28231F] font-medium text-right">{product.netWeight}</dd>
-                </div>
-              )}
-              {product.packsPerCarton && (
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="type-kicker-sm text-[#645A52] shrink-0">
-                    Carton
-                  </dt>
-                  <dd className="text-[#645A52] text-right">{product.packsPerCarton}</dd>
-                </div>
-              )}
-            </dl>
-          )}
-        </div>
-      </div>
-
-      {/* Card Action Footer */}
-      <div className="px-5 sm:px-6 pb-5 pt-3.5 border-t border-[#B49A70]/22 flex flex-wrap items-center justify-between gap-2.5">
-        <button
-          type="button"
-          onClick={() => onNavigate(detailUrl)}
-          className="inline-flex items-center gap-1.5 min-h-[44px] type-btn-sm text-[#28231F] hover:text-[#651F2D] transition-colors cursor-pointer shrink-0"
-        >
-          <span>Details</span>
-          <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
-        </button>
-
-        {cartEntry ? (
-          <div className="inline-flex items-center border border-[#28231F]/32 rounded-xl overflow-hidden bg-[#F4EFE5]">
+      <article
+        data-morph-id={morphId}
+        className="w-full ri-card-cq group flex flex-col justify-between bg-[#FAF7F1] border border-[#B49A70]/34 hover:border-[#B49A70] rounded-2xl overflow-hidden shadow-[0_12px_30px_-22px_rgba(29,25,22,0.14)] transition-[transform,border-color,box-shadow] duration-220 hover:-translate-y-1 hover:shadow-[0_24px_46px_-24px_rgba(29,25,22,0.24)]"
+      >
+        <div>
+          {/* Studio Packaging Display Stage */}
+          <div className="relative border-b border-[#B49A70]/22 bg-[#FFFFFF]">
             <button
               type="button"
-              aria-label={`Decrease quantity for ${product.name}`}
-              onClick={() => {
-                if (cartEntry.quantity <= 1) {
-                  onRemoveEnquiryItem(product.id);
-                } else {
-                  onUpdateEnquiryQty(product.id, cartEntry.quantity - 1);
-                }
-              }}
-              className="w-11 h-11 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
+              onClick={() => onQuickView(product)}
+              aria-label={`Inspect ${product.name}`}
+              className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#651F2D]"
             >
-              <Minus className="w-3 h-3" strokeWidth={1.75} />
+              <CatalogueProductImage
+                product={product}
+                brand={brand}
+                priority={index < 6}
+              />
             </button>
-            <span className="px-2.5 type-mono-index font-semibold text-[#651F2D] inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
-              <Check className="w-3 h-3 text-[#651F2D]" strokeWidth={2} />
-              <span>{justAdded ? 'Added' : cartEntry.quantity}</span>
-            </span>
+
             <button
               type="button"
-              aria-label={`Increase quantity for ${product.name}`}
-              onClick={() => onUpdateEnquiryQty(product.id, cartEntry.quantity + 1)}
-              className="w-11 h-11 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer"
+              onClick={() => onQuickView(product)}
+              aria-label={`Inspect specifications for ${product.name}`}
+              className="ri-glass-control absolute top-4 right-4 z-20 min-h-[48px] px-4 py-2 rounded-xl text-[#28231F] hover:text-[#651F2D] type-btn-sm whitespace-nowrap inline-flex items-center gap-2 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-180 cursor-pointer active:scale-[0.985]"
             >
-              <Plus className="w-3 h-3" strokeWidth={1.75} />
+              <Eye className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+              <span>Inspect</span>
             </button>
           </div>
-        ) : (
+
+          {/* Product Editorial Metadata */}
+          <div className="p-6 space-y-2">
+            <p className="type-kicker-sm text-[#6B5330] truncate">
+              {showBrandKicker
+                ? `${product.brandName} · ${product.subcategory}`
+                : product.subcategory}
+            </p>
+
+            <h3 className="ri-card-cq-title text-[#28231F]">
+              <a
+                href={detailUrl}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(detailUrl);
+                }}
+                className="hover:text-[#651F2D] transition-colors"
+              >
+                {product.name}
+              </a>
+            </h3>
+
+            <p className="type-meta text-[#574C45] truncate">
+              {showBrandKicker
+                ? `${product.country}${product.flavour ? ` · ${product.flavour}` : ''}`
+                : product.flavour || product.country}
+            </p>
+
+            {(product.netWeight || product.packsPerCarton) && (
+              <dl className="pt-4 mt-2 border-t border-[#B49A70]/22 space-y-2 type-meta tabular-nums">
+                {product.netWeight && (
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="type-kicker-sm text-[#574C45] shrink-0">
+                      Net Wt
+                    </dt>
+                    <dd className="text-[#28231F] font-medium text-right">{product.netWeight}</dd>
+                  </div>
+                )}
+                {product.packsPerCarton && (
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="type-kicker-sm text-[#574C45] shrink-0">
+                      Carton
+                    </dt>
+                    <dd className="text-[#574C45] text-right">{product.packsPerCarton}</dd>
+                  </div>
+                )}
+                {activeCartTotals ? (
+                  <div className="flex items-baseline justify-between gap-4 pt-2 border-t border-[#B49A70]/16">
+                    <dt className="type-kicker-sm text-[#651F2D] shrink-0">
+                      Total Order
+                    </dt>
+                    <dd className="type-mono-index font-semibold text-[#651F2D] text-right">
+                      {activeCartTotals.totalUnits.toLocaleString()}{' '}
+                      {activeCartTotals.variant.unitNoun}
+                      {activeCartTotals.totalMeasureFormatted
+                        ? ` · ${activeCartTotals.totalMeasureFormatted}`
+                        : ''}
+                    </dd>
+                  </div>
+                ) : (
+                  primaryVariant?.cartonMeasureFormatted && (
+                    <div className="flex items-baseline justify-between gap-4 pt-2 border-t border-[#B49A70]/16">
+                      <dt className="type-kicker-sm text-[#6B5330] shrink-0">
+                        Ctn Total
+                      </dt>
+                      <dd className="type-mono-index font-medium text-[#6B5330] text-right">
+                        {primaryVariant.unitsPerCarton} {primaryVariant.unitNoun} ·{' '}
+                        {primaryVariant.cartonMeasureFormatted}
+                      </dd>
+                    </div>
+                  )
+                )}
+              </dl>
+            )}
+          </div>
+        </div>
+
+        {/* Card Action Footer */}
+        <div className="px-6 pb-6 pt-4 border-t border-[#B49A70]/22 flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={handleShortlistAdd}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F4EFE5] hover:bg-[#28231F] border border-[#B49A70]/50 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] type-btn-sm transition-colors cursor-pointer shrink-0"
+            onClick={() => onNavigate(detailUrl)}
+            className="inline-flex items-center gap-2 min-h-[48px] type-btn-sm whitespace-nowrap text-[#28231F] hover:text-[#651F2D] transition-colors cursor-pointer shrink-0 active:scale-[0.985]"
           >
-            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
-            <span>Shortlist</span>
+            <span>Details</span>
+            <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.6} />
           </button>
-        )}
-      </div>
-    </motion.article>
+
+          {cartEntry ? (
+            <div className="inline-flex items-center border border-[#28231F]/32 rounded-xl overflow-hidden bg-[#F4EFE5]">
+              <button
+                type="button"
+                aria-label={`Decrease quantity for ${product.name}`}
+                onClick={() => {
+                  if (cartEntry.quantity <= 1) {
+                    onRemoveEnquiryItem(product.id);
+                  } else {
+                    onUpdateEnquiryQty(product.id, cartEntry.quantity - 1);
+                  }
+                }}
+                className="w-12 h-12 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer active:scale-[0.985]"
+              >
+                <Minus className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+              <span
+                data-state={justAdded ? 'success' : 'idle'}
+                className="px-4 type-mono-index font-semibold text-[#651F2D] inline-flex items-center gap-2 tabular-nums whitespace-nowrap"
+              >
+                <Check className="w-4 h-4 text-[#651F2D]" strokeWidth={2} />
+                <span>
+                  {justAdded ? 'Added' : `${cartEntry.quantity} ctn`}
+                </span>
+              </span>
+              <button
+                type="button"
+                aria-label={`Increase quantity for ${product.name}`}
+                onClick={() => onUpdateEnquiryQty(product.id, cartEntry.quantity + 1)}
+                className="w-12 h-12 inline-flex items-center justify-center text-[#28231F] hover:bg-[#E7DDCC] transition-colors cursor-pointer active:scale-[0.985]"
+              >
+                <Plus className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              data-state={justAdded ? 'success' : 'idle'}
+              onClick={handleShortlistAdd}
+              className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F4EFE5] hover:bg-[#28231F] border border-[#B49A70]/50 hover:border-[#28231F] text-[#28231F] hover:text-[#FAF7F1] type-btn-sm whitespace-nowrap transition-[background-color,border-color,color,transform] cursor-pointer shrink-0 active:scale-[0.985]"
+            >
+              <Plus className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+              <span>Shortlist</span>
+            </button>
+          )}
+        </div>
+      </article>
+    </GsapReveal>
   );
 }

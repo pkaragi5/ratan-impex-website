@@ -33,7 +33,50 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (
+              id.includes('node_modules/motion/') ||
+              id.includes('node_modules/framer-motion/')
+            ) {
+              return 'vendor-motion';
+            }
+            if (id.includes('node_modules/gsap/')) {
+              return 'vendor-gsap';
+            }
+            if (id.includes('node_modules/three/')) {
+              return 'vendor-three';
+            }
+            if (
+              id.includes('node_modules/topojson-client/') ||
+              id.includes('node_modules/world-atlas/')
+            ) {
+              return 'vendor-geo';
+            }
+            if (id.includes('node_modules/lucide-react/')) {
+              return 'vendor-lucide';
+            }
+            if (
+              id.includes('/src/data/catalogue.ts') ||
+              id.includes('/src/data/brands.ts')
+            ) {
+              return 'catalogue-data';
+            }
+          },
+        },
+      },
+    },
     server: {
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

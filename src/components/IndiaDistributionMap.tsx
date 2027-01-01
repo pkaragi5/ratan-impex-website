@@ -2,6 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import indiaMapRaw from '@svg-maps/india';
 import { X } from 'lucide-react';
 import { COMPANY_INFO } from '../data/company';
+import {
+  ScrollTrigger,
+  useGsapReducedMotion,
+  useGsapScrollScope,
+} from '../utils/gsapMotion';
 
 interface SvgMapLocation {
   id: string;
@@ -111,7 +116,7 @@ function buildRoutePath(hub: VerifiedIndiaHub): string {
 export function IndiaDistributionMap() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useGsapReducedMotion();
   const [hoveredHubId, setHoveredHubId] = useState<VerifiedIndiaHub['id'] | null>(null);
   const [pinnedHubId, setPinnedHubId] = useState<VerifiedIndiaHub['id'] | null>(null);
 
@@ -131,34 +136,22 @@ export function IndiaDistributionMap() {
     return () => window.clearTimeout(t);
   }, [activeHub]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.22 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  useGsapScrollScope(
+    containerRef,
+    () => {
+      const el = containerRef.current;
+      if (!el) return;
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 82%',
+        end: 'bottom 14%',
+        onEnter: () => setInView(true),
+        onEnterBack: () => setInView(true),
+        onLeaveBack: () => setInView(false),
+      });
+    },
+    [],
+  );
 
   const routesDrawn = inView || reducedMotion;
   const isHyderabadFocused = activeHubId === 'hyderabad';
@@ -187,23 +180,23 @@ export function IndiaDistributionMap() {
         }}
       >
         {/* Subtle Architectural Cartographic Frame */}
-        <div className="relative rounded-[6px] bg-[#F7EFE2] border border-[#C49A52]/34 px-3 py-5 sm:px-8 sm:py-8 shadow-[0_24px_60px_-34px_rgba(75,16,29,0.22)]">
+        <div className="relative rounded-[6px] bg-[#F7EFE2] border border-[#C49A52]/34 px-4 py-6 sm:px-8 sm:py-8 shadow-[0_24px_60px_-34px_rgba(75,16,29,0.22)]">
           {/* Fine Corner Registration Marks */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-[#C49A52]/65"
+            className="pointer-events-none absolute top-2 left-2 w-4 h-4 border-t border-l border-[#C49A52]/65"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-[#C49A52]/65"
+            className="pointer-events-none absolute top-2 right-2 w-4 h-4 border-t border-r border-[#C49A52]/65"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b border-l border-[#C49A52]/65"
+            className="pointer-events-none absolute bottom-2 left-2 w-4 h-4 border-b border-l border-[#C49A52]/65"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-[#C49A52]/65"
+            className="pointer-events-none absolute bottom-2 right-2 w-4 h-4 border-b border-r border-[#C49A52]/65"
           />
 
           <svg
@@ -573,16 +566,16 @@ export function IndiaDistributionMap() {
                     backgroundColor: displayedHub.isHq ? '#4B101D' : '#C49A52',
                   }}
                 />
-                <div className="p-3.5 space-y-1.5">
+                <div className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2E]">
+                      <p className="type-kicker-sm text-[#7B1E2E]">
                         {displayedHub.role}
                       </p>
-                      <h3 className="font-display text-xl font-semibold leading-tight text-[#231510]">
+                      <h3 className="type-subsection-title text-[#231510]">
                         {displayedHub.city}
                         {displayedHub.alternateName ? ` (${displayedHub.alternateName})` : ''}
-                        <span className="font-sans text-xs font-normal text-[#5F5047]">
+                        <span className="type-meta text-[#574C45]">
                           {' '}· {displayedHub.state}
                         </span>
                       </h3>
@@ -593,13 +586,13 @@ export function IndiaDistributionMap() {
                         type="button"
                         onClick={() => setPinnedHubId(null)}
                         aria-label="Close location details"
-                        className="p-1 -mr-1 text-[#5F5047] hover:text-[#231510] cursor-pointer shrink-0"
+                        className="p-1 -mr-1 text-[#574C45] hover:text-[#231510] cursor-pointer shrink-0"
                       >
-                        <X className="w-3.5 h-3.5" strokeWidth={1.7} />
+                        <X className="w-4 h-4" strokeWidth={1.7} />
                       </button>
                     )}
                   </div>
-                  <p className="font-sans text-[12px] leading-relaxed text-[#5F5047]">
+                  <p className="type-body-sm text-[#574C45]">
                     {displayedHub.detail}
                   </p>
                 </div>
@@ -609,12 +602,12 @@ export function IndiaDistributionMap() {
         </div>
       </div>
 
-      {/* Discreet Single-Row Verified Locations Bar (Zero Clutter, Effortless Keyboard/Mobile Access) */}
-      <div className="mt-6 w-full max-w-2xl flex flex-col items-center gap-3 text-center">
+      {/* Discreet Single-Row Verified Locations Bar */}
+      <div className="mt-6 w-full max-w-2xl flex flex-col items-center gap-4 text-center">
         <div
           role="group"
           aria-label="Inspect verified Indian hubs"
-          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
         >
           {VERIFIED_INDIA_HUBS.map((hub) => {
             const active = activeHubId === hub.id;
@@ -631,10 +624,10 @@ export function IndiaDistributionMap() {
                 onClick={() =>
                   setPinnedHubId((prev) => (prev === hub.id ? null : hub.id))
                 }
-                className={`inline-flex items-center gap-2 py-1 text-[12.5px] font-sans tracking-[0.03em] border-b transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 py-1 type-btn-sm border-b whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'text-[#4B101D] border-[#4B101D] font-semibold'
-                    : 'text-[#5F5047] border-transparent hover:text-[#4B101D]'
+                    : 'text-[#574C45] border-transparent hover:text-[#4B101D] font-medium'
                 }`}
               >
                 <span
@@ -654,7 +647,7 @@ export function IndiaDistributionMap() {
           })}
         </div>
 
-        <p className="font-sans text-[12px] text-[#5F5047]/85">
+        <p className="type-meta text-[#574C45]">
           Hover or tap Hyderabad or any regional office &amp; warehouse to inspect verified distribution links
         </p>
       </div>
