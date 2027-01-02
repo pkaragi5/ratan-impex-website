@@ -342,7 +342,7 @@ export function AboutOpeningHero({
               Home
             </a>
             <span aria-hidden="true" className="text-[#B49A70]/60">/</span>
-            <span className="text-[#E4D5BA] font-medium">About Us</span>
+            <span className="text-[#E4D5BA] font-medium">Who We Are</span>
           </nav>
 
           <h1

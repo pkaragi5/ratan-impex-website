@@ -68,7 +68,7 @@ export function resolveStaticRouteSeo(pathname: string): SeoConfig {
 
   if (pathname === '/about' || pathname === '/about-us') {
     return {
-      title: 'About Us | Ratan Impex Pvt. Ltd. — Est. 2009',
+      title: 'Who We Are | Ratan Impex Pvt. Ltd. — Est. 2009',
       description:
         'Founded in Hyderabad in 2009, Ratan Impex Pvt. Ltd. imports and distributes international confectionery, biscuits and beverages to businesses across India.',
       canonicalPath: '/about-us',

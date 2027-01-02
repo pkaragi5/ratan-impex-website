@@ -14,7 +14,7 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
-  { label: 'About Us', path: '/about-us/' },
+  { label: 'Who We Are', path: '/about-us/' },
   { label: 'Our Products', path: '/our-products/' },
   { label: 'Our Team', path: '/our-team/' },
   { label: 'Our Network', path: '/our-network/' },

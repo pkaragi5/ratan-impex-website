@@ -50,7 +50,7 @@ export const EXHIBITION_SPACES: Readonly<Record<ExhibitionSpaceId, ExhibitionSpa
     id: 'about',
     order: 2,
     indexLabel: '02',
-    title: 'About Us',
+    title: 'Who We Are',
     motifName: 'Heritage Reveal',
     kicker: 'Ratan Impex Pvt. Ltd. · Founded 2009',
     surfaceTone: 'burgundy',

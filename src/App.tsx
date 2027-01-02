@@ -129,6 +129,41 @@ function readLocation(): LocationState {
   };
 }
 
+/**
+ * Synchronously resets scroll position to the very top (0, 0), bypassing
+ * global `html { scroll-behavior: smooth; }` so route changes never animate
+ * slowly upward or stall mid-page.
+ */
+function scrollToTopInstant(): void {
+  if (typeof window === 'undefined') return;
+  const html = document.documentElement;
+  const prevScrollBehavior = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  html.scrollTop = 0;
+  document.body.scrollTop = 0;
+  void html.scrollTop;
+  html.style.scrollBehavior = prevScrollBehavior;
+}
+
+/**
+ * Placed inside `<Suspense>` so that even when a lazy page chunk suspends,
+ * scroll resets to the top the exact moment the destination page commits.
+ */
+function RouteScrollReset({ routeKey }: { routeKey: string }) {
+  useLayoutEffect(() => {
+    scrollToTopInstant();
+    const rafId = window.requestAnimationFrame(() => {
+      if (window.scrollY !== 0) {
+        scrollToTopInstant();
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [routeKey]);
+
+  return null;
+}
+
 export default function App() {
   const [location, setLocation] = useState<LocationState>(() => readLocation());
   const [shortlistedBrands, setShortlistedBrands] = useState<string[]>([]);
@@ -188,8 +223,8 @@ export default function App() {
         }
         setMorphSession(null);
         transitionLockRef.current.active = false;
+        scrollToTopInstant();
         setLocation({ pathname: nextPath, search: nextSearch });
-        window.scrollTo({ top: 0, behavior: 'auto' });
         return;
       }
 
@@ -209,8 +244,8 @@ export default function App() {
         const mainEl = mainRef.current;
         if (!mainEl) {
           transitionLockRef.current.active = false;
+          scrollToTopInstant();
           setLocation({ pathname: nextPath, search: nextSearch });
-          window.scrollTo({ top: 0, behavior: 'auto' });
           return;
         }
 
@@ -225,7 +260,7 @@ export default function App() {
           toSnapshots: null,
         });
 
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        scrollToTopInstant();
         setLocation({ pathname: nextPath, search: nextSearch });
       });
     },
@@ -288,6 +323,13 @@ export default function App() {
 
   useEffect(() => {
     initGA4();
+    const prevScrollRestoration =
+      'scrollRestoration' in window.history
+        ? window.history.scrollRestoration
+        : null;
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
     const onPopState = () => {
       const next = readLocation();
       executeSpatialRouteSwitch(next.pathname, next.search, 'pop');
@@ -295,6 +337,9 @@ export default function App() {
     window.addEventListener('popstate', onPopState);
     return () => {
       window.removeEventListener('popstate', onPopState);
+      if (prevScrollRestoration && 'scrollRestoration' in window.history) {
+        window.history.scrollRestoration = prevScrollRestoration;
+      }
     };
   }, [executeSpatialRouteSwitch]);
 
@@ -592,6 +637,7 @@ export default function App() {
         <Suspense
           fallback={<div className="min-h-screen bg-[#F4EFE5]" aria-busy="true" />}
         >
+          <RouteScrollReset routeKey={`${location.pathname}${location.search}`} />
           {renderPage()}
         </Suspense>
       </main>
