@@ -132,7 +132,7 @@ function PinnedMiniaturePlate({
         }}
       />
 
-      <div className="px-2 pb-2 flex justify-center [perspective:1100px]">
+      <div className="px-3 xl:px-4 pb-2 flex justify-center [perspective:1100px]">
         <div
           ref={(el) => registerRefs(sceneIndex, { diorama: el })}
           className="relative z-10 w-full aspect-square max-w-[200px] xl:max-w-[228px] flex items-center justify-center will-change-transform [transform-style:preserve-3d]"
@@ -352,7 +352,7 @@ export function RetailReachExhibition() {
         const dY = sampleStops(
           p,
           isFirst ? [0, end, 0.9, 1] : [start, end, 0.9, 1],
-          isFirst ? [10, 0, -2, -2] : [30, 0, -1, 0],
+          isFirst ? [10, 0, 0, 0] : [30, 0, 0, 0],
         );
         const dScale = sampleStops(
           p,
@@ -537,7 +537,7 @@ export function RetailReachExhibition() {
               {editorialMasthead}
 
               <div className="relative pt-2">
-                <div className="grid grid-cols-2 gap-8 items-start">
+                <div className="grid grid-cols-4 gap-0 items-start">
                   {RETAIL_SCENES.map((scene, idx) => (
                     <PinnedMiniaturePlate
                       key={scene.id}
@@ -595,7 +595,7 @@ export function RetailReachExhibition() {
         >
           {editorialMasthead}
 
-          <div className="grid grid-cols-2 gap-8 items-start">
+          <div className="grid grid-cols-4 gap-0 items-start">
             {RETAIL_SCENES.map((scene, idx) => (
               <PinnedMiniaturePlate
                 key={scene.id}

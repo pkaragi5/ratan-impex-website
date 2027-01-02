@@ -1,17 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
-import {
-  CinematicOpeningHero,
-  type HeroExhibitionBridge,
-} from '../components/CinematicOpeningHero';
+import { CinematicVideoHero } from '../components/CinematicVideoHero';
 import { CurvedSectionTransition } from '../components/CurvedSectionTransition';
 import { HomepageIntroShowcase } from '../components/HomepageIntroShowcase';
 import { RetailReachExhibition } from '../components/RetailReachExhibition';
-import {
-  VintageHangingGallery,
-  type HangingGalleryHandoverBridge,
-  type HangingSlotTarget,
-} from '../components/VintageHangingGallery';
+import { VintageHangingGallery } from '../components/VintageHangingGallery';
 import {
   ScrollScrubItem,
   ScrollScrubMaskLine,
@@ -31,11 +24,7 @@ import {
 } from '../data/catalogueSummary';
 import type { CatalogueProduct, EnquiryCartItem } from '../data/catalogue';
 import editorialCacaoStillLifeImg from '../assets/images/editorial_cacao_stilllife_1798637625596.jpg';
-import {
-  gsap,
-  useGsapReducedMotion,
-  useGsapScrollScope,
-} from '../utils/gsapMotion';
+import { gsap, useGsapScrollScope } from '../utils/gsapMotion';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -142,50 +131,6 @@ export function HomePage({
 }: HomePageProps) {
   const shortlistedBrandsRef = useRef(shortlistedBrands);
   shortlistedBrandsRef.current = shortlistedBrands;
-  const reducedMotion = useGsapReducedMotion();
-
-  const scrollTrackRef = useRef<HTMLDivElement | null>(null);
-  const stickyStageRef = useRef<HTMLDivElement | null>(null);
-  const galleryBackdropRef = useRef<HTMLDivElement | null>(null);
-  const galleryCallbacksRef = useRef<{
-    setHandoverProgress: (p: number) => void;
-    measureTargets: (el: HTMLElement) => Map<string, HangingSlotTarget>;
-  } | null>(null);
-  const [galleryLayoutTick, setGalleryLayoutTick] = useState(0);
-
-  const handoverBridge = useMemo<HangingGalleryHandoverBridge>(
-    () => ({
-      registerGalleryCallbacks: (callbacks) => {
-        galleryCallbacksRef.current = callbacks;
-        setGalleryLayoutTick((t) => t + 1);
-        return () => {
-          if (galleryCallbacksRef.current === callbacks) {
-            galleryCallbacksRef.current = null;
-          }
-        };
-      },
-      onGalleryLayoutChange: () => {
-        setGalleryLayoutTick((t) => t + 1);
-      },
-    }),
-    [],
-  );
-
-  const exhibitionBridge = useMemo<HeroExhibitionBridge>(
-    () => ({
-      scrollTrackRef,
-      stickyStageRef,
-      galleryBackdropRef,
-      setGalleryProgress: (p: number) => {
-        galleryCallbacksRef.current?.setHandoverProgress(p);
-      },
-      measureGalleryTargets: (containerEl: HTMLElement) =>
-        galleryCallbacksRef.current?.measureTargets(containerEl) ??
-        new Map<string, HangingSlotTarget>(),
-      galleryLayoutTick,
-    }),
-    [galleryLayoutTick],
-  );
 
   const brandsSectionRef = useRef<HTMLElement | null>(null);
   const brandsExitWrapRef = useRef<HTMLDivElement | null>(null);
@@ -261,54 +206,16 @@ export function HomePage({
     onNavigate('/contact/');
   }, [onNavigate]);
 
-  const handleSelectProduct = useCallback(
-    (path: string) => {
-      onNavigate(path);
-    },
-    [onNavigate],
-  );
-
   return (
     <div className="relative bg-[#F4EFE5] text-[#28231F]">
-      {/* SECTIONS 01 -> 02 — DIRECT SCROLL TRANSITION FROM HERO TO HANGING TASTING GALLERY */}
-      {reducedMotion ? (
-        <>
-          <CinematicOpeningHero
-            onExplorePortfolio={handleExplorePortfolio}
-            onGetInTouch={handleGetInTouch}
-            onSelectProduct={handleSelectProduct}
-          />
-          <CurvedSectionTransition variant="ivory-to-parchment" direction="left" fadeUpperEdge />
-          <VintageHangingGallery onNavigate={onNavigate} />
-        </>
-      ) : (
-        <div
-          ref={scrollTrackRef}
-          className="relative z-[6] h-[250svh] min-h-[1950px] sm:min-h-[2150px] lg:min-h-[2300px]"
-        >
-          <div
-            ref={stickyStageRef}
-            className="sticky top-0 w-full min-h-[100svh] overflow-x-clip bg-[linear-gradient(180deg,#F9F5EE_0%,#F6F1E8_74%,#F4EFE5_100%)]"
-          >
-            <div
-              ref={galleryBackdropRef}
-              aria-hidden="true"
-              style={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#EAE1D1_0%,#EAE0CF_48%,#E7DDCC_100%)] will-change-opacity"
-            />
-            <VintageHangingGallery
-              onNavigate={onNavigate}
-              handoverBridge={handoverBridge}
-            />
-            <CinematicOpeningHero
-              onExplorePortfolio={handleExplorePortfolio}
-              onGetInTouch={handleGetInTouch}
-              onSelectProduct={handleSelectProduct}
-              exhibitionBridge={exhibitionBridge}
-            />
-          </div>
-        </div>
-      )}
+      {/* SECTION 01 — FULL-WIDTH CINEMATIC VIDEO HERO */}
+      <CinematicVideoHero
+        onExplorePortfolio={handleExplorePortfolio}
+        onPartnerWithUs={handleGetInTouch}
+      />
+
+      {/* SECTION 02 — THE HANGING TASTING GALLERY */}
+      <VintageHangingGallery onNavigate={onNavigate} />
 
       {/* CURVED GRADIENT BLEND 02 — HANGING GALLERY (#E7DDCC) -> BRAND PORTFOLIO (#F4EFE5) */}
       <CurvedSectionTransition variant="sand-to-ivory" direction="right" />

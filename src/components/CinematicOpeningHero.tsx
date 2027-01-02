@@ -30,7 +30,7 @@ export interface HeroExhibitionBridge {
   galleryBackdropRef: RefObject<HTMLDivElement | null>;
   setGalleryProgress: (p: number) => void;
   measureGalleryTargets: (containerEl: HTMLElement) => Map<string, HangingSlotTarget>;
-  galleryLayoutTick: number;
+  subscribeGalleryLayout: (listener: () => void) => () => void;
 }
 
 export interface CinematicOpeningHeroProps {
@@ -825,20 +825,6 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
     const sectionEl = sectionRef.current;
     if (!trackEl || !sectionEl) return;
 
-    const handleRelayout = () => {
-      measureHeroLayout();
-      applyHeroScrollProgress(scrollProgressRef.current);
-      ScrollTrigger.refresh();
-    };
-
-    const resizeObserver = new ResizeObserver(handleRelayout);
-    resizeObserver.observe(sectionEl);
-    if (exhibitionBridge?.stickyStageRef.current) {
-      resizeObserver.observe(exhibitionBridge.stickyStageRef.current);
-    }
-
-    applyHeroScrollProgress(scrollProgressRef.current);
-
     const stInstance = ScrollTrigger.create({
       trigger: trackEl,
       start: 'top top',
@@ -847,22 +833,48 @@ export const CinematicOpeningHero = memo(function CinematicOpeningHero({
       onUpdate: (self) => {
         applyHeroScrollProgress(self.progress);
       },
+      onRefresh: (self) => {
+        measureHeroLayout();
+        applyHeroScrollProgress(self.progress);
+      },
     });
 
+    let relayoutRafId = 0;
+    const scheduleRelayout = () => {
+      if (relayoutRafId) return;
+      relayoutRafId = window.requestAnimationFrame(() => {
+        relayoutRafId = 0;
+        measureHeroLayout();
+        ScrollTrigger.refresh();
+        applyHeroScrollProgress(stInstance.progress);
+      });
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleRelayout);
+    resizeObserver.observe(sectionEl);
+    if (exhibitionBridge?.stickyStageRef.current) {
+      resizeObserver.observe(exhibitionBridge.stickyStageRef.current);
+    }
+
+    window.addEventListener('resize', scheduleRelayout, { passive: true });
+    window.addEventListener('orientationchange', scheduleRelayout, { passive: true });
+    const unsubscribeGalleryLayout =
+      exhibitionBridge?.subscribeGalleryLayout(scheduleRelayout);
+
     ScrollTrigger.refresh();
+    applyHeroScrollProgress(stInstance.progress);
 
     return () => {
+      if (relayoutRafId) {
+        window.cancelAnimationFrame(relayoutRafId);
+      }
+      unsubscribeGalleryLayout?.();
+      window.removeEventListener('resize', scheduleRelayout);
+      window.removeEventListener('orientationchange', scheduleRelayout);
       resizeObserver.disconnect();
       stInstance.kill();
     };
   }, [prefersReducedMotion, measureHeroLayout, applyHeroScrollProgress, exhibitionBridge]);
-
-  // Refresh gallery target measurements whenever gallery responsive layout updates
-  useEffect(() => {
-    if (!exhibitionBridge || prefersReducedMotion) return;
-    measureHeroLayout();
-    applyHeroScrollProgress(scrollProgressRef.current);
-  }, [exhibitionBridge?.galleryLayoutTick, exhibitionBridge, prefersReducedMotion, measureHeroLayout, applyHeroScrollProgress]);
 
   const handleScrollToGallery = useCallback(
     (e: ReactMouseEvent<HTMLAnchorElement>) => {

@@ -230,7 +230,10 @@ const FALLBACK_BLUEPRINT: ExhibitionSlotBlueprint = {
 const CANONICAL_WALL_W = 1320;
 const TABLET_WALL_W = 980;
 const CANONICAL_LOOP_W = 2940;
-const CANONICAL_WALL_H = 528;
+const CANONICAL_MAX_DROP_AND_FRAME = 422;
+const CANONICAL_BOTTOM_PAD = 36;
+const MOBILE_MAX_W = 270;
+const MOBILE_MAX_DROP_AND_FRAME = 356;
 const RAIL_AXIS_Y = 26;
 
 /** Calm, unhurried architectural rail travel (px/sec right-to-left) */
@@ -326,11 +329,13 @@ function TrackSpotlightFixture({
   aimDeg,
   intensity,
   isBoosted,
+  washHeightPx = 460,
 }: {
   leftPx: number;
   aimDeg: number;
   intensity: number;
   isBoosted: boolean;
+  washHeightPx?: number;
 }) {
   const effectiveIntensity = Math.min(0.92, intensity * 0.68 + (isBoosted ? 0.24 : 0));
 
@@ -363,8 +368,9 @@ function TrackSpotlightFixture({
 
       {/* Soft architectural travertine gallery light wash */}
       <div
-        className="pointer-events-none absolute top-[18px] left-1/2 w-[360px] h-[510px] origin-top transition-[transform,opacity] duration-450 ease-out"
+        className="pointer-events-none absolute top-[18px] left-1/2 w-[260px] lg:w-[360px] origin-top transition-[transform,opacity] duration-450 ease-out"
         style={{
+          height: `${Math.max(220, Math.round(washHeightPx))}px`,
           transform: `translateX(-50%) rotate(${aimDeg * 1.04}deg) scale(${isBoosted ? 1.05 : 1})`,
           opacity: effectiveIntensity,
           background:
@@ -390,7 +396,7 @@ function BrassCableSuspension({
   const uid = useId();
   const brassGradId = `riExBrass-${uid}`;
   const plateGradId = `riExPlate-${uid}`;
-  const wireLen = Math.max(12, Math.round(cableLengthPx));
+  const wireLen = Math.max(24, Math.round(cableLengthPx));
 
   return (
     <div
@@ -399,13 +405,16 @@ function BrassCableSuspension({
       style={{ height: `${wireLen}px` }}
     >
       {/* Track runner carriage */}
-      <div className="relative z-20 -mt-[6px] flex flex-col items-center shrink-0">
+      <div
+        data-rail-carriage="true"
+        className="relative z-20 -mt-[5.5px] flex flex-col items-center shrink-0"
+      >
         <span className="w-4 h-[8px] rounded-[2px] bg-gradient-to-r from-[#5E492D] via-[#EFE3C8] to-[#564328] border border-[#4D3B22]/50 shadow-[0_2px_5px_rgba(30,21,14,0.26)]" />
         <span className="w-1.5 h-[3px] -mt-[0.5px] rounded-b-[1px] bg-gradient-to-r from-[#6B5434] via-[#E5D4B0] to-[#5F4B2E]" />
       </div>
 
       {/* Tensioned brushed-brass architectural suspension rod + wall cast shadow */}
-      <div className="relative flex-1 w-6 flex justify-center">
+      <div className="relative flex-1 min-h-[8px] w-6 flex justify-center">
         <span
           className="absolute inset-y-0 left-1/2 translate-x-[6px] w-[1.5px] blur-[1.6px]"
           style={{
@@ -621,6 +630,7 @@ function ExhibitionSpecimenFrame({
     onSelectFrame(instanceKey, product.id, index, 'mouse');
   };
 
+  const isCompact = frameHeight < 210 || frameWidth < 195;
   const focusScale = isFlipped ? 1.05 : isFocused ? 1.045 : 1;
   const focusLiftY = isFlipped ? -6 : isFocused ? -8 : 0;
 
@@ -745,7 +755,9 @@ function ExhibitionSpecimenFrame({
                 isHero ? 'ri-exhibition-frame-hero' : 'ri-exhibition-frame-recessed'
               } ${
                 isFocused || isFlipped ? 'ri-exhibition-frame-focused' : ''
-              } absolute inset-0 rounded-2xl overflow-hidden flex flex-col justify-between p-4 ${
+              } absolute inset-0 rounded-2xl overflow-hidden flex flex-col justify-between ${
+                isCompact ? 'p-2.5' : 'p-4'
+              } ${
                 isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
               }`}
             >
@@ -758,7 +770,9 @@ function ExhibitionSpecimenFrame({
               {/* Subtle brushed champagne-brass inner architectural reveal */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-[8px] rounded-xl border transition-colors duration-350 ${
+                className={`pointer-events-none absolute ${
+                  isCompact ? 'inset-[6px]' : 'inset-[8px]'
+                } rounded-xl border transition-colors duration-350 ${
                   isFocused
                     ? 'border-[#B49A70]/65 bg-[linear-gradient(180deg,rgba(255,253,248,0.34)_0%,rgba(244,236,222,0.12)_100%)]'
                     : isHero
@@ -770,14 +784,22 @@ function ExhibitionSpecimenFrame({
               {/* Warm honed limestone interior shelf base inside the lower vitrine */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-[9px] bottom-[9px] h-[54px] rounded-b-[11px] bg-gradient-to-t from-[#E5D8C2]/80 via-[#EFE6D6]/55 to-transparent border-t border-[#FFFFFF]/55"
+                className={`pointer-events-none absolute ${
+                  isCompact
+                    ? 'inset-x-[7px] bottom-[7px] h-[40px]'
+                    : 'inset-x-[9px] bottom-[9px] h-[54px]'
+                } rounded-b-[11px] bg-gradient-to-t from-[#E5D8C2]/80 via-[#EFE6D6]/55 to-transparent border-t border-[#FFFFFF]/55`}
               />
 
               {/* Centered Authentic Product Packaging Showcase */}
               <div
                 ref={onImageWellRef}
                 className={`relative z-10 flex-1 flex items-center justify-center min-h-0 ${
-                  isHero ? 'px-4 pt-4 pb-2' : 'px-4 pt-2 pb-2'
+                  isCompact
+                    ? 'px-2 pt-1.5 pb-1'
+                    : isHero
+                      ? 'px-4 pt-4 pb-2'
+                      : 'px-4 pt-2 pb-2'
                 }`}
               >
                 <div
@@ -827,7 +849,11 @@ function ExhibitionSpecimenFrame({
               </div>
 
               {/* Minimal Museum Nameplate (Brand & Product Name only) */}
-              <div className="relative z-10 px-2 pt-2 pb-1 border-t border-[#B49A70]/24 text-center">
+              <div
+                className={`relative z-10 ${
+                  isCompact ? 'px-1.5 pt-1.5 pb-0.5' : 'px-2 pt-2 pb-1'
+                } border-t border-[#B49A70]/24 text-center`}
+              >
                 <span
                   className={`block type-kicker-sm truncate transition-colors duration-250 ${
                     isFocused ? 'text-[#651F2D]' : 'text-[#574C45]'
@@ -835,7 +861,11 @@ function ExhibitionSpecimenFrame({
                 >
                   {product.brandName}
                 </span>
-                <span className="block mt-1 type-card-title text-[#28231F] truncate">
+                <span
+                  className={`block ${
+                    isCompact ? 'mt-0.5 text-[14px] leading-tight' : 'mt-1'
+                  } type-card-title text-[#28231F] truncate`}
+                >
                   {product.name}
                 </span>
               </div>
@@ -936,9 +966,13 @@ export function VintageHangingGallery({
   const [stageWidth, setStageWidth] = useState(() =>
     typeof window !== 'undefined' ? Math.min(1380, window.innerWidth) : 1320,
   );
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1440,
+  );
   const [viewportHeight, setViewportHeight] = useState(() =>
     typeof window !== 'undefined' ? window.innerHeight : 900,
   );
+  const [chromeHeight, setChromeHeight] = useState({ header: 72, ledger: 56 });
   const [nearViewport, setNearViewport] = useState(() => handoverActive);
   const [sectionVisible, setSectionVisible] = useState(() => handoverActive);
   const [tabVisible, setTabVisible] = useState(() =>
@@ -1011,40 +1045,78 @@ export function VintageHangingGallery({
   const trackWrapRef = useRef<HTMLDivElement | null>(null);
   const headerExitWrapRef = useRef<HTMLDivElement | null>(null);
   const ledgerExitWrapRef = useRef<HTMLDivElement | null>(null);
-  const depthParallaxRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const stageEntranceWrapRef = useRef<HTMLDivElement | null>(null);
 
-  const isMobile = stageWidth < 640;
-  const isTablet = stageWidth >= 640 && stageWidth < 1024;
+  const isMobile = viewportWidth < 640;
+  const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
 
   const wallMetrics = useMemo(() => {
+    const safeStageW = Math.max(280, stageWidth);
+    const topSafePad = isMobile ? 96 : isTablet ? 112 : 116;
+    const bottomSafePad = isMobile ? 24 : isTablet ? 28 : 32;
+    const headerGap = isMobile ? 16 : isTablet ? 20 : 24;
+    const ledgerGap = isMobile ? 12 : 16;
+    const mobileDotsReserve = isMobile ? 40 : 0;
+    const reservedVertical =
+      topSafePad +
+      bottomSafePad +
+      chromeHeight.header +
+      headerGap +
+      chromeHeight.ledger +
+      ledgerGap +
+      mobileDotsReserve;
+    const availableStageH = viewportHeight - reservedVertical;
+
     if (isMobile) {
-      const mobileStride = Math.max(296, Math.min(340, stageWidth * 0.86));
+      const targetStageH = Math.max(248, Math.min(430, availableStageH));
+      const scaleByW = Math.min(276, safeStageW * 0.72) / MOBILE_MAX_W;
+      const scaleByH =
+        (targetStageH - RAIL_AXIS_Y - 24) / MOBILE_MAX_DROP_AND_FRAME;
+      const mobileScale = Math.max(0.52, Math.min(1.02, scaleByW, scaleByH));
+      const scaledMaxCardW = Math.round(MOBILE_MAX_W * mobileScale);
+      const mobileGap = Math.max(24, Math.min(52, Math.round(safeStageW * 0.095)));
+      const mobileStride = scaledMaxCardW + mobileGap;
+      const stageHeight = Math.ceil(
+        RAIL_AXIS_Y + MOBILE_MAX_DROP_AND_FRAME * mobileScale + 24,
+      );
+
       return {
         isMobile: true as const,
-        scale: 1,
+        scale: mobileScale,
         offsetX: 0,
-        wallWidth: stageWidth,
+        wallWidth: safeStageW,
         loopWidth: count * mobileStride,
         copyCount: 1,
-        stageHeight: 418,
+        stageHeight,
         mobileStride,
       };
     }
 
-    // Tablet presents three prominent vitrines centered cleanly across the stage
+    // Tablet presents three prominent vitrines centered symmetrically across the stage;
+    // Desktop presents the full four-vitrine architectural elevation.
     const spanW = isTablet ? TABLET_WALL_W : CANONICAL_WALL_W;
-    const availableH = Math.max(380, Math.min(548, viewportHeight - 280));
-    const scale = Math.min(stageWidth / spanW, availableH / CANONICAL_WALL_H);
+    const targetStageH = Math.max(260, Math.min(516, availableStageH));
+    const scaleByW = safeStageW / spanW;
+    const scaleByH =
+      (targetStageH - RAIL_AXIS_Y) /
+      (CANONICAL_MAX_DROP_AND_FRAME + CANONICAL_BOTTOM_PAD);
+    const scale = Math.max(0.46, Math.min(1.04, scaleByW, scaleByH));
     const scaledW = CANONICAL_WALL_W * scale;
     const loopWidth = CANONICAL_LOOP_W * scale;
-    const scaledH = Math.round(CANONICAL_WALL_H * scale);
+    const stageHeight = Math.ceil(
+      RAIL_AXIS_Y +
+        (CANONICAL_MAX_DROP_AND_FRAME + CANONICAL_BOTTOM_PAD) * scale,
+    );
     const offsetX = isTablet
-      ? Math.max(0, stageWidth * 0.5 - 501 * scale)
-      : Math.max(0, (stageWidth - scaledW) * 0.5);
+      ? safeStageW * 0.5 - 501 * scale
+      : (safeStageW - scaledW) * 0.5;
 
     const copyCount = reducedMotion
       ? 1
-      : Math.max(2, Math.ceil((stageWidth + 640) / Math.max(900, loopWidth)) + 1);
+      : Math.max(
+          2,
+          Math.ceil((safeStageW + 640 * scale) / Math.max(700, loopWidth)) + 1,
+        );
 
     return {
       isMobile: false as const,
@@ -1053,15 +1125,51 @@ export function VintageHangingGallery({
       wallWidth: scaledW,
       loopWidth,
       copyCount,
-      stageHeight: scaledH,
+      stageHeight,
       mobileStride: 312,
     };
-  }, [isMobile, isTablet, stageWidth, viewportHeight, reducedMotion, count]);
+  }, [
+    isMobile,
+    isTablet,
+    stageWidth,
+    viewportHeight,
+    chromeHeight.header,
+    chromeHeight.ledger,
+    reducedMotion,
+    count,
+  ]);
 
+  const activeSpotlights = useMemo(() => {
+    if (wallMetrics.isMobile) return [];
+    const candidates = isTablet ? TRACK_SPOTLIGHTS.slice(0, 3) : TRACK_SPOTLIGHTS;
+    const minX = 40;
+    const maxX = Math.max(minX + 1, stageWidth - 40);
+    return candidates
+      .map((spot) => ({
+        ...spot,
+        leftPx: wallMetrics.offsetX + spot.cx * wallMetrics.scale,
+      }))
+      .filter((spot) => spot.leftPx >= minX && spot.leftPx <= maxX);
+  }, [wallMetrics.isMobile, wallMetrics.offsetX, wallMetrics.scale, isTablet, stageWidth]);
+
+  // Synchronize refs during render so useLayoutEffect always reads fresh metrics
   const wallMetricsRef = useRef(wallMetrics);
-  useEffect(() => {
-    wallMetricsRef.current = wallMetrics;
-  }, [wallMetrics]);
+  wallMetricsRef.current = wallMetrics;
+
+  const activeSpotlightsRef = useRef(activeSpotlights);
+  activeSpotlightsRef.current = activeSpotlights;
+
+  const prevMetricsRef = useRef<{
+    isMobile: boolean;
+    scale: number;
+    loopWidth: number;
+    mobileStride: number;
+  }>({
+    isMobile: wallMetrics.isMobile,
+    scale: wallMetrics.scale,
+    loopWidth: wallMetrics.loopWidth,
+    mobileStride: wallMetrics.mobileStride,
+  });
 
   useEffect(() => {
     const sectionEl = sectionRef.current;
@@ -1082,6 +1190,7 @@ export function VintageHangingGallery({
                 start: 'top 95%',
                 end: 'top 45%',
                 scrub: 0.45,
+                invalidateOnRefresh: true,
               },
             },
           );
@@ -1100,25 +1209,51 @@ export function VintageHangingGallery({
                 start: 'top 84%',
                 end: 'top 38%',
                 scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+
+        if (stageEntranceWrapRef.current) {
+          gsap.fromTo(
+            stageEntranceWrapRef.current,
+            { y: 18, opacity: 0.35 },
+            {
+              y: 0,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sectionEl,
+                start: 'top 90%',
+                end: 'top 34%',
+                scrub: 0.45,
+                invalidateOnRefresh: true,
               },
             },
           );
         }
       }
 
+      const exitTriggerEl =
+        handoverActive && sectionEl.parentElement?.parentElement
+          ? sectionEl.parentElement.parentElement
+          : sectionEl;
+
       if (headerExitWrapRef.current) {
         gsap.fromTo(
           headerExitWrapRef.current,
           { y: 0, opacity: 1 },
           {
-            y: -24,
-            opacity: 0.38,
+            y: -16,
+            opacity: 0.42,
             ease: 'none',
             scrollTrigger: {
-              trigger: sectionEl,
-              start: 'bottom 88%',
-              end: 'bottom 10%',
+              trigger: exitTriggerEl,
+              start: 'bottom 92%',
+              end: 'bottom 12%',
               scrub: 0.45,
+              invalidateOnRefresh: true,
             },
           },
         );
@@ -1129,60 +1264,23 @@ export function VintageHangingGallery({
           ledgerExitWrapRef.current,
           { y: 0, opacity: 1 },
           {
-            y: -16,
-            opacity: 0.42,
+            y: -12,
+            opacity: 0.45,
             ease: 'none',
             scrollTrigger: {
-              trigger: sectionEl,
-              start: 'bottom 88%',
-              end: 'bottom 10%',
+              trigger: exitTriggerEl,
+              start: 'bottom 92%',
+              end: 'bottom 12%',
               scrub: 0.45,
+              invalidateOnRefresh: true,
             },
           },
         );
       }
-
-      if (!wallMetrics.isMobile) {
-        depthParallaxRefs.current.forEach((node) => {
-          const parallaxY = Number(node.dataset.parallaxY ?? '0');
-          if (!handoverActive) {
-            gsap.fromTo(
-              node,
-              { y: -20, opacity: 0.35 },
-              {
-                y: 0,
-                opacity: 1,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: sectionEl,
-                  start: 'top 90%',
-                  end: 'top 30%',
-                  scrub: 0.45,
-                },
-              },
-            );
-          } else if (parallaxY !== 0) {
-            gsap.fromTo(
-              node,
-              { y: 0 },
-              {
-                y: parallaxY,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: sectionEl,
-                  start: 'bottom 95%',
-                  end: 'bottom 8%',
-                  scrub: 0.45,
-                },
-              },
-            );
-          }
-        });
-      }
     }, sectionEl);
 
     return () => ctx.revert();
-  }, [handoverActive, reducedMotion, wallMetrics.isMobile]);
+  }, [handoverActive, reducedMotion]);
 
   const renderedInstances = useMemo(() => {
     const copies = wallMetrics.copyCount;
@@ -1216,33 +1314,58 @@ export function VintageHangingGallery({
   }, [wallMetrics.copyCount, count, products]);
 
   const renderedInstancesRef = useRef(renderedInstances);
-  useEffect(() => {
-    renderedInstancesRef.current = renderedInstances;
-  }, [renderedInstances]);
+  renderedInstancesRef.current = renderedInstances;
 
   useEffect(() => {
-    const node = stageRef.current;
-    if (!node) return;
+    const stageNode = stageRef.current;
+    if (!stageNode) return;
 
-    const updateDimensions = () => {
-      if (node.clientWidth > 0) setStageWidth(node.clientWidth);
-      setViewportHeight(window.innerHeight);
-      handoverBridge?.onGalleryLayoutChange?.();
+    let rafId = 0;
+    const measureLayout = () => {
+      rafId = 0;
+      const nextStageW = Math.round(stageNode.clientWidth);
+      const nextVw = window.innerWidth;
+      const nextVh = window.innerHeight;
+      const nextHeaderH = Math.round(headerExitWrapRef.current?.offsetHeight ?? 72);
+      const nextLedgerH = Math.round(ledgerExitWrapRef.current?.offsetHeight ?? 56);
+
+      if (nextStageW > 0) {
+        setStageWidth((prev) => (prev === nextStageW ? prev : nextStageW));
+      }
+      setViewportWidth((prev) => (prev === nextVw ? prev : nextVw));
+      setViewportHeight((prev) => (prev === nextVh ? prev : nextVh));
+      setChromeHeight((prev) =>
+        Math.abs(prev.header - nextHeaderH) <= 1 && Math.abs(prev.ledger - nextLedgerH) <= 1
+          ? prev
+          : { header: nextHeaderH, ledger: nextLedgerH },
+      );
     };
-    updateDimensions();
 
-    window.addEventListener('resize', updateDimensions, { passive: true });
-    if (typeof ResizeObserver === 'undefined') {
-      return () => window.removeEventListener('resize', updateDimensions);
+    const scheduleMeasure = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(measureLayout);
+    };
+
+    measureLayout();
+
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    window.addEventListener('orientationchange', scheduleMeasure, { passive: true });
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(scheduleMeasure);
+      observer.observe(stageNode);
+      if (headerExitWrapRef.current) observer.observe(headerExitWrapRef.current);
+      if (ledgerExitWrapRef.current) observer.observe(ledgerExitWrapRef.current);
     }
 
-    const observer = new ResizeObserver(updateDimensions);
-    observer.observe(node);
     return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', updateDimensions);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('orientationchange', scheduleMeasure);
     };
-  }, [handoverBridge]);
+  }, []);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -1376,7 +1499,8 @@ export function VintageHangingGallery({
           const focusWeight = Math.pow(Math.cos(norm * Math.PI * 0.5), 1.35);
           const scale = 0.84 + focusWeight * 0.16;
           const centerX = halfWidth + dx;
-          const x = centerX - inst.bp.mobile.w * 0.5;
+          const frameW = Math.round(inst.bp.mobile.w * metrics.scale);
+          const x = centerX - frameW * 0.5;
           kin.liveCenterX = centerX;
 
           const baseZ = Math.round(12 + focusWeight * 20);
@@ -1397,7 +1521,7 @@ export function VintageHangingGallery({
             const calmFloatY =
               reducedMotion || ramp < 0.004
                 ? 0
-                : Math.sin(tSec * 1.15 + inst.phaseRad) * -1.4 * ramp;
+                : Math.sin(tSec * 1.15 + inst.phaseRad) * -1.1 * ramp;
             pendulumEl.style.transform = `translate3d(0px, ${calmFloatY.toFixed(2)}px, 0px)`;
           }
         }
@@ -1418,7 +1542,7 @@ export function VintageHangingGallery({
       if (advanceClock) {
         if (canRunLiveMotion) {
           railOffsetRef.current += DESKTOP_RAIL_SPEED_PX * ramp * dt;
-          if (railOffsetRef.current > totalTrackW * 16) {
+          if (railOffsetRef.current >= totalTrackW * 16) {
             railOffsetRef.current -= totalTrackW * 16;
           }
         } else if (handoverActive && p < 0.86 && Math.abs(railOffsetRef.current) > 0.05) {
@@ -1501,17 +1625,21 @@ export function VintageHangingGallery({
           continue;
         }
 
+        const baseZ = inst.bp.depth === 'hero' ? 24 : 18;
+        const slotZ = isFlippedInst ? 56 : isFocusedInst ? 46 : baseZ;
+
         slotEl.style.visibility = 'visible';
         slotEl.style.pointerEvents = handoverActive && p < 0.88 ? 'none' : 'auto';
         slotEl.style.opacity = inst.copyIndex > 0 ? duplicateAlpha.toFixed(3) : '1';
+        slotEl.style.zIndex = String(slotZ);
         slotEl.style.transform = `translate3d(${leftPx.toFixed(2)}px, 0px, 0px)`;
 
         if (pendulumEl) {
           if (reducedMotion || ramp < 0.004 || isFocusedInst) {
             pendulumEl.style.transform = 'translate3d(0px, 0px, 0px)';
           } else {
-            // Ultra-subtle serene architectural float instead of distracting swinging
-            const calmFloatY = Math.sin(tSec * 0.9 + inst.phaseRad) * -1.8 * ramp;
+            // Ultra-subtle serene architectural float anchored to rail carriage
+            const calmFloatY = Math.sin(tSec * 0.9 + inst.phaseRad) * -1.2 * ramp;
             pendulumEl.style.transform = `translate3d(0px, ${calmFloatY.toFixed(2)}px, 0px)`;
           }
         }
@@ -1520,9 +1648,8 @@ export function VintageHangingGallery({
       let nearestSpotId: string | null = null;
       if (focusedLiveCenterX !== null) {
         let bestDist = Infinity;
-        for (const spot of TRACK_SPOTLIGHTS) {
-          const spotX = metrics.offsetX + spot.cx * s;
-          const dist = Math.abs(spotX - focusedLiveCenterX);
+        for (const spot of activeSpotlightsRef.current) {
+          const dist = Math.abs(spot.leftPx - focusedLiveCenterX);
           if (dist < bestDist) {
             bestDist = dist;
             nearestSpotId = spot.id;
@@ -1540,9 +1667,71 @@ export function VintageHangingGallery({
     [count, stageWidth, reducedMotion, handoverActive],
   );
 
+  // Preserve visual phase & spacing smoothly across live resizes and breakpoint transitions
   useLayoutEffect(() => {
+    const prev = prevMetricsRef.current;
+
+    if (prev.isMobile !== wallMetrics.isMobile) {
+      kinematicsRef.current.clear();
+      mobileTargetOffsetRef.current = null;
+      mobileDragVelocityRef.current = 0;
+      setHoveredKey(null);
+      setSelectedTouchKey(null);
+      setFlippedKey(null);
+      if (wallMetrics.isMobile) {
+        mobileOffsetRef.current = 0;
+        setSelectedMobileIndex(0);
+      } else {
+        railOffsetRef.current = 0;
+      }
+    } else if (!wallMetrics.isMobile && prev.loopWidth > 0 && prev.loopWidth !== wallMetrics.loopWidth) {
+      const scaledOffset = (railOffsetRef.current / prev.loopWidth) * wallMetrics.loopWidth;
+      railOffsetRef.current =
+        !handoverActive || handoverProgressRef.current >= 0.86
+          ? ((scaledOffset % wallMetrics.loopWidth) + wallMetrics.loopWidth) % wallMetrics.loopWidth
+          : scaledOffset;
+      const scaleRatio = prev.scale > 0 ? wallMetrics.scale / prev.scale : 1;
+      kinematicsRef.current.forEach((kin) => {
+        kin.lingerX *= scaleRatio;
+      });
+    } else if (wallMetrics.isMobile && prev.mobileStride > 0 && prev.mobileStride !== wallMetrics.mobileStride) {
+      const ratio = wallMetrics.mobileStride / prev.mobileStride;
+      mobileOffsetRef.current *= ratio;
+      if (mobileTargetOffsetRef.current !== null) {
+        mobileTargetOffsetRef.current *= ratio;
+      }
+    }
+
+    prevMetricsRef.current = {
+      isMobile: wallMetrics.isMobile,
+      scale: wallMetrics.scale,
+      loopWidth: wallMetrics.loopWidth,
+      mobileStride: wallMetrics.mobileStride,
+    };
+
     renderExhibitionFrame(0, false);
-  }, [renderExhibitionFrame, wallMetrics, renderedInstances]);
+  }, [renderExhibitionFrame, wallMetrics, renderedInstances, handoverActive]);
+
+  // Notify Hero handover bridge & recalculate ScrollTrigger AFTER DOM layout commits
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      if (handoverBridge?.onGalleryLayoutChange) {
+        handoverBridge.onGalleryLayoutChange();
+      } else {
+        ScrollTrigger.refresh();
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [
+    handoverBridge,
+    stageWidth,
+    viewportWidth,
+    viewportHeight,
+    wallMetrics.scale,
+    wallMetrics.stageHeight,
+    wallMetrics.isMobile,
+    wallMetrics.copyCount,
+  ]);
 
   useEffect(() => {
     if (count === 0) return;
@@ -1723,7 +1912,8 @@ export function VintageHangingGallery({
           const norm = Math.min(1, absDx / stride);
           const focusWeight = Math.pow(Math.cos(norm * Math.PI * 0.5), 1.35);
           const slotScale = 0.84 + focusWeight * 0.16;
-          const plateTop = platePerspectiveRefs.current[i]?.offsetTop ?? bp.mobile.cableDrop;
+          const fallbackDrop = Math.max(24, Math.round(bp.mobile.cableDrop * metrics.scale));
+          const plateTop = platePerspectiveRefs.current[i]?.offsetTop ?? fallbackDrop;
 
           const centerX = stageOriginX + halfWidth + dx0;
           const centerY =
@@ -1747,8 +1937,8 @@ export function VintageHangingGallery({
           const s = metrics.scale;
           const cx = metrics.offsetX + bp.cx * s;
           const frameW = Math.round(bp.w * s);
-          const plateTop =
-            platePerspectiveRefs.current[i]?.offsetTop ?? Math.round(bp.cableDrop * s);
+          const fallbackDrop = Math.max(24, Math.round(bp.cableDrop * s));
+          const plateTop = platePerspectiveRefs.current[i]?.offsetTop ?? fallbackDrop;
           const centerX = stageOriginX + cx;
           const centerY =
             stageOriginY + RAIL_AXIS_Y + plateTop + wellTopInsideFrame + innerH * 0.5;
@@ -1781,7 +1971,7 @@ export function VintageHangingGallery({
     return () => {
       unregister();
     };
-  }, [handoverBridge, reducedMotion, count, products, stageWidth, viewportHeight, renderExhibitionFrame]);
+  }, [handoverBridge, reducedMotion, count, products, wallMetrics, renderExhibitionFrame]);
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -2079,8 +2269,8 @@ export function VintageHangingGallery({
       aria-label="The Hanging Tasting Gallery"
       className={`relative overflow-x-clip ${
         handoverActive
-          ? 'min-h-[100svh] flex flex-col justify-center pt-[88px] sm:pt-[94px] pb-7 sm:pb-9 bg-transparent'
-          : 'pt-20 sm:pt-24 lg:pt-28 pb-16 sm:pb-20 lg:pb-24 bg-[linear-gradient(180deg,#ECE3D3_0%,#E9DFCE_52%,#E5DAC7_100%)]'
+          ? 'min-h-[100svh] flex flex-col justify-center pt-[96px] sm:pt-[112px] lg:pt-[116px] pb-6 sm:pb-7 lg:pb-8 bg-transparent'
+          : 'pt-24 sm:pt-28 lg:pt-32 pb-16 sm:pb-20 lg:pb-24 bg-[linear-gradient(180deg,#ECE3D3_0%,#E9DFCE_52%,#E5DAC7_100%)]'
       } text-[#28231F] ${className}`}
     >
       {/* Vertical antique champagne-brass architectural axis pin */}
@@ -2178,11 +2368,11 @@ export function VintageHangingGallery({
       {/* Main Gallery Heading (Clean & Uncluttered) */}
       <div
         ref={headerExitWrapRef}
-        className="relative z-20 ri-container mb-6 will-change-transform"
+        className="relative z-20 ri-container mb-4 sm:mb-5 lg:mb-6 will-change-transform"
       >
         <div
           ref={handoverActive ? handoverHeaderRef : undefined}
-          className="relative pb-4 border-b border-[#A88D60]/38 shadow-[0_1px_0_rgba(255,252,244,0.45)] will-change-transform"
+          className="relative pb-3 sm:pb-4 border-b border-[#A88D60]/38 shadow-[0_1px_0_rgba(255,252,244,0.45)] will-change-transform"
         >
           <div className="max-w-2xl">
             <h2 className="type-section-title text-[#26201C]">
@@ -2208,7 +2398,10 @@ export function VintageHangingGallery({
       </div>
 
       {/* Architectural Brass Track, Spotlights & Suspended Low-Iron Glass Vitrines */}
-      <div className="relative z-10 w-full max-w-[1380px] mx-auto px-2 sm:px-6 lg:px-8">
+      <div
+        ref={stageEntranceWrapRef}
+        className="relative z-10 w-full max-w-[1380px] mx-auto px-2 sm:px-6 lg:px-8 will-change-transform"
+      >
         <div
           ref={stageRef}
           onClick={handleStageBackdropClick}
@@ -2255,30 +2448,42 @@ export function VintageHangingGallery({
             style={{ top: `${RAIL_AXIS_Y - 5}px` }}
           >
             {handoverActive ? (
-              <>
+              <div className="relative h-[7px]">
                 <div
                   ref={handoverTrackBarRef}
-                  className="relative origin-center will-change-transform px-2"
+                  className="relative h-full origin-center will-change-transform px-2"
                 >
-                  <div className="ri-exhibition-brass-track w-full h-[7px] rounded-[2px]" />
-                  <div className="ri-exhibition-brass-track-shadow w-full h-[9px]" />
+                  <div
+                    data-brass-rail-bar="true"
+                    className="ri-exhibition-brass-track w-full h-[7px] rounded-[2px]"
+                  />
+                  <div className="ri-exhibition-brass-track-shadow absolute inset-x-2 top-full h-[9px]" />
                   <BrassRailStandoff leftPercent={33} />
                   <BrassRailStandoff leftPercent={67} />
                 </div>
-                <div ref={handoverMountLeftRef}>
+                <div
+                  ref={handoverMountLeftRef}
+                  className="absolute inset-0 pointer-events-none"
+                >
                   <BrassTrackBracket side="left" />
                 </div>
-                <div ref={handoverMountRightRef}>
+                <div
+                  ref={handoverMountRightRef}
+                  className="absolute inset-0 pointer-events-none"
+                >
                   <BrassTrackBracket side="right" />
                 </div>
-              </>
+              </div>
             ) : (
               <div
                 ref={trackWrapRef}
-                className="relative px-2 will-change-transform"
+                className="relative h-[7px] px-2 will-change-transform"
               >
-                <div className="ri-exhibition-brass-track w-full h-[7px] rounded-[2px]" />
-                <div className="ri-exhibition-brass-track-shadow w-full h-[9px]" />
+                <div
+                  data-brass-rail-bar="true"
+                  className="ri-exhibition-brass-track w-full h-[7px] rounded-[2px]"
+                />
+                <div className="ri-exhibition-brass-track-shadow absolute inset-x-2 top-full h-[9px]" />
                 <BrassRailStandoff leftPercent={33} />
                 <BrassRailStandoff leftPercent={67} />
                 <BrassTrackBracket side="left" />
@@ -2286,21 +2491,21 @@ export function VintageHangingGallery({
               </div>
             )}
 
-            {!isMobile && (
+            {!isMobile && activeSpotlights.length > 0 && (
               <div
                 ref={handoverActive ? handoverSpotlightsWrapRef : undefined}
                 className="relative w-full will-change-opacity"
               >
-                {TRACK_SPOTLIGHTS.map((spot) => {
-                  const spotLeftPx = wallMetrics.offsetX + spot.cx * wallMetrics.scale;
+                {activeSpotlights.map((spot) => {
                   const isBoosted = boostedSpotlightId === spot.id;
                   return (
                     <TrackSpotlightFixture
                       key={spot.id}
-                      leftPx={spotLeftPx}
+                      leftPx={spot.leftPx}
                       aimDeg={spot.aimDeg}
                       intensity={spot.intensity}
                       isBoosted={isBoosted}
+                      washHeightPx={wallMetrics.stageHeight - RAIL_AXIS_Y}
                     />
                   );
                 })}
@@ -2326,11 +2531,15 @@ export function VintageHangingGallery({
               Boolean(focusedInstanceKey) &&
               focusedInstanceKey !== instanceKey;
 
-            const frameW = isMobile ? bp.mobile.w : Math.round(bp.w * wallMetrics.scale);
-            const frameH = isMobile ? bp.mobile.h : Math.round(bp.h * wallMetrics.scale);
+            const frameW = isMobile
+              ? Math.round(bp.mobile.w * wallMetrics.scale)
+              : Math.round(bp.w * wallMetrics.scale);
+            const frameH = isMobile
+              ? Math.round(bp.mobile.h * wallMetrics.scale)
+              : Math.round(bp.h * wallMetrics.scale);
             const cableLen = isMobile
-              ? bp.mobile.cableDrop
-              : Math.round(bp.cableDrop * wallMetrics.scale);
+              ? Math.max(24, Math.round(bp.mobile.cableDrop * wallMetrics.scale))
+              : Math.max(24, Math.round(bp.cableDrop * wallMetrics.scale));
 
             const baseZ = bp.depth === 'hero' ? 24 : 18;
             const slotZ = isFlipped ? 56 : isFocused ? 46 : baseZ;
@@ -2345,6 +2554,7 @@ export function VintageHangingGallery({
                     slotTrackRefs.current.delete(instanceKey);
                   }
                 }}
+                data-gallery-slot={instanceKey}
                 className="absolute will-change-transform"
                 style={{
                   left: 0,
@@ -2353,82 +2563,70 @@ export function VintageHangingGallery({
                   zIndex: slotZ,
                 }}
               >
-                <div
-                  ref={(el) => {
-                    if (el) {
-                      depthParallaxRefs.current.set(instanceKey, el);
+                <ExhibitionSpecimenFrame
+                  instanceKey={instanceKey}
+                  product={product}
+                  displayImageSrc={resolvedSrc}
+                  index={index}
+                  isDuplicateCopy={!isPrimaryCopy}
+                  frameWidth={frameW}
+                  frameHeight={frameH}
+                  cableLengthPx={cableLen}
+                  tier={bp.tier}
+                  depth={bp.depth}
+                  isFlipped={isFlipped}
+                  isFocused={isFocused}
+                  isDimmed={isDimmed}
+                  shouldLoadImage={nearViewport}
+                  reducedMotion={reducedMotion}
+                  handoverActive={handoverActive}
+                  onPendulumRef={(node) => {
+                    if (node) {
+                      pendulumRefs.current.set(instanceKey, node);
                     } else {
-                      depthParallaxRefs.current.delete(instanceKey);
+                      pendulumRefs.current.delete(instanceKey);
                     }
                   }}
-                  data-parallax-y={bp.parallaxY}
-                  className="will-change-transform"
-                >
-                  <ExhibitionSpecimenFrame
-                    instanceKey={instanceKey}
-                    product={product}
-                    displayImageSrc={resolvedSrc}
-                    index={index}
-                    isDuplicateCopy={!isPrimaryCopy}
-                    frameWidth={frameW}
-                    frameHeight={frameH}
-                    cableLengthPx={cableLen}
-                    tier={bp.tier}
-                    depth={bp.depth}
-                    isFlipped={isFlipped}
-                    isFocused={isFocused}
-                    isDimmed={isDimmed}
-                    shouldLoadImage={nearViewport}
-                    reducedMotion={reducedMotion}
-                    handoverActive={handoverActive}
-                    onPendulumRef={(node) => {
-                      if (node) {
-                        pendulumRefs.current.set(instanceKey, node);
-                      } else {
-                        pendulumRefs.current.delete(instanceKey);
-                      }
-                    }}
-                    onCableRef={
-                      isPrimaryCopy
-                        ? (node) => {
-                            cableRefs.current[index] = node;
-                          }
-                        : undefined
-                    }
-                    onPlatePerspectiveRef={
-                      isPrimaryCopy
-                        ? (node) => {
-                            platePerspectiveRefs.current[index] = node;
-                          }
-                        : undefined
-                    }
-                    onFrameShellRef={
-                      isPrimaryCopy
-                        ? (node) => {
-                            frameShellRefs.current[index] = node;
-                          }
-                        : undefined
-                    }
-                    onImageWellRef={
-                      isPrimaryCopy
-                        ? (node) => {
-                            imageWellRefs.current[index] = node;
-                          }
-                        : undefined
-                    }
-                    onSpecimenContentRef={
-                      isPrimaryCopy
-                        ? (node) => {
-                            specimenContentRefs.current[index] = node;
-                          }
-                        : undefined
-                    }
-                    onHoverChange={setHoveredKey}
-                    onSelectFrame={handleSelectFrame}
-                    onDiscover={handleDiscover}
-                    onStep={handleStep}
-                  />
-                </div>
+                  onCableRef={
+                    isPrimaryCopy
+                      ? (node) => {
+                          cableRefs.current[index] = node;
+                        }
+                      : undefined
+                  }
+                  onPlatePerspectiveRef={
+                    isPrimaryCopy
+                      ? (node) => {
+                          platePerspectiveRefs.current[index] = node;
+                        }
+                      : undefined
+                  }
+                  onFrameShellRef={
+                    isPrimaryCopy
+                      ? (node) => {
+                          frameShellRefs.current[index] = node;
+                        }
+                      : undefined
+                  }
+                  onImageWellRef={
+                    isPrimaryCopy
+                      ? (node) => {
+                          imageWellRefs.current[index] = node;
+                        }
+                      : undefined
+                  }
+                  onSpecimenContentRef={
+                    isPrimaryCopy
+                      ? (node) => {
+                          specimenContentRefs.current[index] = node;
+                        }
+                      : undefined
+                  }
+                  onHoverChange={setHoveredKey}
+                  onSelectFrame={handleSelectFrame}
+                  onDiscover={handleDiscover}
+                  onStep={handleStep}
+                />
               </div>
             );
           })}
@@ -2475,11 +2673,11 @@ export function VintageHangingGallery({
       {/* Selected / Active Product Plaque Strip */}
       <div
         ref={ledgerExitWrapRef}
-        className="relative z-20 ri-container mt-4 will-change-transform"
+        className="relative z-20 ri-container mt-3 sm:mt-4 will-change-transform"
       >
         <div
           ref={handoverActive ? handoverLedgerRef : undefined}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[40px] pt-4 border-t border-[#A88D60]/38 shadow-[inset_0_1px_0_rgba(255,252,244,0.45)] will-change-transform"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[40px] pt-3 sm:pt-4 border-t border-[#A88D60]/38 shadow-[inset_0_1px_0_rgba(255,252,244,0.45)] will-change-transform"
         >
           {ledgerInner}
         </div>
